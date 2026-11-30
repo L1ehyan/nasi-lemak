@@ -623,11 +623,7 @@ button,.btn,.hc,.pile,.opt,.seg button,[data-act],summary{touch-action:manipulat
   function endTurn(S, timeout) {
     const p = S.turn; const P = S.players[p];
     const made = S.moves;
-    // crow rotates automatically
-    if (P.crow) {
-      const q = nextWithoutCrow(S, p);
-      if (q >= 0) { S.players[q].crow = P.crow; P.crow = null; ev(S, { t: 'crowAuto', p, to: q }); }
-    }
+    // the crow stays with its owner until they chase it away (chase passes it to the next player)
     if (timeout) ev(S, { t: 'pass', p, timeout: true });
     if (S.draw.length === 0) {
       S.endgame = true;
@@ -951,6 +947,12 @@ button,.btn,.hc,.pile,.opt,.seg button,[data-act],summary{touch-action:manipulat
           if (E.makePlan(S, rest)) return { type: 'chase', c: id };
         }
       }
+      // the crow no longer leaves by itself: chase with the most surplus ingredient even without a ready recipe
+      if (S.moves <= 1 && ingr.length && rng() < 0.85) {
+        const cnt = {}; ingr.forEach((id) => { const k = T(S, id); cnt[k] = (cnt[k] || 0) + 1; });
+        const best = ingr.slice().sort((x, y) => cnt[T(S, y)] - cnt[T(S, x)])[0];
+        return { type: 'chase', c: best };
+      }
     }
     const mk = find('mak');
     if (mk !== undefined && !P.crow && S.nlPile.length) {
@@ -1064,7 +1066,7 @@ const I18N = {
     drawHint: '點按鈕或點抽牌堆來抽牌', errDrawn: '這回合已經抽過牌了', music: '音樂', musicCredit: '音樂：A Short Walk With You — Purrple Cat（大廳）；Shimmer — Filo Starquez（遊戲中，CC BY-ND）；Viridian Forest（Lo-Fi，改編自《精靈寶可夢 紅／藍》，遊戲中）',
     errTradeEnd: '抽牌堆沒牌了，不能再交易', errTradeLimit: '這回合已經交易 2 次了', e_final: '抽牌堆沒牌了！每個人再輪一回合', finalBanner: '最後一輪！', finalLeft: '最後一輪：還剩 {0} 位', tradesLeft: '交易剩 {0} 次', revealGo: '翻牌時刻！', botsMax: '電腦最多 5 位',
     results: '結算', winner: '勝利', tie: '平手', pts: '分', packs: '份', flyInvalid: '有蒼蠅，不算', playAgain: '回到大廳', rulesTitle: '簡單規則',
-    rulesBody: '1. 每回合先抽 2 張牌放進手牌。|2. 每回合最多做 3 個動作：做椰漿飯、交易、出行動牌、趕烏鴉。人物牌（管理員、小偷、批發商、供應商）每回合只能用 1 張，椰漿飯阿姨不受限制。|3. 做椰漿飯：蛋、黃瓜、椰漿飯、花生、參巴醬各 1 張；炸雞可以代替除了椰漿飯以外的任何食材。做好的椰漿飯蓋著放，沒人知道你有幾份。|4. 交易只能換食材（不能換特殊卡），每回合最多提出 2 次；抽牌堆沒牌後就不能再交易。|5. 烏鴉會擋住你做椰漿飯，每回合結束自動飛到下一位；也可以給牠 1 個食材趕走。小黃貓只能抓你自己面前的烏鴉；如果場上完全沒有烏鴉，小黃貓可以免費重抽 1 張牌（不消耗行動）。管理員一旦看了別人的手牌，就一定要拿牌，不能取消。|6. 抽牌堆抽完後，每個人再輪流一回合，把手上的牌出完。|7. 最後大家一起翻開椰漿飯，被蒼蠅停住的不算分，份數最多的人獲勝。',
+    rulesBody: '1. 每回合先抽 2 張牌放進手牌。|2. 每回合最多做 3 個動作：做椰漿飯、交易、出行動牌、趕烏鴉。人物牌（管理員、小偷、批發商、供應商）每回合只能用 1 張，椰漿飯阿姨不受限制。|3. 做椰漿飯：蛋、黃瓜、椰漿飯、花生、參巴醬各 1 張；炸雞可以代替除了椰漿飯以外的任何食材。做好的椰漿飯蓋著放，沒人知道你有幾份。|4. 交易只能換食材（不能換特殊卡），每回合最多提出 2 次；抽牌堆沒牌後就不能再交易。|5. 烏鴉會擋住你做椰漿飯，而且會一直停在你身上；只有給牠 1 個食材趕走，牠才會飛到下一位玩家。小黃貓只能抓你自己面前的烏鴉；如果場上完全沒有烏鴉，小黃貓可以免費重抽 1 張牌（不消耗行動）。管理員一旦看了別人的手牌，就一定要拿牌，不能取消。|6. 抽牌堆抽完後，每個人再輪流一回合，把手上的牌出完。|7. 最後大家一起翻開椰漿飯，被蒼蠅停住的不算分，份數最多的人獲勝。',
     sound: '音效', soundOn: '音效開', soundOff: '音效關', log2: '紀錄', botNames: 'Uncle Muthu,Pak Din,Auntie Lim,Mak Timah,Ah Hock',
     timeoutAuto: '時間到，自動處理', yourTurnBanner: '輪到你了！', youDrew: '你抽到了', staged: '請把牌放入手牌', handHint: '單擊看牌，雙擊出牌，滾輪左右移動'
   },
@@ -1093,7 +1095,7 @@ const I18N = {
     drawHint: 'Draw: tap the button or the pile', errDrawn: 'You already drew this turn', music: 'Music', musicCredit: 'Music: A Short Walk With You by Purrple Cat (lobby); Shimmer by Filo Starquez (in game, CC BY-ND); Viridian Forest, lo-fi arrangement of the Pokémon Red/Blue theme (in game)',
     errTradeEnd: 'Draw pile is empty - no more trading', errTradeLimit: 'You already traded twice this turn', e_final: 'Draw pile is empty! Everyone gets one more turn', finalBanner: 'Final round!', finalLeft: 'Final round: {0} left', tradesLeft: '{0} trades left', revealGo: 'Time to flip!', botsMax: 'Up to 5 bots',
     results: 'Results', winner: 'Winner', tie: 'Tie', pts: 'pts', packs: 'packs', flyInvalid: 'fly, not counted', playAgain: 'Back to lobby', rulesTitle: 'Quick rules',
-    rulesBody: '1. Each turn, draw 2 cards into your hand.|2. You get up to 3 moves per turn: make Nasi Lemak, trade, play an action card, or chase a crow. Only one character card (Officer, Thief, Wholesaler, Supplier) per turn; Mak Cik is exempt.|3. To make Nasi Lemak you need 1 each of egg, cucumber, coconut rice, peanuts and sambal. Fried chicken replaces any ingredient except coconut rice. Finished Nasi Lemak are kept face down, so nobody knows how many you have.|4. Trades are ingredients only (no action cards), at most 2 proposals per turn, and not allowed once the draw pile is empty.|5. A crow blocks you from making Nasi Lemak and passes to the next player at the end of each turn; you can also chase it away with 1 ingredient. Si Oyen can only catch the crow in front of you; if there is no crow anywhere, Si Oyen lets you redraw 1 card for free (no move used). Once the Officer has looked at a hand, you must take cards.|6. Once the draw pile runs out, everyone gets one more turn to play out their hand.|7. Then everyone flips their Nasi Lemak. A pack with a fly on it does not count; the most packs wins.',
+    rulesBody: '1. Each turn, draw 2 cards into your hand.|2. You get up to 3 moves per turn: make Nasi Lemak, trade, play an action card, or chase a crow. Only one character card (Officer, Thief, Wholesaler, Supplier) per turn; Mak Cik is exempt.|3. To make Nasi Lemak you need 1 each of egg, cucumber, coconut rice, peanuts and sambal. Fried chicken replaces any ingredient except coconut rice. Finished Nasi Lemak are kept face down, so nobody knows how many you have.|4. Trades are ingredients only (no action cards), at most 2 proposals per turn, and not allowed once the draw pile is empty.|5. A crow blocks you from making Nasi Lemak and stays with you until you chase it away with 1 ingredient; only then does it move on to the next player. Si Oyen can only catch the crow in front of you; if there is no crow anywhere, Si Oyen lets you redraw 1 card for free (no move used). Once the Officer has looked at a hand, you must take cards.|6. Once the draw pile runs out, everyone gets one more turn to play out their hand.|7. Then everyone flips their Nasi Lemak. A pack with a fly on it does not count; the most packs wins.',
     sound: 'Sound', soundOn: 'Sound on', soundOff: 'Sound off', log2: 'Log', botNames: 'Uncle Muthu,Pak Din,Auntie Lim,Mak Timah,Ah Hock',
     timeoutAuto: 'Time is up, handled automatically', yourTurnBanner: "It's your turn!", youDrew: 'You drew', staged: 'Put the cards in your hand', handHint: 'Click to inspect, double-click to play, wheel to scroll'
   }
