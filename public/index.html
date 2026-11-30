@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ece3cf"><link rel="icon" href="c/logo.webp"><link rel="apple-touch-icon" href="c/logo.webp"></head><body style="margin:0">
-<title>Nasi Lemak The Game</title>
+<title>Nasi Lemak-webgame</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: full-height table game. Top bar, opponents strip, table piles, my area; log panel at right (drawer on phones). Single light look on purpose. */
@@ -262,7 +262,7 @@ body.shake #app{animation:quake .5s}
 .sbar .btn:not(.primary){color:var(--ink)}
 #stage{background:radial-gradient(ellipse at 50% 30%,rgba(90,40,15,.97),rgba(15,6,2,.99) 75%)}
 .logoimg{width:min(220px,52vw);height:auto;filter:drop-shadow(0 6px 10px rgba(60,40,10,.3));animation:logoIn .7s ease-out}
-@keyframes logoIn{from{opacity:0;transform:scale(.85) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes logoIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
 
 .orb{position:absolute;pointer-events:none;overflow:hidden;border-radius:14px;z-index:30}
 .orb .sh{position:absolute;left:50%;top:50%;width:84px;height:67px;margin:-33px 0 0 -42px;opacity:.42;animation:orbp 8s linear infinite;will-change:transform}
@@ -305,8 +305,46 @@ body{overflow:hidden}
 .me .mine:has(.nlrow:empty){display:none}
 .me .nlrow:empty{min-height:0}
 .me .mid:not(:has(.nlc)):not(:has(.crowslot .card)):not(:has(.staging)){min-height:0}
+
+#hand{pointer-events:none}.hc{pointer-events:auto}
+.acts{position:relative;z-index:6}
+.pile[data-pile="draw"]{cursor:pointer}
+.pile.glow .stk{animation:pglow 1.1s ease-in-out infinite}
+@keyframes pglow{50%{transform:translateY(-5px);filter:drop-shadow(0 0 10px #ffd24d)}}
+@media (max-width:640px){
+  #stage{padding:10px 8px 120px}
+  .srow{flex-wrap:wrap;padding:8px 10px;gap:6px 10px}
+  .srow .who{flex:1;min-width:0;font-size:15px}
+  .srow .tally{font-size:24px}
+  .srow .cards{flex:1 1 100%;gap:8px;padding:4px 2px}
+  .srow .nlc{--parentw:clamp(42px,12.5vw,60px)}
+  .srow .nlc:not(.rev) .card{animation:none}
+  .sbar{padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+}
+.musicbtn.off{opacity:.5;text-decoration:line-through}
+@media (max-width:640px){.acts{flex-wrap:wrap}.acts .btn{flex:1 1 44%}}
+
+#mpop{position:fixed;z-index:2100;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:8px;width:210px}
+#mpop .mrow{display:flex;align-items:center;gap:8px}
+#mpop .mrow b{flex:1}
+#mpop input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+
+#splash{position:fixed;inset:0;z-index:5000;background:radial-gradient(ellipse at 50% 40%,#f8f3e6,#e6d9bb 75%);display:flex;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s;cursor:pointer}
+#splash.out{opacity:0;visibility:hidden}
+#splash .spin{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:16px}
+#splash img{width:min(300px,62vw);height:auto;transform:scale(.06);opacity:0;animation:logoGrow 1.5s cubic-bezier(.2,1.25,.35,1) .15s forwards;filter:drop-shadow(0 12px 22px rgba(60,40,10,.35))}
+@keyframes logoGrow{0%{transform:scale(.06);opacity:0}25%{opacity:1}100%{transform:scale(1);opacity:1}}
+#splash h1{margin:14px 0 0;font-size:clamp(26px,6vw,40px);letter-spacing:.04em;color:var(--ink);opacity:0;transform:translateY(18px);animation:upIn .7s ease-out 1.55s forwards}
+#splash p{margin:0;font-size:clamp(14px,3.4vw,18px);color:var(--muted);opacity:0;transform:translateY(14px);animation:upIn .7s ease-out 2.0s forwards}
+@keyframes upIn{to{opacity:1;transform:none}}
+#splash::after{content:"";position:absolute;bottom:max(36px,env(safe-area-inset-bottom,0px));left:50%;width:120px;height:4px;margin-left:-60px;border-radius:3px;background:linear-gradient(90deg,var(--accent) 0 0) left/0 100% no-repeat,var(--line);animation:ldbar 2.9s ease-in-out forwards}
+@keyframes ldbar{to{background-size:100% 100%}}
+
+.starthead{position:relative;display:flex;justify-content:center;margin-bottom:4px}
+.starthead .sbtns{position:absolute;top:0;right:0;display:flex;gap:8px;align-items:center}
+@media (max-width:560px){.starthead{flex-direction:column-reverse;align-items:center;gap:8px}.starthead .sbtns{position:static;align-self:flex-end}}
 </style>
-<div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div>
+<div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
 /* Nasi Lemak engine: pure rules, JSON-serializable state, host-authoritative. */
 (function (root) {
@@ -346,15 +384,18 @@ body{overflow:hidden}
     const st = Object.assign(defaultSettings(), settings || {});
     const cards = [];
     const add = (type, n) => { const ids = []; for (let i = 0; i < n; i++) { cards.push(type); ids.push(cards.length - 1); } return ids; };
-    let deck = [];
-    deck = deck.concat(add('rice', 11), add('egg', 10), add('cucumber', 10), add('peanut', 10), add('sambal', 10));
-    deck = deck.concat(add('officer', 3), add('mak', 3), add('fly', 5), add('swatter', 2), add('fan', 3), add('wholesaler', 3), add('supplier', 3), add('thief', 3));
-    let nl = add('nl1', 8).concat(add('nl2', 7));
-    let crows = [];
-    if (st.expansion) {
-      deck = deck.concat(add('chicken', 6), add('oyen', 3), add('wholesaler', 1), add('supplier', 1), add('thief', 1), add('officer', 1), add('mak', 1), add('fly', 1));
-      nl = nl.concat(add('nl1', 3));
-      crows = add('crow', players.length === 2 ? 1 : 2);
+    // one full set of cards per 7 players (1-7 => 1 set, 8-14 => 2 sets, 15-21 => 3 sets ...)
+    const sets = Math.max(1, Math.ceil(players.length / 7));
+    let deck = []; let nl = []; let crows = [];
+    for (let k = 0; k < sets; k++) {
+      deck = deck.concat(add('rice', 11), add('egg', 10), add('cucumber', 10), add('peanut', 10), add('sambal', 10));
+      deck = deck.concat(add('officer', 3), add('mak', 3), add('fly', 5), add('swatter', 2), add('fan', 3), add('wholesaler', 3), add('supplier', 3), add('thief', 3));
+      nl = nl.concat(add('nl1', 8), add('nl2', 7));
+      if (st.expansion) {
+        deck = deck.concat(add('chicken', 6), add('oyen', 3), add('wholesaler', 1), add('supplier', 1), add('thief', 1), add('officer', 1), add('mak', 1), add('fly', 1));
+        nl = nl.concat(add('nl1', 3));
+        crows = crows.concat(add('crow', players.length === 2 ? 1 : 2));
+      }
     }
     shuffle(deck, rng); shuffle(nl, rng);
     const S = {
@@ -409,7 +450,7 @@ body{overflow:hidden}
   }
 
   function canAct(S, p) {
-    return S.phase === 'play' && S.turn === p && S.drawn && S.staged.length === 0 && !S.pending && S.moves < MAX_MOVES;
+    return S.phase === 'play' && S.turn === p && S.staged.length === 0 && !S.pending && S.moves < MAX_MOVES;
   }
 
   function giveNL(S, p) {
@@ -841,10 +882,10 @@ body{overflow:hidden}
 /* strings */
 const I18N = {
   zh: {
-    title: 'Nasi Lemak 椰漿飯大戰', sub: '多人線上卡牌遊戲', yourName: '你的名字', createRoom: '建立房間', joinRoom: '加入房間', roomCode: '房間代碼', join: '加入',
+    title: 'Nasi Lemak-webgame', sub: '多人線上卡牌遊戲', yourName: '你的名字', createRoom: '建立房間', joinRoom: '加入房間', roomCode: '房間代碼', join: '加入',
     solo: '單機練習（對電腦）', or: '或', lobby: '遊戲大廳', copyCode: '複製代碼', copyLink: '複製邀請', copied: '已複製', settings: '房間設定', hostOnly: '只有房主可以修改',
     turnSecs: '每回合時間', botSpeed: '電腦速度', slow: '慢', normal: '普通', fast: '快', handSize: '起始手牌', expansion: '仁當擴充包（炸雞、烏鴉、小黃貓）', secs: '秒', cards: '張',
-    players: '玩家', addBot: '＋ 加電腦', removeBot: '移除', start: '開始遊戲', needTwo: '至少需要 2 位玩家', host: '房主', you: '你', leave: '離開', rules: '規則', lang: 'EN',
+    players: '玩家', decksA: '使用 ', decksB: ' 副牌（每滿 7 人多加 1 副）', addBot: '＋ 加電腦', removeBot: '移除', start: '開始遊戲', needTwo: '至少需要 2 位玩家', host: '房主', you: '你', leave: '離開', rules: '規則', lang: 'EN',
     offlineNote: '目前無法連線多人功能，只能單機練習。', noWrite: '你沒有寫入權限。請房主用「編輯者」邀請你，或讓你加入同一個組織。', roomNotFound: '找不到這個房間', roomStarted: '這個房間已經開始遊戲了', connecting: '連線中…',
     inviteNote: '朋友需要被邀請為「編輯者」才能一起玩。',
     yourTurn: '你的回合', turnOf: '{0} 的回合', waitingFor: '等待 {0}…', draw2: '抽 2 張牌', placeHand: '放入手牌', addEnd: '放到最後', dragHint: '把新抽的牌拖進你的手牌裡想放的位置',
@@ -854,7 +895,7 @@ const I18N = {
     pickFlyTarget: '選一份椰漿飯放上蒼蠅', pickPlayer: '選一位玩家', pickOwnFly: '選一份有蒼蠅的椰漿飯', pickFanTarget: '選要把蒼蠅趕到哪一份椰漿飯', pickCancel: '取消選擇',
     officerPick: '看 {0} 的手牌，拿走 {1} 張', thiefPick: '偷牌：最多選 3 位玩家，各盲抽 1 張', thiefRandom: '🎲 隨機', supplierPick: '宣布一種食材（其他人要全部給你）', makPick: '選 3 種不同的食材', chasePick: '選 1 個食材給烏鴉（烏鴉會飛到下一位）',
     tradeTitle: '交易', tradeWith: '和誰交易', tradeGive: '我給出（最多 3 張）', tradeWant: '我想要（最多 3 張）', tradeWait: '等待 {0} 回覆交易…', tradeIn: '{0} 想和你交易', tradeInGive: '對方給你', tradeInWant: '對方想要', tradeLeft: '剩 {0} 秒',
-    errTurn: '還沒輪到你', errDraw: '請先抽牌', errPlace: '請先把抽到的牌放入手牌', errMoves: '這回合的 3 次動作用完了', errPending: '正在等待交易回覆', errCrow: '烏鴉在你面前，不能做椰漿飯', errPlan: '食材不夠（炸雞不能代替椰漿飯）', errNoPile: '椰漿飯牌堆沒有牌了',
+    errTurn: '還沒輪到你', errDraw: '結束回合前請先抽牌', errPlace: '請先把抽到的牌放入手牌', errMoves: '這回合的 3 次動作用完了', errPending: '正在等待交易回覆', errCrow: '烏鴉在你面前，不能做椰漿飯', errPlan: '食材不夠（炸雞不能代替椰漿飯）', errNoPile: '椰漿飯牌堆沒有牌了',
     errNoCrow: '你面前沒有烏鴉', errNoFly: '你的椰漿飯上沒有蒼蠅', errNoTarget: '沒有可以選的目標', errMak3: '手上不到 3 種不同食材', errEmpty: '這位玩家沒有手牌',
     n_egg: '蛋', n_chicken: '炸雞', n_cucumber: '黃瓜', n_rice: '椰漿飯', n_peanut: '花生', n_sambal: '參巴醬', n_officer: '管理員', n_thief: '小偷', n_wholesaler: '批發商', n_supplier: '供應商', n_mak: '椰漿飯阿姨', n_fly: '蒼蠅', n_swatter: '蒼蠅拍', n_fan: '風扇', n_oyen: '小黃貓', n_crow: '烏鴉', n_nl1: '椰漿飯', n_nl2: '椰漿飯',
     e_turn: '輪到 {0}', e_draw: '{0} 抽了 {1} 張牌', e_make: '{0} 做出了一份椰漿飯', e_mak: '{0} 請椰漿飯阿姨幫忙，用 3 種食材做出一份椰漿飯', e_trade: '{0} 與 {1} 交易：{2} 換 {3}', e_tradeReq: '{0} 想和 {1} 交易：{2} 換 {3}', e_tradeNo: '{1} 拒絕了 {0} 的交易', e_tradeCancel: '{0} 取消了交易',
@@ -862,6 +903,7 @@ const I18N = {
     e_fly: '{0} 把蒼蠅放到 {1} 的一份椰漿飯上', e_swat: '{0} 打掉了自己椰漿飯上的蒼蠅', e_fan: '{0} 用風扇把蒼蠅趕到 {1} 的椰漿飯上', e_oyen: '{0} 的小黃貓抓走烏鴉，拿回 {1} 個食材', e_chase: '{0} 給了烏鴉 1 個食材，把牠趕到 {1}', e_crowAuto: '烏鴉飛到 {1} 面前',
     e_pass: '{0} 超時，自動跳過', e_end: '牌堆抽完了！進入翻牌', e_flip: '{0} 翻開了一份椰漿飯', e_over: '全部翻開完畢',
     drawn: '你抽到的牌', revealTitle: '翻牌時間！', revealHint: '一份一份點開你的椰漿飯，看看有沒有被蒼蠅破壞', flipMine: '翻下一份', flipAll: '全部翻開', waitOthers: '等其他人翻牌…',
+    drawHint: '點按鈕或點抽牌堆來抽牌', errDrawn: '這回合已經抽過牌了', music: '音樂', musicCredit: '音樂：A Short Walk With You — Purrple Cat（大廳）；Shimmer — Filo Starquez（遊戲中，CC BY-ND）',
     errTradeEnd: '抽牌堆沒牌了，不能再交易', errTradeLimit: '這回合已經交易 2 次了', e_final: '抽牌堆沒牌了！每個人再輪一回合', finalBanner: '最後一輪！', finalLeft: '最後一輪：還剩 {0} 位', tradesLeft: '交易剩 {0} 次', revealGo: '翻牌時刻！', botsMax: '電腦最多 5 位',
     results: '結算', winner: '勝利', tie: '平手', pts: '分', packs: '份', flyInvalid: '有蒼蠅，不算', playAgain: '回到大廳', rulesTitle: '簡單規則',
     rulesBody: '1. 每回合先抽 2 張牌放進手牌。|2. 每回合最多做 3 個動作：做椰漿飯、交易、出行動牌、趕烏鴉。|3. 做椰漿飯：蛋、黃瓜、椰漿飯、花生、參巴醬各 1 張；炸雞可以代替除了椰漿飯以外的任何食材。做好的椰漿飯蓋著放，沒人知道你有幾份。|4. 交易只能換食材（不能換特殊卡），每回合最多提出 2 次；抽牌堆沒牌後就不能再交易。|5. 烏鴉會擋住你做椰漿飯，每回合結束自動飛到下一位；也可以給牠 1 個食材趕走。小黃貓只能抓你自己面前的烏鴉。|6. 抽牌堆抽完後，每個人再輪流一回合，把手上的牌出完。|7. 最後大家一起翻開椰漿飯，被蒼蠅停住的不算分，份數最多的人獲勝。',
@@ -869,10 +911,10 @@ const I18N = {
     timeoutAuto: '時間到，自動處理', yourTurnBanner: '輪到你了！', youDrew: '你抽到了', staged: '請把牌放入手牌', handHint: '單擊看牌，雙擊出牌，滾輪左右移動'
   },
   en: {
-    title: 'Nasi Lemak The Game', sub: 'Online multiplayer card game', yourName: 'Your name', createRoom: 'Create room', joinRoom: 'Join room', roomCode: 'Room code', join: 'Join',
+    title: 'Nasi Lemak-webgame', sub: 'Online multiplayer card game', yourName: 'Your name', createRoom: 'Create room', joinRoom: 'Join room', roomCode: 'Room code', join: 'Join',
     solo: 'Practice vs bots (offline)', or: 'or', lobby: 'Lobby', copyCode: 'Copy code', copyLink: 'Copy invite', copied: 'Copied', settings: 'Room settings', hostOnly: 'Only the host can change these',
     turnSecs: 'Turn time', botSpeed: 'Bot speed', slow: 'Slow', normal: 'Normal', fast: 'Fast', handSize: 'Starting hand', expansion: 'Rendang expansion (chicken, crows, Si Oyen)', secs: 's', cards: 'cards',
-    players: 'Players', addBot: '+ Add bot', removeBot: 'Remove', start: 'Start game', needTwo: 'Need at least 2 players', host: 'Host', you: 'You', leave: 'Leave', rules: 'Rules', lang: '中文',
+    players: 'Players', decksA: 'Using ', decksB: ' card sets (one more set for every 7 players)', addBot: '+ Add bot', removeBot: 'Remove', start: 'Start game', needTwo: 'Need at least 2 players', host: 'Host', you: 'You', leave: 'Leave', rules: 'Rules', lang: '中文',
     offlineNote: 'Multiplayer is not available here, so only practice mode works.', noWrite: 'You cannot write here. Ask the host to invite you as an Editor, or join the same organization.', roomNotFound: 'Room not found', roomStarted: 'This room has already started', connecting: 'Connecting…',
     inviteNote: 'Friends must be invited as Editors to play together.',
     yourTurn: 'Your turn', turnOf: "{0}'s turn", waitingFor: 'Waiting for {0}…', draw2: 'Draw 2 cards', placeHand: 'Put in hand', addEnd: 'Add to end', dragHint: 'Drag the new cards into your hand where you want them',
@@ -882,7 +924,7 @@ const I18N = {
     pickFlyTarget: 'Pick a Nasi Lemak to put the fly on', pickPlayer: 'Pick a player', pickOwnFly: 'Pick one of your Nasi Lemak with a fly', pickFanTarget: 'Pick where to fan the fly to', pickCancel: 'Cancel',
     officerPick: "Look at {0}'s hand and take {1}", thiefPick: 'Steal: up to 3 players, one blind card each', thiefRandom: '🎲 Random', supplierPick: 'Announce an ingredient (everyone gives you all of it)', makPick: 'Pick 3 different ingredients', chasePick: 'Give 1 ingredient to the crow (it flies to the next player)',
     tradeTitle: 'Trade', tradeWith: 'Trade with', tradeGive: 'I give (up to 3)', tradeWant: 'I want (up to 3)', tradeWait: 'Waiting for {0} to answer…', tradeIn: '{0} wants to trade', tradeInGive: 'They give you', tradeInWant: 'They want', tradeLeft: '{0}s left',
-    errTurn: 'Not your turn yet', errDraw: 'Draw first', errPlace: 'Put the drawn cards in your hand first', errMoves: 'You used all 3 moves', errPending: 'Waiting for a trade answer', errCrow: 'A crow is in front of you, you cannot make Nasi Lemak', errPlan: 'Missing ingredients (fried chicken cannot replace coconut rice)', errNoPile: 'The Nasi Lemak pile is empty',
+    errTurn: 'Not your turn yet', errDraw: 'Draw before ending your turn', errPlace: 'Put the drawn cards in your hand first', errMoves: 'You used all 3 moves', errPending: 'Waiting for a trade answer', errCrow: 'A crow is in front of you, you cannot make Nasi Lemak', errPlan: 'Missing ingredients (fried chicken cannot replace coconut rice)', errNoPile: 'The Nasi Lemak pile is empty',
     errNoCrow: 'No crow in front of you', errNoFly: 'No fly on your Nasi Lemak', errNoTarget: 'No valid target', errMak3: 'You need 3 different ingredients', errEmpty: 'That player has no cards',
     n_egg: 'Egg', n_chicken: 'Fried Chicken', n_cucumber: 'Cucumber', n_rice: 'Coconut Rice', n_peanut: 'Peanuts', n_sambal: 'Sambal', n_officer: 'Officer', n_thief: 'Thief', n_wholesaler: 'Wholesaler', n_supplier: 'Supplier', n_mak: 'Mak Cik Nasi Lemak', n_fly: 'Fly', n_swatter: 'Fly Swatter', n_fan: 'Fan', n_oyen: 'Si Oyen', n_crow: 'Crow', n_nl1: 'Nasi Lemak', n_nl2: 'Nasi Lemak',
     e_turn: "{0}'s turn", e_draw: '{0} drew {1} cards', e_make: '{0} made a Nasi Lemak', e_mak: '{0} called Mak Cik and made a Nasi Lemak with 3 ingredients', e_trade: '{0} traded with {1}: {2} for {3}', e_tradeReq: '{0} offers {1} a trade: {2} for {3}', e_tradeNo: '{1} declined the trade from {0}', e_tradeCancel: '{0} cancelled the trade',
@@ -890,6 +932,7 @@ const I18N = {
     e_fly: "{0} put a fly on one of {1}'s Nasi Lemak", e_swat: '{0} swatted a fly off their Nasi Lemak', e_fan: "{0} fanned a fly onto {1}'s Nasi Lemak", e_oyen: "{0}'s Si Oyen caught the crow, got back {1} ingredients", e_chase: '{0} gave the crow 1 ingredient and chased it to {1}', e_crowAuto: 'The crow flew to {1}',
     e_pass: '{0} ran out of time and passed', e_end: 'The draw pile is empty. Time to reveal!', e_flip: '{0} flipped a Nasi Lemak', e_over: 'All revealed',
     drawn: 'Cards you drew', revealTitle: 'Reveal time!', revealHint: 'Flip your Nasi Lemak one by one and see if any got a fly', flipMine: 'Flip next', flipAll: 'Flip all', waitOthers: 'Waiting for the others to flip…',
+    drawHint: 'Draw: tap the button or the pile', errDrawn: 'You already drew this turn', music: 'Music', musicCredit: 'Music: A Short Walk With You by Purrple Cat (lobby); Shimmer by Filo Starquez (in game, CC BY-ND)',
     errTradeEnd: 'Draw pile is empty - no more trading', errTradeLimit: 'You already traded twice this turn', e_final: 'Draw pile is empty! Everyone gets one more turn', finalBanner: 'Final round!', finalLeft: 'Final round: {0} left', tradesLeft: '{0} trades left', revealGo: 'Time to flip!', botsMax: 'Up to 5 bots',
     results: 'Results', winner: 'Winner', tie: 'Tie', pts: 'pts', packs: 'packs', flyInvalid: 'fly, not counted', playAgain: 'Back to lobby', rulesTitle: 'Quick rules',
     rulesBody: '1. Each turn, draw 2 cards into your hand.|2. You get up to 3 moves per turn: make Nasi Lemak, trade, play an action card, or chase a crow.|3. To make Nasi Lemak you need 1 each of egg, cucumber, coconut rice, peanuts and sambal. Fried chicken replaces any ingredient except coconut rice. Finished Nasi Lemak are kept face down, so nobody knows how many you have.|4. Trades are ingredients only (no action cards), at most 2 proposals per turn, and not allowed once the draw pile is empty.|5. A crow blocks you from making Nasi Lemak and passes to the next player at the end of each turn; you can also chase it away with 1 ingredient. Si Oyen can only catch the crow in front of you.|6. Once the draw pile runs out, everyone gets one more turn to play out their hand.|7. Then everyone flips their Nasi Lemak. A pack with a fly on it does not count; the most packs wins.',
@@ -1020,6 +1063,97 @@ function snd(kind) {
     else if (kind === 'win') { [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, 'triangle', .08, i * .13)); }
   } catch (e) { /* ignore */ }
 }
+
+
+/* ---- background music (generated, no audio files) ---- */
+const BGM = { lobby: 'c/bgm.mp3', game: 'c/bgm_game.mp3' };
+const Music = {
+  on: load('nl_music') !== '0', vol: Math.max(0, Math.min(100, +(load('nl_vol') || 22))),
+  run: false, fail: false, au: {}, scene: 'lobby', fade: null, timer: null, step: 0, next: 0, master: null, delay: null,
+  chords: [[130.81, 164.81, 196.0, 246.94], [110.0, 130.81, 164.81, 196.0], [87.31, 110.0, 130.81, 164.81], [98.0, 123.47, 146.83, 164.81]],
+  scale: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25],
+  target() { return this.vol / 100 * 0.5; },
+  ctx() { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; },
+  sceneNow() { return screen === 'game' ? 'game' : 'lobby'; },
+  getAudio(sc) {
+    if (!this.au[sc]) {
+      const a = new Audio(BGM[sc]); a.loop = true; a.preload = 'auto'; a.volume = 0;
+      a.addEventListener('error', () => { if (!this.fail) { this.fail = true; if (this.run) { this.run = false; this.start(); } } });
+      this.au[sc] = a;
+    }
+    return this.au[sc];
+  },
+  setVol(v) { this.vol = v; save('nl_vol', String(v)); if (this.master && actx && this.fail && this.run) this.master.gain.setTargetAtTime(this.vol / 100 * 2.2, actx.currentTime, 0.1); this.kick(); },
+  kick() {
+    if (this.fade) return;
+    this.fade = setInterval(() => {
+      let busy = false; const tg = this.run ? this.target() : 0;
+      Object.keys(this.au).forEach((sc) => {
+        const a = this.au[sc]; const want = (this.run && sc === this.scene) ? tg : 0; const d = want - a.volume;
+        if (Math.abs(d) < 0.006) { a.volume = Math.max(0, Math.min(1, want)); if (want === 0 && !a.paused) a.pause(); } else { a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(d) * 0.012)); busy = true; }
+      });
+      if (!busy) { clearInterval(this.fade); this.fade = null; }
+    }, 80);
+  },
+  build() {
+    const c = this.ctx(); if (this.master) return;
+    this.master = c.createGain(); this.master.gain.value = 0;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+    this.delay = c.createDelay(1); this.delay.delayTime.value = 0.42;
+    const fb = c.createGain(); fb.gain.value = 0.38; const dl = c.createBiquadFilter(); dl.type = 'lowpass'; dl.frequency.value = 1400;
+    this.delay.connect(dl); dl.connect(fb); fb.connect(this.delay);
+    lp.connect(this.master); lp.connect(this.delay); dl.connect(this.master);
+    this.master.connect(c.destination); this.bus = lp;
+  },
+  note(f, at, dur, type, vol, atk) {
+    const c = actx; const o = c.createOscillator(); const g = c.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(vol, at + atk); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(this.bus); o.start(at); o.stop(at + dur + 0.05);
+  },
+  sched() {
+    if (!this.run || !actx || !this.fail) return;
+    const beat = 0.62;
+    while (this.next < actx.currentTime + 0.6) {
+      const t0 = this.next; const bar = Math.floor(this.step / 8) % 4; const ch = this.chords[bar]; const k = this.step % 8;
+      if (k === 0) ch.forEach((f, i) => this.note(f, t0 + i * 0.04, beat * 8.2, 'sine', 0.05, 1.4));
+      if ((k % 2 === 0 || Math.random() < 0.35) && Math.random() < 0.78) {
+        const pool = Math.random() < 0.6 ? ch.map((f) => f * 2) : this.scale;
+        const f = pool[Math.floor(Math.random() * pool.length)] * (Math.random() < 0.2 ? 2 : 1);
+        this.note(f, t0 + (Math.random() < 0.3 ? 0.12 : 0), 1.5, 'triangle', 0.045, 0.012);
+      }
+      this.step++; this.next += beat;
+    }
+  },
+  start() {
+    if (!this.on || this.run) return;
+    this.run = true; this.scene = this.sceneNow();
+    if (!this.fail) {
+      try {
+        const a = this.getAudio(this.scene); const pr = a.play();
+        if (pr && pr.catch) pr.catch((e) => { if (e && e.name === 'NotAllowedError') { this.run = false; } else { this.fail = true; this.run = false; this.start(); } });
+        this.kick(); if (!this.watch) this.watch = setInterval(() => this.follow(), 600);
+        return;
+      } catch (e) { this.fail = true; }
+    }
+    try {
+      this.build(); const c = this.ctx(); this.next = c.currentTime + 0.1;
+      this.master.gain.cancelScheduledValues(c.currentTime); this.master.gain.setTargetAtTime(this.vol / 100 * 2.2, c.currentTime, 1.2);
+      this.timer = setInterval(() => this.sched(), 200); this.sched();
+    } catch (e) { this.run = false; }
+  },
+  follow() {
+    if (!this.run || this.fail) return; const sc = this.sceneNow(); if (sc === this.scene) return;
+    this.scene = sc; const a = this.getAudio(sc); a.currentTime = 0; const pr = a.play(); if (pr && pr.catch) pr.catch(() => { }); this.kick();
+  },
+  stop() {
+    if (!this.run) return; this.run = false; clearInterval(this.timer); this.kick();
+    try { if (this.master) this.master.gain.setTargetAtTime(0, actx.currentTime, 0.25); } catch (e) { /* ignore */ }
+  },
+  toggle() { this.on = !this.on; save('nl_music', this.on ? '1' : '0'); if (this.on) this.start(); else this.stop(); }
+};
+document.addEventListener('pointerdown', () => { if (Music.on && !Music.run) Music.start(); }, { capture: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) Music.stop(); else if (Music.on) Music.start(); });
+const musicBtn = () => '<button class="btn sm musicbtn' + (Music.on ? '' : ' off') + '" data-act="music" title="' + esc(t('music')) + '">🎵</button>';
 
 /* ---- globals ---- */
 let db = null, online = false, uid = null, myName = load('nl_name') || '';
@@ -1280,12 +1414,12 @@ function toast(msg) {
 
 /* ---- start & lobby screens ---- */
 function setLang(l) { lang = l; save('nl_lang', l); document.body.className = l; document.title = t('title'); if (screen === 'start') renderStart(); else if (screen === 'lobby') renderLobby(); else if (screen === 'game') { buildGame(); renderGame(); rebuildLog(); } }
-function langBtn() { return '<button class="btn sm" data-act="lang">' + esc(t('lang')) + '</button>'; }
+function langBtn() { return musicBtn() + '<button class="btn sm" data-act="lang">' + esc(t('lang')) + '</button>'; }
 function renderStart() {
   screen = 'start';
   const logo = ['egg', 'rice', 'sambal', 'fly'].map((ty, i) => cardHTML(ty, '', 'style="--r:' + ((i - 1.5) * 7) + 'deg"')).join('');
   $('#app').innerHTML = '<div class="screen"><div class="sheet">' +
-    '<div class="row"><div style="flex:1;display:flex;justify-content:center"><img class="logoimg" src="c/logo.webp" alt="Nasi Lemak The Game: Online"></div>' + langBtn() + '</div>' +
+    '<div class="starthead"><img class="logoimg" src="c/logo.webp" alt="Nasi Lemak-webgame"><div class="sbtns">' + langBtn() + '</div></div>' +
     '<h1>' + esc(t('title')) + '</h1><div class="subt">' + esc(t('sub')) + '</div>' +
     '<label class="f">' + esc(t('yourName')) + '<input type="text" id="nm" maxlength="14" value="' + esc(myName) + '" autocomplete="off"></label>' +
     '<button class="btn primary" data-act="create"' + (ui.busy ? ' disabled' : '') + '>' + esc(t('createRoom')) + '</button>' +
@@ -1294,6 +1428,7 @@ function renderStart() {
     '<button class="btn green" data-act="solo">' + esc(t('solo')) + '</button>' +
     (ui.msg ? '<div class="err">' + esc(ui.msg) + '</div>' : '') +
     (hosted ? '' : '<div class="note">' + esc(t('inviteNote')) + '</div>') +
+    '<div class="note" style="font-size:11px">' + esc(t('musicCredit')) + '</div>' +
     '<details><summary class="note" style="cursor:pointer">' + esc(t('rulesTitle')) + '</summary><p class="note">' + esc(t('rulesBody')) + '</p></details>' +
     '</div></div>';
   const jc = $('#jc'); const sv = load('nl_room'); if (jc && sv && !jc.value) jc.value = sv === 'SOLO' ? '' : sv;
@@ -1318,17 +1453,19 @@ function renderLobby() {
     '<span>' + esc(t('expansion')) + '</span>' + seg('expansion', [true, false], (v) => (v ? 'ON' : 'OFF')) +
     '</div>' +
     '<h3 style="margin:4px 0 0">' + esc(t('players')) + ' (' + plist.length + ')</h3><div class="plist">' + rows + '</div>' +
-    '<div class="row">' + (isHost ? '<button class="btn" data-act="addbot"' + ((plist.length >= 7 || plist.filter((p) => p.bot).length >= 5) ? ' disabled' : '') + '>' + esc(t('addBot')) + '</button>' : '') + '<span class="sp" style="flex:1"></span>' +
+    '<div class="row">' + (isHost ? '<button class="btn" data-act="addbot"' + ((plist.filter((p) => p.bot).length >= 5) ? ' disabled' : '') + '>' + esc(t('addBot')) + '</button>' : '') + '<span class="sp" style="flex:1"></span>' +
     (isHost ? '<button class="btn primary" data-act="start"' + (plist.length < 2 ? ' disabled' : '') + '>' + esc(t('start')) + '</button>' : '<span class="note">' + esc(t('connecting')) + '</span>') + '</div>' +
+    (plist.length > 7 ? '<div class="note">' + esc(t('decksA') + Math.ceil(plist.length / 7) + t('decksB')) + '</div>' : '') +
     (plist.length < 2 && isHost ? '<div class="note">' + esc(t('needTwo')) + '</div>' : '') +
     '</div></div>';
 }
 function addBot() {
-  const used = plist.filter((p) => p.bot).length; if (used >= 5 || plist.length >= 7) return;
+  const used = plist.filter((p) => p.bot).length; if (used >= 5) return;
   const id = 'bot-' + (Date.now().toString(36));
   db.doc(roomPath() + '/players/' + id).set({ name: botName(used), bot: true, joined: Date.now() });
 }
 /* ===== app part B: game screen, animation, interactions ===== */
+function refreshMusicUI() { $$('[data-act="music"]').forEach((b) => b.classList.toggle('off', !Music.on)); const t2 = $('[data-act="musictoggle"]'); if (t2) t2.textContent = Music.on ? 'ON' : 'OFF'; }
 const ORDER = ['rice', 'egg', 'cucumber', 'peanut', 'sambal', 'chicken', 'officer', 'thief', 'wholesaler', 'supplier', 'mak', 'fly', 'swatter', 'fan', 'oyen'];
 const ACT_SET = new Set(E.ACTIONS);
 const fresh = new Set();
@@ -1418,6 +1555,7 @@ function renderGame() {
   const h2 = $('#hand'); if (h2) h2.scrollLeft = sl;
 }
 function scatter(c) { return '--r:' + (((c * 37) % 13) - 6) * 1.1 + 'deg;--tx:' + (((c * 53) % 9) - 4) + 'px;--ty:' + (((c * 29) % 7) - 3) + 'px;'; }
+function setHTML(el, h) { if (el._h === h) return false; el._h = h; el.innerHTML = h; return true; }
 function nlRowHTML(p, big) {
   const P = G.players[p]; const mineP = p === me();
   return P.nl.map((x, i) => {
@@ -1440,19 +1578,19 @@ function renderOpps() {
     h += '<div class="pl opp' + (turn ? ' turn' : '') + '" data-p="' + p + '"><div class="pn"><span class="dot ' + (isOnline(P) ? 'on' : '') + '"></span><b>' + esc(P.name) + '</b><span class="cnt" title="' + esc(t('handCount')) + '">🂠 ' + P.hand.length + '</span></div>' +
       '<div class="hz" data-p="' + p + '">' + backs + '</div><div class="nlrow">' + nlRowHTML(p, false) + '</div>' + crowHTML(p) + '<div class="tbar"><i></i></div></div>';
   }
-  $('#opps').innerHTML = h; $('#opps').classList.toggle('hide', n < 2);
+  setHTML($('#opps'), h); $('#opps').classList.toggle('hide', n < 2);
 }
-function pileHTML(kind, label, count, topType) {
+function pileHTML(kind, label, count, topType, glow) {
   let inner;
   if (kind === 'discard') inner = topType ? '<div class="stk">' + cardHTML(topType) + '</div>' : '<div class="empty"></div>';
   else if (!count) inner = '<div class="empty"></div>';
   else { const face = kind === 'nl' ? 'nlb' : kind === 'crow' ? 'crowb' : 'back'; inner = '<div class="stk">' + cardHTML(face) + (count > 1 ? cardHTML(face) : '') + (count > 3 ? cardHTML(face) : '') + '</div>'; }
-  return '<div class="pile" data-pile="' + kind + '">' + inner + '<span>' + esc(label) + ' ' + count + '</span></div>';
+  return '<div class="pile' + (glow ? ' glow' : '') + '" data-pile="' + kind + '">' + inner + '<span>' + esc(label) + ' ' + count + '</span></div>';
 }
 function renderTable() {
   const top = G.discard.length ? G.cards[G.discard[G.discard.length - 1]] : null;
   const hasCrow = G.settings.expansion;
-  $('#table').innerHTML = pileHTML('draw', t('drawPile'), G.draw.length) + pileHTML('discard', t('discard'), G.discard.length, top) + pileHTML('nl', t('nlPile'), G.nlPile.length) + (hasCrow ? pileHTML('crow', t('crowPile'), G.crowPile.length) : '') + '<i class="prop p1">☕</i><i class="prop p2">🌶️</i><i class="prop p3">🥄</i><i class="prop p4">🥥</i><div class="hint" id="hint"></div>';
+  setHTML($('#table'), pileHTML('draw', t('drawPile'), G.draw.length, null, G.phase === 'play' && G.turn === me() && !G.drawn) + pileHTML('discard', t('discard'), G.discard.length, top) + pileHTML('nl', t('nlPile'), G.nlPile.length) + (hasCrow ? pileHTML('crow', t('crowPile'), G.crowPile.length) : '') + '<i class="prop p1">☕</i><i class="prop p2">🌶️</i><i class="prop p3">🥄</i><i class="prop p4">🥥</i><div class="hint" id="hint"></div>');
   updateHint();
 }
 function handList() {
@@ -1466,7 +1604,6 @@ function canMakeNow() { const P = G.players[me()]; return !P.crow && G.nlPile.le
 function guardAct() {
   const m = me();
   if (G.phase !== 'play' || G.turn !== m) return 'errTurn';
-  if (!G.drawn) return 'errDraw';
   if (G.staged.length) return 'errPlace';
   if (G.pending) return 'errPending';
   if (G.moves >= E.MAX_MOVES) return 'errMoves';
@@ -1493,11 +1630,11 @@ function renderMe() {
   if (myTurn) {
     if (!G.drawn) h += '<button class="btn primary" data-act="draw">' + esc(t('draw2')) + '</button>';
     else if (G.staged.length) h += '<button class="btn primary" data-act="place">' + esc(ui.sort === 'manual' ? t('addEnd') : t('placeHand')) + '</button>';
-    else {
+    if (!G.staged.length) {
       h += '<button class="btn green" data-act="make"' + (canMakeNow() && !guardAct() ? '' : ' disabled') + '>' + esc(t('make')) + '</button>';
       h += '<button class="btn" data-act="trade"' + (guardAct() ? ' disabled' : '') + '>' + esc(t('trade')) + ' (' + Math.max(0, E.MAX_TRADES - (G.tr || 0)) + ')</button>';
       if (P.crow) h += '<button class="btn" data-act="chase"' + (guardAct() ? ' disabled' : '') + '>' + esc(t('chase')) + '</button>';
-      h += '<button class="btn primary" data-act="endturn"' + (G.pending ? ' disabled' : '') + '>' + esc(G.moves >= E.MAX_MOVES ? t('endTurn') : t('endTurn')) + '</button>';
+      h += '<button class="btn ' + (G.drawn ? 'primary' : '') + '" data-act="endturn"' + (G.pending ? ' disabled' : '') + '>' + esc(t('endTurn')) + '</button>';
     }
   } else if (G.phase === 'reveal') {
     const un = P.nl.filter((x) => !G.revealed[x.c]).length;
@@ -1512,7 +1649,7 @@ function renderMe() {
       return '<div class="hc' + (ui.sel === c ? ' sel' : '') + '" data-cid="' + c + '">' + cardHTML(ty) + (isAct ? '<button class="pbtn" data-act="playcard" data-cid="' + c + '">' + esc(t('play')) + '</button>' : '') + '</div>';
     }).join('') + '</div></div><div class="handhint">' + esc(t('handHint')) + '</div>';
   } else h += '<div class="handhint">' + esc(G.phase === 'reveal' ? t('revealHint') : '') + '</div>';
-  el.innerHTML = h; el.classList.toggle('turn', myTurn);
+  setHTML(el, h); el.classList.toggle('turn', myTurn);
 }
 function updateHint() {
   const h = $('#hint'); if (!h || !G) return; const m = me(); let txt = ''; let attn = false; let btn = '';
@@ -1520,7 +1657,7 @@ function updateHint() {
   else if (G.phase === 'reveal') { txt = t('revealTitle'); attn = true; }
   else if (G.phase === 'play') {
     if (G.pending && G.pending.from === m) { txt = t('tradeWait', nm(G.pending.to)); btn = '<button class="btn sm" data-act="tradecancel">' + esc(t('cancel')) + '</button>'; }
-    else if (G.turn === m) { txt = !G.drawn ? t('draw2') : G.staged.length ? t('staged') : t('yourTurn'); attn = true; }
+    else if (G.turn === m) { txt = !G.drawn ? t('drawHint') : G.staged.length ? t('staged') : t('yourTurn'); attn = true; }
     else txt = t('turnOf', nm(G.turn));
     if (G.final !== null && G.final !== undefined) txt += '  ·  ' + t('finalLeft', G.final + 1);
   }
@@ -1721,6 +1858,15 @@ function flipOwn(all) {
 /* ---------- click routing ---------- */
 const acts = {
   lang: () => setLang(lang === 'zh' ? 'en' : 'zh'),
+  music: (b) => {
+    const ex = $('#mpop'); if (ex) { ex.remove(); return; }
+    const pop = document.createElement('div'); pop.id = 'mpop';
+    pop.innerHTML = '<div class="mrow"><b>🎵 ' + esc(t('music')) + '</b><button class="btn sm" data-act="musictoggle">' + (Music.on ? 'ON' : 'OFF') + '</button></div><div class="mrow"><span>🔈</span><input type="range" id="mvol" min="0" max="100" value="' + Music.vol + '"><span>🔊</span></div>';
+    document.body.appendChild(pop);
+    const r = b.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.right = Math.max(8, innerWidth - r.right - 4) + 'px';
+    $('#mvol').addEventListener('input', (e) => { Music.setVol(+e.target.value); if (!Music.on && +e.target.value > 0) { Music.on = true; save('nl_music', '1'); Music.start(); refreshMusicUI(); } });
+  },
+  musictoggle: () => { Music.toggle(); refreshMusicUI(); },
   snd: () => { sound = !sound; save('nl_snd', sound ? '1' : '0'); const b = $('[data-act="snd"]'); if (b) b.textContent = sound ? '🔊' : '🔇'; snd('ding'); },
   create: () => { readName(); createRoom(); },
   join: () => { readName(); joinRoom(($('#jc') || {}).value); },
@@ -1733,10 +1879,11 @@ const acts = {
   rmbot: (b) => db.doc(roomPath() + '/players/' + b.dataset.id).delete(),
   start: () => startGame(),
   logtoggle: () => { const l = $('#logp'); l.classList.toggle('open'); },
-  rules: () => openModal('rules', '<h2>' + esc(t('rulesTitle')) + '</h2><ol class="rules">' + t('rulesBody').split('|').map((x) => '<li>' + esc(x.replace(/^\d+\.\s*/, '')) + '</li>').join('') + '</ol><div class="row"><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>'),
+  rules: () => openModal('rules', '<h2>' + esc(t('rulesTitle')) + '</h2><ol class="rules">' + t('rulesBody').split('|').map((x) => '<li>' + esc(x.replace(/^\d+\.\s*/, '')) + '</li>').join('') + '</ol><div class="note" style="font-size:12px">' + esc(t('musicCredit')) + '</div><div class="row"><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>'),
   closemodal: () => closeModal(),
   sort: (b) => { ui.sort = b.dataset.v; save('nl_sort', ui.sort); if (ui.sort === 'manual') ui.order = handList(); renderGame(); },
-  draw: () => { if (G.turn === me() && !G.drawn) { sendAction({ type: 'draw' }); snd('draw'); } },
+  draw: () => { if (G.phase !== 'play') return; if (G.turn !== me()) return bad('errTurn'); if (G.drawn) return bad('errDrawn'); sendAction({ type: 'draw' }); snd('draw'); },
+  drawpile: () => acts.draw(),
   place: () => {
     if (ui.sort === 'manual') G.staged.forEach((c) => ui.placed.add(c));
     sendAction({ type: 'place' }); snd('play');
@@ -1745,7 +1892,7 @@ const acts = {
   make: () => { const g = guardAct(); if (g) return bad(g); if (!canMakeNow()) return bad(G.players[me()].crow ? 'errCrow' : 'errPlan'); ui.sel = null; sendAction({ type: 'make' }); },
   trade: () => openTrade(),
   chase: () => openChase(),
-  endturn: () => { if (G.turn === me() && G.drawn && !G.staged.length) sendAction({ type: 'endturn' }); },
+  endturn: () => { if (G.turn !== me() || G.phase !== 'play') return; if (!G.drawn) return bad('errDraw'); if (G.staged.length) return bad('errPlace'); sendAction({ type: 'endturn' }); },
   playcard: (b, e) => { e.stopPropagation(); tryPlay(+b.dataset.cid); },
   pickcancel: () => { ui.pick = null; renderGame(); },
   tradecancel: () => sendAction({ type: 'trade_cancel' }),
@@ -1759,11 +1906,13 @@ const acts = {
 function readName() { const v = ($('#nm') || {}).value; myName = (v || '').trim().slice(0, 14) || myName || (lang === 'zh' ? '玩家' : 'Player'); save('nl_name', myName); }
 
 document.addEventListener('click', (e) => {
+  { const mp = $('#mpop'); if (mp && !e.target.closest('#mpop') && !e.target.closest('[data-act="music"]')) mp.remove(); }
   const mo = e.target.closest('#modal');
   if (mo && e.target === mo && mo.dataset.closable !== '0') { closeModal(); return; }
   const b = e.target.closest('[data-act]');
   if (b && acts[b.dataset.act]) { acts[b.dataset.act](b, e); return; }
   if (G && screen === 'game') {
+    if (e.target.closest('.pile[data-pile="draw"]') && !ui.pick) { acts.draw(); return; }
     const nlc = e.target.closest('.nlc.pickable');
     if (nlc && ui.pick) { const pk = ui.pick; ui.pick = null; renderGame(); pk.done(+nlc.dataset.p, +nlc.dataset.i); return; }
     const pl = e.target.closest('.pl.pickable');
@@ -2015,6 +2164,12 @@ async function animate(e, snap) {
 
 /* ---------- init ---------- */
 document.body.className = lang;
+(function () {
+  const sp = $('#splash'); if (!sp) return;
+  sp.querySelector('h1').textContent = t('title'); sp.querySelector('p').textContent = t('sub');
+  let gone = false; const hide = () => { if (gone) return; gone = true; sp.classList.add('out'); setTimeout(() => sp.remove(), 800); };
+  sp.addEventListener('click', hide); setTimeout(hide, 3200);
+})();
 renderStart();
 connect().then(() => { if (!online) { const n = document.createElement('div'); n.className = 'note'; n.id = 'offnote'; n.textContent = t('offlineNote'); const s = $('.sheet'); if (s && screen === 'start') s.insertBefore(n, s.children[4]); } });
 
@@ -2039,7 +2194,7 @@ function renderStage() {
     h += un ? '<button class="btn primary" data-act="flipnext">' + esc(t('flipMine')) + '</button><button class="btn" data-act="flipall">' + esc(t('flipAll')) + '</button>' : '<span class="note" style="color:#fff">' + esc(t('waitOthers')) + '</span>';
   } else if (G.phase === 'over') h += '<button class="btn primary" data-act="results">' + esc(t('results')) + '</button>';
   h += '</div>';
-  st.innerHTML = h;
+  setHTML(st, h);
 }
 let heartT = null;
 function startHeart() {
