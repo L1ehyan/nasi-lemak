@@ -7,7 +7,7 @@
   --bg:#ece3cf; --panel:#f8f3e6; --panel2:#f1e9d4; --ink:#33291d; --muted:#7b6d59; --line:#d6caae;
   --felt:#cfe0bd; --felt2:#bdd3a8; --accent:#d9552b; --accent-ink:#fff; --green:#2f7d4f; --gold:#e4b02a; --danger:#c0392b;
   --cw:clamp(70px,min(10.4vw,15.6vh),160px); --ow:calc(var(--cw)*.44); --mw:calc(var(--cw)*.5);
-  --radius:12px; --shadow:0 2px 6px rgba(60,40,10,.18);
+  --radius:18px; --shadow:0 2px 8px rgba(60,40,10,.16);
   --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
 }
@@ -33,8 +33,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes pulse{50%{outline-color:#f6a77f;outline-offset:5px}}
 
 /* ---------- start / lobby ---------- */
-.screen{height:100%;display:flex;align-items:center;justify-content:center;padding-block:16px;overflow:auto}
-.sheet{width:min(560px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 10px 30px rgba(70,50,10,.15);display:flex;flex-direction:column;gap:16px}
+.screen{height:100%;display:flex;justify-content:center;padding-block:16px;overflow:auto;-webkit-overflow-scrolling:touch}
+.screen>.sheet{margin-block:auto}
+.sheet{width:min(560px,100%);background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:26px;box-shadow:0 14px 40px rgba(70,50,10,.16);display:flex;flex-direction:column;gap:16px}
 .sheet h1{margin:0;font-size:28px;line-height:1.1;text-wrap:balance}
 .sheet .subt{color:var(--muted);margin-top:-8px}
 .logo-cards{display:flex;gap:8px;justify-content:center;margin-bottom:4px}
@@ -392,6 +393,95 @@ details .rules.small li::before{width:22px;height:22px;font-size:12px}
   .pl .nlc{--parentw:calc(var(--cw)*.36)}
   .pl .crowslot .card{--w:calc(var(--cw)*.36)}
 }
+
+/* ---------- rounder, softer look ---------- */
+.btn{border-radius:999px;padding:10px 18px;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 2px 5px rgba(60,40,10,.1)}
+.btn.sm{padding:6px 13px}
+.btn.primary{box-shadow:0 3px 0 #b8431f,0 6px 12px rgba(217,85,43,.28)}
+.btn.primary:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #b8431f}
+.btn.green{box-shadow:0 3px 0 #256340,0 6px 12px rgba(47,125,79,.25)}
+input[type=text]{border-radius:16px;padding:12px 16px;border:2px solid var(--line)}
+input[type=text]:focus{border-color:#e9a07f}
+.pl,.me,.logp{border-radius:22px}
+.pitem{border-radius:16px}
+.seg{border-radius:999px;background:#efe6d0;border:0;padding:3px;gap:2px;box-shadow:inset 0 1px 3px rgba(60,40,10,.15)}
+.seg button{border-radius:999px;padding:7px 12px;transition:background .15s,color .15s}
+.seg button.on{background:var(--ink);color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.tag{padding:3px 10px}
+.tag.me{background:#ffe4d6;color:#b8431f}
+.modal .box,#modal .box{border-radius:26px}
+.codebox{border-radius:22px}
+/* lobby */
+.lobbysheet{gap:14px;background:transparent;border:0;box-shadow:none;padding:6px 2px 0;width:min(560px,100%)}
+.lhead{display:flex;align-items:center;gap:10px}
+.lhead h1{flex:1;font-size:26px;min-width:0}
+.lhead .sbtns{display:flex;gap:8px;align-items:center}
+.card2{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:16px 16px 18px;box-shadow:0 8px 22px rgba(70,50,10,.1);display:flex;flex-direction:column;gap:12px}
+.card2 h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+.cntb{background:var(--accent);color:#fff;border-radius:99px;font-size:12px;padding:1px 9px}
+.setrow{display:flex;flex-direction:column;gap:7px}
+.setrow .lab{font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:1px}
+.setrow .lab small{font-weight:500;font-size:12px;color:var(--muted)}
+.setrow .seg{display:flex;width:100%}
+.setrow .seg button{flex:1;padding:9px 4px;white-space:nowrap}
+.card2 .codebox{font-size:42px;border-radius:20px}
+.av{position:relative;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;flex:none;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.av .dot{position:absolute;right:-1px;bottom:-1px;border:2px solid #fff;width:12px;height:12px}
+.pitem{padding:8px 12px;gap:10px}
+.actbar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;align-items:center;padding:12px 4px max(14px,env(safe-area-inset-bottom,0px));margin-top:2px;background:linear-gradient(to top,var(--bg) 70%,rgba(236,227,207,0))}
+.actbar .btn{padding:13px 20px;font-size:15px}
+.actbar .btn.big{flex:1}
+@media (max-width:640px){
+  .screen{padding-block:calc(10px + env(safe-area-inset-top,0px)) 0}
+  .lobbysheet{padding-bottom:60px}
+  .actbar{padding-bottom:max(70px,calc(env(safe-area-inset-bottom,0px) + 56px));margin-bottom:-60px}
+}
+.row.grow>.btn,.row.grow>input{height:50px;padding-block:0}
+
+/* ===== rounder everywhere ===== */
+:root{--radius:26px}
+.pl,.me,.logp{border-radius:26px}
+.table{border-radius:32px}
+.pickable{border-radius:16px}
+.pile .empty{border-radius:16px}
+.me .nlrow.big .nlc.flipme,.srow .nlc.flipme{border-radius:16px}
+.staging{border-radius:20px}
+#banner{border-radius:99px;padding:10px 24px}
+#modal .box,.modal .box{border-radius:32px}
+.cardgrid .opt{border-radius:18px}
+.trow{border-radius:18px}
+.trow .backs .opt{border-radius:14px}
+.cnt-ctl button{border-radius:50%}
+.wantgrid div{border-radius:14px}
+.orb{border-radius:26px}
+.srow{border-radius:24px}
+#stage{border-radius:26px}
+#mpop{border-radius:22px}
+.hc .pbtn{padding:7px 18px}
+.tbar{border-radius:99px}
+.toast{border-radius:99px}
+.pl .pn .cnt{border-radius:99px}
+.codebox{border-radius:22px}
+@media (max-width:640px){
+  .logp{border-radius:28px 0 0 28px}
+  .table{border-radius:28px}
+  .pl,.me{border-radius:24px}
+}
+
+/* ===== smoother (fps) ===== */
+html{-webkit-tap-highlight-color:transparent}
+button,.btn,.hc,.pile,.opt,.seg button,[data-act],summary{touch-action:manipulation}
+/* no filters on animated / dragged things: they repaint every frame */
+.ghost{filter:none}
+.ghost .card{box-shadow:0 10px 22px rgba(0,0,0,.4)}
+@keyframes pglow{50%{transform:translateY(-5px)}}
+.pile.glow .stk{will-change:transform}
+.orb .sh svg{animation:none}
+.orb .sh{backface-visibility:hidden}
+.flt,.ghost,#fx{contain:layout style}
+.flt .card{box-shadow:0 6px 14px rgba(0,0,0,.35)}
+#hand .hc{backface-visibility:hidden}
+@media (hover:none){.nlc:not(.rev):hover{transform:rotate(var(--r,0deg)) translate(var(--tx,0px),var(--ty,0px))}}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -1157,6 +1247,11 @@ const Music = {
     if (this.fade) return;
     this.fade = setInterval(() => {
       let busy = false; const tg = this.run ? this.target() : 0;
+      if (this.volOk === undefined) { try { const t = new Audio(); t.volume = 0.5; this.volOk = Math.abs(t.volume - 0.5) < 0.01; } catch (e) { this.volOk = false; } }
+      if (!this.volOk) { /* iOS: audio.volume is read-only -> no fades, hard switch */
+        Object.keys(this.au).forEach((sc) => { const a = this.au[sc]; if (!(this.run && sc === this.scene) && !a.paused) a.pause(); });
+        clearInterval(this.fade); this.fade = null; return;
+      }
       Object.keys(this.au).forEach((sc) => {
         const a = this.au[sc]; const want = (this.run && sc === this.scene) ? tg : 0; const d = want - a.volume;
         if (Math.abs(d) < 0.006) { a.volume = Math.max(0, Math.min(1, want)); if (want === 0 && !a.paused) a.pause(); } else { a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(d) * 0.012)); busy = true; }
@@ -1212,7 +1307,7 @@ const Music = {
   },
   follow() {
     if (!this.run || this.fail) return; if (screen !== 'game') this.gt = Math.random() < 0.5 ? 'game' : 'game2'; const sc = this.sceneNow(); if (sc === this.scene) return;
-    this.scene = sc; const a = this.getAudio(sc); a.currentTime = 0; const pr = a.play(); if (pr && pr.catch) pr.catch(() => { }); this.kick();
+    Object.keys(this.au).forEach((k) => { if (k !== sc && this.volOk === false) this.au[k].pause(); }); this.scene = sc; const a = this.getAudio(sc); a.currentTime = 0; const pr = a.play(); if (pr && pr.catch) pr.catch(() => { }); this.kick();
   },
   stop() {
     if (!this.run) return; this.run = false; clearInterval(this.timer); this.kick();
@@ -1224,6 +1319,9 @@ document.addEventListener('pointerdown', () => { if (Music.on && !Music.run) Mus
 document.addEventListener('visibilitychange', () => { if (document.hidden) Music.stop(); else if (Music.on) Music.start(); });
 const musicBtn = () => '<button class="btn sm musicbtn' + (Music.on ? '' : ' off') + '" data-act="music" title="' + esc(t('music')) + '">🎵</button>';
 
+
+/* ---- preload + decode card art so the first draw/flight doesn't stutter ---- */
+(function () { try { ['nlb', 'nl1', 'nl2', 'crowb', 'wood', 'logo'].forEach((n) => { const im = new Image(); im.decoding = 'async'; im.src = 'c/' + n + '.webp'; if (im.decode) im.decode().catch(() => { }); }); setTimeout(() => { const l = document.body.classList.contains('en') ? 'en' : 'zh'; ['chicken', 'crow', 'cucumber', 'egg', 'fan', 'fly', 'mak', 'officer', 'oyen', 'peanut', 'rice', 'sambal', 'supplier', 'swatter', 'thief', 'wholesaler'].forEach((n) => { const im = new Image(); im.decoding = 'async'; im.src = 'c/' + l + '/' + n + '.webp'; if (im.decode) im.decode().catch(() => { }); }); }, 800); } catch (e) { /* ignore */ } })();
 /* ---- globals ---- */
 let db = null, online = false, uid = null, myName = load('nl_name') || '';
 const qroom = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
@@ -1511,21 +1609,30 @@ function renderLobby() {
     return '<div class="pitem"><span class="dot ' + (on ? 'on' : '') + '"></span><b>' + esc(p.name || 'Player') + '</b>' + (p.id === room.host ? '<span class="tag">' + esc(t('host')) + '</span>' : '') + (p.id === uid ? '<span class="tag">' + esc(t('you')) + '</span>' : '') +
       (p.bot && isHost ? '<button class="btn sm" data-act="rmbot" data-id="' + esc(p.id) + '">' + esc(t('removeBot')) + '</button>' : '') + '</div>';
   }).join('');
-  $('#app').innerHTML = '<div class="screen"><div class="sheet">' +
-    '<div class="row"><h1 style="flex:1">' + esc(t('lobby')) + '</h1>' + langBtn() + '<button class="btn sm" data-act="leave">' + esc(t('leave')) + '</button></div>' +
-    (soloMode ? '' : '<div class="codebox">' + esc(code) + '</div><div class="row grow"><button class="btn" data-act="copycode">' + esc(t('copyCode')) + '</button><button class="btn" data-act="copylink">' + esc(t('copyLink')) + '</button></div>' + (hosted ? '' : '<div class="note">' + esc(t('inviteNote')) + '</div>')) +
-    '<h3 style="margin:4px 0 0">' + esc(t('settings')) + (isHost ? '' : ' <span class="lock">🔒 ' + esc(t('hostOnly')) + '</span>') + '</h3>' +
-    '<div class="setgrid">' +
-    '<span>' + esc(t('turnSecs')) + '</span>' + seg('turnSecs', [30, 45, 60, 90, 120], (v) => v + t('secs')) +
-    '<span>' + esc(t('botSpeed')) + '</span>' + seg('botSpeed', ['slow', 'normal', 'fast'], (v) => t(v)) +
-    '<span>' + esc(t('handSize')) + '</span>' + seg('handSize', [5, 6, 7], (v) => v + ' ' + t('cards')) +
-    '<span>' + esc(t('expansion')) + '</span>' + seg('expansion', [true, false], (v) => (v ? 'ON' : 'OFF')) +
+  const setrow = (labelKey, key, vals, fn) => {
+    const full = t(labelKey); const m = full.match(/^(.*?)\s*[（(](.*)[）)]\s*$/); const name = m ? m[1] : full; const hint = m ? m[2] : '';
+    return '<div class="setrow"><div class="lab">' + esc(name) + (hint ? '<small>' + esc(hint) + '</small>' : '') + '</div>' + seg(key, vals, fn) + '</div>';
+  };
+  const hue = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; };
+  const rows2 = plist.map((p) => {
+    const on = p.bot || (Date.now() - (p.seen || 0) < 30000) || p.id === uid; const nmx = (p.name || 'Player').replace(/^🤖\s*/, '');
+    return '<div class="pitem"><span class="av" style="background:hsl(' + hue(nmx) + ',55%,62%)">' + (p.bot ? '🤖' : esc(Array.from(nmx)[0] || '?').toUpperCase()) + '<i class="dot ' + (on ? 'on' : '') + '"></i></span><b>' + esc(nmx) + '</b>' + (p.id === room.host ? '<span class="tag">' + esc(t('host')) + '</span>' : '') + (p.id === uid ? '<span class="tag me">' + esc(t('you')) + '</span>' : '') +
+      (p.bot && isHost ? '<button class="btn sm" data-act="rmbot" data-id="' + esc(p.id) + '">' + esc(t('removeBot')) + '</button>' : '') + '</div>';
+  }).join('');
+  $('#app').innerHTML = '<div class="screen"><div class="sheet lobbysheet">' +
+    '<div class="lhead"><h1>' + esc(t('lobby')) + '</h1><div class="sbtns">' + langBtn() + '<button class="btn sm" data-act="leave">' + esc(t('leave')) + '</button></div></div>' +
+    (soloMode ? '' : '<div class="card2"><div class="codebox">' + esc(code) + '</div><div class="row grow"><button class="btn" data-act="copycode">' + esc(t('copyCode')) + '</button><button class="btn" data-act="copylink">' + esc(t('copyLink')) + '</button></div>' + (hosted ? '' : '<div class="note">' + esc(t('inviteNote')) + '</div>') + '</div>') +
+    '<div class="card2"><h3>' + esc(t('settings')) + (isHost ? '' : ' <span class="lock">🔒 ' + esc(t('hostOnly')) + '</span>') + '</h3>' +
+    setrow('turnSecs', 'turnSecs', [30, 45, 60, 90, 120], (v) => v + t('secs')) +
+    setrow('botSpeed', 'botSpeed', ['slow', 'normal', 'fast'], (v) => t(v)) +
+    setrow('handSize', 'handSize', [5, 6, 7], (v) => v + ' ' + t('cards')) +
+    setrow('expansion', 'expansion', [true, false], (v) => (v ? 'ON' : 'OFF')) +
     '</div>' +
-    '<h3 style="margin:4px 0 0">' + esc(t('players')) + ' (' + plist.length + ')</h3><div class="plist">' + rows + '</div>' +
-    '<div class="row">' + (isHost ? '<button class="btn" data-act="addbot"' + ((plist.filter((p) => p.bot).length >= 5) ? ' disabled' : '') + '>' + esc(t('addBot')) + '</button>' : '') + '<span class="sp" style="flex:1"></span>' +
-    (isHost ? '<button class="btn primary" data-act="start"' + (plist.length < 2 ? ' disabled' : '') + '>' + esc(t('start')) + '</button>' : '<span class="note">' + esc(t('connecting')) + '</span>') + '</div>' +
+    '<div class="card2"><h3>' + esc(t('players')) + ' <span class="cntb">' + plist.length + '</span></h3><div class="plist">' + rows2 + '</div>' +
     (plist.length > 7 ? '<div class="note">' + esc(t('decksA') + Math.ceil(plist.length / 7) + t('decksB')) + '</div>' : '') +
-    (plist.length < 2 && isHost ? '<div class="note">' + esc(t('needTwo')) + '</div>' : '') +
+    (plist.length < 2 && isHost ? '<div class="note">' + esc(t('needTwo')) + '</div>' : '') + '</div>' +
+    '<div class="actbar">' + (isHost ? '<button class="btn" data-act="addbot"' + ((plist.filter((p) => p.bot).length >= 5) ? ' disabled' : '') + '>' + esc(t('addBot')) + '</button>' : '') +
+    (isHost ? '<button class="btn primary big" data-act="start"' + (plist.length < 2 ? ' disabled' : '') + '>' + esc(t('start')) + '</button>' : '<span class="note" style="flex:1;text-align:center">' + esc(t('connecting')) + '</span>') + '</div>' +
     '</div></div>';
 }
 function addBot() {
@@ -2098,22 +2205,37 @@ function elFor(spec) {
 }
 function mkFly(face, w) { const d = document.createElement('div'); d.className = 'flt'; d.innerHTML = cardHTML(face, '', 'style="--w:' + w + 'px"'); d._w = w; $('#fx').appendChild(d); return d; }
 function tf(r, w) { const h = w * 171 / 110; return 'translate(' + (r.x + r.w / 2 - w / 2) + 'px,' + (r.y + r.h / 2 - h / 2) + 'px) scale(' + (r.w / w) + ')'; }
-function flyAnim(el, from, to, dur, delay) {
-  const w = el._w; const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - 36, w: (from.w + to.w) / 2 * 1.08, h: (from.h + to.h) / 2 };
-  const a = el.animate([{ transform: tf(from, w) }, { transform: tf(mid, w) + ' rotate(' + (Math.random() * 10 - 5) + 'deg)', offset: .5 }, { transform: tf(to, w) }], { duration: Math.max(120, dur), delay: delay || 0, easing: 'cubic-bezier(.3,.75,.3,1)', fill: 'both' });
+function revealInHand(el) {
+  const h = el && el.closest && el.closest('#hand'); if (!h) return;
+  const hr = h.getBoundingClientRect(); const r = el.getBoundingClientRect();
+  if (r.left < hr.left + 6 || r.right > hr.right - 6) { h.scrollLeft += (r.left + r.width / 2) - (hr.left + hr.width / 2); }
+}
+const smooth = (t) => t * t * (3 - 2 * t);
+/* one continuous eased arc (many keyframes, linear timing) instead of 2 eased segments that stop in the middle */
+function flyAnim(el, from, to, dur, delay, fresh) {
+  const w = el._w; const dist = Math.hypot(to.x - from.x, to.y - from.y); const lift = Math.min(70, 18 + dist * 0.07);
+  const rot = (Math.random() * 10 - 5); const N = 20; const kf = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N; const e = smooth(t * 0.35 + smooth(t) * 0.65); const arc = 4 * t * (1 - t);
+    const r = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e - lift * arc, w: (from.w + (to.w - from.w) * e) * (1 + 0.07 * arc), h: from.h + (to.h - from.h) * e };
+    const o = { transform: tf(r, w) + ' rotate(' + (rot * Math.sin(Math.PI * t)).toFixed(2) + 'deg)', offset: t };
+    if (fresh && delay) o.opacity = i === 0 ? 0 : 1;
+    kf.push(o);
+  }
+  if (fresh && delay) { kf[1].opacity = 1; }
+  const a = el.animate(kf, { duration: Math.max(140, dur), delay: delay || 0, easing: 'linear', fill: 'both' });
   return a.finished.catch(() => { });
 }
 async function flight(it, snap) {
+  const dst = it.hide === false ? null : elFor(it.to);
+  if (dst) revealInHand(dst);
   const from = rectOf(it.from, snap, true) || { x: innerWidth / 2 - 30, y: innerHeight / 2, w: 60, h: 93 };
   const to = rectOf(it.to, snap, false) || from;
   const w = Math.max(40, from.w, to.w * (it.keepSize ? 1 : 0.8));
   const el = mkFly(it.face, w);
-  let restore = null; const dst = it.hide === false ? null : elFor(it.to);
-  if (dst) { dst.style.visibility = 'hidden'; restore = () => { dst.style.visibility = ''; }; }
-  el.style.opacity = '0';
-  const delay = it.delay || 0; if (delay) await sleep(delay);
-  el.style.opacity = '1';
-  await flyAnim(el, from, to, it.dur || 600, 0);
+  let restore = null;
+  if (dst) { dst.style.visibility = 'hidden'; restore = () => { dst.style.visibility = ''; const d2 = elFor(it.to); if (d2) d2.style.visibility = ''; }; }
+  await flyAnim(el, from, to, it.dur || 600, it.delay || 0, true);
   if (restore) restore();
   if (it.keep) { el._to = to; return el; }
   el.remove(); return null;
