@@ -485,7 +485,7 @@ button,.btn,.hc,.pile,.opt,.seg button,[data-act],summary{touch-action:manipulat
 
 /* ===== avatars, start flow, ready + countdown ===== */
 .avt{display:inline-block;flex:none;border-radius:50%;line-height:0;vertical-align:middle;filter:drop-shadow(0 1px 2px rgba(60,40,10,.25))}
-.avt svg,.avt img{display:block;width:100%;height:100%;border-radius:50%}
+.avt svg,.avt img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;-webkit-user-drag:none;user-select:none}
 .avt.pop{animation:avpop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes avpop{0%{transform:scale(.6) rotate(-12deg)}100%{transform:none}}
 .startsheet{gap:12px}
@@ -494,8 +494,8 @@ button,.btn,.hc,.pile,.opt,.seg button,[data-act],summary{touch-action:manipulat
 .avprev .avt{filter:drop-shadow(0 6px 8px rgba(60,40,10,.3))}
 .avname{font-weight:800;color:var(--muted);font-size:14px}
 .avhead{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
-.avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;justify-items:center}
-@media (min-width:520px){.avgrid{grid-template-columns:repeat(6,1fr)}}
+.avgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 4px;justify-items:center}
+@media (min-width:520px){.avgrid{grid-template-columns:repeat(10,1fr)}}
 .avopt{border:3px solid transparent;border-radius:50%;background:none;padding:2px;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
 .avopt:hover{transform:scale(1.08)}
 .avopt.on{border-color:var(--accent);background:#fff3d6;transform:scale(1.1);box-shadow:0 0 0 3px rgba(217,85,43,.18)}
@@ -555,13 +555,15 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
 .cdstage .orbit i{position:absolute;left:50%;top:50%;font-style:normal;font-size:clamp(22px,5vw,34px);margin:-.6em 0 0 -.6em;transform:rotate(var(--a)) translateY(calc(min(70vw,52vh,360px)*-.57)) rotate(calc(var(--a)*-1))}
 .cdnum{position:relative;font-size:clamp(120px,30vw,240px);font-weight:900;line-height:1;color:var(--c,#ff4d4d);-webkit-text-stroke:5px #5b2410;paint-order:stroke fill;text-shadow:0 10px 0 #5b2410;font-family:"Arial Rounded MT Bold","Noto Sans TC",system-ui,sans-serif}
 .cdnum.pop{animation:numpop .9s cubic-bezier(.2,1.5,.4,1)}
-.cdnum.go{font-size:clamp(70px,19vw,150px);animation:gopop .7s cubic-bezier(.2,1.6,.4,1)}
+.cdnum.go{font-size:clamp(44px,10vw,84px);white-space:nowrap;text-align:center;letter-spacing:0;color:#fff;-webkit-text-stroke:6px #5b2410;animation:gopop .55s cubic-bezier(.2,1.6,.4,1)}
 @keyframes numpop{0%{transform:scale(2.6) rotate(-14deg);opacity:0}35%{transform:scale(.88) rotate(5deg);opacity:1}60%{transform:scale(1.08) rotate(-3deg)}100%{transform:none}}
-@keyframes gopop{0%{transform:scale(.2) rotate(18deg);opacity:0}60%{transform:scale(1.25) rotate(-6deg);opacity:1}100%{transform:none}}
+@keyframes gopop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.18);opacity:1}100%{transform:none}}
 .cdpl{position:relative;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:0 16px;max-width:96vw}
 .cdp{display:inline-flex;animation:hop 1s ease-in-out infinite;animation-delay:calc(var(--i)*.12s)}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px) rotate(6deg)}}
 #jc::placeholder{letter-spacing:.06em;font-size:13px}
+.avgrid .avopt{width:100%;max-width:62px;padding:2px}
+.avgrid .avopt .avt{width:100%!important;height:auto!important;aspect-ratio:1}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -1179,7 +1181,7 @@ const I18N = {
     errTradeEnd: '抽牌堆沒牌了，不能再交易', errTradeLimit: '這回合已經交易 2 次了', e_final: '抽牌堆沒牌了！每個人再輪一回合', finalBanner: '最後一輪！', finalLeft: '最後一輪：還剩 {0} 位', tradesLeft: '交易剩 {0} 次', revealGo: '翻牌時刻！', botsMax: '電腦最多 5 位',
     results: '結算', winner: '勝利', tie: '平手', pts: '分', packs: '份', flyInvalid: '有蒼蠅，不算', playAgain: '回到大廳', rulesTitle: '簡單規則',
     namePrompt: '你叫什麼名字？', namePh: '輸入你的名字', pickAvatar: '選一個頭像', randAv: '隨機', enterGame: '進入遊戲', hello: '嗨，', modeTitle: '想怎麼玩？', modeAI: '跟 AI 對戰', modeAISub: '一個人也能玩，電腦陪你', modeRoom: '創建房間', modeRoomSub: '約朋友一起玩', joinHint: '已經有房間代碼了？', joinGo: '加入', changeMe: '‹ 換名字／頭像',
-    ready: '準備', cancelReady: '取消準備', readyOk: '已準備', notReady: '未準備', waitN: '還有 {0} 位玩家沒準備', allReadyHint: '大家都準備好了，可以開始！', waitHostStart: '等房主按開始', cdTitle: '遊戲即將開始！', cdAgain: '再來一局！', cdGo: '開動！', cdCancelled: '有人取消準備，倒數中止', startingNow: '倒數中…', rematch: '再來一局', rematchCancel: '取消', toMain: '退回主畫面', rematchHint: '所有人都打勾後，自動倒數 5 秒開始下一局', rematchNeed: '人數不足，無法再來一局', hostLeft: '房主已離開房間', rematchTitle: '再來一局？',
+    ready: '準備', cancelReady: '取消準備', readyOk: '已準備', notReady: '未準備', waitN: '還有 {0} 位玩家沒準備', allReadyHint: '大家都準備好了，可以開始！', waitHostStart: '等房主按開始', cdTitle: '遊戲即將開始!', cdAgain: '再來一局!', cdGo: '開動!', cdCancelled: '有人取消準備，倒數中止', startingNow: '倒數中…', rematch: '再來一局', rematchCancel: '取消', toMain: '退回主畫面', rematchHint: '所有人都打勾後，自動倒數 5 秒開始下一局', rematchNeed: '人數不足，無法再來一局', hostLeft: '房主已離開房間', rematchTitle: '再來一局？',
     rulesBody: '1. 每回合先抽 2 張牌放進手牌。|2. 每回合最多做 3 個動作：做椰漿飯、交易、出行動牌、趕烏鴉。人物牌（管理員、小偷、批發商、供應商）每回合只能用 1 張，椰漿飯阿姨不受限制。|3. 做椰漿飯：蛋、黃瓜、椰漿飯、花生、參巴醬各 1 張；炸雞可以代替除了椰漿飯以外的任何食材。做好的椰漿飯蓋著放，沒人知道你有幾份。椰漿飯阿姨可以用 3 種不同的食材做 1 份，但這 3 種裡一定要有椰漿飯或炸雞其中之一。批發商翻開的牌，只有食材能拿走，其他牌會放回抽牌堆的隨機位置。|4. 交易只能換食材（不能換特殊卡），每回合最多提出 2 次；抽牌堆沒牌後就不能再交易。|5. 烏鴉會擋住你做椰漿飯，而且會一直停在你身上；只有給牠 1 個食材趕走，牠才會飛到下一位玩家。小黃貓不會在遊戲前段出現，而且只能抓你自己面前的烏鴉；如果場上完全沒有烏鴉，小黃貓可以免費重抽 1 張牌（不消耗行動）。管理員一旦看了別人的手牌，就一定要拿牌，不能取消。|6. 抽牌堆抽完後，每個人再輪流一回合，把手上的牌出完。|7. 最後大家一起翻開椰漿飯，被蒼蠅停住的不算分，份數最多的人獲勝。',
     sound: '音效', soundOn: '音效開', soundOff: '音效關', log2: '紀錄', botNames: 'Uncle Muthu,Pak Din,Auntie Lim,Mak Timah,Ah Hock',
     timeoutAuto: '時間到，自動處理', yourTurnBanner: '輪到你了！', youDrew: '你抽到了', staged: '請把牌放入手牌', handHint: '單擊看牌，雙擊出牌，滾輪左右移動'
@@ -1290,97 +1292,19 @@ class HttpCol {
   doc(id) { return new HttpDoc(this.db, this.path + '/' + id); }
   onSnapshot(next) { return this.db._sub('col', this.path, (j) => { const docs = j.docs.map((d) => snapOf(d.id, true, d.data)); next({ docs, size: docs.length }); }); }
 }
-/* ===== Malaysian-style hand-drawn sticker avatars (inline SVG, 100x100) ===== */
-const AV_INK = '#3a2a22';
-const avS = (w) => 'stroke="' + AV_INK + '" stroke-width="' + (w || 2.6) + '" stroke-linecap="round" stroke-linejoin="round"';
-function avFace(cx, cy, o) {
-  o = o || {}; const g = o.gap || 10, y = cy, e = o.eye || 3.1;
-  const eye = (x) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + e * 0.85 + '" ry="' + e * 1.15 + '" fill="' + AV_INK + '"/><circle cx="' + (x + 0.9) + '" cy="' + (y - 1.2) + '" r="1" fill="#fff"/>';
-  const m = o.mouth === 'o' ? '<ellipse cx="' + cx + '" cy="' + (y + 9) + '" rx="2.6" ry="3" fill="#b3382c" ' + avS(1.8) + '/>' :
-    o.mouth === 'grin' ? '<path d="M' + (cx - 6) + ' ' + (y + 6) + ' Q' + cx + ' ' + (y + 15) + ' ' + (cx + 6) + ' ' + (y + 6) + ' Z" fill="#b3382c" ' + avS(2) + '/>' :
-    '<path d="M' + (cx - 4.5) + ' ' + (y + 7) + ' Q' + cx + ' ' + (y + 12) + ' ' + (cx + 4.5) + ' ' + (y + 7) + '" fill="none" ' + avS(2.4) + '/>';
-  const bl = o.blush === false ? '' : '<ellipse cx="' + (cx - g - 7) + '" cy="' + (y + 6) + '" rx="4.4" ry="2.8" fill="#ff7b8a" opacity=".55"/><ellipse cx="' + (cx + g + 7) + '" cy="' + (y + 6) + '" rx="4.4" ry="2.8" fill="#ff7b8a" opacity=".55"/>';
-  return bl + eye(cx - g) + eye(cx + g) + m;
-}
-/* person: head + shoulders, with hooks for back / hair / hat layers */
-function avPerson(o) {
-  const sk = o.skin;
-  const body = '<path d="M7.3 72 Q50 54 92.7 72 A48 48 0 0 1 7.3 72Z" fill="' + o.cloth + '" ' + avS() + '/>';
-  const head = '<ellipse cx="50" cy="46" rx="24" ry="22.5" fill="' + sk + '" ' + avS() + '/>';
-  return (o.back || '') + body + (o.bodyTop || '') + head + (o.hair || '') + avFace(50, 48, { mouth: o.mouth || 'smile' }) + (o.front || '');
-}
+/* ===== player avatars: 20 watercolor stickers (c/av/avNN.webp, 256x256) ===== */
 const AVATARS = [
-  { id: 'nl', zh: '椰漿飯', en: 'Nasi Lemak', bg: '#d4efbd', svg: () =>
-    '<path d="M4 58 Q50 26 96 58 Q50 104 4 58Z" fill="#3f9a45" ' + avS() + '/><path d="M14 62 Q50 52 86 62" fill="none" stroke="#8fd08a" stroke-width="2.2" stroke-linecap="round"/>' +
-    '<path d="M22 66 Q20 26 50 26 Q80 26 78 66 Q50 76 22 66Z" fill="#fffdf4" ' + avS() + '/>' +
-    avFace(50, 48, { gap: 9 }) +
-    '<ellipse cx="24" cy="70" rx="11" ry="7.5" fill="#fff" ' + avS(2.2) + '/><circle cx="24" cy="70" r="4.2" fill="#ffc21a" ' + avS(1.6) + '/>' +
-    '<circle cx="78" cy="68" r="6.5" fill="#7ac36a" ' + avS(2) + '/><circle cx="78" cy="68" r="3.2" fill="#d8f2b0"/><circle cx="68" cy="75" r="5.5" fill="#e23b2e" ' + avS(2) + '/>' +
-    '<ellipse cx="42" cy="80" rx="3.6" ry="2.4" fill="#d9a066" ' + avS(1.6) + '/><ellipse cx="52" cy="82" rx="3.6" ry="2.4" fill="#d9a066" ' + avS(1.6) + '/>' +
-    '<path d="M80 22 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#ffd54a" ' + avS(1.6) + '/>' },
-  { id: 'teh', zh: '拉茶', en: 'Teh Tarik', bg: '#ffdcbd', svg: () =>
-    '<path d="M38 12 q-5 6 0 11 M50 8 q-5 7 0 13 M62 12 q-5 6 0 11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>' +
-    '<path d="M71 40 Q90 40 88 56 Q86 70 68 70" fill="none" ' + avS(3) + '/><path d="M71 40 Q90 40 88 56 Q86 70 68 70" fill="none" stroke="#fff6e6" stroke-width="0.1"/>' +
-    '<path d="M27 30 L73 30 L66 84 Q50 90 34 84Z" fill="#c7782f" ' + avS() + '/>' +
-    '<path d="M27 30 Q30 18 40 24 Q46 12 56 22 Q66 16 73 30 Q50 36 27 30Z" fill="#fff0d6" ' + avS() + '/>' +
-    '<path d="M34 44 L36 78" stroke="#e8a35d" stroke-width="3" stroke-linecap="round" opacity=".8"/>' +
-    avFace(50, 56, { gap: 9 }) },
-  { id: 'dur', zh: '榴槤', en: 'Durian', bg: '#fff1a0', svg: () => {
-      let sp = ''; for (let a = 0; a < 360; a += 24) { const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); const bx = 50 + c * 29, by = 54 + s * 27, tx = 50 + c * 41, ty = 54 + s * 38.5, px = -s * 5.5, py = c * 5.5; sp += '<path d="M' + (bx + px).toFixed(1) + ' ' + (by + py).toFixed(1) + ' L' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ' L' + (bx - px).toFixed(1) + ' ' + (by - py).toFixed(1) + 'Z" fill="#8fb43a" ' + avS(2.2) + '/>'; }
-      return '<path d="M46 20 Q48 10 56 8" fill="none" ' + avS(3.2) + '/>' + sp + '<ellipse cx="50" cy="54" rx="30" ry="27.5" fill="#c3dd62" ' + avS() + '/>' +
-        '<path d="M30 40 Q36 34 44 36 M62 34 Q70 34 74 42" fill="none" stroke="#e5f2a2" stroke-width="3" stroke-linecap="round"/>' + avFace(50, 54, { gap: 10, mouth: 'grin' }); } },
-  { id: 'hb', zh: '犀鳥', en: 'Hornbill', bg: '#cfeaff', svg: () =>
-    '<path d="M60 56 Q88 56 90 80 L40 86Z" fill="#2c2c34" ' + avS() + '/><path d="M68 72 L84 76 M64 80 L80 85" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' +
-    '<circle cx="48" cy="48" r="22" fill="#2c2c34" ' + avS() + '/><path d="M34 66 Q50 82 66 66 Q60 76 50 78 Q40 76 34 66Z" fill="#fff" ' + avS(2.2) + '/>' +
-    '<path d="M34 44 Q12 36 5 52 Q8 66 32 58Z" fill="#ffb81f" ' + avS() + '/><path d="M6 52 Q16 55 32 52" fill="none" ' + avS(2) + '/><circle cx="9" cy="53" r="3" fill="#e83b2b" ' + avS(1.6) + '/>' +
-    '<path d="M34 42 Q22 18 50 24 Q44 32 40 44Z" fill="#ff7a1a" ' + avS() + '/>' +
-    '<circle cx="44" cy="46" r="6.2" fill="#fff" ' + avS(2) + '/><circle cx="43" cy="46" r="3.2" fill="' + AV_INK + '"/><circle cx="44" cy="44.6" r="1" fill="#fff"/><ellipse cx="55" cy="58" rx="4" ry="2.5" fill="#ff7b8a" opacity=".6"/>' },
-  { id: 'tgr', zh: '馬來虎', en: 'Malayan Tiger', bg: '#d9efc9', svg: () =>
-    '<circle cx="22" cy="30" r="11" fill="#f6a03a" ' + avS() + '/><circle cx="78" cy="30" r="11" fill="#f6a03a" ' + avS() + '/><circle cx="22" cy="31" r="5" fill="#ffb7c0"/><circle cx="78" cy="31" r="5" fill="#ffb7c0"/>' +
-    '<ellipse cx="50" cy="52" rx="32" ry="28.5" fill="#f6a03a" ' + avS() + '/>' +
-    '<path d="M50 25 V37 M42 27 L44 36 M58 27 L56 36 M19 48 L30 50 M19 58 L30 57 M81 48 L70 50 M81 58 L70 57" fill="none" stroke="' + AV_INK + '" stroke-width="3.4" stroke-linecap="round"/>' +
-    '<ellipse cx="50" cy="64" rx="17" ry="12" fill="#fff6e6" ' + avS(2.2) + '/><path d="M45 59 L55 59 L50 65Z" fill="#ff7b8a" ' + avS(1.8) + '/><path d="M50 65 V69 M50 69 Q44 74 40 70 M50 69 Q56 74 60 70" fill="none" ' + avS(2) + '/>' +
-    '<ellipse cx="38" cy="47" rx="3" ry="3.8" fill="' + AV_INK + '"/><ellipse cx="62" cy="47" rx="3" ry="3.8" fill="' + AV_INK + '"/><circle cx="39" cy="45.6" r="1" fill="#fff"/><circle cx="63" cy="45.6" r="1" fill="#fff"/>' },
-  { id: 'kc', zh: '鼠鹿', en: 'Kancil', bg: '#f4e4cc', svg: () =>
-    '<ellipse cx="21" cy="34" rx="9" ry="17" transform="rotate(-24 21 34)" fill="#b87a42" ' + avS() + '/><ellipse cx="21" cy="35" rx="4.2" ry="11" transform="rotate(-24 21 35)" fill="#ffb7c0"/>' +
-    '<ellipse cx="79" cy="34" rx="9" ry="17" transform="rotate(24 79 34)" fill="#b87a42" ' + avS() + '/><ellipse cx="79" cy="35" rx="4.2" ry="11" transform="rotate(24 79 35)" fill="#ffb7c0"/>' +
-    '<path d="M28 44 Q28 18 50 18 Q72 18 72 44 Q72 62 62 76 Q50 86 38 76 Q28 62 28 44Z" fill="#c98b4e" ' + avS() + '/>' +
-    '<ellipse cx="50" cy="71" rx="13" ry="11" fill="#f6e2c6" ' + avS(2.2) + '/><ellipse cx="50" cy="65" rx="4.2" ry="3" fill="' + AV_INK + '"/>' +
-    '<circle cx="42" cy="27" r="2" fill="#fff4de"/><circle cx="50" cy="23" r="2" fill="#fff4de"/><circle cx="58" cy="27" r="2" fill="#fff4de"/>' +
-    '<ellipse cx="39" cy="46" rx="4.2" ry="5.2" fill="' + AV_INK + '"/><ellipse cx="61" cy="46" rx="4.2" ry="5.2" fill="' + AV_INK + '"/><circle cx="40.4" cy="44" r="1.5" fill="#fff"/><circle cx="62.4" cy="44" r="1.5" fill="#fff"/>' +
-    '<path d="M45 76 Q50 80 55 76" fill="none" ' + avS(2) + '/>' },
-  { id: 'p1', zh: '宋谷帽男孩', en: 'Songkok Boy', bg: '#c9eedd', svg: () => avPerson({ skin: '#e2b184', cloth: '#2fa39a',
-      bodyTop: '<path d="M40 64 L50 76 L60 64Z" fill="#fff" ' + avS(2) + '/><circle cx="50" cy="80" r="1.8" fill="#ffd54a"/>',
-      hair: '<path d="M28 40 Q50 30 72 40 L72 36 Q50 26 28 36Z" fill="#2a2523"/><path d="M26 36 L28 16 Q50 8 72 16 L74 36 Q50 30 26 36Z" fill="#2b2b33" ' + avS() + '/><path d="M27 31 Q50 25 73 31" fill="none" stroke="#ffd54a" stroke-width="2.4" stroke-linecap="round"/>' }) },
-  { id: 'p2', zh: '頭巾女孩', en: 'Tudung Girl', bg: '#ffd5e1', svg: () => {
-      const scarf = '<path d="M50 11 C25 11 18 31 20 52 C21 62 14 68 9 76 L91 76 C86 68 79 62 80 52 C82 31 75 11 50 11Z" fill="#b48ae0" ' + avS() + '/>';
-      return '<path d="M7.3 72 Q50 54 92.7 72 A48 48 0 0 1 7.3 72Z" fill="#e8739b" ' + avS() + '/>' + scarf +
-        '<ellipse cx="50" cy="48" rx="21" ry="19.5" fill="#f1c9a2" ' + avS() + '/>' + avFace(50, 50, { gap: 8.5 }) +
-        '<path d="M62 22 Q70 20 72 28" fill="none" stroke="#e4d0ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="73" cy="52" r="0.01"/><g transform="translate(70 66)"><circle r="5" fill="#ffd54a" ' + avS(1.8) + '/><circle r="1.8" fill="#e8739b"/></g>'; } },
-  { id: 'p3', zh: '包包頭女孩', en: 'Bun Girl', bg: '#ffe9a6', svg: () => avPerson({ skin: '#f7dcc0', cloth: '#e5414f',
-      back: '<circle cx="27" cy="22" r="11" fill="#27222a" ' + avS() + '/><circle cx="73" cy="22" r="11" fill="#27222a" ' + avS() + '/>',
-      bodyTop: '<path d="M39 64 Q50 70 61 64 L60 72 Q50 78 40 72Z" fill="#ffd54a" ' + avS(2) + '/>',
-      hair: '<path d="M26 46 Q24 22 50 22 Q76 22 74 46 Q70 34 50 34 Q30 34 26 46Z" fill="#27222a" ' + avS() + '/><path d="M36 33 Q44 40 52 33 Q60 40 66 32" fill="none" stroke="#27222a" stroke-width="5" stroke-linecap="round"/>',
-      front: '<circle cx="27" cy="31" r="3.4" fill="#ff5c7a" ' + avS(1.6) + '/><circle cx="73" cy="31" r="3.4" fill="#ff5c7a" ' + avS(1.6) + '/>' }) },
-  { id: 'p4', zh: '茉莉花女孩', en: 'Jasmine Girl', bg: '#ffd2b4', svg: () => avPerson({ skin: '#c98c5e', cloth: '#f26b4a',
-      back: '<path d="M70 50 Q84 62 76 86 Q72 92 68 86 Q76 70 66 58Z" fill="#241d22" ' + avS() + '/>',
-      bodyTop: '<path d="M12 70 Q50 56 88 70" fill="none" stroke="#ffd54a" stroke-width="4" stroke-linecap="round"/><path d="M30 60 Q50 80 76 62" fill="none" stroke="#ffd54a" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>',
-      hair: '<path d="M25 46 Q22 21 50 21 Q78 21 75 46 Q72 33 54 30 Q50 34 46 30 Q28 33 25 46Z" fill="#241d22" ' + avS() + '/><path d="M50 21 V31" stroke="' + AV_INK + '" stroke-width="2" stroke-linecap="round"/>',
-      front: '<circle cx="50" cy="38" r="2.7" fill="#e5242f"/><g fill="#fff" ' + avS(1.5) + '><circle cx="66" cy="27" r="3.6"/><circle cx="73" cy="34" r="3.6"/><circle cx="76" cy="43" r="3.6"/></g><g fill="#ffd54a"><circle cx="66" cy="27" r="1.2"/><circle cx="73" cy="34" r="1.2"/><circle cx="76" cy="43" r="1.2"/></g><circle cx="26.5" cy="58" r="2.6" fill="#ffd54a" ' + avS(1.4) + '/><circle cx="73.5" cy="58" r="2.6" fill="#ffd54a" ' + avS(1.4) + '/>' }) },
-  { id: 'p5', zh: '鴨舌帽男孩', en: 'Cap Boy', bg: '#cde5ff', svg: () => avPerson({ skin: '#f4d3b2', cloth: '#ffc933', mouth: 'grin',
-      bodyTop: '<path d="M38 64 Q50 74 62 64" fill="#f4d3b2" ' + avS(2) + '/>',
-      hair: '<path d="M26 44 Q24 30 30 28 L30 44Z M74 44 Q76 30 70 28 L70 44Z" fill="#2a2523" ' + avS(2) + '/><path d="M25 38 Q25 12 50 12 Q75 12 75 38 Q50 30 25 38Z" fill="#3b7de0" ' + avS() + '/><path d="M24 38 Q52 30 90 40 Q92 46 78 46 Q50 40 24 42Z" fill="#2c64c0" ' + avS() + '/><circle cx="50" cy="13" r="2.4" fill="#2c64c0" ' + avS(1.6) + '/>' }) },
-  { id: 'p6', zh: '傳統頭飾叔叔', en: 'Tanjak Uncle', bg: '#e4dbff', svg: () => avPerson({ skin: '#d6976a', cloth: '#d99a1e',
-      bodyTop: '<path d="M16 72 L28 66 L40 76 L52 66 L64 76 L76 66 L86 72" fill="none" stroke="#8a4f10" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 63 L50 74 L60 63Z" fill="#fff0c8" ' + avS(2) + '/>',
-      hair: '<path d="M25 40 Q25 22 50 22 Q75 22 75 40 Q50 31 25 40Z" fill="#c4121f" ' + avS() + '/><path d="M34 27 L56 3 L70 30Z" fill="#d81a28" ' + avS() + '/><path d="M42 24 L56 10 M50 28 L62 16" stroke="#ffd54a" stroke-width="2.4" stroke-linecap="round"/><circle cx="34" cy="31" r="1.6" fill="#ffd54a"/><circle cx="50" cy="32" r="1.6" fill="#ffd54a"/><circle cx="66" cy="31" r="1.6" fill="#ffd54a"/>',
-      front: '<path d="M40 58 Q45 55 50 58 Q55 55 60 58 Q55 62 50 59 Q45 62 40 58Z" fill="#241d22" ' + avS(1.6) + '/>' }) }
-];
+  ['宋谷帽男孩', 'Songkok Boy'], ['頭巾女孩', 'Tudung Girl'], ['捲髮男孩', 'Curly Boy'], ['包包頭女孩', 'Bun Girl'], ['瞌睡男孩', 'Sleepy Boy'],
+  ['鼠鹿', 'Kancil'], ['馬來虎', 'Malayan Tiger'], ['犀鳥', 'Hornbill'], ['馬來貘', 'Tapir'], ['榴槤', 'Durian'],
+  ['香蕉', 'Banana'], ['鳳梨', 'Pineapple'], ['紅毛丹', 'Rambutan'], ['山竹', 'Mangosteen'], ['椰子', 'Coconut'],
+  ['貓咪', 'Cat'], ['公雞', 'Rooster'], ['乳牛', 'Cow'], ['青蛙', 'Frog'], ['紅毛猩猩', 'Orangutan']
+].map((n, i) => ({ id: 'av' + String(i + 1).padStart(2, '0'), zh: n[0], en: n[1] }));
 const AV_IDS = AVATARS.map((a) => a.id);
 function avById(id) { return AVATARS.find((a) => a.id === id) || null; }
 function avDefault(seed) { let h = 0; String(seed || '').split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return AV_IDS[h % AV_IDS.length]; }
 function avatarHTML(id, sz, cls) {
   const a = avById(id) || avById(avDefault(id)); sz = sz || 40;
-  return '<span class="avt ' + (cls || '') + '" style="width:' + sz + 'px;height:' + sz + 'px"><svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="' + a.bg + '" ' + avS(3) + '/>' + a.svg() + '<circle cx="50" cy="50" r="48" fill="none" stroke="' + AV_INK + '" stroke-width="3"/></svg></span>';
+  return '<span class="avt ' + (cls || '') + '" style="width:' + sz + 'px;height:' + sz + 'px"><img src="c/av/' + a.id + '.webp" alt="" draggable="false" decoding="async"></span>';
 }
 /* ===== app part A: helpers, sound, host, room flow, start/lobby ===== */
 const E = Engine, B = Bots;
@@ -1865,7 +1789,7 @@ function refreshAvPick() {
 }
 function renderModeStep() {
   const fan = ['egg', 'rice', 'sambal'].map((ty, i) => cardHTML(ty, '', 'style="--r:' + ((i - 1) * 9) + 'deg"')).join('');
-  const crowd = ['tgr', 'p3', 'kc'].map((id, i) => '<span style="margin-left:' + (i ? -14 : 0) + 'px">' + avatarHTML(id, 46) + '</span>').join('');
+  const crowd = ['av07', 'av04', 'av06'].map((id, i) => '<span style="margin-left:' + (i ? -14 : 0) + 'px">' + avatarHTML(id, 46) + '</span>').join('');
   $('#app').innerHTML = '<div class="screen"><div class="sheet startsheet">' +
     '<div class="starthead"><img class="logoimg sm" src="c/logo.webp" alt="Nasi Lemak-webgame"><div class="sbtns">' + langBtn() + '</div></div>' +
     '<div class="mechip">' + avatarHTML(myAv, 46) + '<b>' + esc(t('hello') + myName) + '</b><button class="btn sm" data-act="changeme">' + esc(t('changeMe')) + '</button></div>' +
@@ -2225,7 +2149,7 @@ const Countdown = {
     if (!this.el) return;
     const rem = this.ms - (Date.now() - this.t0); const sec = Math.max(0, Math.ceil(rem / 1000));
     if (rem <= 0) {
-      if (!this.done) { this.done = true; const n = $('#cdnum'); if (n) { n.textContent = t('cdGo'); n.className = 'cdnum go'; n.style.setProperty('--c', '#37b24d'); } snd('win'); snd('boom'); this.burst(true); clearInterval(this.iv); this.iv = null; this.hideT = setTimeout(() => this.hide(), 2600); }
+      if (!this.done) { this.done = true; const n = $('#cdnum'); if (n) { n.textContent = t('cdGo'); n.className = 'cdnum go'; n.style.setProperty('--c', '#fff'); } snd('win'); snd('boom'); this.burst(true); clearInterval(this.iv); this.iv = null; this.hideT = setTimeout(() => this.hide(), 2600); }
       return;
     }
     if (sec !== this.last) {
