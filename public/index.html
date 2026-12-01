@@ -759,6 +759,15 @@ body.tutmode .me .st .timer,body.tutmode #mytt,body.tutmode .pl .tbar{display:no
   .pile>span{font-size:11px;padding:1px 7px}
   .hint{bottom:4px;font-size:12px;padding:2px 12px}
 }
+/* dialogs: the confirm row always stays visible (sticky), and tutorial dialogs sit below the coach bubble */
+#modal .box>.row:last-child{position:sticky;bottom:-18px;margin:0 -18px -18px;padding:10px 18px 18px;background:var(--panel);z-index:3;border-radius:0 0 26px 26px}
+body.tutmodal #modal{align-items:flex-end;padding-top:var(--tutpad,150px)}
+body.tutmodal #modal .box{max-height:calc(100dvh - var(--tutpad,150px) - 10px)}
+@media (max-width:640px){
+  .cardgrid .opt .card{--w:calc(var(--cw)*.66)}
+  .cardgrid.small .opt .card{--w:calc(var(--cw)*.52)}
+  .cardgrid{gap:6px}
+}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -3273,7 +3282,7 @@ var Tut = {
     const loop = () => { if (!Tut.on) return; Tut.place(); Tut.raf = requestAnimationFrame(loop); }; loop();
   },
   stop() {
-    document.body.classList.remove('tutmode'); this.on = false; if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0;
+    document.body.classList.remove('tutmode', 'tutmodal'); this.on = false; if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0;
     const c = $('#coach'); if (c) c.remove(); const h = $('#tuthl'); if (h) h.remove();
     this.box = this.hl = null;
   },
@@ -3342,6 +3351,9 @@ var Tut = {
         hl.style.display = 'block'; hl.innerHTML = '<div class="dim" style="clip-path:path(evenodd,\'' + d + '\')"></div>' + rings;
       }
     }
+    /* a dialog is open: the coach bubble stays on top and the dialog gets pushed below it, so its buttons are never covered */
+    const mo = this.modalOpen(); document.body.classList.toggle('tutmodal', mo);
+    if (mo) { this.box.classList.remove('low'); const h = Math.ceil(this.box.getBoundingClientRect().height); if (h !== this.pad) { this.pad = h; document.body.style.setProperty('--tutpad', (h + 56) + 'px'); } return; }
     if (!rects.length) { this.box.classList.remove('low'); return; }
     /* keep the bubble out of the way of what it points at */
     const bb = this.box.getBoundingClientRect(); const topZone = 50 + bb.height;
