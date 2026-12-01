@@ -568,6 +568,109 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
 .manual #hand{touch-action:pan-x}
 .manual .hc{-webkit-touch-callout:none}
 .ghost{pointer-events:none}
+
+/* ===== vote to kick / left seats / game menu ===== */
+.pl.gone{opacity:.55;filter:grayscale(.9);justify-content:center;align-items:center;min-height:70px}
+.pl.gone .lefttag{font-size:12px;font-weight:800;letter-spacing:.06em;color:#fff;background:#8a7f6a;border-radius:99px;padding:2px 12px}
+tr.gone{opacity:.55}
+#votebar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 54px);transform:translateX(-50%);z-index:1800;width:min(92vw,420px);background:var(--panel,#fff);border:2px solid #e9a07f;border-radius:22px;padding:10px 14px;box-shadow:0 10px 30px rgba(60,30,0,.28);display:flex;flex-direction:column;gap:6px;animation:vbin .3s ease}
+#votebar.hide{display:none}
+#votebar.me{border-color:#d9382b;background:#fff1ee}
+#votebar .vt{font-weight:800;font-size:15px;display:flex;gap:8px;align-items:baseline}
+#votebar .vl{margin-left:auto;font-size:12px;color:#8a6a50;font-weight:700}
+#votebar .vs{font-size:12.5px;color:#7a6a58}
+#votebar .vwarn{font-weight:800;color:#d9382b;font-size:14px}
+#votebar .vb{display:flex;gap:10px;justify-content:flex-end}
+@keyframes vbin{from{opacity:0;transform:translate(-50%,-14px)}}
+.kplist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.kp{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:18px;border:2px solid var(--line);background:#fff;font:inherit;cursor:pointer;text-align:left}
+.kp b{flex:1}.kp em{font-style:normal;font-size:11px;background:#ffe3d6;color:#c2410c;border-radius:99px;padding:2px 8px}
+.kp:active{background:#fff3ea}
+#gmenu{position:fixed;z-index:2100;background:var(--panel,#fff);border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.28);display:flex;flex-direction:column;min-width:190px;animation:vbin2 .18s ease}
+@keyframes vbin2{from{opacity:0;transform:translateY(-6px)}}
+#gmenu .mi{display:flex;align-items:center;gap:10px;padding:11px 14px;border:0;background:none;border-radius:16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-align:left}
+#gmenu .mi:active{background:#f4ead6}
+#gmenu .mi .ic{width:22px;text-align:center}
+#gmenu .mi.danger{color:#c0392b}
+.bar .mob{display:none}
+@media (max-width:640px){
+  .bar .desk{display:none}
+  .bar .mob{display:inline-block;font-size:18px;line-height:1;padding:5px 13px}
+}
+
+/* ===== phone: compact layout (header menu, opponent chips, one-row actions) ===== */
+@media (max-width:640px){
+  .bar{padding:4px 0;min-height:38px}
+  /* opponents: avatar + count on one line, full name below, narrower chips so 3 fit */
+  .opps{gap:6px;padding:0 0 3px}
+  .pl{flex:0 0 112px;min-width:112px;padding:5px 7px 7px;gap:3px;border-radius:20px}
+  .pl .pn{flex-wrap:wrap;gap:1px 4px;align-items:center}
+  .pl .pn .avt{order:1}
+  .pl .pn .dot{order:2;width:8px;height:8px}
+  .pl .pn .cnt{order:3;margin-left:auto;font-size:11px;padding:0 6px}
+  .pl .pn b{order:4;flex:0 0 100%;font-size:12.5px;line-height:1.2}
+  .pl.gone{min-height:0;padding:8px}
+  .pl .hz{width:calc(var(--cw)*.31*2.9)}
+  /* table: a little less empty green */
+  .table{min-height:150px;padding:4px}
+  .board{grid-template-rows:max-content minmax(150px,auto) max-content;gap:5px}
+  /* my area */
+  .me{padding:5px 8px 7px;gap:4px}
+  .me .st{flex-wrap:nowrap;gap:6px}
+  .me .st b{font-size:13px;max-width:26vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .me .st .timer{flex:1 1 auto;min-width:24px;max-width:none}
+  .me .st .tt{font-size:12px;min-width:28px;text-align:right}
+  .me .st .note{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+  .seg{padding:2px}
+  .seg button{padding:4px 9px;font-size:12px;white-space:nowrap}
+  .acts{flex-wrap:nowrap;gap:5px;margin-top:2px}
+  .acts .btn{flex:1 1 0;min-width:0;padding:9px 3px;font-size:12.5px;line-height:1.15;white-space:normal;min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center}
+  .acts .btn.primary{flex:1.25 1 0}
+}
+@media (max-width:640px){
+  .me .mid{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .me .mid .mine{flex:0 1 auto}
+  .me .mid .acts{flex:1 0 100%;width:100%;margin-left:0;order:9}
+  .me .mid .crowslot{flex:none}
+  .me .mid .staging{flex:1 1 0}
+}
+
+/* ===== third start box + tutorial coach ===== */
+.startsheet{width:min(760px,100%)}
+.modes{grid-template-columns:repeat(3,1fr)}
+@media (max-width:700px){.modes{grid-template-columns:1fr 1fr}.mode.tut{grid-column:1/-1;flex-direction:row;justify-content:center;gap:14px;padding:12px}.mode.tut .mi{flex:none;min-height:0}.mode.tut small{display:none}}
+@media (max-width:440px){.modes{grid-template-columns:1fr}}
+.mode.tut{background:linear-gradient(160deg,#cfe6ff,#9cc8f5)}
+.mode .cap{font-size:42px;margin-right:4px;animation:bobu 1.8s ease-in-out infinite}
+.mode .mini{display:flex}.mode .mini .card{--w:34px;margin-left:-12px;transform:rotate(var(--r))}
+#coach{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 48px);z-index:3100;width:min(94vw,460px);background:#fffaf0;border:3px solid #33291d;border-radius:22px;padding:10px 14px 12px;box-shadow:0 6px 0 #33291d,0 14px 30px rgba(0,0,0,.3);animation:coachin .35s ease;pointer-events:auto}
+#coach.low{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+#coach.hide{display:none}
+#coach .cs{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+#coach .ct{font-size:12px;font-weight:800;color:#2b6cb0;letter-spacing:.04em;flex:1}
+#coach .cx{border:0;background:#efe6d0;border-radius:50%;width:26px;height:26px;font-size:13px;cursor:pointer}
+#coach .cb{font-size:15px;line-height:1.5;font-weight:600}
+#coach .cn{display:flex;justify-content:flex-end;margin-top:8px}
+#coach.wait .cb::after{content:' …';animation:blink 1s infinite}
+@keyframes coachin{from{opacity:0;transform:translate(-50%,-12px)}}
+@keyframes blink{50%{opacity:.2}}
+#tuthl{position:fixed;inset:0;z-index:3000;pointer-events:none;display:none}
+#tuthl .dim{position:absolute;inset:0;background:rgba(25,15,0,.55)}
+#tuthl i{position:absolute;border:3px solid #ffb703;border-radius:18px;box-shadow:0 0 18px 4px rgba(255,183,3,.9) inset,0 0 14px 2px rgba(255,183,3,.7);animation:hlpulse 1.2s ease-in-out infinite}
+@keyframes hlpulse{50%{border-color:#fff;box-shadow:0 0 26px 8px rgba(255,255,255,.9) inset,0 0 18px 4px rgba(255,255,255,.7)}}
+@media (max-width:640px){#coach{padding:8px 12px 10px}#coach .cb{font-size:14px}}
+
+body.tutmode .me .st .timer,body.tutmode #mytt,body.tutmode .pl .tbar{display:none}
+@media (max-width:440px){
+  .modes{gap:9px}
+  .mode,.mode.tut{min-height:0;display:grid;grid-template-columns:104px 1fr;grid-template-areas:"i b" "i s";column-gap:12px;row-gap:2px;text-align:left;align-items:center;padding:10px 14px;justify-items:start}
+  .mode .mi{grid-area:i;min-height:0;justify-self:center}
+  .mode b{grid-area:b;align-self:end;font-size:19px}
+  .mode small,.mode.tut small{grid-area:s;align-self:start;display:block;font-size:12px}
+  .mode .robot{font-size:34px}
+  .mode .fan .card,.mode .mini .card{--w:28px}
+  .mode .cap{font-size:34px}
+}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -651,7 +754,8 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
     const S = {
       ver: 1, seq: 0, cards, draw: deck, discard: [], nlPile: nl, crowPile: crows, eaten: [],
       gid: Math.floor(rng() * 1e9).toString(36) + Date.now().toString(36),
-      players: players.map((p) => ({ id: p.id, name: p.name, av: p.av || '', bot: !!p.bot, hand: [], nl: [], crow: null })),
+      hostId: st.hostId || null, vote: null, voteCd: 0,
+      players: players.map((p) => ({ id: p.id, name: p.name, av: p.av || '', bot: !!p.bot, left: false, hand: [], nl: [], crow: null })),
       turn: Math.floor(rng() * players.length), moves: 0, drawn: false, staged: [], pending: null,
       phase: 'play', endgame: false, streak: 0, final: null, tr: 0, ch: 0, turns: 0, revealed: {}, ev: [], evn: 0,
       settings: st, t0: 0, now: 0
@@ -670,9 +774,16 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
   const anyCrow = (S) => S.players.some((P) => !!P.crow);
 
   function removeFrom(arr, id) { const i = arr.indexOf(id); if (i < 0) return false; arr.splice(i, 1); return true; }
+  const isActive = (S, q) => q >= 0 && q < S.players.length && !S.players[q].left;
+  const activeCount = (S) => S.players.filter((P) => !P.left).length;
+  function nextActive(S, p) {
+    const n = S.players.length;
+    for (let k = 1; k <= n; k++) { const q = (p + k) % n; if (!S.players[q].left) return q; }
+    return -1;
+  }
   function nextWithoutCrow(S, p) {
     const n = S.players.length;
-    for (let k = 1; k < n; k++) { const q = (p + k) % n; if (!S.players[q].crow) return q; }
+    for (let k = 1; k < n; k++) { const q = (p + k) % n; if (!S.players[q].left && !S.players[q].crow) return q; }
     return -1;
   }
 
@@ -744,16 +855,17 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
     if (timeout) ev(S, { t: 'pass', p, timeout: true });
     if (S.draw.length === 0) {
       S.endgame = true;
-      if (S.final === null || S.final === undefined) { S.final = S.players.length - 1; ev(S, { t: 'final' }); }
+      if (S.final === null || S.final === undefined) { S.final = activeCount(S) - 1; ev(S, { t: 'final' }); }
       if (S.final <= 0) { toReveal(S); return; }
       S.final--;
     }
-    startTurn(S, (p + 1) % S.players.length);
+    startTurn(S, nextActive(S, p));
   }
 
   function toReveal(S) {
     S.phase = 'reveal'; S.pending = null; S.staged = [];
     ev(S, { t: 'end' });
+    checkRevealDone(S);
   }
 
   function seat(S, a) {
@@ -768,12 +880,15 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
     if (p < 0) return fail('seat');
     const P = S.players[p];
     const T = a.type;
+    if (P.left) return fail('left');
+    if (T === 'votekick') return startVote(S, p, a);
+    if (T === 'vote') return castVote(S, p, a);
     if (S.phase === 'reveal') {
       if (T === 'flip') {
         const own = P.nl.some((x) => x.c === a.c);
         if (!own || S.revealed[a.c]) return fail('flip');
         S.revealed[a.c] = true; ev(S, { t: 'flip', p, c: a.c });
-        if (S.players.every((q) => q.nl.every((x) => S.revealed[x.c]))) { S.phase = 'over'; ev(S, { t: 'over' }); }
+        checkRevealDone(S);
         S.seq++; return { ok: true };
       }
       return fail('phase');
@@ -843,7 +958,7 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
 
   function proposeTrade(S, p, a) {
     const P = S.players[p]; const q = a.to;
-    if (!(q >= 0 && q < S.players.length) || q === p) return fail('target');
+    if (!isActive(S, q) || q === p) return fail('target');
     if (S.draw.length === 0) return fail('tradeEnd');
     if ((S.tr || 0) >= MAX_TRADES) return fail('tradeLimit');
     const give = a.give || []; const want = a.want || [];
@@ -886,7 +1001,7 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
     const disc = (id) => S.discard.push(id);
 
     if (k === 'officer') {
-      const q = a.target; if (!(q >= 0 && q < n) || q === p) return fail('target');
+      const q = a.target; if (!isActive(S, q) || q === p) return fail('target');
       const H = S.players[q].hand; if (!H.length) return fail('empty');
       const take = a.take || [];
       if (take.length !== Math.min(2, H.length) || new Set(take).size !== take.length || !take.every((id) => H.includes(id))) return fail('take');
@@ -900,7 +1015,7 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
       const seen = new Set(); const hits = [];
       for (const pk of picks) {
         const q = pk.to;
-        if (!(q >= 0 && q < n) || q === p || seen.has(q)) return fail('target');
+        if (!isActive(S, q) || q === p || seen.has(q)) return fail('target');
         seen.add(q);
         const H = S.players[q].hand; if (!H.length) return fail('empty');
         if (!(pk.i >= 0 && pk.i < H.length)) return fail('pick');
@@ -941,7 +1056,7 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
       ev(S, { t: 'mak', p, card: cid, used: ids, nl: r.nl, crow: r.crow }); S.seq++; return { ok: true };
     }
     if (k === 'fly') {
-      const q = a.target; if (!(q >= 0 && q < n) || q === p) return fail('target');
+      const q = a.target; if (!isActive(S, q) || q === p) return fail('target');
       const slot = S.players[q].nl[a.idx]; if (!slot || slot.fly !== null) return fail('slot');
       removeFrom(P.hand, cid); slot.fly = cid; S.moves++;
       ev(S, { t: 'fly', p, card: cid, to: q, idx: a.idx }); S.seq++; return { ok: true };
@@ -954,7 +1069,7 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
     }
     if (k === 'fan') {
       const slot = P.nl[a.idx]; if (!slot || slot.fly === null) return fail('slot');
-      const q = a.target; if (!(q >= 0 && q < n) || q === p) return fail('target');
+      const q = a.target; if (!isActive(S, q) || q === p) return fail('target');
       const tslot = S.players[q].nl[a.tidx]; if (!tslot || tslot.fly !== null) return fail('slot');
       const fly = slot.fly; slot.fly = null; tslot.fly = fly;
       removeFrom(P.hand, cid); disc(cid); S.moves++;
@@ -980,18 +1095,103 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
     endTurn(S, true); S.seq++;
   }
   function pendingTimeout(S) {
-    if (S.pending && S.now > S.pending.until) { resolveTrade(S, false); return true; }
-    return false;
+    let ch = false;
+    if (S.pending && S.now > S.pending.until) { resolveTrade(S, false); ch = true; }
+    if (S.vote && S.now > S.vote.until) { endVote(S, true); ch = true; }
+    return ch;
+  }
+
+  function checkRevealDone(S) {
+    if (S.phase !== 'reveal') return;
+    if (S.players.every((q) => q.left || q.nl.every((x) => S.revealed[x.c]))) { S.phase = 'over'; ev(S, { t: 'over' }); }
+  }
+
+  /* ---- leaving / kicking: everything the player held goes back to its pile ---- */
+  function removePlayer(S, pid, kicked) {
+    const p = S.players.findIndex((x) => x.id === pid);
+    if (p < 0) return false;
+    const P = S.players[p]; if (P.left) return false;
+    if (S.phase === 'over') { P.left = true; return true; }
+    const rng = S.rngf || secureRngShared();
+    const wasTurn = S.phase === 'play' && S.turn === p;
+    const info = { hand: P.hand.length + (wasTurn ? S.staged.length : 0), nl: P.nl.map((x) => x.c), flies: P.nl.filter((x) => x.fly !== null).length, crow: P.crow ? P.crow.c : null };
+    if (S.pending && (S.pending.from === p || S.pending.to === p)) { S.pending = null; ev(S, { t: 'tradeNo', p, to: -1 }); }
+    if (wasTurn) { S.staged.forEach((c) => insertRandom(S.draw, c, rng)); S.staged = []; }
+    P.hand.forEach((c) => insertRandom(S.draw, c, rng)); P.hand = [];
+    P.nl.forEach((x) => { insertRandom(S.nlPile, x.c, rng); if (x.fly !== null) S.discard.push(x.fly); });
+    P.nl = [];
+    if (P.crow) { insertRandom(S.crowPile, P.crow.c, rng); P.crow.under.forEach((c) => S.discard.push(c)); P.crow = null; }
+    /* flies other people stuck on this player's cards were already sent to the discard above; flies this player stuck elsewhere stay put */
+    P.left = true; P.kicked = !!kicked;
+    ev(S, { t: 'left', p, kicked: !!kicked, hand: info.hand, nl: info.nl, flies: info.flies, crow: info.crow });
+    if (S.vote && (S.vote.target === p)) S.vote = null;
+    else if (S.vote) endVoteIfDecided(S);
+    const alive = activeCount(S);
+    if (S.phase === 'play') {
+      if (alive < 2) { toReveal(S); }
+      else if (wasTurn) {
+        if (S.endgame && S.draw.length > 0) { S.endgame = false; S.final = null; }
+        S.moves = 0;
+        if (S.endgame && S.final !== null && S.final !== undefined) {
+          if (S.final <= 0) { toReveal(S); S.seq++; return true; }
+          S.final--;
+        }
+        startTurn(S, nextActive(S, p));
+      } else if (S.endgame && S.draw.length > 0) { S.endgame = false; S.final = null; }
+    } else if (S.phase === 'reveal') checkRevealDone(S);
+    S.seq++;
+    return true;
+  }
+
+  /* ---- vote to kick (host starts, simple majority of the other humans) ---- */
+  const VOTE_MS = 25000;
+  function voters(S, target) { return S.players.map((P, i) => i).filter((i) => !S.players[i].left && !S.players[i].bot && i !== target); }
+  function startVote(S, p, a) {
+    if (S.phase !== 'play' && S.phase !== 'reveal') return fail('phase');
+    if (!S.hostId || S.players[p].id !== S.hostId) return fail('host');
+    const t = a.target;
+    if (!isActive(S, t) || t === p || S.players[t].bot) return fail('target');
+    if (S.vote) return fail('voting');
+    if (S.now < (S.voteCd || 0)) return fail('cooldown');
+    S.vote = { target: t, by: p, until: S.now + VOTE_MS, yes: [p], no: [] };
+    ev(S, { t: 'voteStart', p, to: t });
+    endVoteIfDecided(S);
+    S.seq++; return { ok: true };
+  }
+  function castVote(S, p, a) {
+    const v = S.vote; if (!v) return fail('novote');
+    if (p === v.target || S.players[p].bot) return fail('target');
+    if (v.yes.includes(p) || v.no.includes(p)) return fail('voted');
+    (a.yes ? v.yes : v.no).push(p);
+    S.seq++; endVoteIfDecided(S); return { ok: true };
+  }
+  function endVoteIfDecided(S) {
+    const v = S.vote; if (!v) return;
+    const el = voters(S, v.target); const y = v.yes.filter((i) => el.includes(i)).length; const nn = v.no.filter((i) => el.includes(i)).length;
+    if (y * 2 > el.length) endVote(S, false, true);
+    else if (nn * 2 >= el.length) endVote(S, false, false);
+    else if (y + nn >= el.length) endVote(S, false, false);
+  }
+  /* timeout: abstentions do not count as yes */
+  function endVote(S, byTimeout, forced) {
+    const v = S.vote; if (!v) return;
+    const el = voters(S, v.target); const y = v.yes.filter((i) => el.includes(i)).length;
+    const ok = byTimeout ? y * 2 > el.length : !!forced;
+    S.vote = null;
+    ev(S, { t: 'voteEnd', to: v.target, ok, y, n: v.no.length, of: el.length });
+    if (ok) removePlayer(S, S.players[v.target].id, true);
+    else S.voteCd = S.now + 20000;
+    S.seq++;
   }
 
   function score(S) {
     const res = S.players.map((P, i) => {
       let pts = 0, cards = 0;
       P.nl.forEach((x) => { if (x.fly === null) { pts += typeOf(S, x.c) === 'nl2' ? 2 : 1; cards++; } });
-      return { p: i, pts, cards };
+      return { p: i, pts, cards, left: !!P.left };
     });
-    const sorted = res.slice().sort((a, b) => b.pts - a.pts || b.cards - a.cards);
-    const best = sorted[0];
+    const sorted = res.filter((r) => !r.left).sort((a, b) => b.pts - a.pts || b.cards - a.cards);
+    const best = sorted[0] || { pts: 0, cards: 0 };
     const winners = sorted.filter((r) => r.pts === best.pts && r.cards === best.cards).map((r) => r.p);
     return { res, winners };
   }
@@ -1009,7 +1209,7 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
 
   const Engine = {
     ING, CHICKEN, CHARS, TRADABLE, MAX_TRADES, ACTIONS, MAX_MOVES, isIng, rngFrom, secureRng, shuffle, insertRandom, defaultSettings,
-    anyCrow, create, apply, timeoutTurn, pendingTimeout, makePlan, mak3Plan, canAct, nextWithoutCrow, score, allIds, typeOf, distinct3
+    anyCrow, isActive, activeCount, nextActive, removePlayer, VOTE_MS, create, apply, timeoutTurn, pendingTimeout, makePlan, mak3Plan, canAct, nextWithoutCrow, score, allIds, typeOf, distinct3
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Engine; else root.Engine = Engine;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1049,7 +1249,7 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
     const P = S.players[p]; const hand = P.hand; const n = S.players.length;
     if (!E.canAct(S, p)) return null;
     const find = (k) => hand.find((id) => T(S, id) === k);
-    const others = []; for (let q = 0; q < n; q++) if (q !== p) others.push(q);
+    const others = []; for (let q = 0; q < n; q++) if (q !== p && !S.players[q].left) others.push(q);
 
     // 1 make
     if (!P.crow && S.nlPile.length && E.makePlan(S, hand)) return { type: 'make' };
@@ -1057,16 +1257,17 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
     if (!E.anyCrow(S) && S.draw.length > 2) { const oy0 = find('oyen'); if (oy0 !== undefined && rng() < 0.7) return { type: 'act', card: oy0 }; }
     // 2 crow handling
     if (P.crow) {
+      const canPass = E.nextWithoutCrow(S, p) >= 0;
       const oy = find('oyen'); if (oy !== undefined) return { type: 'act', card: oy };
       const ingr = hand.filter((id) => E.isIng(T(S, id)));
-      if (S.nlPile.length && S.moves <= 1) {
+      if (canPass && S.nlPile.length && S.moves <= 1) {
         for (const id of ingr) {
           const rest = hand.filter((x) => x !== id);
           if (E.makePlan(S, rest)) return { type: 'chase', c: id };
         }
       }
       // the crow no longer leaves by itself: chase with the most surplus ingredient even without a ready recipe
-      if (S.moves <= 1 && ingr.length && rng() < 0.85) {
+      if (canPass && S.moves <= 1 && ingr.length && rng() < 0.85) {
         const cnt = {}; ingr.forEach((id) => { const k = T(S, id); cnt[k] = (cnt[k] || 0) + 1; });
         const best = ingr.slice().sort((x, y) => cnt[T(S, y)] - cnt[T(S, x)])[0];
         return { type: 'chase', c: best };
@@ -1186,7 +1387,12 @@ const I18N = {
     results: '結算', winner: '勝利', tie: '平手', pts: '分', packs: '份', flyInvalid: '有蒼蠅，不算', playAgain: '回到大廳', rulesTitle: '簡單規則',
     namePrompt: '你叫什麼名字？', namePh: '輸入你的名字', pickAvatar: '選一個頭像', randAv: '隨機', enterGame: '進入遊戲', hello: '嗨，', modeTitle: '想怎麼玩？', modeAI: '跟 AI 對戰', modeAISub: '一個人也能玩，電腦陪你', modeRoom: '創建房間', modeRoomSub: '約朋友一起玩', joinHint: '已經有房間代碼了？', joinGo: '加入', changeMe: '‹ 換名字／頭像',
     ready: '準備', cancelReady: '取消準備', readyOk: '已準備', notReady: '未準備', waitN: '還有 {0} 位玩家沒準備', allReadyHint: '大家都準備好了，可以開始！', waitHostStart: '等房主按開始', cdTitle: '遊戲即將開始!', cdAgain: '再來一局!', cdGo: '開動!', cdCancelled: '有人取消準備，倒數中止', startingNow: '倒數中…', rematch: '再來一局', rematchCancel: '取消', toMain: '退回主畫面', rematchHint: '所有人都打勾後，自動倒數 5 秒開始下一局', rematchNeed: '人數不足，無法再來一局', hostLeft: '房主已離開房間', rematchTitle: '再來一局？',
-    leaveQ: '確定要離開嗎？', leaveHostNote: '你是房主，離開後房間會關閉，所有人都會被送回主畫面。', leaveGuestNote: '離開後仍可用房間代碼重新加入這一局。', leaveSoloNote: '離開後這一局不會保存。', stay: '繼續遊戲', leaveYes: '確定離開',
+    leaveQ: '確定要離開嗎？', leaveHostNote: '你是房主，離開後房間會關閉，所有人都會被送回主畫面。', leaveGuestNote: '離開後無法再加入這一局，你的牌會洗回牌堆。', leaveSoloNote: '離開後這一局不會保存。', stay: '繼續遊戲', leaveYes: '確定離開',
+    modeTut: '新手教學', modeTutSub: '互動式引導，一步一步學會玩（約 5 分鐘）',
+    kickBtn: '投票踢人', kickTitle: '選擇要請出的玩家', kickHint: '發起投票後，超過一半的玩家同意就會請他離開，他的牌會洗回牌堆。', kickOffline: '可能已掛機', kickNone: '沒有可以投票的玩家', kickAsk: '發起投票請「{0}」離開？', kickStart: '發起投票',
+    voteTitle: '投票：請「{0}」離開？', voteFrom: '房主發起 · 對方可能掛機了', voteYes: '同意', voteNo: '不同意', voteTally: '同意 {0} ・ 不同意 {1}（需要超過一半）', voteLeft: '剩 {0} 秒', voteTarget: '房主發起投票請你離開，請動一動！', voteWait: '你已投票，等待其他玩家…', voteHostWait: '投票進行中…',
+    votePassed: '投票通過，「{0}」已被請出遊戲', voteFailed: '投票未通過', kickedMsg: '你被房主投票請出這一局了。', youLeft: '你已經離開這一局，無法再加入。', leftTag: '已離開', kickCd: '剛投票過，請稍後再試', errVoting: '已經有投票在進行', errHost: '只有房主能發起投票',
+    e_left: '{0} 離開了遊戲，牌已洗回牌堆', e_kicked: '{0} 被請出遊戲，牌已洗回牌堆', e_voteStart: '{0} 發起投票：請 {1} 離開', e_voteEnd: '投票通過', e_voteFail: '投票未通過', menu: '選單',
     rulesBody: '1. 每回合先抽 2 張牌放進手牌。|2. 每回合最多做 3 個動作：做椰漿飯、交易、出行動牌、趕烏鴉。人物牌（管理員、小偷、批發商、供應商）每回合只能用 1 張，椰漿飯阿姨不受限制。|3. 做椰漿飯：蛋、黃瓜、椰漿飯、花生、參巴醬各 1 張；炸雞可以代替除了椰漿飯以外的任何食材。做好的椰漿飯蓋著放，沒人知道你有幾份。椰漿飯阿姨可以用 3 種不同的食材做 1 份，但這 3 種裡一定要有椰漿飯或炸雞其中之一。批發商翻開的牌，只有食材能拿走，其他牌會放回抽牌堆的隨機位置。|4. 交易只能換食材（不能換特殊卡），每回合最多提出 2 次；抽牌堆沒牌後就不能再交易。|5. 烏鴉會擋住你做椰漿飯，而且會一直停在你身上；只有給牠 1 個食材趕走，牠才會飛到下一位玩家。小黃貓不會在遊戲前段出現，而且只能抓你自己面前的烏鴉；如果場上完全沒有烏鴉，小黃貓可以免費重抽 1 張牌（不消耗行動）。管理員一旦看了別人的手牌，就一定要拿牌，不能取消。|6. 抽牌堆抽完後，每個人再輪流一回合，把手上的牌出完。|7. 最後大家一起翻開椰漿飯，被蒼蠅停住的不算分，份數最多的人獲勝。',
     sound: '音效', soundOn: '音效開', soundOff: '音效關', log2: '紀錄', botNames: 'Uncle Muthu,Pak Din,Auntie Lim,Mak Timah,Ah Hock',
     timeoutAuto: '時間到，自動處理', yourTurnBanner: '輪到你了！', youDrew: '你抽到了', staged: '請把牌放入手牌', handHint: '單擊看牌，雙擊出牌，滾輪左右移動'
@@ -1218,7 +1424,12 @@ const I18N = {
     results: 'Results', winner: 'Winner', tie: 'Tie', pts: 'pts', packs: 'packs', flyInvalid: 'fly, not counted', playAgain: 'Back to lobby', rulesTitle: 'Quick rules',
     namePrompt: "What's your name?", namePh: 'Type your name', pickAvatar: 'Pick an avatar', randAv: 'Random', enterGame: 'Enter game', hello: 'Hi, ', modeTitle: 'How do you want to play?', modeAI: 'Play vs AI', modeAISub: 'Solo with computer players', modeRoom: 'Create room', modeRoomSub: 'Invite friends to play', joinHint: 'Already have a room code?', joinGo: 'Join', changeMe: '‹ Change name / avatar',
     ready: 'Ready', cancelReady: 'Cancel ready', readyOk: 'Ready', notReady: 'Not ready', waitN: '{0} player(s) not ready yet', allReadyHint: 'Everyone is ready, you can start!', waitHostStart: 'Waiting for the host to start', cdTitle: 'Game starting!', cdAgain: 'Round two!', cdGo: "Let's eat!", cdCancelled: 'Someone cancelled, countdown stopped', startingNow: 'Counting down…', rematch: 'Play again', rematchCancel: 'Cancel', toMain: 'Back to main menu', rematchHint: 'When everybody is checked, a 5 second countdown starts the next game', rematchNeed: 'Not enough players for another game', hostLeft: 'The host left the room', rematchTitle: 'Play again?',
-    leaveQ: 'Leave the game?', leaveHostNote: 'You are the host: leaving closes the room and sends everyone back to the main menu.', leaveGuestNote: 'You can rejoin this game later with the room code.', leaveSoloNote: 'This game will not be saved.', stay: 'Keep playing', leaveYes: 'Leave',
+    leaveQ: 'Leave the game?', leaveHostNote: 'You are the host: leaving closes the room and sends everyone back to the main menu.', leaveGuestNote: 'You cannot rejoin this game once you leave, and your cards go back into the piles.', leaveSoloNote: 'This game will not be saved.', stay: 'Keep playing', leaveYes: 'Leave',
+    modeTut: 'Tutorial', modeTutSub: 'Guided and interactive: learn step by step (~5 min)',
+    kickBtn: 'Vote to kick', kickTitle: 'Who should leave?', kickHint: 'If more than half of the players agree, that player is removed and their cards are shuffled back into the piles.', kickOffline: 'maybe AFK', kickNone: 'Nobody to vote on', kickAsk: 'Start a vote to remove "{0}"?', kickStart: 'Start vote',
+    voteTitle: 'Vote: remove "{0}"?', voteFrom: 'Started by the host · they may be AFK', voteYes: 'Agree', voteNo: 'Disagree', voteTally: 'Agree {0} · Disagree {1} (needs more than half)', voteLeft: '{0}s left', voteTarget: 'The host started a vote to remove you. Make a move!', voteWait: 'Vote cast, waiting for the others…', voteHostWait: 'Voting…',
+    votePassed: 'Vote passed: "{0}" was removed', voteFailed: 'The vote did not pass', kickedMsg: 'You were voted out of this game.', youLeft: 'You left this game and cannot rejoin.', leftTag: 'Left', kickCd: 'A vote just ended, try again shortly', errVoting: 'A vote is already running', errHost: 'Only the host can start a vote',
+    e_left: '{0} left the game, cards shuffled back into the piles', e_kicked: '{0} was removed, cards shuffled back into the piles', e_voteStart: '{0} started a vote to remove {1}', e_voteEnd: 'Vote passed', e_voteFail: 'Vote failed', menu: 'Menu',
     rulesBody: '1. Each turn, draw 2 cards into your hand.|2. You get up to 3 moves per turn: make Nasi Lemak, trade, play an action card, or chase a crow. Only one character card (Officer, Thief, Wholesaler, Supplier) per turn; Mak Cik is exempt.|3. To make Nasi Lemak you need 1 each of egg, cucumber, coconut rice, peanuts and sambal. Fried chicken replaces any ingredient except coconut rice. Finished Nasi Lemak are kept face down, so nobody knows how many you have. Mak Cik makes 1 with 3 different ingredients, but those 3 must include coconut rice or fried chicken. When the Wholesaler reveals cards you may only keep ingredients; everything else goes back into the draw pile at a random position.|4. Trades are ingredients only (no action cards), at most 2 proposals per turn, and not allowed once the draw pile is empty.|5. A crow blocks you from making Nasi Lemak and stays with you until you chase it away with 1 ingredient; only then does it move on to the next player. Si Oyen never appears early in the game and can only catch the crow in front of you; if there is no crow anywhere, Si Oyen lets you redraw 1 card for free (no move used). Once the Officer has looked at a hand, you must take cards.|6. Once the draw pile runs out, everyone gets one more turn to play out their hand.|7. Then everyone flips their Nasi Lemak. A pack with a fly on it does not count; the most packs wins.',
     sound: 'Sound', soundOn: 'Sound on', soundOff: 'Sound off', log2: 'Log', botNames: 'Uncle Muthu,Pak Din,Auntie Lim,Mak Timah,Ah Hock',
     timeoutAuto: 'Time is up, handled automatically', yourTurnBanner: "It's your turn!", youDrew: 'You drew', staged: 'Put the cards in your hand', handHint: 'Click to inspect, double-click to play, wheel to scroll'
@@ -1467,7 +1678,7 @@ let db = null, online = false, uid = null, myName = load('nl_name') || '';
 let cdGen = 0;
 let myAv = (load('nl_av') && avById(load('nl_av'))) ? load('nl_av') : AV_IDS[Math.floor(Math.random() * AV_IDS.length)], myRdy = 0, cdTimer = null, shownCd = 0;
 const qroom = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-let hosted = false, code = null, isHost = false, room = null, plist = [], G = null, recvAt = 0, lastEv = 0, host = null, unsubs = [], hbTimer = null, screen = 'start', actN = 0, soloMode = false;
+let hosted = false, code = null, isHost = false, room = null, plist = [], G = null, recvAt = 0, lastEv = 0, host = null, unsubs = [], hbTimer = null, screen = 'start', actN = 0, soloMode = false, plReady = false;
 const ui = { sel: null, sort: load('nl_sort') || 'auto', order: [], placed: new Set(), pick: null, drag: null, modal: null, logOpen: false, msg: '', busy: false, trade: null, thief: null, mak: null, resultsShown: false, dirty: false, step: 'name', gid: null };
 const seenAct = new Set();
 
@@ -1527,12 +1738,26 @@ class Host {
     db.doc(statePath()).set(body).catch(() => { }).then(() => { this.writing = false; if (this.dirty) this.flush(); });
   }
   tick() {
-    const S = this.S; if (this.stopped || S.phase !== 'play') return;
+    const S = this.S; if (this.stopped || (S.phase !== 'play' && S.phase !== 'reveal')) return;
     S.now = Date.now(); let ch = false;
+    if (this.syncLeft()) ch = true;
     if (E.pendingTimeout(S)) ch = true;
+    if (S.phase !== 'play') { if (ch) this.after(); return; }
     const cur = S.players[S.turn]; const lim = (cur.bot ? 150 : S.settings.turnSecs) * 1000;
     if (S.now - S.t0 > lim) { E.timeoutTurn(S); ch = true; }
     if (ch) this.after();
+  }
+  /* a human whose player document is gone for >2.5s has left: their cards go back into the piles */
+  syncLeft() {
+    const S = this.S; if (!plReady || soloMode) return false;
+    this.gone = this.gone || {}; let ch = false;
+    S.players.forEach((P) => {
+      if (P.left || P.bot || P.id === uid) return;
+      if (plist.some((x) => x.id === P.id)) { delete this.gone[P.id]; return; }
+      const t0 = this.gone[P.id] || (this.gone[P.id] = Date.now());
+      if (Date.now() - t0 > 2500) { delete this.gone[P.id]; if (E.removePlayer(S, P.id, false)) ch = true; }
+    });
+    return ch;
   }
   schedule() {
     const S = this.S; if (this.stopped) return;
@@ -1543,7 +1768,7 @@ class Host {
           this.pk = until;
           setTimeout(() => {
             const P = this.S.pending;
-            if (!this.stopped && P && P.until === until) { const acc = B.respondTrade(this.S, P.to, Math.random); this.handle({ pid: to.id, type: 'trade_respond', accept: acc }); }
+            if (!this.stopped && P && P.until === until) { const acc = this.tut ? true : B.respondTrade(this.S, P.to, Math.random); this.handle({ pid: to.id, type: 'trade_respond', accept: acc }); }
           }, 1800 * this.mul());
         }
       }
@@ -1558,7 +1783,7 @@ class Host {
       if (!S.drawn) { this.handle({ pid, type: 'draw' }); await sleep(1500 * sp); if (!alive()) return; }
       if (S.staged.length) { this.handle({ pid, type: 'place' }); await sleep(900 * sp); if (!alive()) return; }
       for (let k = 0; k < 6 && alive(); k++) {
-        const a = B.move(S, p, Math.random); if (!a) break;
+        const a = (this.tut ? Tut.botMove(S, p) : B.move(S, p, Math.random)); if (!a) break;
         this.handle(Object.assign({ pid }, a));
         await sleep(2700 * sp);
         let guard = 0; while (alive() && S.pending && guard++ < 150) await sleep(300);
@@ -1587,9 +1812,10 @@ class Host {
 function cleanup() {
   unsubs.forEach((u) => { try { u(); } catch (e) { /* ignore */ } }); unsubs = [];
   if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+  if (typeof Tut !== 'undefined' && Tut.on) Tut.stop();
   if (host) { host.stop(); host = null; }
   if (cdTimer) { clearTimeout(cdTimer); cdTimer = null; } shownCd = 0; myRdy = 0; ui.gid = null; try { Countdown.hide(true); } catch (e) { /* ignore */ }
-  code = null; isHost = false; room = null; plist = []; G = null; lastEv = 0; seenAct.clear(); ui.resultsShown = false; ui.order = []; ui.placed = new Set(); ui.sel = null;
+  code = null; isHost = false; room = null; plist = []; plReady = false; G = null; lastEv = 0; seenAct.clear(); ui.resultsShown = false; ui.order = []; ui.placed = new Set(); ui.sel = null;
   closeModal(); clearFx();
 }
 async function createRoom() {
@@ -1614,7 +1840,9 @@ async function joinRoom(c) {
       if (r.phase === 'playing') {
         const st = await db.doc('rooms/' + c + '/game/state').get();
         const S = st.exists ? JSON.parse(st.data().s) : null;
-        if (!S || !S.players.some((p) => p.id === uid)) { ui.msg = t('roomStarted'); ui.busy = false; renderStart(); return; }
+        const mp = S && S.players.find((p) => p.id === uid);
+        if (!mp) { ui.msg = t('roomStarted'); ui.busy = false; renderStart(); return; }
+        if (mp.left) { ui.msg = t('youLeft'); ui.busy = false; renderStart(); return; }
       }
       await enterRoom(c, r.host === uid);
     }
@@ -1640,7 +1868,7 @@ async function enterRoom(c, asHost) {
   await db.doc(roomPath() + '/players/' + uid).set({ name: myName || 'Player', av: myAv, rdy: 0, joined: Date.now(), seen: Date.now() });
   unsubs.push(db.doc(roomPath()).onSnapshot((s) => { if (!s.exists) { leave(t('hostLeft')); return; } room = s.data(); route(); syncCountdown(); checkAuto(); }, () => { }));
   unsubs.push(db.collection(roomPath() + '/players').onSnapshot((q) => {
-    plist = q.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.joined || 0) - (b.joined || 0));
+    plist = q.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.joined || 0) - (b.joined || 0)); plReady = true;
     if (screen === 'lobby') renderLobby(); else if (screen === 'game') refreshRematch();
     checkAuto();
   }, () => { }));
@@ -1731,7 +1959,7 @@ async function startGame() {
   if (players.length < 2) return;
   const rng = E.secureRng();
   E.shuffle(players, rng, 3);
-  const S = E.create(players, Object.assign({}, room.settings, { expansion: true }), rng); S.now = Date.now(); S.t0 = S.now;
+  const S = E.create(players, Object.assign({}, room.settings, { expansion: true, hostId: uid }), rng); S.now = Date.now(); S.t0 = S.now;
   lastEv = 0; ui.resultsShown = false; ui.order = []; ui.placed = new Set(); ui.sel = null;
   if (host) host.stop();
   if (cdTimer) { clearTimeout(cdTimer); cdTimer = null; }
@@ -1750,6 +1978,7 @@ function setSetting(k, v) {
   db.doc(roomPath()).update({ settings: s });
 }
 function sendAction(a) {
+  if (typeof Tut !== 'undefined' && Tut.on) { const g = Tut.gate(a); if (g !== true) { toast(g[lang]); snd('buzz'); return { ok: false, err: 'tut' }; } }
   if (isHost && host) return host.handle(Object.assign({ pid: uid }, a));
   actN++;
   return db.collection(roomPath() + '/actions').doc(uid + '_' + actN + '_' + Date.now().toString(36)).set({ pid: uid, a: JSON.stringify(a), ts: Date.now() }).catch((e) => toast(errText(e)));
@@ -1803,6 +2032,7 @@ function renderModeStep() {
     '<div class="modes">' +
     '<button class="mode ai" data-act="solo"' + (ui.busy ? ' disabled' : '') + '><div class="mi"><span class="robot">🤖</span><span class="fan">' + fan + '</span></div><b>' + esc(t('modeAI')) + '</b><small>' + esc(t('modeAISub')) + '</small></button>' +
     '<button class="mode room" data-act="create"' + (ui.busy ? ' disabled' : '') + '><div class="mi"><span class="crowd">' + crowd + '</span></div><b>' + esc(t('modeRoom')) + '</b><small>' + esc(t('modeRoomSub')) + '</small></button>' +
+    '<button class="mode tut" data-act="tutorial"' + (ui.busy ? ' disabled' : '') + '><div class="mi"><span class="cap">🎓</span><span class="mini">' + ['officer', 'fly', 'swatter'].map((ty, i) => cardHTML(ty, '', 'style="--r:' + ((i - 1) * 10) + 'deg"')).join('') + '</span></div><b>' + esc(t('modeTut')) + '</b><small>' + esc(t('modeTutSub')) + '</small></button>' +
     '</div>' +
     '<div class="joinbox"><div class="note">' + esc(t('joinHint')) + '</div><div class="row grow"><input type="text" id="jc" maxlength="4" value="' + esc(qroom) + '" placeholder="' + esc(t('roomCode')) + '" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center"><button class="btn primary" data-act="join"' + (ui.busy ? ' disabled' : '') + '>' + esc(t('joinGo')) + '</button></div></div>' +
     (ui.msg ? '<div class="err">' + esc(ui.msg) + '</div>' : '') +
@@ -1885,6 +2115,9 @@ function evText(e) {
     case 'end': return t('e_end');
     case 'flip': return t('e_flip', nm(e.p));
     case 'over': return t('e_over');
+    case 'left': return t(e.kicked ? 'e_kicked' : 'e_left', nm(e.p));
+    case 'voteStart': return t('e_voteStart', nm(e.p), nm(e.to));
+    case 'voteEnd': return e.ok ? t('e_voteEnd') : t('e_voteFail');
     default: return null;
   }
 }
@@ -1905,13 +2138,14 @@ function rebuildLog(upTo) {
 /* ---------- skeleton ---------- */
 function buildGame() {
   $('#app').innerHTML = '<div id="game"><header class="bar"><span class="ttl">' + esc(t('title')) + '</span>' + (soloMode ? '' : '<span class="room">' + esc(code) + '</span>') + '<span class="sp"></span>' +
-    '<button class="btn sm" data-act="rules">' + esc(t('rules')) + '</button><button class="btn sm" data-act="snd">' + (sound ? '🔊' : '🔇') + '</button>' + langBtn() +
-    '<button class="btn sm logbtn" data-act="logtoggle">' + esc(t('log')) + '</button><button class="btn sm" data-act="leave">' + esc(t('leave')) + '</button></header>' +
+    '<span class="desk"><button class="btn sm" data-act="rules">' + esc(t('rules')) + '</button><button class="btn sm" data-act="snd">' + (sound ? '🔊' : '🔇') + '</button>' + langBtn() + (canKick() ? '<button class="btn sm" data-act="kickmenu">🗳 ' + esc(t('kickBtn')) + '</button>' : '') + '</span>' +
+    '<button class="btn sm logbtn" data-act="logtoggle">' + esc(t('log')) + '</button><button class="btn sm mob" data-act="menu" aria-label="' + esc(t('menu')) + '">⋯</button><button class="btn sm desk" data-act="leave">' + esc(t('leave')) + '</button></header><div id="votebar" class="hide"></div>' +
     '<div class="board"><div class="opps" id="opps"></div><div class="table" id="table"></div><div class="me" id="me"></div></div><div id="stage" class="hide"></div>' +
     '<aside class="logp" id="logp"><h3><span>' + esc(t('log')) + '</span><button class="btn sm logbtn" data-act="logtoggle">✕</button></h3><div id="loglist"></div></aside></div>';
   const me_ = $('#me');
   me_.addEventListener('wheel', (e) => { const h = e.target.closest('#hand'); if (!h) return; if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && h.scrollWidth > h.clientWidth) { h.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 }
+function canKick() { return !soloMode && isHost && !!G && (G.phase === 'play' || G.phase === 'reveal') && G.players.some((P, i) => !P.bot && !P.left && P.id !== uid); }
 function initialSync() {
   if (!G) return;
   lastEv = G.evn > 3 ? G.evn : 0; logN = 0; rebuildLog(lastEv);
@@ -1928,15 +2162,19 @@ function newGameReset() {
 function onGameChange() {
   if (G && G.gid !== ui.gid) { const had = ui.gid; ui.gid = G.gid; if (had && screen === 'game') { newGameReset(); return; } }
   if (!G || screen !== 'game') { if (G && room && room.phase === 'playing') route(); return; }
+  { const mi = me(); if (mi >= 0 && G.players[mi].left && !ui.leaving) { ui.leaving = true; const k = G.players[mi].kicked; setTimeout(() => { ui.leaving = false; leave(k ? t('kickedMsg') : ''); }, 250); return; } }
   const snap = captureRects();
   const evs = G.ev.filter((e) => e.n > lastEv);
   if (evs.length) lastEv = evs[evs.length - 1].n;
-  evs.forEach((e) => { if (e.t === 'flip') fresh.add(e.c); appendLog(e); });
+  evs.forEach((e) => {
+    if (e.t === 'flip') fresh.add(e.c); appendLog(e);
+  });
   if (!G.staged.length) ui.placed.clear();
   if (G.turn !== me() || G.phase !== 'play') { if (ui.pick) ui.pick = null; if (ui.modal && ui.modal !== 'incoming' && ui.modal !== 'results' && ui.modal !== 'rules' && ui.modal !== 'leave') closeModal(); }
   renderGame();
   evs.forEach((e) => { fxq = fxq.then(() => animate(e, snap)).catch(() => { }); });
   setTimeout(() => fresh.clear(), 900);
+  if (typeof Tut !== 'undefined' && Tut.on) Tut.sync();
 }
 
 /* ---------- render ---------- */
@@ -1945,7 +2183,7 @@ function renderGame() {
   if (ui.drag) { ui.dirty = true; return; }
   const hs = $('#hand'); const sl = hs ? hs.scrollLeft : 0;
   document.body.classList.toggle('manual', ui.sort === 'manual');
-  renderOpps(); renderTable(); renderMe(); renderStage(); syncOrbits(); applyPick(); syncModals(); updateTimers();
+  renderOpps(); renderTable(); renderMe(); renderStage(); syncOrbits(); applyPick(); syncModals(); renderVote(); updateTimers();
   const h2 = $('#hand'); if (h2) h2.scrollLeft = sl;
 }
 function scatter(c) { return '--r:' + (((c * 37) % 13) - 6) * 1.1 + 'deg;--tx:' + (((c * 53) % 9) - 4) + 'px;--ty:' + (((c * 29) % 7) - 3) + 'px;'; }
@@ -1968,6 +2206,7 @@ function renderOpps() {
   const m = Math.max(0, me()); const n = G.players.length; let h = '';
   for (let k = 1; k < n; k++) {
     const p = (m + k) % n; const P = G.players[p]; const turn = G.phase === 'play' && G.turn === p;
+    if (P.left) { h += '<div class="pl opp gone" data-p="' + p + '"><div class="pn">' + avatarHTML(P.av || avDefault(P.id), 24) + '<b>' + esc(P.name.replace(/^🤖\s*/, '')) + '</b></div><div class="lefttag">' + esc(t('leftTag')) + '</div></div>'; continue; }
     const cnt = Math.min(P.hand.length, 9); let backs = ''; for (let i = 0; i < cnt; i++) backs += cardHTML('back');
     h += '<div class="pl opp' + (turn ? ' turn' : '') + '" data-p="' + p + '"><div class="pn">' + avatarHTML(P.av || avDefault(P.id), 24) + (P.bot ? '' : '<span class="dot ' + (isOnline(P) ? 'on' : '') + '"></span>') + '<b>' + esc(P.name.replace(/^🤖\s*/, '')) + '</b><span class="cnt" title="' + esc(t('handCount')) + '">🂠 ' + P.hand.length + '</span></div>' +
       '<div class="hz" data-p="' + p + '">' + backs + '</div><div class="nlrow">' + nlRowHTML(p, false) + '</div>' + crowHTML(p) + '<div class="tbar"><i></i></div></div>';
@@ -2073,6 +2312,7 @@ function remaining() {
   return Math.max(0, G.settings.turnSecs - el / 1000);
 }
 function updateTimers() {
+  { const vl = $('#vleft'); if (vl && G && G.vote) vl.textContent = t('voteLeft', voteLeftSecs()); }
   const r = remaining(); if (r === null) return;
   const f = Math.min(1, r / G.settings.turnSecs); const low = r < 10;
   $$('.tbar').forEach((b) => {
@@ -2083,6 +2323,22 @@ function updateTimers() {
   const tl = $('#tleft'); if (tl && G.pending) tl.textContent = t('tradeLeft', Math.max(0, Math.ceil(((G.pending.until - G.now) - (host ? (Date.now() - G.now) : (Date.now() - recvAt))) / 1000)));
 }
 setInterval(updateTimers, 250);
+
+/* ---------- vote to kick ---------- */
+function voteLeftSecs() { const v = G && G.vote; if (!v) return 0; return Math.max(0, Math.ceil(((v.until - G.now) - (host ? (Date.now() - G.now) : (Date.now() - recvAt))) / 1000)); }
+function renderVote() {
+  const el = $('#votebar'); if (!el) return;
+  const v = G.vote; if (!v || (G.phase !== 'play' && G.phase !== 'reveal')) { if (el._h) { setHTML(el, ''); } el.classList.add('hide'); return; }
+  el.classList.remove('hide');
+  const m = me(); const tg = G.players[v.target];
+  const el_ = G.players.map((P, i) => i).filter((i) => !G.players[i].left && !G.players[i].bot && i !== v.target);
+  const y = v.yes.filter((i) => el_.includes(i)).length; const n = v.no.filter((i) => el_.includes(i)).length;
+  let h = '<div class="vt">🗳 ' + esc(t('voteTitle', tg.name)) + ' <span class="vl" id="vleft">' + esc(t('voteLeft', voteLeftSecs())) + '</span></div><div class="vs">' + esc(t('voteTally', y, n)) + '</div>';
+  if (m === v.target) h += '<div class="vwarn">' + esc(t('voteTarget')) + '</div>';
+  else if (el_.includes(m) && !v.yes.includes(m) && !v.no.includes(m)) h += '<div class="vb"><button class="btn sm" data-act="vote_no">' + esc(t('voteNo')) + '</button><button class="btn sm primary" data-act="vote_yes">' + esc(t('voteYes')) + '</button></div>';
+  else h += '<div class="note">' + esc(m === G.players.findIndex((P) => P.id === G.hostId) ? t('voteHostWait') : t('voteWait')) + '</div>';
+  setHTML(el, h); el.classList.toggle('me', m === v.target);
+}
 
 /* ---------- modal ---------- */
 function openModal(kind, html, wire, closable) {
@@ -2107,10 +2363,12 @@ function showIncoming() {
   snd('ding'); updateTimers();
 }
 function showResults() {
-  const sc = E.score(G); const order = sc.res.slice().sort((a, b) => b.pts - a.pts || b.cards - a.cards);
+  if (typeof Tut !== 'undefined' && Tut.on) { Tut.finish(); return; }
+  const sc = E.score(G); const order = sc.res.slice().sort((a, b) => (a.left - b.left) || b.pts - a.pts || b.cards - a.cards);
   const rows = order.map((r) => {
     const P = G.players[r.p]; const win = sc.winners.indexOf(r.p) >= 0;
     const flies = P.nl.filter((x) => x.fly !== null).length;
+    if (P.left) return '<tr class="gone"><td><span class="rn">' + avatarHTML(P.av || avDefault(P.id), 30) + '<span>' + esc(P.name) + '</span></span></td><td colspan="2" class="note">' + esc(t('leftTag')) + '</td></tr>';
     return '<tr class="' + (win ? 'win' : '') + '"><td><span class="rn">' + (win ? '🏆' : '') + avatarHTML(P.av || avDefault(P.id), 30) + '<span>' + esc(P.name) + '</span></span></td><td>' + r.pts + ' ' + esc(t('pts')) + '</td><td>' + P.nl.length + ' ' + esc(t('packs')) + (flies ? ' <span class="note">(' + flies + ' ' + esc(t('flyInvalid')) + ')</span>' : '') + '</td></tr>';
   }).join('');
   const names = sc.winners.map((p) => G.players[p].name).join(' & ');
@@ -2124,7 +2382,7 @@ function refreshRematch() {
   const list = $('#rmlist'); if (!list || ui.modal !== 'results' || !G || !room) return;
   let h = ''; let wait = 0; let present = 0;
   G.players.forEach((P) => {
-    const d = plist.find((x) => x.id === P.id); const left = !d || !activeP(d);
+    const d = plist.find((x) => x.id === P.id); const left = P.left || !d || !activeP(d);
     const rd = !left && (P.bot || d.rdy === room.gen); if (!left) { present++; if (!rd) wait++; }
     h += '<div class="rm' + (left ? ' left' : '') + (rd ? ' rdy' : '') + '">' + avatarHTML(P.av || avDefault(P.id), 40) + '<b>' + esc(P.name.replace(/^🤖\s*/, '')) + '</b><span class="rchk' + (rd ? ' on' : '') + '">' + (rd ? '✔' : '') + '</span></div>';
   });
@@ -2203,7 +2461,7 @@ function chooseCards(o) {
 
 /* ---------- action flows ---------- */
 function myHandIds() { return G.players[me()].hand.slice(); }
-function others() { const m = me(); return G.players.map((p, i) => i).filter((i) => i !== m); }
+function others() { const m = me(); return G.players.map((p, i) => i).filter((i) => i !== m && !G.players[i].left); }
 function tryPlay(cid) {
   const m = me(); let g = guardAct(); const el = $('.hc[data-cid="' + cid + '"]');
   if (g === 'errMoves' && G.cards[cid] === 'oyen' && !E.anyCrow(G)) g = null; /* free redraw needs no move */
@@ -2319,6 +2577,7 @@ const acts = {
   lang: () => setLang(lang === 'zh' ? 'en' : 'zh'),
   music: (b) => {
     const ex = $('#mpop'); if (ex) { ex.remove(); return; }
+    if (b.classList.contains('mi')) { const g = $('#gmenu'); if (g) g.remove(); b = $('[data-act="menu"]') || b; }
     const pop = document.createElement('div'); pop.id = 'mpop';
     pop.innerHTML = '<div class="mrow"><b>🎵 ' + esc(t('music')) + '</b><button class="btn sm" data-act="musictoggle">' + (Music.on ? 'ON' : 'OFF') + '</button></div><div class="mrow"><span>🔈</span><input type="range" id="mvol" min="0" max="100" value="' + Music.vol + '"><span>🔊</span></div>';
     document.body.appendChild(pop);
@@ -2326,7 +2585,33 @@ const acts = {
     $('#mvol').addEventListener('input', (e) => { Music.setVol(+e.target.value); if (!Music.on && +e.target.value > 0) { Music.on = true; save('nl_music', '1'); Music.start(); refreshMusicUI(); } });
   },
   musictoggle: () => { Music.toggle(); refreshMusicUI(); },
-  snd: () => { sound = !sound; save('nl_snd', sound ? '1' : '0'); const b = $('[data-act="snd"]'); if (b) b.textContent = sound ? '🔊' : '🔇'; snd('ding'); },
+  snd: () => { sound = !sound; save('nl_snd', sound ? '1' : '0'); $$('[data-act="snd"]').forEach((b) => { const ic = b.querySelector('.ic'); (ic || b).textContent = sound ? '🔊' : '🔇'; }); snd('ding'); },
+  menu: (b) => {
+    const ex = $('#gmenu'); if (ex) { ex.remove(); return; }
+    const mp = $('#mpop'); if (mp) mp.remove();
+    const pop = document.createElement('div'); pop.id = 'gmenu';
+    const row = (act, ic, label, cls) => '<button class="mi ' + (cls || '') + '" data-act="' + act + '"><span class="ic">' + ic + '</span><span class="lb">' + esc(label) + '</span></button>';
+    pop.innerHTML = row('rules', '📖', t('rules')) + row('snd', sound ? '🔊' : '🔇', t('sound')) + row('music', '🎵', t('music')) + row('lang', '🌐', t('lang')) + (canKick() ? row('kickmenu', '🗳', t('kickBtn')) : '') + row('leave', '🚪', t('leave'), 'danger');
+    document.body.appendChild(pop);
+    const r = b.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.right = Math.max(8, innerWidth - r.right - 2) + 'px';
+  },
+  kickmenu: () => {
+    if (!canKick()) return;
+    const list = G.players.map((P, i) => i).filter((i) => !G.players[i].bot && !G.players[i].left && G.players[i].id !== uid);
+    const row = (i) => { const P = G.players[i]; const d = plist.find((x) => x.id === P.id); const off = !d || Date.now() - (d.seen || 0) > 30000; return '<button class="kp" data-act="kickpick" data-i="' + i + '">' + avatarHTML(P.av || avDefault(P.id), 34) + '<b>' + esc(P.name) + '</b>' + (off ? '<em>' + esc(t('kickOffline')) + '</em>' : '') + '</button>'; };
+    openModal('kick', '<h2>🗳 ' + esc(t('kickTitle')) + '</h2><div class="note">' + esc(t('kickHint')) + '</div><div class="kplist">' + (list.length ? list.map(row).join('') : '<div class="note">' + esc(t('kickNone')) + '</div>') + '</div><div class="row"><button class="btn" data-act="closemodal">' + esc(t('cancel')) + '</button></div>');
+  },
+  kickpick: (b) => {
+    const i = +b.dataset.i; const P = G.players[i]; if (!P) return;
+    openModal('kick', '<h2>' + esc(t('kickAsk', P.name)) + '</h2><div class="note">' + esc(t('kickHint')) + '</div><div class="row"><button class="btn" data-act="closemodal">' + esc(t('cancel')) + '</button><span style="flex:1"></span><button class="btn primary" data-act="kickgo" data-i="' + i + '">' + esc(t('kickStart')) + '</button></div>');
+  },
+  kickgo: (b) => {
+    closeModal();
+    const r = sendAction({ type: 'votekick', target: +b.dataset.i });
+    if (r && r.ok === false) toast(t(r.err === 'voting' ? 'errVoting' : r.err === 'cooldown' ? 'kickCd' : r.err === 'host' ? 'errHost' : 'errNoTarget'));
+  },
+  vote_yes: () => sendAction({ type: 'vote', yes: true }),
+  vote_no: () => sendAction({ type: 'vote', yes: false }),
   enter: () => {
     readName(); if (!myName) myName = lang === 'zh' ? '玩家' : 'Player';
     save('nl_name', myName); save('nl_av', myAv); ui.step = 'mode'; ui.msg = ''; renderStart();
@@ -2338,6 +2623,12 @@ const acts = {
   ready: () => { toggleReady(); snd('ding'); },
   again: () => { toggleReady(); snd('ding'); },
   tomain: () => { closeModal(); leave(); },
+  tutorial: () => { readName(); startTutorial(); },
+  tutnext: () => Tut.next(),
+  tutquit: () => { Tut.stop(); closeModal(); leave(); },
+  tutend: () => { closeModal(); leave(); },
+  tutagain: () => { closeModal(); startTutorial(); },
+  tutai: () => { closeModal(); startSolo(); },
   create: () => { readName(); createRoom(); },
   join: () => { readName(); joinRoom(($('#jc') || {}).value); },
   solo: () => { readName(); startSolo(); },
@@ -2381,6 +2672,7 @@ function readName() { const v = ($('#nm') || {}).value; myName = (v || '').trim(
 
 document.addEventListener('click', (e) => {
   { const mp = $('#mpop'); if (mp && !e.target.closest('#mpop') && !e.target.closest('[data-act="music"]')) mp.remove(); }
+  { const gm = $('#gmenu'); if (gm) { const it = e.target.closest('#gmenu [data-act]'); if (!it || (it.dataset.act !== 'snd' && it.dataset.act !== 'music')) { if (!e.target.closest('[data-act="menu"]')) gm.remove(); } } }
   const mo = e.target.closest('#modal');
   if (mo && e.target === mo && mo.dataset.closable !== '0') { closeModal(); return; }
   const b = e.target.closest('[data-act]');
@@ -2656,6 +2948,17 @@ async function animate(e, snap) {
     case 'pass': banner(text, 1800, false); snd('buzz'); await sleep(500); break;
     case 'end': banner(t('revealGo'), 3000, true); snd('boom'); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 600); await sleep(1200); break;
     case 'flip': flipFx(e); break;
+    case 'voteStart': banner(text, 2200, false); snd(e.to === m ? 'buzz' : 'ding'); await sleep(400); break;
+    case 'voteEnd': banner(e.ok ? t('votePassed', nm(e.to)) : t('voteFailed'), 2400, false); snd(e.ok ? 'boom' : 'ding'); await sleep(500); break;
+    case 'left': {
+      banner(text, 2600, false); snd('buzz');
+      const L = [];
+      for (let i = 0; i < Math.min(e.hand || 0, 8); i++) L.push({ face: 'back', from: 'hz:' + p, to: 'pile:draw', delay: i * 90, dur: 620, hide: false });
+      (e.nl || []).forEach((c, i) => L.push({ face: 'nlb', from: 'nl:' + p + ':' + i, to: 'pile:nl', delay: 150 + i * 120, dur: 700, hide: false }));
+      if (e.crow !== null && e.crow !== undefined) L.push({ face: 'crow', from: 'crow:' + p, to: 'pile:crow', delay: 250, dur: 700, hide: false });
+      await fl(L, snap); snd('draw');
+      break;
+    }
     default: break;
   }
 }
@@ -2680,7 +2983,7 @@ function renderStage() {
   const m = me(); const n = G.players.length; const prev = ui.tally || {}; const nt = {};
   let h = '<h2>' + esc(G.phase === 'over' ? t('results') : t('revealTitle')) + '</h2><div class="sub">' + esc(G.phase === 'over' ? t('e_over') : t('revealHint')) + '</div>';
   for (let k = 0; k < n; k++) {
-    const p = (Math.max(0, m) + k) % n; const P = G.players[p];
+    const p = (Math.max(0, m) + k) % n; const P = G.players[p]; if (P.left) continue;
     const tally = P.nl.reduce((a, x) => a + (G.revealed[x.c] && x.fly === null ? nlVal(G, x.c) : 0), 0); nt[p] = tally;
     const left = P.nl.filter((x) => !G.revealed[x.c]).length;
     h += '<div class="srow' + (p === m ? ' mine' : '') + '"><div class="who">' + avatarHTML(P.av || avDefault(P.id), 30) + '<span>' + esc(P.name) + '</span></div><div class="tally' + (prev[p] !== undefined && tally > prev[p] ? ' bump' : '') + '">' + tally + '</div><div class="cards">' + (P.nl.length ? nlRowHTML(p, true).replace(/ style="/g, ' style="') : '<span class="note" style="color:#fff9">—</span>') + '</div>' + (left ? '<span style="opacity:.7">' + left + ' ?</span>' : '') + '</div>';
@@ -2741,5 +3044,186 @@ function syncOrbits() {
   $$('.orb').forEach((el) => { if (!want.has(el.id)) el.remove(); });
 }
 window.addEventListener('resize', () => { try { syncOrbits(); } catch (e) { /* ignore */ } });
+/* ===== interactive tutorial: a scripted solo game with a fixed deck, coach bubbles and gated actions ===== */
+var Tut = {
+  on: false, step: 0, ids: {}, plan: { 1: [], 2: [] }, raf: 0, mark: 0, lastKey: '', box: null, hl: null,
+
+  build(players) {
+    const rng = E.rngFrom(20261201);
+    const S = E.create(players, { expansion: true, handSize: 0, turnSecs: 3600, botSpeed: 'normal', hostId: uid }, rng);
+    S.rngf = rng;
+    const by = {}; S.cards.forEach((ty, id) => { (by[ty] = by[ty] || []).push(id); });
+    const used = new Set();
+    const take = (ty) => { const id = by[ty].find((i) => !used.has(i)); used.add(id); return id; };
+    const P = S.players;
+    P[0].hand = ['rice', 'egg', 'cucumber', 'peanut', 'officer', 'swatter', 'egg'].map(take);
+    P[1].hand = ['rice', 'cucumber', 'peanut', 'sambal', 'sambal', 'egg', 'chicken'].map(take);
+    P[2].hand = ['peanut', 'peanut', 'rice', 'egg', 'egg', 'cucumber', 'sambal'].map(take);
+    const top = ['sambal', 'cucumber', 'fly', 'rice', 'egg', 'cucumber', 'peanut', 'sambal'].map(take);
+    const keep = (ty) => ty !== 'nl1' && ty !== 'nl2' && ty !== 'crow';
+    const rest = []; S.cards.forEach((ty, id) => { if (!used.has(id) && keep(ty)) rest.push(id); });
+    E.shuffle(rest, rng, 2);
+    S.draw = rest.concat(top.slice().reverse());
+    /* NL pile: my first Nasi Lemak is a 2-pointer, Uncle Muthu already owns a 1-pointer */
+    const nl2 = by.nl2[0]; const nl1 = by.nl1[0]; const nl1b = by.nl1[1];
+    S.nlPile = S.nlPile.filter((c) => c !== nl2 && c !== nl1);
+    S.nlPile.push(nl2);
+    P[2].nl = [{ c: nl1, fly: null }];
+    S.turn = 0; S.moves = 0; S.drawn = false; S.staged = []; S.turns = 1;
+    S.ev = []; S.evn = 0; ev0(S);
+    this.ids = { fly: top[2] };
+    this.plan = { 1: [{ type: 'act', card: top[2], target: 0, idx: 0 }], 2: [] };
+    return S;
+  },
+  botMove(S, p) { const q = Tut.plan[p]; return q && q.length ? q.shift() : null; },
+
+  names() { return [myName || (lang === 'zh' ? '你' : 'You'), G ? G.players[1].name.replace(/^🤖\s*/, '') : '', G ? G.players[2].name.replace(/^🤖\s*/, '') : '']; },
+  tx(o) { return typeof o === 'function' ? o(this.names()) : o; },
+  hasType(ty) { const P = G.players[me()]; return P.hand.find((id) => G.cards[id] === ty); },
+  modalOpen() { const m = $('#modal'); return !!m && !m.classList.contains('hide') && !!m.firstElementChild; },
+  card(ty) { const id = this.hasType(ty); return id === undefined ? null : id; },
+  cardHl(ty) { const id = this.card(ty); if (id === null) return []; return [ui.sel === id ? '.hc[data-cid="' + id + '"] .pbtn' : '.hc[data-cid="' + id + '"]']; },
+  steps: null,
+  def() {
+    const T = this;
+    const bt = (a) => ({ zh: (n) => a[0](n), en: (n) => a[1](n) });
+    return [
+      { k: 'welcome', info: true, zh: () => '歡迎來到椰漿飯！接下來用一局小小的遊戲，一步一步教你怎麼玩。大約 5 分鐘，電腦對手會配合劇本演出。', en: () => 'Welcome! In this short guided game you will learn everything step by step. About 5 minutes — the computer players follow a script.' },
+      { k: 'table', info: true, hl: () => ['#table'], zh: () => '這是桌子，有四堆牌：抽牌堆（每回合從這裡抽）、棄牌堆、椰漿飯牌堆（做出椰漿飯就拿一張）、烏鴉牌堆。', en: () => 'The table has four piles: the draw pile (you draw from it each turn), the discard pile, the Nasi Lemak pile (you take one each time you cook), and the crow pile.' },
+      { k: 'goal', info: true, hl: () => ['#me'], zh: () => '目標：集齊 5 種食材──椰漿飯、蛋、黃瓜、花生、參巴醬──就能做出一份椰漿飯拿分。抽牌堆抽完後，分數最高的人獲勝！', en: () => 'Goal: collect 5 ingredients — coconut rice, egg, cucumber, peanuts and sambal — to cook a Nasi Lemak and score. When the draw pile runs out, the highest score wins!' },
+      { k: 'hand', info: true, hl: () => ['#hand'], zh: () => '這是你的手牌。食材牌用來做椰漿飯；人物牌（管理員、小偷…）和動作牌（蒼蠅、拍子…）有特殊效果。點一下牌可以看說明。', en: () => 'This is your hand. Ingredient cards make Nasi Lemak; character cards (Officer, Thief…) and action cards (Fly, Swatter…) have special effects. Tap a card to read it.' },
+      { k: 'moves', info: true, hl: () => ['.pips'], zh: () => '每回合：先抽 2 張牌，再做最多 3 個動作（做椰漿飯、交易、出牌、趕烏鴉）。這 3 個圓點就是你剩下的動作數。', en: () => 'Each turn: first draw 2 cards, then take up to 3 actions (cook, trade, play a card, chase a crow). These 3 dots are your remaining actions.' },
+      { k: 'draw', hl: () => ['[data-act="draw"]', '.pile[data-pile="draw"]'], ex: (a) => a.type === 'draw', done: () => G.drawn, zh: () => '輪到你了！先點「抽 2 張牌」（點抽牌堆也可以）。', en: () => 'Your turn! Tap "Draw 2 cards" first (tapping the draw pile works too).' },
+      { k: 'place', hl: () => ['[data-act="place"]'], ex: (a) => a.type === 'place', done: () => !G.staged.length, zh: () => '新抽的牌會先停在這裡。點「放入手牌」把它們收進手裡。（想自己排順序可以切到「手動整理」再拖曳）', en: () => 'The new cards wait here. Tap "Put in hand" to take them. (Switch to "Manual sort" if you like to drag cards into place.)' },
+      { k: 'make', hl: () => ['[data-act="make"]'], ex: (a) => a.type === 'make', done: () => G.players[me()].nl.length >= 1, zh: () => '看！你已經湊齊 5 種食材了。點「做椰漿飯」，這會用掉 1 個動作。', en: () => 'Look — you now have all 5 ingredients. Tap "Make Nasi Lemak" (costs 1 action).' },
+      { k: 'crowin', info: true, hl: () => ['#me .crowslot'], zh: () => '你拿到一份椰漿飯！不過烏鴉也飛來了 🐦‍⬛：烏鴉在你面前時，你不能再做新的椰漿飯，直到把牠趕走。', en: () => 'You got a Nasi Lemak! But a crow 🐦‍⬛ came too: while it sits in front of you, you cannot cook again until you chase it away.' },
+      { k: 'chase', hl: () => (T.modalOpen() ? ['#modal .opt[data-id="' + T.card('cucumber') + '"]'] : ['[data-act="chase"]']), ex: (a) => a.type === 'chase' && G.cards[a.c] === 'cucumber' ? true : { zh: '請選黃瓜', en: 'Please pick the cucumber' }, done: () => !G.players[me()].crow,
+        zh: () => '趕烏鴉：點「趕烏鴉」，丟一張食材蓋在牠身上（請選黃瓜），烏鴉就會飛到下一位玩家那裡。（也可以用小黃貓牌直接把牠吃掉）', en: () => 'Chase the crow: tap "Chase crow" and cover it with an ingredient (pick the cucumber). It flies to the next player. (Si Oyen, the cat, can also eat it.)' },
+      { k: 'officer', hl: () => (T.modalOpen() ? ['#modal .box'] : ui.pick ? ['.pl.opp[data-p="1"]'] : T.cardHl('officer')),
+        ex: (a) => a.type === 'act' && G.cards[a.card] === 'officer' ? (a.target === 1 ? true : { zh: '請選第一位電腦玩家', en: 'Please pick the first computer player' }) : false, done: () => T.card('officer') === null,
+        zh: (n) => '再用一張人物牌：管理員！點選管理員牌 → 按「出牌」→ 選「' + n[1] + '」→ 從他手牌拿走 2 張。（每回合只能出 1 張人物牌）', en: (n) => 'Now a character card: the Officer! Tap it → "Play" → choose "' + n[1] + '" → take 2 cards from his hand. (Only 1 character card per turn.)' },
+      { k: 'end1', hl: () => ['[data-act="endturn"]'], ex: (a) => a.type === 'endturn', done: () => G.turn !== me(), zh: () => '3 個動作用完了！點「結束回合」。', en: () => 'All 3 actions used! Tap "End turn".' },
+      { k: 'bots', hl: () => [], wait: true, done: () => G.turn === me() && G.phase === 'play' && G.players[me()].nl[0] && G.players[me()].nl[0].fly !== null, zh: () => '換電腦玩家了，看看他們怎麼玩…', en: () => 'The computer players take their turns — watch what they do…' },
+      { k: 'draw2', hl: () => ['[data-act="draw"]', '.pile[data-pile="draw"]'], ex: (a) => a.type === 'draw', done: () => G.drawn, zh: (n) => '又輪到你了。' + n[1] + ' 在你的椰漿飯上放了蒼蠅 🪰！先照常抽 2 張牌。', en: (n) => 'Your turn again. ' + n[1] + ' put a fly 🪰 on your Nasi Lemak! Draw 2 cards first.' },
+      { k: 'place2', hl: () => ['[data-act="place"]'], ex: (a) => a.type === 'place', done: () => !G.staged.length, zh: () => '放入手牌。', en: () => 'Put them in your hand.' },
+      { k: 'swat', hl: () => T.cardHl('swatter'), ex: (a) => a.type === 'act' && G.cards[a.card] === 'swatter', done: () => G.players[me()].nl[0] && G.players[me()].nl[0].fly === null, zh: () => '被蒼蠅蓋住的椰漿飯不計分！用「拍子」把蒼蠅拍掉：點選拍子牌 → 按「出牌」。', en: () => 'A Nasi Lemak covered by a fly scores nothing! Play the Swatter to remove it: tap the card → "Play".' },
+      { k: 'trade', hl: () => (T.modalOpen() ? ['#modal .box'] : ['[data-act="trade"]']),
+        ex: (a) => { if (a.type !== 'trade_propose') return false; const g = a.give || []; return a.to === 2 && g.length === 1 && G.cards[g[0]] === 'egg' && a.want.length === 1 && a.want[0] === 'peanut' ? true : { zh: '請選 ' + T.names()[2] + '，給出 1 張蛋、想要 1 張花生', en: 'Pick ' + T.names()[2] + ', give 1 egg and ask for 1 peanut' }; },
+        done: () => G.ev.some((e) => e.t === 'trade' && e.n > T.mark),
+        zh: (n) => '交易：和別人換牌。點「交易」→ 選「' + n[2] + '」→ 給出 1 張蛋、想要 1 張花生 → 按「送出」。對方同意才會成交。', en: (n) => 'Trade: swap cards with someone. Tap "Trade" → choose "' + n[2] + '" → give 1 egg, ask for 1 peanut → "Send". They must agree.' },
+      { k: 'endgame', info: true, onNext: () => { const S = host.S; S.discard.push.apply(S.discard, S.draw.splice(0)); host.commit(); }, zh: () => '抽牌堆被抽光時，遊戲進入最後一圈：每位玩家再玩一回合，然後翻牌算分。我們現在幫你把抽牌堆清空，來體驗一下！', en: () => 'When the draw pile runs out, everyone gets one last turn, then it is time to reveal and score. Let us empty the pile now so you can try it!' },
+      { k: 'end2', hl: () => ['[data-act="endturn"]'], ex: (a) => a.type === 'endturn', done: () => G.turn !== me() || G.phase !== 'play', zh: () => '點「結束回合」。', en: () => 'Tap "End turn".' },
+      { k: 'final', hl: () => [], wait: true, done: () => G.phase === 'reveal', zh: () => '最後一圈！電腦玩家各玩最後一回合…', en: () => 'Final round! The computer players take their last turns…' },
+      { k: 'reveal', hl: () => ['#stage [data-act="flipnext"]'], ex: (a) => a.type === 'flip', done: () => G.phase === 'over' || G.players[me()].nl.every((x) => G.revealed[x.c]), zh: () => '翻牌時間！點「翻開我的椰漿飯」，看看是 1 分還是 2 分。', en: () => 'Reveal time! Tap "Flip my Nasi Lemak" to see whether it is worth 1 or 2 points.' },
+      { k: 'score', hl: () => [], wait: true, done: () => G.phase === 'over', zh: () => '計分：紅色的椰漿飯 2 分，一般的 1 分；被蒼蠅蓋住的不算。分數相同就比誰的椰漿飯多。', en: () => 'Scoring: red Nasi Lemak are worth 2, normal ones 1; ones under a fly do not count. Ties go to whoever has more Nasi Lemak.' }
+    ];
+  },
+
+  start() {
+    document.body.classList.add('tutmode'); this.on = true; this.step = 0; this.mark = 0; this.lastKey = ''; this.steps = this.def();
+    let c = $('#coach'); if (c) c.remove(); c = document.createElement('div'); c.id = 'coach'; document.body.appendChild(c);
+    let h = $('#tuthl'); if (h) h.remove(); h = document.createElement('div'); h.id = 'tuthl'; document.body.appendChild(h);
+    this.box = c; this.hl = h; this.render();
+    const loop = () => { if (!Tut.on) return; Tut.place(); Tut.raf = requestAnimationFrame(loop); }; loop();
+  },
+  stop() {
+    document.body.classList.remove('tutmode'); this.on = false; if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0;
+    const c = $('#coach'); if (c) c.remove(); const h = $('#tuthl'); if (h) h.remove();
+    this.box = this.hl = null;
+  },
+  cur() { return this.steps && this.steps[this.step]; },
+  render() {
+    const s = this.cur(); if (!this.box) return;
+    if (!s) { this.box.innerHTML = ''; this.box.classList.add('hide'); return; }
+    this.box.classList.remove('hide');
+    const total = this.steps.length;
+    this.box.innerHTML = '<div class="cs"><span class="ct">🎓 ' + esc(lang === 'zh' ? '新手教學' : 'Tutorial') + ' ' + (this.step + 1) + '/' + total + '</span><button class="cx" data-act="tutquit" aria-label="quit">✕</button></div>' +
+      '<div class="cb">' + esc(this.tx(s[lang])) + '</div>' + (s.info ? '<div class="cn"><button class="btn primary sm" data-act="tutnext">' + esc(lang === 'zh' ? '下一步 ▶' : 'Next ▶') + '</button></div>' : '');
+    this.box.classList.toggle('wait', !!s.wait);
+    snd('ding');
+  },
+  next() {
+    const s = this.cur(); if (!s) return;
+    if (s.onNext) s.onNext();
+    this.go(this.step + 1);
+  },
+  go(i) {
+    this.step = i; const s = this.cur();
+    if (s && s.k === 'trade') this.mark = G.evn;
+    this.render();
+  },
+  /* called after every state change */
+  sync() {
+    if (!this.on || !G) return;
+    for (let g = 0; g < 4; g++) {
+      const s = this.cur(); if (!s || s.info || !s.done) break;
+      let ok = false; try { ok = !!s.done(); } catch (e) { ok = false; }
+      if (!ok) break;
+      this.go(this.step + 1);
+    }
+    if (this.cur() && this.cur().k === 'trade' && !this.mark) this.mark = G.evn;
+  },
+  /* every human action passes through here */
+  gate(a) {
+    const s = this.cur();
+    if (!s) return true;
+    if (s.info || s.wait || !s.ex) return { zh: s.info ? '請先按「下一步」' : '現在輪到電腦玩家，請稍等一下', en: s.info ? 'Please tap "Next" first' : 'The computers are playing, please wait a moment' };
+    const r = s.ex(a);
+    if (r === true) return true;
+    if (r && r.zh) return r;
+    return { zh: '現在請照教學的提示操作喔', en: 'Please follow the tutorial hint for now' };
+  },
+  place() {
+    const s = this.cur(); const hl = this.hl; if (!hl) return;
+    if (!s) { hl.style.display = 'none'; return; }
+    const rects = [];
+    try { (s.hl ? s.hl() : []).forEach((sel) => { $$(sel).forEach((e) => { const b = e.getBoundingClientRect(); if (b.width >= 2 && b.height >= 2) rects.push({ l: b.left, t: b.top, r: b.right, b: b.bottom }); }); }); } catch (e) { /* ignore */ }
+    /* merge rects that overlap or nearly touch (e.g. a card and its play button) so one ring covers them */
+    const pad = 6; let merged = true;
+    while (merged) { merged = false; for (let i = 0; i < rects.length && !merged; i++) for (let j = i + 1; j < rects.length; j++) { const A = rects[i], B = rects[j]; if (A.l <= B.r + 8 && B.l <= A.r + 8 && A.t <= B.b + 8 && B.t <= A.b + 8) { A.l = Math.min(A.l, B.l); A.t = Math.min(A.t, B.t); A.r = Math.max(A.r, B.r); A.b = Math.max(A.b, B.b); rects.splice(j, 1); merged = true; break; } } }
+    const key = rects.map((r) => [r.l, r.t, r.r, r.b].map(Math.round).join(',')).join('|');
+    if (key !== this.lastKey) {
+      this.lastKey = key;
+      if (!rects.length) { hl.style.display = 'none'; hl.innerHTML = ''; }
+      else {
+        const W = innerWidth, H = innerHeight; const rad = 16;
+        let d = 'M0 0H' + W + 'V' + H + 'H0Z'; let rings = '';
+        rects.forEach((r) => {
+          const x = Math.round(r.l - pad), y = Math.round(r.t - pad), w = Math.round(r.r - r.l + pad * 2), h = Math.round(r.b - r.t + pad * 2);
+          d += 'M' + (x + rad) + ' ' + y + 'H' + (x + w - rad) + 'A' + rad + ' ' + rad + ' 0 0 1 ' + (x + w) + ' ' + (y + rad) + 'V' + (y + h - rad) + 'A' + rad + ' ' + rad + ' 0 0 1 ' + (x + w - rad) + ' ' + (y + h) + 'H' + (x + rad) + 'A' + rad + ' ' + rad + ' 0 0 1 ' + x + ' ' + (y + h - rad) + 'V' + (y + rad) + 'A' + rad + ' ' + rad + ' 0 0 1 ' + (x + rad) + ' ' + y + 'Z';
+          rings += '<i style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px"></i>';
+        });
+        hl.style.display = 'block'; hl.innerHTML = '<div class="dim" style="clip-path:path(evenodd,\'' + d + '\')"></div>' + rings;
+      }
+    }
+    if (!rects.length) { this.box.classList.remove('low'); return; }
+    /* keep the bubble out of the way of what it points at */
+    const bb = this.box.getBoundingClientRect(); const topZone = 50 + bb.height;
+    const all = rects.reduce((a, r) => ({ t: Math.min(a.t, r.t), b: Math.max(a.b, r.b) }), { t: 1e9, b: -1e9 });
+    this.box.classList.toggle('low', all.t < topZone && all.b > 40 && !(all.t > innerHeight * 0.6));
+  },
+  finish() {
+    this.stop();
+    openModal('tutdone', '<h2>🎉 ' + esc(lang === 'zh' ? '教學完成！' : 'Tutorial complete!') + '</h2><div class="note" style="font-size:14px;line-height:1.6">' +
+      esc(lang === 'zh' ? '你已經學會：抽牌、做椰漿飯、趕烏鴉、出人物牌、交易、拍蒼蠅、翻牌計分。還有更多牌等你發現：小偷、批發商、供應商、椰漿飯阿姨、扇子，以及小黃貓（直接吃掉烏鴉）。完整規則隨時可以在「選單 → 規則」查看。' : 'You have learned: drawing, cooking, chasing crows, character cards, trading, swatting flies, and scoring. More cards await: Thief, Wholesaler, Supplier, Mak Cik, Fan, and Si Oyen the cat (eats the crow). Open "Menu → Rules" any time.') + '</div>' +
+      '<div class="row" style="flex-wrap:wrap"><button class="btn" data-act="tutend">' + esc(lang === 'zh' ? '回主畫面' : 'Main menu') + '</button><button class="btn" data-act="tutagain">' + esc(lang === 'zh' ? '再玩一次教學' : 'Replay') + '</button><span style="flex:1"></span><button class="btn primary" data-act="tutai">' + esc(lang === 'zh' ? '開始 AI 對戰' : 'Play vs AI') + '</button></div>', null, false);
+    snd('win'); confetti();
+  }
+};
+function ev0(S) { S.evn = 0; S.ev.push({ t: 'start', p: 0, n: ++S.evn }); S.ev.push({ t: 'turn', p: 0, n: ++S.evn }); }
+
+async function startTutorial() {
+  cleanup(); db = new MemDb(); online = false; soloMode = true; uid = load('nl_uid') || 'u' + Math.random().toString(36).slice(2, 8);
+  await db.doc('rooms/SOLO').set({ host: uid, phase: 'lobby', gen: 1, settings: E.defaultSettings(), created: Date.now() });
+  await enterRoom('SOLO', true);
+  const bav = pickBotAvs(2);
+  const players = [{ id: uid, name: myName || 'Player', av: myAv, bot: false }, { id: 'bot-1', name: botName(0), av: bav[0], bot: true }, { id: 'bot-2', name: botName(1), av: bav[1], bot: true }];
+  const S = Tut.build(players); S.now = Date.now(); S.t0 = S.now;
+  lastEv = 0; ui.resultsShown = false; ui.order = []; ui.placed = new Set(); ui.sel = null;
+  host = new Host(S); host.tut = true;
+  await db.doc(roomPath()).update({ phase: 'playing', gen: 2, cd: 0 });
+  for (let i = 0; i < 60 && screen !== 'game'; i++) await sleep(50);
+  Tut.start(); Tut.sync();
+}
 })();</script>
 </body></html>
