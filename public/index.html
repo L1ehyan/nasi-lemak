@@ -746,6 +746,10 @@ body.tutmode .me .st .timer,body.tutmode #mytt,body.tutmode .pl .tbar{display:no
   .staging .card{--w:calc(var(--cw)*.7)}
   .hc .pbtn{transform:translateX(-50%) scale(.78)}
 }
+/* "Play" button sits on the selected card itself (it used to float above and got clipped by the hand strip) */
+@media (min-width:641px){
+  .hc .pbtn{top:34%;transform:translateX(-50%) scale(.95);padding:8px 22px;font-size:15px}
+}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -3157,7 +3161,7 @@ var Tut = {
   hasType(ty) { const P = G.players[me()]; return P.hand.find((id) => G.cards[id] === ty); },
   modalOpen() { const m = $('#modal'); return !!m && !m.classList.contains('hide') && !!m.firstElementChild; },
   card(ty) { const id = this.hasType(ty); return id === undefined ? null : id; },
-  cardHl(ty) { const id = this.card(ty); if (id === null) return []; return [ui.sel === id ? '.hc[data-cid="' + id + '"] .pbtn' : '.hc[data-cid="' + id + '"]']; },
+  cardHl(ty) { const id = this.card(ty); if (id === null) return []; return ['.hc[data-cid="' + id + '"]'].concat(ui.sel === id ? ['.hc[data-cid="' + id + '"] .pbtn'] : []); },
   steps: null,
   def() {
     const T = this;
@@ -3166,7 +3170,7 @@ var Tut = {
       { k: 'welcome', info: true, zh: () => '歡迎來到椰漿飯！接下來用一局小小的遊戲，一步一步教你怎麼玩。大約 5 分鐘，電腦對手會配合劇本演出。', en: () => 'Welcome! In this short guided game you will learn everything step by step. About 5 minutes — the computer players follow a script.' },
       { k: 'table', info: true, hl: () => ['#table'], zh: () => '這是桌子，有四堆牌：抽牌堆（每回合從這裡抽）、棄牌堆、椰漿飯牌堆（做出椰漿飯就拿一張）、烏鴉牌堆。', en: () => 'The table has four piles: the draw pile (you draw from it each turn), the discard pile, the Nasi Lemak pile (you take one each time you cook), and the crow pile.' },
       { k: 'goal', info: true, hl: () => ['#me'], zh: () => '目標：集齊 5 種食材──椰漿飯、蛋、黃瓜、花生、參巴醬──就能做出一份椰漿飯拿分。抽牌堆抽完後，分數最高的人獲勝！', en: () => 'Goal: collect 5 ingredients — coconut rice, egg, cucumber, peanuts and sambal — to cook a Nasi Lemak and score. When the draw pile runs out, the highest score wins!' },
-      { k: 'hand', info: true, hl: () => ['#hand'], zh: () => '這是你的手牌。食材牌用來做椰漿飯；人物牌（管理員、小偷…）和動作牌（蒼蠅、拍子…）有特殊效果。點一下牌可以看說明。', en: () => 'This is your hand. Ingredient cards make Nasi Lemak; character cards (Officer, Thief…) and action cards (Fly, Swatter…) have special effects. Tap a card to read it.' },
+      { k: 'hand', info: true, hl: () => ['#hand'], zh: () => '這是你的手牌。食材牌用來做椰漿飯；人物牌（管理員、小偷…）和動作牌（蒼蠅、拍子…）有特殊效果。點一下牌可以看說明，連點兩下就是出牌。', en: () => 'This is your hand. Ingredient cards make Nasi Lemak; character cards (Officer, Thief…) and action cards (Fly, Swatter…) have special effects. Tap a card to read it, double-click to play it.' },
       { k: 'moves', info: true, hl: () => ['.pips'], zh: () => '每回合：先抽 2 張牌，再做最多 3 個動作（做椰漿飯、交易、出牌、趕烏鴉）。這 3 個圓點就是你剩下的動作數。', en: () => 'Each turn: first draw 2 cards, then take up to 3 actions (cook, trade, play a card, chase a crow). These 3 dots are your remaining actions.' },
       { k: 'draw', hl: () => ['[data-act="draw"]', '.pile[data-pile="draw"]'], ex: (a) => a.type === 'draw', done: () => G.drawn, zh: () => '輪到你了！先點「抽 2 張牌」（點抽牌堆也可以）。', en: () => 'Your turn! Tap "Draw 2 cards" first (tapping the draw pile works too).' },
       { k: 'place', hl: () => ['[data-act="place"]'], ex: (a) => a.type === 'place', done: () => !G.staged.length, zh: () => '新抽的牌會先停在這裡。點「放入手牌」把它們收進手裡。（想自己排順序可以切到「手動整理」再拖曳）', en: () => 'The new cards wait here. Tap "Put in hand" to take them. (Switch to "Manual sort" if you like to drag cards into place.)' },
@@ -3176,12 +3180,12 @@ var Tut = {
         zh: () => '趕烏鴉：點「趕烏鴉」，丟一張食材蓋在牠身上（請選黃瓜），烏鴉就會飛到下一位玩家那裡。（也可以用小黃貓牌直接把牠吃掉）', en: () => 'Chase the crow: tap "Chase crow" and cover it with an ingredient (pick the cucumber). It flies to the next player. (Si Oyen, the cat, can also eat it.)' },
       { k: 'officer', hl: () => (T.modalOpen() ? ['#modal .box'] : ui.pick ? ['.pl.opp[data-p="1"]'] : T.cardHl('officer')),
         ex: (a) => a.type === 'act' && G.cards[a.card] === 'officer' ? (a.target === 1 ? true : { zh: '請選第一位電腦玩家', en: 'Please pick the first computer player' }) : false, done: () => T.card('officer') === null,
-        zh: (n) => '再用一張人物牌：管理員！點選管理員牌 → 按「出牌」→ 選「' + n[1] + '」→ 從他手牌拿走 2 張。（每回合只能出 1 張人物牌）', en: (n) => 'Now a character card: the Officer! Tap it → "Play" → choose "' + n[1] + '" → take 2 cards from his hand. (Only 1 character card per turn.)' },
+        zh: (n) => '再用一張人物牌：管理員！在管理員牌上「連點兩下」就能出牌（手機：點一下選牌，再按牌上的「出牌」）→ 選「' + n[1] + '」→ 從他手牌拿走 2 張。（每回合只能出 1 張人物牌）', en: (n) => 'Now a character card: the Officer! Double-click it to play it (on a phone: tap once to select, then press "Play" on the card) → choose "' + n[1] + '" → take 2 cards from his hand. (Only 1 character card per turn.)' },
       { k: 'end1', hl: () => ['[data-act="endturn"]'], ex: (a) => a.type === 'endturn', done: () => G.turn !== me(), zh: () => '3 個動作用完了！點「結束回合」。', en: () => 'All 3 actions used! Tap "End turn".' },
       { k: 'bots', hl: () => [], wait: true, done: () => G.turn === me() && G.phase === 'play' && G.players[me()].nl[0] && G.players[me()].nl[0].fly !== null, zh: () => '換電腦玩家了，看看他們怎麼玩…', en: () => 'The computer players take their turns — watch what they do…' },
       { k: 'draw2', hl: () => ['[data-act="draw"]', '.pile[data-pile="draw"]'], ex: (a) => a.type === 'draw', done: () => G.drawn, zh: (n) => '又輪到你了。' + n[1] + ' 在你的椰漿飯上放了蒼蠅 🪰！先照常抽 2 張牌。', en: (n) => 'Your turn again. ' + n[1] + ' put a fly 🪰 on your Nasi Lemak! Draw 2 cards first.' },
       { k: 'place2', hl: () => ['[data-act="place"]'], ex: (a) => a.type === 'place', done: () => !G.staged.length, zh: () => '放入手牌。', en: () => 'Put them in your hand.' },
-      { k: 'swat', hl: () => T.cardHl('swatter'), ex: (a) => a.type === 'act' && G.cards[a.card] === 'swatter', done: () => G.players[me()].nl[0] && G.players[me()].nl[0].fly === null, zh: () => '被蒼蠅蓋住的椰漿飯不計分！用「拍子」把蒼蠅拍掉：點選拍子牌 → 按「出牌」。', en: () => 'A Nasi Lemak covered by a fly scores nothing! Play the Swatter to remove it: tap the card → "Play".' },
+      { k: 'swat', hl: () => T.cardHl('swatter'), ex: (a) => a.type === 'act' && G.cards[a.card] === 'swatter', done: () => G.players[me()].nl[0] && G.players[me()].nl[0].fly === null, zh: () => '被蒼蠅蓋住的椰漿飯不計分！用「拍子」把蒼蠅拍掉：在拍子牌上「連點兩下」出牌（手機：點一下選牌，再按「出牌」）。', en: () => 'A Nasi Lemak covered by a fly scores nothing! Play the Swatter to remove it: double-click the card (phone: tap once, then press "Play").' },
       { k: 'trade', hl: () => (T.modalOpen() ? ['#modal .box'] : ['[data-act="trade"]']),
         ex: (a) => { if (a.type !== 'trade_propose') return false; const g = a.give || []; return a.to === 2 && g.length === 1 && G.cards[g[0]] === 'egg' && a.want.length === 1 && a.want[0] === 'peanut' ? true : { zh: '請選 ' + T.names()[2] + '，給出 1 張蛋、想要 1 張花生', en: 'Pick ' + T.names()[2] + ', give 1 egg and ask for 1 peanut' }; },
         done: () => G.ev.some((e) => e.t === 'trade' && e.n > T.mark),
