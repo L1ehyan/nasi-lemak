@@ -564,6 +564,10 @@ table.res .rn{display:inline-flex;align-items:center;gap:6px}
 #jc::placeholder{letter-spacing:.06em;font-size:13px}
 .avgrid .avopt{width:100%;max-width:62px;padding:2px}
 .avgrid .avopt .avt{width:100%!important;height:auto!important;aspect-ratio:1}
+
+.manual #hand{touch-action:pan-x}
+.manual .hc{-webkit-touch-callout:none}
+.ghost{pointer-events:none}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -1182,6 +1186,7 @@ const I18N = {
     results: '結算', winner: '勝利', tie: '平手', pts: '分', packs: '份', flyInvalid: '有蒼蠅，不算', playAgain: '回到大廳', rulesTitle: '簡單規則',
     namePrompt: '你叫什麼名字？', namePh: '輸入你的名字', pickAvatar: '選一個頭像', randAv: '隨機', enterGame: '進入遊戲', hello: '嗨，', modeTitle: '想怎麼玩？', modeAI: '跟 AI 對戰', modeAISub: '一個人也能玩，電腦陪你', modeRoom: '創建房間', modeRoomSub: '約朋友一起玩', joinHint: '已經有房間代碼了？', joinGo: '加入', changeMe: '‹ 換名字／頭像',
     ready: '準備', cancelReady: '取消準備', readyOk: '已準備', notReady: '未準備', waitN: '還有 {0} 位玩家沒準備', allReadyHint: '大家都準備好了，可以開始！', waitHostStart: '等房主按開始', cdTitle: '遊戲即將開始!', cdAgain: '再來一局!', cdGo: '開動!', cdCancelled: '有人取消準備，倒數中止', startingNow: '倒數中…', rematch: '再來一局', rematchCancel: '取消', toMain: '退回主畫面', rematchHint: '所有人都打勾後，自動倒數 5 秒開始下一局', rematchNeed: '人數不足，無法再來一局', hostLeft: '房主已離開房間', rematchTitle: '再來一局？',
+    leaveQ: '確定要離開嗎？', leaveHostNote: '你是房主，離開後房間會關閉，所有人都會被送回主畫面。', leaveGuestNote: '離開後仍可用房間代碼重新加入這一局。', leaveSoloNote: '離開後這一局不會保存。', stay: '繼續遊戲', leaveYes: '確定離開',
     rulesBody: '1. 每回合先抽 2 張牌放進手牌。|2. 每回合最多做 3 個動作：做椰漿飯、交易、出行動牌、趕烏鴉。人物牌（管理員、小偷、批發商、供應商）每回合只能用 1 張，椰漿飯阿姨不受限制。|3. 做椰漿飯：蛋、黃瓜、椰漿飯、花生、參巴醬各 1 張；炸雞可以代替除了椰漿飯以外的任何食材。做好的椰漿飯蓋著放，沒人知道你有幾份。椰漿飯阿姨可以用 3 種不同的食材做 1 份，但這 3 種裡一定要有椰漿飯或炸雞其中之一。批發商翻開的牌，只有食材能拿走，其他牌會放回抽牌堆的隨機位置。|4. 交易只能換食材（不能換特殊卡），每回合最多提出 2 次；抽牌堆沒牌後就不能再交易。|5. 烏鴉會擋住你做椰漿飯，而且會一直停在你身上；只有給牠 1 個食材趕走，牠才會飛到下一位玩家。小黃貓不會在遊戲前段出現，而且只能抓你自己面前的烏鴉；如果場上完全沒有烏鴉，小黃貓可以免費重抽 1 張牌（不消耗行動）。管理員一旦看了別人的手牌，就一定要拿牌，不能取消。|6. 抽牌堆抽完後，每個人再輪流一回合，把手上的牌出完。|7. 最後大家一起翻開椰漿飯，被蒼蠅停住的不算分，份數最多的人獲勝。',
     sound: '音效', soundOn: '音效開', soundOff: '音效關', log2: '紀錄', botNames: 'Uncle Muthu,Pak Din,Auntie Lim,Mak Timah,Ah Hock',
     timeoutAuto: '時間到，自動處理', yourTurnBanner: '輪到你了！', youDrew: '你抽到了', staged: '請把牌放入手牌', handHint: '單擊看牌，雙擊出牌，滾輪左右移動'
@@ -1213,6 +1218,7 @@ const I18N = {
     results: 'Results', winner: 'Winner', tie: 'Tie', pts: 'pts', packs: 'packs', flyInvalid: 'fly, not counted', playAgain: 'Back to lobby', rulesTitle: 'Quick rules',
     namePrompt: "What's your name?", namePh: 'Type your name', pickAvatar: 'Pick an avatar', randAv: 'Random', enterGame: 'Enter game', hello: 'Hi, ', modeTitle: 'How do you want to play?', modeAI: 'Play vs AI', modeAISub: 'Solo with computer players', modeRoom: 'Create room', modeRoomSub: 'Invite friends to play', joinHint: 'Already have a room code?', joinGo: 'Join', changeMe: '‹ Change name / avatar',
     ready: 'Ready', cancelReady: 'Cancel ready', readyOk: 'Ready', notReady: 'Not ready', waitN: '{0} player(s) not ready yet', allReadyHint: 'Everyone is ready, you can start!', waitHostStart: 'Waiting for the host to start', cdTitle: 'Game starting!', cdAgain: 'Round two!', cdGo: "Let's eat!", cdCancelled: 'Someone cancelled, countdown stopped', startingNow: 'Counting down…', rematch: 'Play again', rematchCancel: 'Cancel', toMain: 'Back to main menu', rematchHint: 'When everybody is checked, a 5 second countdown starts the next game', rematchNeed: 'Not enough players for another game', hostLeft: 'The host left the room', rematchTitle: 'Play again?',
+    leaveQ: 'Leave the game?', leaveHostNote: 'You are the host: leaving closes the room and sends everyone back to the main menu.', leaveGuestNote: 'You can rejoin this game later with the room code.', leaveSoloNote: 'This game will not be saved.', stay: 'Keep playing', leaveYes: 'Leave',
     rulesBody: '1. Each turn, draw 2 cards into your hand.|2. You get up to 3 moves per turn: make Nasi Lemak, trade, play an action card, or chase a crow. Only one character card (Officer, Thief, Wholesaler, Supplier) per turn; Mak Cik is exempt.|3. To make Nasi Lemak you need 1 each of egg, cucumber, coconut rice, peanuts and sambal. Fried chicken replaces any ingredient except coconut rice. Finished Nasi Lemak are kept face down, so nobody knows how many you have. Mak Cik makes 1 with 3 different ingredients, but those 3 must include coconut rice or fried chicken. When the Wholesaler reveals cards you may only keep ingredients; everything else goes back into the draw pile at a random position.|4. Trades are ingredients only (no action cards), at most 2 proposals per turn, and not allowed once the draw pile is empty.|5. A crow blocks you from making Nasi Lemak and stays with you until you chase it away with 1 ingredient; only then does it move on to the next player. Si Oyen never appears early in the game and can only catch the crow in front of you; if there is no crow anywhere, Si Oyen lets you redraw 1 card for free (no move used). Once the Officer has looked at a hand, you must take cards.|6. Once the draw pile runs out, everyone gets one more turn to play out their hand.|7. Then everyone flips their Nasi Lemak. A pack with a fly on it does not count; the most packs wins.',
     sound: 'Sound', soundOn: 'Sound on', soundOff: 'Sound off', log2: 'Log', botNames: 'Uncle Muthu,Pak Din,Auntie Lim,Mak Timah,Ah Hock',
     timeoutAuto: 'Time is up, handled automatically', yourTurnBanner: "It's your turn!", youDrew: 'You drew', staged: 'Put the cards in your hand', handHint: 'Click to inspect, double-click to play, wheel to scroll'
@@ -1725,7 +1731,7 @@ async function startGame() {
   if (players.length < 2) return;
   const rng = E.secureRng();
   E.shuffle(players, rng, 3);
-  const S = E.create(players, room.settings, rng); S.now = Date.now(); S.t0 = S.now;
+  const S = E.create(players, Object.assign({}, room.settings, { expansion: true }), rng); S.now = Date.now(); S.t0 = S.now;
   lastEv = 0; ui.resultsShown = false; ui.order = []; ui.placed = new Set(); ui.sel = null;
   if (host) host.stop();
   if (cdTimer) { clearTimeout(cdTimer); cdTimer = null; }
@@ -1833,7 +1839,6 @@ function renderLobby() {
     setrow('turnSecs', 'turnSecs', [30, 45, 60, 90, 120], (v) => v + t('secs')) +
     setrow('botSpeed', 'botSpeed', ['slow', 'normal', 'fast'], (v) => t(v)) +
     setrow('handSize', 'handSize', [5, 6, 7], (v) => v + ' ' + t('cards')) +
-    setrow('expansion', 'expansion', [true, false], (v) => (v ? 'ON' : 'OFF')) +
     '</div>' +
     '<div class="actbar">' + (isHost ? '<button class="btn" data-act="addbot"' + ((plist.filter((p) => p.bot).length >= 5) ? ' disabled' : '') + '>' + esc(t('addBot')) + '</button>' : '') +
     (isHost ? '<button class="btn primary big" data-act="start"' + (!ready || counting ? ' disabled' : '') + '>' + esc(counting ? t('startingNow') : t('start')) + '</button>'
@@ -1928,7 +1933,7 @@ function onGameChange() {
   if (evs.length) lastEv = evs[evs.length - 1].n;
   evs.forEach((e) => { if (e.t === 'flip') fresh.add(e.c); appendLog(e); });
   if (!G.staged.length) ui.placed.clear();
-  if (G.turn !== me() || G.phase !== 'play') { if (ui.pick) ui.pick = null; if (ui.modal && ui.modal !== 'incoming' && ui.modal !== 'results' && ui.modal !== 'rules') closeModal(); }
+  if (G.turn !== me() || G.phase !== 'play') { if (ui.pick) ui.pick = null; if (ui.modal && ui.modal !== 'incoming' && ui.modal !== 'results' && ui.modal !== 'rules' && ui.modal !== 'leave') closeModal(); }
   renderGame();
   evs.forEach((e) => { fxq = fxq.then(() => animate(e, snap)).catch(() => { }); });
   setTimeout(() => fresh.clear(), 900);
@@ -1939,6 +1944,7 @@ function renderGame() {
   if (!G || screen !== 'game') return;
   if (ui.drag) { ui.dirty = true; return; }
   const hs = $('#hand'); const sl = hs ? hs.scrollLeft : 0;
+  document.body.classList.toggle('manual', ui.sort === 'manual');
   renderOpps(); renderTable(); renderMe(); renderStage(); syncOrbits(); applyPick(); syncModals(); updateTimers();
   const h2 = $('#hand'); if (h2) h2.scrollLeft = sl;
 }
@@ -2335,7 +2341,12 @@ const acts = {
   create: () => { readName(); createRoom(); },
   join: () => { readName(); joinRoom(($('#jc') || {}).value); },
   solo: () => { readName(); startSolo(); },
-  leave: () => leave(),
+  leave: () => {
+    if (screen !== 'game' || !G || G.phase === 'over') return leave();
+    const note = soloMode ? t('leaveSoloNote') : isHost ? t('leaveHostNote') : t('leaveGuestNote');
+    openModal('leave', '<h2>' + esc(t('leaveQ')) + '</h2><div class="note" style="font-size:14px">' + esc(note) + '</div><div class="row"><button class="btn primary" data-act="closemodal">' + esc(t('stay')) + '</button><span style="flex:1"></span><button class="btn" data-act="leaveyes">' + esc(t('leaveYes')) + '</button></div>');
+  },
+  leaveyes: () => { closeModal(); leave(); },
   copycode: () => copyText(code),
   copylink: () => copyText((hosted ? location.origin + '/?room=' + code : SHARE_URL + '\n' + t('roomCode') + ': ' + code)),
   set: (b) => { const v = b.dataset.v; setSetting(b.dataset.k, v === 'true' ? true : v === 'false' ? false : (isNaN(+v) ? v : +v)); },
@@ -2399,14 +2410,18 @@ let dragTrack = null;
 document.addEventListener('pointerdown', (e) => {
   if (ui.sort !== 'manual' || !G || screen !== 'game' || (e.button && e.button > 0)) return;
   const el = e.target.closest('#hand .hc, #staging .card[data-cid]'); if (!el) return;
-  dragTrack = { cid: +el.dataset.cid, sx: e.clientX, sy: e.clientY, touch: e.pointerType === 'touch', ready: e.pointerType !== 'touch', started: false, el, fromStg: !!el.closest('#staging'), timer: null };
+  const stg = !!el.closest('#staging');
+  dragTrack = { cid: +el.dataset.cid, sx: e.clientX, sy: e.clientY, touch: e.pointerType === 'touch', ready: e.pointerType !== 'touch' || stg, started: false, el, fromStg: stg, timer: null };
   if (dragTrack.touch) dragTrack.timer = setTimeout(() => { if (dragTrack) { dragTrack.ready = true; if (navigator.vibrate) { try { navigator.vibrate(15); } catch (x) { /* ignore */ } } } }, 240);
 });
 document.addEventListener('pointermove', (e) => {
   const d = dragTrack; if (!d) return;
   const dx = e.clientX - d.sx, dy = e.clientY - d.sy; const dist = Math.hypot(dx, dy);
   if (!d.started) {
-    if (d.touch && !d.ready) { if (dist > 9) { clearTimeout(d.timer); dragTrack = null; } return; }
+    if (d.touch && !d.ready) {
+      /* a mostly vertical swipe on a hand card starts the drag at once (horizontal swipes still scroll the hand); a long press also works */
+      if (dist > 8 && Math.abs(dy) > Math.abs(dx) * 1.1) { d.ready = true; clearTimeout(d.timer); } else if (dist > 9) { clearTimeout(d.timer); dragTrack = null; return; } else return;
+    }
     if (dist < 6) return;
     startDrag(d, e);
   }
