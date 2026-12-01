@@ -671,6 +671,81 @@ body.tutmode .me .st .timer,body.tutmode #mytt,body.tutmode .pl .tbar{display:no
   .mode .fan .card,.mode .mini .card{--w:28px}
   .mode .cap{font-size:34px}
 }
+
+/* ===== phone v2: smaller table, tighter opponents, calmer "my area" ===== */
+@media (max-width:640px){
+  .board{grid-template-rows:max-content max-content max-content;align-content:start;gap:5px;padding-bottom:6px}
+  /* opponents: name + count on a single line, shorter fan, shorter panels */
+  .pl{flex:0 0 108px;min-width:108px;padding:4px 6px 5px;gap:2px;border-radius:18px}
+  .pl .pn{flex-wrap:nowrap;gap:3px}
+  .pl .pn .avt{width:20px!important;height:20px!important}
+  .pl .pn b{order:3;flex:1 1 auto;min-width:0;font-size:12px}
+  .pl .pn .dot{order:2}
+  .pl .pn .cnt{order:4;margin-left:0;font-size:10.5px;padding:0 5px}
+  .pl .hz{height:calc(var(--cw)*.4);min-height:0;width:calc(var(--cw)*.27*3.1)}
+  .pl .hz .card{--w:calc(var(--cw)*.27);margin-right:calc(var(--cw)*.27*-.62)}
+  .pl .nlrow{min-height:calc(var(--cw)*.42);gap:calc(var(--cw)*.05);padding-bottom:0}
+  .pl .nlc{--parentw:calc(var(--cw)*.27)}
+  .pl .nlrow:empty{min-height:0}
+  .pl .crowslot{position:absolute;right:5px;bottom:4px}
+  .pl .crowslot .card{--w:calc(var(--cw)*.27)}
+  .pl .crowslot span{font-size:10px}
+  /* table: a slim felt strip */
+  .table{min-height:0;height:96px;padding:4px 4px 22px;gap:clamp(8px,3.5vw,20px);border-radius:22px;border-width:2px}
+  .table::before{inset:6% 6%}
+  .pile .stk,.pile .stk .card,.pile .empty{--w:calc(var(--cw)*.4)}
+  .pile{gap:2px}
+  .pile>span{font-size:10px;padding:0 6px;line-height:1.5}
+  .hint{bottom:2px;font-size:11px;padding:1px 10px;line-height:1.5;gap:5px}
+  .hint .btn.sm{padding:0 8px;font-size:11px}
+  /* my area */
+  .me{padding:5px 7px 6px;gap:3px;border-radius:20px}
+  .me .st{gap:5px}
+  .me .st .avt{width:22px!important;height:22px!important}
+  .me .st b{font-size:12.5px;max-width:22vw}
+  .pips i{width:10px;height:10px}
+  .seg button{padding:3px 8px;font-size:11.5px}
+  .me .mid{gap:4px}
+  .me .mine{padding-right:4px}
+  .me .crowslot .card{--w:calc(var(--cw)*.42)}
+  .staging{padding:3px 8px;gap:6px;border-radius:14px;flex:1 1 0;justify-content:center}
+  .staging small{display:none}
+  .staging .card{--w:calc(var(--cw)*.62)}
+  .acts{gap:4px;margin-top:0}
+  .acts .btn{padding:5px 2px;min-height:34px;font-size:12px;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 1px 3px rgba(60,40,10,.12)}
+  .acts .btn.primary{box-shadow:0 2px 0 #b8431f}
+  .acts .btn.green{box-shadow:0 2px 0 #256340}
+  #hand{padding:calc(var(--cw)*.3) 10px 2px;margin-top:calc(var(--cw)*-.2);min-height:calc(var(--cw)*1.45)}
+  .hc{margin-left:calc(var(--cw)*-.3)}
+}
+@media (max-width:640px){
+  :root{--cw:clamp(62px,19vw,92px)}
+  .pl .pn .cnt{white-space:nowrap;flex:none}
+  .pl .pn b{font-size:11.5px}
+  .pl .pn .dot{display:none}
+  .pl{flex:0 0 112px;min-width:112px}
+}
+@media (max-width:640px){
+  #hand{padding:calc(var(--cw)*.36) 10px 3px;margin-top:0;min-height:calc(var(--cw)*1.6)}
+  .hc.sel{transform:translateY(calc(var(--cw)*-.2)) scale(1.18)}
+  .hc .pbtn{top:34%;transform:translateX(-50%) scale(.95);padding:7px 20px;font-size:14px}
+}
+/* phone v3: give "my area" the room */
+@media (max-width:640px){
+  :root{--cw:clamp(64px,21vw,100px);--mw:calc(var(--cw)*.62)}
+  .board{grid-template-rows:max-content max-content minmax(min-content,1fr)}
+  .me{height:100%;padding:7px 9px 8px;gap:6px}
+  .me .handwrap{margin-top:auto}
+  .me .st{margin-bottom:2px}
+  .me .st .avt{width:26px!important;height:26px!important}
+  .me .st b{font-size:13.5px}
+  .pips i{width:11px;height:11px}
+  .seg button{font-size:12px;padding:4px 10px}
+  .acts .btn{min-height:40px;font-size:13px}
+  .me .crowslot .card{--w:calc(var(--cw)*.5)}
+  .staging .card{--w:calc(var(--cw)*.7)}
+  .hc .pbtn{transform:translateX(-50%) scale(.78)}
+}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
