@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ece3cf"><link rel="icon" href="c/logo.webp"><link rel="apple-touch-icon" href="c/logo.webp"></head><body style="margin:0">
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ece3cf"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nasi Lemak"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" href="c/logo.webp"><link rel="apple-touch-icon" href="c/logo.webp"></head><body style="margin:0">
 <title>Nasi Lemak-webgame</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -818,7 +818,7 @@ body.tutmodal #modal .box{max-height:calc(100dvh - var(--tutpad,150px) - 10px)}
 
   let _sr = null; function secureRngShared() { return _sr || (_sr = secureRng()); }
   function defaultSettings() {
-    return { turnSecs: 60, botSpeed: 'slow', handSize: 7, expansion: true };
+    return { turnSecs: 60, botSpeed: 'slow', botLevel: 'normal', handSize: 7, expansion: true };
   }
 
   /* players: [{id,name,bot}] */
@@ -1348,15 +1348,17 @@ body.tutmodal #modal .box{max-height:calc(100dvh - var(--tutpad,150px) - 10px)}
   function ownFlies(S, p) { const o = []; S.players[p].nl.forEach((x, i) => { if (x.fly !== null) o.push(i); }); return o; }
 
   function move(S, p, rng) {
+    const lvl = (S.settings && S.settings.botLevel) || 'normal'; const easy = lvl === 'easy', hard = lvl === 'hard';
+    const lead = (qs) => qs.slice().sort((a, c) => (S.players[c].nl.length * 3 + S.players[c].hand.length) - (S.players[a].nl.length * 3 + S.players[a].hand.length))[0];
     const P = S.players[p]; const hand = P.hand; const n = S.players.length;
     if (!E.canAct(S, p)) return null;
     const find = (k) => hand.find((id) => T(S, id) === k);
     const others = []; for (let q = 0; q < n; q++) if (q !== p && !S.players[q].left) others.push(q);
 
     // 1 make
-    if (!P.crow && S.nlPile.length && E.makePlan(S, hand)) return { type: 'make' };
+    if (!P.crow && S.nlPile.length && E.makePlan(S, hand) && !(easy && rng() < 0.3)) return { type: 'make' };
     // free redraw with Si Oyen when no crow is on the table
-    if (!E.anyCrow(S) && S.draw.length > 2) { const oy0 = find('oyen'); if (oy0 !== undefined && rng() < 0.7) return { type: 'act', card: oy0 }; }
+    if (!E.anyCrow(S) && S.draw.length > 2) { const oy0 = find('oyen'); if (oy0 !== undefined && rng() < (hard ? 0.9 : easy ? 0.3 : 0.7)) return { type: 'act', card: oy0 }; }
     // 2 crow handling
     if (P.crow) {
       const canPass = E.nextWithoutCrow(S, p) >= 0;
@@ -1369,7 +1371,7 @@ body.tutmodal #modal .box{max-height:calc(100dvh - var(--tutpad,150px) - 10px)}
         }
       }
       // the crow no longer leaves by itself: chase with the most surplus ingredient even without a ready recipe
-      if (canPass && S.moves <= 1 && ingr.length && rng() < 0.85) {
+      if (canPass && S.moves <= 1 && ingr.length && rng() < (hard ? 1 : easy ? 0.45 : 0.85)) {
         const cnt = {}; ingr.forEach((id) => { const k = T(S, id); cnt[k] = (cnt[k] || 0) + 1; });
         const best = ingr.slice().sort((x, y) => cnt[T(S, y)] - cnt[T(S, x)])[0];
         return { type: 'chase', c: best };
@@ -1396,9 +1398,9 @@ body.tutmodal #modal .box{max-height:calc(100dvh - var(--tutpad,150px) - 10px)}
     if (off !== undefined) {
       const tg = others.filter((q) => S.players[q].hand.length >= 2);
       if (tg.length) {
-        const q = pick(tg, rng); const H = S.players[q].hand;
+        const q = hard ? lead(tg) : pick(tg, rng); const H = S.players[q].hand;
         const miss = missingTypes(S, hand).miss;
-        const good = H.filter((id) => miss.includes(T(S, id)));
+        const good = easy ? [] : H.filter((id) => miss.includes(T(S, id)));
         const take = good.concat(H.filter((id) => good.indexOf(id) < 0)).slice(0, 2);
         opts.push({ w: 3, a: { type: 'act', card: off, target: q, take } });
       }
@@ -1408,7 +1410,7 @@ body.tutmodal #modal .box{max-height:calc(100dvh - var(--tutpad,150px) - 10px)}
       const tg = others.filter((q) => freeNL(S, q).length);
       if (tg.length) {
         tg.sort((a, b) => S.players[b].nl.length - S.players[a].nl.length);
-        const q = S.endgame || rng() < 0.7 ? tg[0] : pick(tg, rng);
+        const q = hard || (!easy && (S.endgame || rng() < 0.7)) ? (hard ? lead(tg) : tg[0]) : pick(tg, rng);
         opts.push({ w: S.endgame ? 6 : 3, a: { type: 'act', card: fy, target: q, idx: pick(freeNL(S, q), rng) } });
       }
     }
@@ -1429,7 +1431,7 @@ body.tutmodal #modal .box{max-height:calc(100dvh - var(--tutpad,150px) - 10px)}
     }
     // trade
     S.bt = S.bt || {};
-    if (S.moves < 2 && !S.pending && S.draw.length > 0 && (S.tr || 0) < E.MAX_TRADES && (S.turns - (S.bt[p] === undefined ? -99 : S.bt[p])) > 5 && rng() < 0.22) {
+    if (S.moves < 2 && !S.pending && S.draw.length > 0 && (S.tr || 0) < E.MAX_TRADES && (S.turns - (S.bt[p] === undefined ? -99 : S.bt[p])) > 5 && rng() < (hard ? 0.38 : easy ? 0.08 : 0.22)) {
       const m = missingTypes(S, hand);
       const sur = surplusCards(S, hand);
       if (m.miss.length && sur.length && others.length) {
@@ -1439,6 +1441,7 @@ body.tutmodal #modal .box{max-height:calc(100dvh - var(--tutpad,150px) - 10px)}
     }
     if (S.ch >= 1) { for (let i = opts.length - 1; i >= 0; i--) { const o = opts[i]; if (o.a.type === 'act' && E.CHARS.indexOf(T(S, o.a.card)) >= 0) opts.splice(i, 1); } }
     if (!opts.length) return null;
+    if (easy && rng() < 0.35) return null;
     const tot = opts.reduce((s, o) => s + o.w, 0); let r = rng() * tot;
     for (const o of opts) { r -= o.w; if (r <= 0) return o.a; }
     return opts[0].a;
@@ -1454,6 +1457,9 @@ body.tutmodal #modal .box{max-height:calc(100dvh - var(--tutpad,150px) - 10px)}
     const costly = pd.want.some((t) => (c[t] || 0) <= 1 && E.ING.indexOf(t) >= 0 && !miss.includes(t) && t !== 'chicken');
     const has = pd.want.every((t) => (c[t] || 0) >= pd.want.filter((x) => x === t).length);
     if (!has) return false;
+    const lv = (S.settings && S.settings.botLevel) || 'normal';
+    if (lv === 'easy') return rng() < 0.5;
+    if (lv === 'hard') return helps && !costly;
     return helps ? !costly || rng() < 0.3 : (!costly && rng() < 0.35);
   }
 
@@ -1465,7 +1471,7 @@ const I18N = {
   zh: {
     creator: '創作者：楊依', title: 'Nasi Lemak-webgame', sub: '多人線上卡牌遊戲', yourName: '你的名字', createRoom: '建立房間', joinRoom: '加入房間', roomCode: '房間代碼', join: '加入',
     solo: '單機練習（對電腦）', or: '或', lobby: '遊戲大廳', copyCode: '複製代碼', copyLink: '複製邀請', copied: '已複製', settings: '房間設定', hostOnly: '只有房主可以修改',
-    turnSecs: '每回合時間', botSpeed: '電腦速度', slow: '慢', normal: '普通', fast: '快', handSize: '起始手牌', expansion: '仁當擴充包（炸雞、烏鴉、小黃貓）', secs: '秒', cards: '張',
+    turnSecs: '每回合時間', botLevel: '機器人難度（簡單較笨，困難會盯著領先的人）', easy: '簡單', hard: '困難', sfxVol: '音效', rejoin: '回到房間 {0}', rejoinSub: '你上次還在這一局',  botSpeed: '電腦速度', slow: '慢', normal: '普通', fast: '快', handSize: '起始手牌', expansion: '仁當擴充包（炸雞、烏鴉、小黃貓）', secs: '秒', cards: '張',
     players: '玩家', decksA: '使用 ', decksB: ' 副牌（每滿 7 人多加 1 副）', addBot: '＋ 加電腦', removeBot: '移除', start: '開始遊戲', needTwo: '至少需要 2 位玩家', host: '房主', you: '你', leave: '離開', rules: '規則', lang: 'EN',
     offlineNote: '目前無法連線多人功能，只能單機練習。', noWrite: '你沒有寫入權限。請房主用「編輯者」邀請你，或讓你加入同一個組織。', roomNotFound: '找不到這個房間', roomStarted: '這個房間已經開始遊戲了', connecting: '連線中…',
     inviteNote: '朋友需要被邀請為「編輯者」才能一起玩。',
@@ -1502,7 +1508,7 @@ const I18N = {
   en: {
     creator: 'Creator: Yang Yi', title: 'Nasi Lemak-webgame', sub: 'Online multiplayer card game', yourName: 'Your name', createRoom: 'Create room', joinRoom: 'Join room', roomCode: 'Room code', join: 'Join',
     solo: 'Practice vs bots (offline)', or: 'or', lobby: 'Lobby', copyCode: 'Copy code', copyLink: 'Copy invite', copied: 'Copied', settings: 'Room settings', hostOnly: 'Only the host can change these',
-    turnSecs: 'Turn time', botSpeed: 'Bot speed', slow: 'Slow', normal: 'Normal', fast: 'Fast', handSize: 'Starting hand', expansion: 'Rendang expansion (chicken, crows, Si Oyen)', secs: 's', cards: 'cards',
+    turnSecs: 'Turn time', botLevel: 'Bot difficulty (easy is clumsy, hard targets the leader)', easy: 'Easy', hard: 'Hard', sfxVol: 'Sound FX', rejoin: 'Back to room {0}', rejoinSub: 'You were in this game',  botSpeed: 'Bot speed', slow: 'Slow', normal: 'Normal', fast: 'Fast', handSize: 'Starting hand', expansion: 'Rendang expansion (chicken, crows, Si Oyen)', secs: 's', cards: 'cards',
     players: 'Players', decksA: 'Using ', decksB: ' card sets (one more set for every 7 players)', addBot: '+ Add bot', removeBot: 'Remove', start: 'Start game', needTwo: 'Need at least 2 players', host: 'Host', you: 'You', leave: 'Leave', rules: 'Rules', lang: '中文',
     offlineNote: 'Multiplayer is not available here, so only practice mode works.', noWrite: 'You cannot write here. Ask the host to invite you as an Editor, or join the same organization.', roomNotFound: 'Room not found', roomStarted: 'This room has already started', connecting: 'Connecting…',
     inviteNote: 'Friends must be invited as Editors to play together.',
@@ -1653,11 +1659,20 @@ function cardHTML(type, cls, attrs) {
   return '<div class="card face ' + type + ' ' + cls + '" ' + attrs + ' title="' + esc(cname(type)) + '"></div>';
 }
 
+/* ---- PWA: manifest built at runtime so the single index.html stays self-contained ---- */
+try {
+  if (/^https?:$/.test(location.protocol) && !document.querySelector('link[rel=manifest]')) {
+    const man = { name: 'Nasi Lemak', short_name: 'Nasi Lemak', start_url: location.origin + '/', scope: location.origin + '/', display: 'standalone', orientation: 'portrait', background_color: '#ece3cf', theme_color: '#ece3cf', icons: [{ src: location.origin + '/c/logo.webp', sizes: '512x512', type: 'image/webp', purpose: 'any' }] };
+    const l = document.createElement('link'); l.rel = 'manifest'; l.href = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: 'application/manifest+json' })); document.head.appendChild(l);
+  }
+} catch (e) { /* ignore */ }
+
 /* ---- sound ---- */
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ } /* iPhone: sound effects stay audible with the silent switch on */
 let sound = load('nl_snd') !== '0'; let actx = null; let sfxOut = null;
 let haptic = load('nl_hap') !== '0';
+let sfxVol = Math.max(0, Math.min(100, +(load('nl_sfxv') || 100)));
 /* ---- vibration: Android uses navigator.vibrate; iPhone Safari (17.4+) has no vibrate API, but toggling a hidden <input switch> via its label gives a small haptic tick ---- */
 const CAN_HAP = !!navigator.vibrate || IOS;
 let hapEl = null, hapLast = 0;
@@ -1690,8 +1705,9 @@ function snd(kind) {
     /* one louder output chain for every effect (phone speakers are quiet): boost, then a limiter so it never clips */
     if (!sfxOut || sfxOut.ctx !== actx) {
       const comp = actx.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 8; comp.attack.value = .002; comp.release.value = .12;
-      const mg = actx.createGain(); mg.gain.value = 3.2; mg.connect(comp); comp.connect(actx.destination); sfxOut = { ctx: actx, in: mg };
+      const mg = actx.createGain(); mg.gain.value = 3.2 * sfxVol / 100; mg.connect(comp); comp.connect(actx.destination); sfxOut = { ctx: actx, in: mg };
     }
+    sfxOut.in.gain.value = 3.2 * sfxVol / 100;
     const out = sfxOut.in;
     const now = actx.currentTime;
     const tone = (f, d, type, vol, at) => { const o = actx.createOscillator(); const g = actx.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(vol || .08, now + (at || 0)); g.gain.exponentialRampToValueAtTime(.0001, now + (at || 0) + d); o.connect(g); g.connect(out); o.start(now + (at || 0)); o.stop(now + (at || 0) + d + .02); };
@@ -1812,7 +1828,7 @@ function unlockAudio() {
 const gesture = () => { unlockAudio(); if (Music.on) { if (!Music.run) Music.start(); else if (Music.need) Music.retry(); } };
 document.addEventListener('pointerdown', gesture, { capture: true });
 document.addEventListener('touchend', gesture, { capture: true, passive: true });
-document.addEventListener('visibilitychange', () => { if (document.hidden) Music.stop(); else { try { if (actx && actx.state !== 'running') actx.resume(); } catch (e) { /* ignore */ } if (Music.on) Music.start(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && code && db && online) { try { db.doc(roomPath() + '/players/' + uid).update({ seen: Date.now() }).catch(() => { }); } catch (e) { /* ignore */ } } if (document.hidden) Music.stop(); else { try { if (actx && actx.state !== 'running') actx.resume(); } catch (e) { /* ignore */ } if (Music.on) Music.start(); } });
 window.addEventListener('pagehide', () => Music.stop());
 const musicBtn = () => '<button class="btn sm musicbtn' + (Music.on ? '' : ' off') + '" data-act="music" title="' + esc(t('music')) + '">🎵</button>';
 
@@ -2043,10 +2059,11 @@ async function enterRoom(c, asHost) {
     } catch (e) { /* ignore */ }
   }
   hbTimer = setInterval(() => { db.doc(roomPath() + '/players/' + uid).set({ name: myName || 'Player', av: myAv, rdy: myRdy, joined: (plist.find((p) => p.id === uid) || {}).joined || Date.now(), seen: Date.now() }).catch(() => { }); }, 8000);
-  save('nl_room', c);
+  save('nl_room', c); save('nl_roomon', soloMode ? '0' : '1');
   route();
 }
 function leave(msg) {
+  save('nl_roomon', '0');
   const was = code, wasHost = isHost, d = db, u = uid;
   if (was && d && !wasHost) d.doc('rooms/' + was + '/players/' + u).delete().catch(() => { });
   cleanup();
@@ -2189,6 +2206,20 @@ function renderModeStep() {
     '<details><summary class="note" style="cursor:pointer">' + esc(t('rulesTitle')) + '</summary><ol class="rules small">' + t('rulesBody').split('|').map((x) => '<li>' + esc(x.replace(/^\d+\.\s*/, '')) + '</li>').join('') + '</ol></details>' +
     '</div></div>';
   const jc = $('#jc'); const sv = load('nl_room'); if (jc && sv && !jc.value) jc.value = sv === 'SOLO' ? '' : sv;
+  checkRejoin();
+}
+/* offer a one-tap way back into the room/game this device was in (after a refresh, a phone lock or a dropped connection) */
+async function checkRejoin() {
+  const c = load('nl_room'); if (!c || c === 'SOLO' || load('nl_roomon') !== '1' || soloMode || (db && !online)) return;
+  try {
+    await connect(); if (!online || screen !== 'start' || ui.step === 'name') return;
+    const s = await db.doc('rooms/' + c).get(); if (!s.exists) { save('nl_roomon', '0'); return; }
+    const r = s.data(); let ok = r.phase === 'lobby';
+    if (r.phase === 'playing') { const st = await db.doc('rooms/' + c + '/game/state').get(); const S = st.exists ? JSON.parse(st.data().s) : null; const mp = S && S.players.find((p) => p.id === uid); ok = !!mp && !mp.left; }
+    if (!ok) { save('nl_roomon', '0'); return; }
+    const jb = document.querySelector('.joinbox'); if (!jb || document.getElementById('rejb') || screen !== 'start') return;
+    jb.insertAdjacentHTML('beforebegin', '<button class="btn primary big" id="rejb" data-act="rejoin" style="width:100%;margin:6px 0">↩ ' + esc(t('rejoin', c)) + '<small style="display:block;font-weight:400;opacity:.85">' + esc(t('rejoinSub')) + '</small></button>');
+  } catch (e) { /* ignore */ }
 }
 function renderLobby() {
   if (!room) return;
@@ -2216,6 +2247,7 @@ function renderLobby() {
     '<div class="card2"><h3>' + esc(t('settings')) + (isHost ? '' : ' <span class="lock">🔒 ' + esc(t('hostOnly')) + '</span>') + '</h3>' +
     setrow('turnSecs', 'turnSecs', [30, 45, 60, 90, 120], (v) => v + t('secs')) +
     setrow('botSpeed', 'botSpeed', ['slow', 'normal', 'fast'], (v) => t(v)) +
+    setrow('botLevel', 'botLevel', ['easy', 'normal', 'hard'], (v) => t(v)) +
     setrow('handSize', 'handSize', [5, 6, 7], (v) => v + ' ' + t('cards')) +
     '</div>' +
     '<div class="actbar">' + (isHost ? '<button class="btn" data-act="addbot"' + ((plist.filter((p) => p.bot).length >= 5) ? ' disabled' : '') + '>' + esc(t('addBot')) + '</button>' : '') +
@@ -2731,11 +2763,14 @@ const acts = {
     const ex = $('#mpop'); if (ex) { ex.remove(); return; }
     if (b.classList.contains('mi')) { const g = $('#gmenu'); if (g) g.remove(); b = $('[data-act="menu"]') || b; }
     const pop = document.createElement('div'); pop.id = 'mpop';
-    pop.innerHTML = '<div class="mrow"><b>🎵 ' + esc(t('music')) + '</b><button class="btn sm" data-act="musictoggle">' + (Music.on ? 'ON' : 'OFF') + '</button></div><div class="mrow"><span>🔈</span><input type="range" id="mvol" min="0" max="100" value="' + Music.vol + '"><span>🔊</span></div>';
+    pop.innerHTML = '<div class="mrow"><b>🎵 ' + esc(t('music')) + '</b><button class="btn sm" data-act="musictoggle">' + (Music.on ? 'ON' : 'OFF') + '</button></div><div class="mrow"><span>🔈</span><input type="range" id="mvol" min="0" max="100" value="' + Music.vol + '"><span>🔊</span></div><div class="mrow"><b>🔔 ' + esc(t('sfxVol')) + '</b></div><div class="mrow"><span>🔈</span><input type="range" id="svol" min="0" max="100" value="' + sfxVol + '"><span>🔊</span></div>';
     document.body.appendChild(pop);
     const r = b.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.right = Math.max(8, innerWidth - r.right - 4) + 'px';
+    $('#svol').addEventListener('input', (e) => { sfxVol = +e.target.value; save('nl_sfxv', String(sfxVol)); if (sfxVol > 0 && !sound) { sound = true; save('nl_snd', '1'); } });
+    $('#svol').addEventListener('change', () => snd('play'));
     $('#mvol').addEventListener('input', (e) => { Music.setVol(+e.target.value); if (!Music.on && +e.target.value > 0) { Music.on = true; save('nl_music', '1'); Music.start(); refreshMusicUI(); } });
   },
+  rejoin: () => joinRoom(load('nl_room')),
   musictoggle: () => { Music.toggle(); refreshMusicUI(); },
   snd: () => { sound = !sound; save('nl_snd', sound ? '1' : '0'); $$('[data-act="snd"]').forEach((b) => { const ic = b.querySelector('.ic'); (ic || b).textContent = sound ? '🔊' : '🔇'; }); snd('ding'); },
   hap: () => { haptic = !haptic; save('nl_hap', haptic ? '1' : '0'); const m = $('#gmenu'); if (m) m.remove(); toast(haptic ? t('hapOn') : t('hapOff')); if (haptic) { hapLast = 0; hap('ding'); } },
