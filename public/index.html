@@ -1496,7 +1496,7 @@ const I18N = {
     votePassed: '投票通過，「{0}」已被請出遊戲', voteFailed: '投票未通過', kickedMsg: '你被房主投票請出這一局了。', youLeft: '你已經離開這一局，無法再加入。', leftTag: '已離開', kickCd: '剛投票過，請稍後再試', errVoting: '已經有投票在進行', errHost: '只有房主能發起投票',
     e_left: '{0} 離開了遊戲，牌已洗回牌堆', e_kicked: '{0} 被請出遊戲，牌已洗回牌堆', e_voteStart: '{0} 發起投票：請 {1} 離開', e_voteEnd: '投票通過', e_voteFail: '投票未通過', menu: '選單',
     rulesBody: '1. 每回合先抽 2 張牌放進手牌。|2. 每回合最多做 3 個動作：做椰漿飯、交易、出行動牌、趕烏鴉。人物牌（管理員、小偷、批發商、供應商）每回合只能用 1 張，椰漿飯阿姨不受限制。|3. 做椰漿飯：蛋、黃瓜、椰漿飯、花生、參巴醬各 1 張；炸雞可以代替除了椰漿飯以外的任何食材。做好的椰漿飯蓋著放，沒人知道你有幾份。椰漿飯阿姨可以用 3 種不同的食材做 1 份，但這 3 種裡一定要有椰漿飯或炸雞其中之一。批發商翻開的牌，只有食材能拿走，其他牌會放回抽牌堆的隨機位置。|4. 交易只能換食材（不能換特殊卡），每回合最多提出 2 次；抽牌堆沒牌後就不能再交易。|5. 烏鴉會擋住你做椰漿飯，而且會一直停在你身上；只有給牠 1 個食材趕走，牠才會飛到下一位玩家。小黃貓通常不會在遊戲前段出現（偶爾會例外），而且只能抓你自己面前的烏鴉；如果場上完全沒有烏鴉，小黃貓可以免費重抽 1 張牌（不消耗行動）。管理員一旦看了別人的手牌，就一定要拿牌，不能取消。|6. 抽牌堆抽完後，每個人再輪流一回合，把手上的牌出完。|7. 最後大家一起翻開椰漿飯，被蒼蠅停住的不算分，份數最多的人獲勝。',
-    sound: '音效', soundOn: '音效開', soundOff: '音效關', log2: '紀錄', botNames: 'Uncle Muthu,Pak Din,Auntie Lim,Mak Timah,Ah Hock',
+    sound: '音效', haptic: '震動', hapOn: '震動已開', hapOff: '震動已關', soundOn: '音效開', soundOff: '音效關', log2: '紀錄', botNames: 'Uncle Muthu,Pak Din,Auntie Lim,Mak Timah,Ah Hock',
     timeoutAuto: '時間到，自動處理', yourTurnBanner: '輪到你了！', youDrew: '你抽到了', staged: '請把牌放入手牌', handHint: '單擊看牌，雙擊出牌，滾輪左右移動'
   },
   en: {
@@ -1533,7 +1533,7 @@ const I18N = {
     votePassed: 'Vote passed: "{0}" was removed', voteFailed: 'The vote did not pass', kickedMsg: 'You were voted out of this game.', youLeft: 'You left this game and cannot rejoin.', leftTag: 'Left', kickCd: 'A vote just ended, try again shortly', errVoting: 'A vote is already running', errHost: 'Only the host can start a vote',
     e_left: '{0} left the game, cards shuffled back into the piles', e_kicked: '{0} was removed, cards shuffled back into the piles', e_voteStart: '{0} started a vote to remove {1}', e_voteEnd: 'Vote passed', e_voteFail: 'Vote failed', menu: 'Menu',
     rulesBody: '1. Each turn, draw 2 cards into your hand.|2. You get up to 3 moves per turn: make Nasi Lemak, trade, play an action card, or chase a crow. Only one character card (Officer, Thief, Wholesaler, Supplier) per turn; Mak Cik is exempt.|3. To make Nasi Lemak you need 1 each of egg, cucumber, coconut rice, peanuts and sambal. Fried chicken replaces any ingredient except coconut rice. Finished Nasi Lemak are kept face down, so nobody knows how many you have. Mak Cik makes 1 with 3 different ingredients, but those 3 must include coconut rice or fried chicken. When the Wholesaler reveals cards you may only keep ingredients; everything else goes back into the draw pile at a random position.|4. Trades are ingredients only (no action cards), at most 2 proposals per turn, and not allowed once the draw pile is empty.|5. A crow blocks you from making Nasi Lemak and stays with you until you chase it away with 1 ingredient; only then does it move on to the next player. Si Oyen usually does not appear early in the game (rarely it does) and can only catch the crow in front of you; if there is no crow anywhere, Si Oyen lets you redraw 1 card for free (no move used). Once the Officer has looked at a hand, you must take cards.|6. Once the draw pile runs out, everyone gets one more turn to play out their hand.|7. Then everyone flips their Nasi Lemak. A pack with a fly on it does not count; the most packs wins.',
-    sound: 'Sound', soundOn: 'Sound on', soundOff: 'Sound off', log2: 'Log', botNames: 'Uncle Muthu,Pak Din,Auntie Lim,Mak Timah,Ah Hock',
+    sound: 'Sound', haptic: 'Vibration', hapOn: 'Vibration on', hapOff: 'Vibration off', soundOn: 'Sound on', soundOff: 'Sound off', log2: 'Log', botNames: 'Uncle Muthu,Pak Din,Auntie Lim,Mak Timah,Ah Hock',
     timeoutAuto: 'Time is up, handled automatically', yourTurnBanner: "It's your turn!", youDrew: 'You drew', staged: 'Put the cards in your hand', handHint: 'Click to inspect, double-click to play, wheel to scroll'
   }
 };
@@ -1656,24 +1656,57 @@ function cardHTML(type, cls, attrs) {
 /* ---- sound ---- */
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ } /* iPhone: sound effects stay audible with the silent switch on */
-let sound = load('nl_snd') !== '0'; let actx = null;
+let sound = load('nl_snd') !== '0'; let actx = null; let sfxOut = null;
+let haptic = load('nl_hap') !== '0';
+/* ---- vibration: Android uses navigator.vibrate; iPhone Safari (17.4+) has no vibrate API, but toggling a hidden <input switch> via its label gives a small haptic tick ---- */
+const CAN_HAP = !!navigator.vibrate || IOS;
+let hapEl = null, hapLast = 0;
+function hapTick() {
+  try {
+    if (!hapEl) {
+      const w = document.createElement('div'); w.setAttribute('aria-hidden', 'true'); w.style.cssText = 'position:fixed;left:-60px;top:-60px;width:40px;height:40px;opacity:0;pointer-events:none;overflow:hidden';
+      w.innerHTML = '<input type="checkbox" id="hapsw" switch tabindex="-1"><label for="hapsw" id="haplb"></label>'; w.addEventListener('click', (ev) => ev.stopPropagation()); document.body.appendChild(w); hapEl = w.querySelector('label');
+    }
+    hapEl.click();
+  } catch (e) { /* ignore */ }
+}
+const HAP = { tap: [8], draw: [10], flip: [8], play: [18], ding: [14, 40, 14], buzz: [55], heart: [26, 70, 26], boom: [45, 40, 90], zap: [20, 30, 20, 30, 40], win: [14, 50, 14, 50, 14, 50, 40] };
+function hap(kind) {
+  if (!haptic || !CAN_HAP) return;
+  const pat = HAP[kind]; if (!pat) return;
+  const now = Date.now(); if (now - hapLast < 35) return; hapLast = now;
+  try {
+    if (navigator.vibrate) { navigator.vibrate(pat); return; }
+    let at = 0; pat.forEach((v, i) => { if (i % 2 === 0) { setTimeout(hapTick, at); } at += v; });
+  } catch (e) { /* ignore */ }
+}
+document.addEventListener('click', (e) => { const el = e.target && e.target.closest && e.target.closest('button,[data-act],.hc,.opt,.pl.opp'); if (el && !el.disabled) hap('tap'); }, true);
 function snd(kind) {
+  hap(kind);
   if (!sound) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state !== 'running') actx.resume();
+    /* one louder output chain for every effect (phone speakers are quiet): boost, then a limiter so it never clips */
+    if (!sfxOut || sfxOut.ctx !== actx) {
+      const comp = actx.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 8; comp.attack.value = .002; comp.release.value = .12;
+      const mg = actx.createGain(); mg.gain.value = 3.2; mg.connect(comp); comp.connect(actx.destination); sfxOut = { ctx: actx, in: mg };
+    }
+    const out = sfxOut.in;
     const now = actx.currentTime;
-    const tone = (f, d, type, vol, at) => { const o = actx.createOscillator(); const g = actx.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(vol || .08, now + (at || 0)); g.gain.exponentialRampToValueAtTime(.0001, now + (at || 0) + d); o.connect(g); g.connect(actx.destination); o.start(now + (at || 0)); o.stop(now + (at || 0) + d + .02); };
-    const noise = (d, vol, hp) => { const n = actx.sampleRate * d; const buf = actx.createBuffer(1, n, actx.sampleRate); const ch = buf.getChannelData(0); for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = actx.createBufferSource(); s.buffer = buf; const f = actx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp || 1500; const g = actx.createGain(); g.gain.value = vol || .12; s.connect(f); f.connect(g); g.connect(actx.destination); s.start(now); };
-    if (kind === 'draw') noise(.09, .13, 2200);
-    else if (kind === 'play') { noise(.07, .16, 900); tone(180, .1, 'triangle', .07); }
-    else if (kind === 'flip') { noise(.06, .1, 3000); tone(520, .08, 'sine', .04); }
-    else if (kind === 'ding') { tone(660, .18, 'sine', .08); tone(990, .3, 'sine', .07, .1); }
-    else if (kind === 'buzz') tone(110, .25, 'sawtooth', .05);
-    else if (kind === 'heart') { tone(55, .16, 'sine', .22); tone(50, .16, 'sine', .2, .2); }
-    else if (kind === 'boom') { tone(70, .5, 'sawtooth', .12); noise(.4, .18, 200); }
+    const tone = (f, d, type, vol, at) => { const o = actx.createOscillator(); const g = actx.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(vol || .08, now + (at || 0)); g.gain.exponentialRampToValueAtTime(.0001, now + (at || 0) + d); o.connect(g); g.connect(out); o.start(now + (at || 0)); o.stop(now + (at || 0) + d + .02); };
+    const sweep = (f0, f1, d, type, vol, at) => { const o = actx.createOscillator(); const g = actx.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, now + (at || 0)); o.frequency.exponentialRampToValueAtTime(f1, now + (at || 0) + d); g.gain.setValueAtTime(vol || .08, now + (at || 0)); g.gain.exponentialRampToValueAtTime(.0001, now + (at || 0) + d); o.connect(g); g.connect(out); o.start(now + (at || 0)); o.stop(now + (at || 0) + d + .02); };
+    const noise = (d, vol, hp) => { const n = Math.floor(actx.sampleRate * d); const buf = actx.createBuffer(1, n, actx.sampleRate); const ch = buf.getChannelData(0); for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = actx.createBufferSource(); s.buffer = buf; const f = actx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp || 1500; const g = actx.createGain(); g.gain.value = vol || .12; s.connect(f); f.connect(g); g.connect(out); s.start(now); };
+    if (kind === 'draw') { noise(.1, .14, 1800); sweep(900, 420, .09, 'triangle', .07); }
+    else if (kind === 'play') { noise(.08, .16, 900); sweep(520, 240, .12, 'triangle', .12); tone(140, .12, 'sine', .12); }
+    else if (kind === 'flip') { noise(.07, .1, 2600); sweep(780, 520, .08, 'sine', .07); }
+    else if (kind === 'tap') { return; }
+    else if (kind === 'ding') { tone(660, .18, 'sine', .09); tone(990, .3, 'sine', .08, .1); }
+    else if (kind === 'buzz') { tone(150, .28, 'sawtooth', .07); tone(112, .28, 'square', .03); }
+    else if (kind === 'heart') { tone(70, .16, 'sine', .22); tone(60, .16, 'sine', .2, .2); }
+    else if (kind === 'boom') { tone(80, .5, 'sawtooth', .13); tone(55, .5, 'sine', .16); noise(.4, .18, 200); }
     else if (kind === 'zap') { tone(900, .25, 'square', .05); tone(300, .35, 'sawtooth', .06, .08); noise(.2, .1, 4000); }
-    else if (kind === 'win') { [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, 'triangle', .08, i * .13)); }
+    else if (kind === 'win') { [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, 'triangle', .09, i * .13)); }
   } catch (e) { /* ignore */ }
 }
 
@@ -2539,7 +2572,7 @@ const Countdown = {
       this.last = sec; const n = $('#cdnum'); if (!n) return;
       n.textContent = sec; n.className = 'cdnum'; void n.offsetWidth; n.className = 'cdnum pop'; n.style.setProperty('--c', this.cols[Math.min(this.cols.length - 1, Math.max(0, 5 - sec))]);
       const ring = this.el.querySelector('.rfg'); if (ring) { ring.style.animation = 'none'; void ring.getBoundingClientRect(); ring.style.animation = ''; }
-      snd('ding'); try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) { /* ignore */ }
+      snd('ding');
       this.burst(false);
     }
   },
@@ -2705,12 +2738,13 @@ const acts = {
   },
   musictoggle: () => { Music.toggle(); refreshMusicUI(); },
   snd: () => { sound = !sound; save('nl_snd', sound ? '1' : '0'); $$('[data-act="snd"]').forEach((b) => { const ic = b.querySelector('.ic'); (ic || b).textContent = sound ? '🔊' : '🔇'; }); snd('ding'); },
+  hap: () => { haptic = !haptic; save('nl_hap', haptic ? '1' : '0'); const m = $('#gmenu'); if (m) m.remove(); toast(haptic ? t('hapOn') : t('hapOff')); if (haptic) { hapLast = 0; hap('ding'); } },
   menu: (b) => {
     const ex = $('#gmenu'); if (ex) { ex.remove(); return; }
     const mp = $('#mpop'); if (mp) mp.remove();
     const pop = document.createElement('div'); pop.id = 'gmenu';
     const row = (act, ic, label, cls) => '<button class="mi ' + (cls || '') + '" data-act="' + act + '"><span class="ic">' + ic + '</span><span class="lb">' + esc(label) + '</span></button>';
-    pop.innerHTML = row('rules', '📖', t('rules')) + row('snd', sound ? '🔊' : '🔇', t('sound')) + row('music', '🎵', t('music')) + row('lang', '🌐', t('lang')) + (canKick() ? row('kickmenu', '🗳', t('kickBtn')) : '') + row('leave', '🚪', t('leave'), 'danger');
+    pop.innerHTML = row('rules', '📖', t('rules')) + row('snd', sound ? '🔊' : '🔇', t('sound')) + (CAN_HAP ? row('hap', haptic ? '📳' : '📴', t('haptic')) : '') + row('music', '🎵', t('music')) + row('lang', '🌐', t('lang')) + (canKick() ? row('kickmenu', '🗳', t('kickBtn')) : '') + row('leave', '🚪', t('leave'), 'danger');
     document.body.appendChild(pop);
     const r = b.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.right = Math.max(8, innerWidth - r.right - 2) + 'px';
   },
