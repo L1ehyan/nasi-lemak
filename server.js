@@ -75,16 +75,16 @@ const kv = {
     return [...(memZ.get(k) || new Map()).entries()].map(([m, score]) => ({ m, score })).sort((a, b) => b.score - a.score).slice(0, n);
   },
 };
-const cleanAv = (x) => (typeof x === 'string' && /^[a-z0-9_]{1,12}$/.test(x) && !/^vip_/.test(x) ? x : '');
+const cleanAv = (x) => (typeof x === 'string' && /^[a-z0-9_]{1,12}$/.test(x) && !/^(vip|bot)_/.test(x) ? x : '');
 /* private avatars: only the Google accounts whose (hashed) e-mail is listed here can use them */
 const VIP = { '06bdcacd1d84c7bec3628cd70e7c375b81791fb6b109ff9604bfb4366f89acf6': 'vip_f', '693dbf2f134778a3e68525b9c6209010b937aa46ec25088c87314bba22b404b4': 'vip_m' };
 const vipOf = (info) => { try { if (!info || !info.email || !(info.email_verified === true || info.email_verified === 'true')) return ''; const m = String(info.email).toLowerCase().split('@'); if (m.length !== 2) return ''; const k = sha(m[0].split('+')[0] + '@' + m[1]); return VIP[k] || ''; } catch (e) { return ''; } };
 const cleanName = (x) => String(x || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 14) || 'Player';
 const ST0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0, xp: 0, qd: 0, fb: 0 };
 const num = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0)));
-function pubAcct(a) { return { id: a.id, name: a.name, av: a.av || '', vip: a.vip || '', fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created }; }
+function pubAcct(a) { return { id: a.id, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created }; }
 async function loadAcct(id) { const r = await kv.get('a:' + id); return r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; }
-async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); await Promise.all([kv.zadd('lb:wins', a.st.wins, a.id), kv.zadd('lb:streak', a.st.maxStreak, a.id), kv.zadd('lb:daily', a.st.dailyWins, a.id)]); }
+async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); await Promise.all([kv.zadd('lb:wins', a.st.wins, a.id), kv.zadd('lb:streak', a.st.maxStreak, a.id), kv.zadd('lb:daily', a.st.dailyWins, a.id), kv.zadd('lb:xp', a.st.xp || 0, a.id)]); lbDirty = true; }
 async function authed(b) { if (!b || typeof b.token !== 'string' || b.token.length < 20 || b.token.length > 80) return null; const id = await kv.get('t:' + sha(b.token)); return id ? loadAcct(id) : null; }
 function sanitizeImport(im) {
   const st = Object.assign({}, ST0); if (!im || typeof im !== 'object') return { st, daily: {}, ach: {} };
@@ -173,6 +173,7 @@ async function handleAcct(req, res, p, ip) {
     }
     const a = await authed(b); if (!a) return jsonRes(res, 200, { err: 'auth' });
     if (p === '/api/acct/me') return jsonRes(res, 200, { acct: pubAcct(a) });
+    if (p === '/api/acct/quest') { const q = cleanQuest(b.q); if (!q) return jsonRes(res, 200, { err: 'bad' }); a.q = mergeQuest(a.q, q); await kv.set('a:' + a.id, JSON.stringify(a)); return jsonRes(res, 200, { q: a.q }); }
     if (p === '/api/acct/friends') {
       const ids = (a.fr || []).concat(a.rq || []); const raws = await kv.mget(ids.map((i) => 'a:' + i)); const objs = {};
       raws.forEach((r, i) => { if (r) { try { objs[ids[i]] = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); } catch (e) { /* skip */ } } });
@@ -237,6 +238,58 @@ async function handleLeaderboard(res, u) {
   for (const x of top) { const a = await loadAcct(x.m); if (a) rows.push({ name: a.name, eq: a.eq || null, score: x.score }); }
   lbCache[kind] = { t: Date.now(), rows }; return jsonRes(res, 200, { rows });
 }
+
+
+/* ---- quests kept in the account (cloud) ---- */
+const QID = /^[dw]_[a-z0-9]{2,12}$/, QDATE = /^\d{4}-\d{2}-\d{2}$/;
+function cleanQList(l) { if (!Array.isArray(l) || l.length > 3) return null; const o = []; for (const it of l) { if (!it || typeof it.id !== 'string' || !QID.test(it.id)) return null; o.push({ id: it.id, p: Math.max(0, Math.min(999, Math.floor(+it.p || 0))), done: it.done ? 1 : 0 }); } return o; }
+function cleanQuest(q) { if (!q || typeof q !== 'object' || !QDATE.test(String(q.d)) || !QDATE.test(String(q.w))) return null; const dq = cleanQList(q.dq), wq = cleanQList(q.wq); if (!dq || !wq) return null; return { d: q.d, dq, dAll: q.dAll ? 1 : 0, w: q.w, wq, wAll: q.wAll ? 1 : 0 }; }
+function mergeQPart(a, b, k, l, all) { if (!a) return { [k]: b[k], [l]: b[l], [all]: b[all] }; if (b[k] > a[k]) return { [k]: b[k], [l]: b[l], [all]: b[all] }; if (b[k] < a[k]) return { [k]: a[k], [l]: a[l], [all]: a[all] }; return { [k]: a[k], [l]: a[l].map((it) => { const r = b[l].find((x) => x.id === it.id); return r ? { id: it.id, p: Math.max(it.p, r.p), done: it.done || r.done ? 1 : 0 } : it; }), [all]: a[all] || b[all] ? 1 : 0 }; }
+function mergeQuest(a, b) { return Object.assign({}, mergeQPart(a, b, 'd', 'dq', 'dAll'), mergeQPart(a, b, 'w', 'wq', 'wAll')); }
+
+/* ================= Discord: join notices + live leaderboard (webhooks, optional) ================= */
+const hookOk = (u) => (/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(u || '') ? u : '');
+const DC_JOIN = hookOk(process.env.DISCORD_JOIN_WEBHOOK_URL), DC_LB = hookOk(process.env.DISCORD_LB_WEBHOOK_URL);
+const SITE_URL = (process.env.SITE_URL || 'https://nasilemak-webgame.online').replace(/\/$/, '');
+const dcSafe = (x) => String(x == null ? '' : x).replace(/[\u0000-\u001f]/g, '').replace(/[@`*_~|>\\[\]()#]/g, (c) => '​' + c).slice(0, 40);
+const joinSeen = new Map();
+async function dcPost(url, body) { try { const r = await fetch(url + '?wait=true', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ allowed_mentions: { parse: [] } }, body)) }); return r.ok ? r.json() : null; } catch (e) { return null; } }
+async function handleJoin(req, res, ip) {
+  if (req.method !== 'POST') return jsonRes(res, 405, { err: 'method' });
+  if (!allow(ip, 'join', 20, 3600000)) return jsonRes(res, 429, { err: 'rate' });
+  readJson(req, res, async (b) => {
+    jsonRes(res, 200, { ok: 1 }); if (!DC_JOIN) return;
+    const name = clip(b.name, 14).trim(); if (!name) return;
+    const a = b.token ? await authed(b).catch(() => null) : null; const av = a && a.av ? a.av : cleanAv(b.av) || '';
+    const key = a ? 'a' + a.id : 'g' + sha(ip + '|' + name.toLowerCase()).slice(0, 16); const now = Date.now();
+    if (joinSeen.get(key) > now - 3600000) return; joinSeen.set(key, now); if (joinSeen.size > 3000) for (const [k, t] of joinSeen) if (t < now - 3600000) joinSeen.delete(k);
+    const kind = a ? (a.gs ? 'Google 帳號' : '登入碼帳號') : '訪客';
+    const fields = [{ name: '登入方式', value: kind, inline: true }]; if (a) { fields.push({ name: '等級', value: 'Lv.' + lvOfXp(a.st && a.st.xp), inline: true }); fields.push({ name: '勝場', value: String((a.st && a.st.wins) || 0), inline: true }); }
+    const online = [...pres.values()].filter((x) => now - x.t < ONLINE_MS).length; fields.push({ name: '目前在線(帳號)', value: String(online), inline: true });
+    dcPost(DC_JOIN, { embeds: [{ title: '🍚 ' + dcSafe(name) + ' 進站了', color: a ? 0x4caf50 : 0xf0a43a, thumbnail: av ? { url: SITE_URL + '/c/av/' + av + '.webp' } : undefined, fields, timestamp: new Date(now).toISOString() }] });
+  });
+}
+let lbDirty = true, lbLast = '', lbBusy = false;
+const MEDAL = ['🥇', '🥈', '🥉'];
+async function lbBoard(kind, n, fmt) {
+  const top = (await kv.ztop('lb:' + kind, n)).filter((x) => x.score > 0); const lines = [];
+  for (let i = 0; i < top.length; i++) { const a = await loadAcct(top[i].m); if (a) lines.push((MEDAL[i] || (i + 1) + '.') + ' ' + dcSafe(a.name) + ' · ' + fmt(top[i].score, a)); }
+  return lines.length ? lines.join('\n') : '還沒有人上榜';
+}
+async function lbBackfill() { if (await kv.get('lb:xpfill')) return; const ids = await kv.ztop('lb:wins', 2000); for (const x of ids) { const a = await loadAcct(x.m); if (a && a.st) await kv.zadd('lb:xp', a.st.xp || 0, a.id); } await kv.set('lb:xpfill', '1'); }
+async function lbUpdate(force) {
+  if (!DC_LB || !ACCT_ON || lbBusy || (!lbDirty && !force)) return; lbBusy = true; lbDirty = false;
+  try {
+    await lbBackfill();
+    const [xp, wins, streak] = await Promise.all([lbBoard('xp', 10, (s) => 'Lv.' + lvOfXp(s) + ' · ' + s + ' XP'), lbBoard('wins', 10, (s) => s + ' 勝'), lbBoard('streak', 10, (s) => s + ' 連勝')]);
+    const key = xp + '|' + wins + '|' + streak; if (key === lbLast && !force) { lbBusy = false; return; } lbLast = key;
+    const body = { embeds: [{ title: '🏆 Nasi Lemak 即時排行榜', color: 0xd9822b, fields: [{ name: '⭐ 經驗值 XP', value: xp }, { name: '🥇 勝場數', value: wins }, { name: '🔥 最高連勝', value: streak }], footer: { text: '約每 30 秒自動更新 · 只計入登入帳號' }, timestamp: new Date().toISOString() }], allowed_mentions: { parse: [] } };
+    const mid = await kv.get('dc:lbmsg'); let ok = false;
+    if (mid) { const r = await fetch(DC_LB + '/messages/' + mid, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null); ok = !!(r && r.ok); }
+    if (!ok) { const m = await dcPost(DC_LB, body); if (m && m.id) await kv.set('dc:lbmsg', String(m.id)); }
+  } catch (e) { lbDirty = true; } lbBusy = false;
+}
+if (DC_LB) { setTimeout(() => lbUpdate(true), 8000); setInterval(() => lbUpdate(false), 30000); }
 
 /* ================= player feedback (+ admin page) ================= */
 const ADMIN_KEY = process.env.ADMIN_KEY || '';
@@ -377,6 +430,7 @@ function lobbyList() {
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x'); const p = u.pathname;
   if (p.startsWith('/api/acct/')) { handleAcct(req, res, p, ipOf(req)); return; }
+  if (p === '/api/join') { handleJoin(req, res, ipOf(req)).catch(() => jsonRes(res, 500, {})); return; }
   if (p === '/api/feedback') { handleFeedback(req, res, ipOf(req)).catch(() => jsonRes(res, 500, {})); return; }
   if (p === '/admin') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); res.end(ADMIN_HTML); return; }
   if (p.startsWith('/api/admin/')) { handleAdmin(req, res, p, ipOf(req)).catch(() => jsonRes(res, 500, {})); return; }
