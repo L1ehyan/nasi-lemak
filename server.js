@@ -366,7 +366,7 @@ const DC_CMDS = [
       { type: 7, name: 'channel', name_localizations: zl('頻道'), description: 'Pick a text channel', description_localizations: zl('選一個文字頻道'), required: true, channel_types: [0, 5] }] },
     { type: 1, name: 'role', name_localizations: zl('身分組'), description: 'Set the role every newcomer gets automatically', description_localizations: zl('設定新成員自動拿到的身分組'), options: [
       { type: 8, name: 'role', name_localizations: zl('身分組'), description: 'Pick a role', description_localizations: zl('選一個身分組'), required: true }] },
-    { type: 1, name: 'message', name_localizations: zl('訊息'), description: 'Change the welcome text ({user} = mention, {name} = name)', description_localizations: zl('更換歡迎文字（{user} = @新成員、{name} = 名字）'), options: [
+    { type: 1, name: 'message', name_localizations: zl('訊息'), description: 'Change the welcome text ({user}, {name}, {n} = guest number)', description_localizations: zl('更換歡迎文字（{user} = @新成員、{name} = 名字、{n} = 第幾位客人）'), options: [
       { type: 3, name: 'text', description: 'Chinese text (max 300 chars)', description_localizations: zl('中文內容（最多 300 字）'), required: true, max_length: 300 },
       { type: 3, name: 'text_en', description: 'English text (optional)', description_localizations: zl('英文內容（選填）'), max_length: 300 }] },
     { type: 1, name: 'status', name_localizations: zl('狀態'), description: 'Check that everything is ready', description_localizations: zl('檢查是否一切就緒') },
@@ -404,11 +404,12 @@ async function dcBot(method, p, body, reason, retried) {
     return { ok: r.ok, status: r.status, text, json };
   } catch (e) { return { ok: false, status: 0, text: String((e && e.message) || e), json: null }; }
 }
-function welcomeMsg(w, u) {
-  const mention = '<@' + u.id + '>'; const nm = dcSafe(u.global_name || u.username || '');
-  const fill = (s) => String(s).replace(/\{user\}/g, mention).replace(/\{name\}/g, nm);
-  const zh = w.msg ? fill(w.msg) : mention + ' 歡迎加入！🍚\n來玩一局 Nasi Lemak 吧：' + SITE_URL;
-  const en = w.en ? fill(w.en) : (w.msg ? '' : 'Welcome ' + mention + '! Come and play a round of Nasi Lemak: ' + SITE_URL);
+const ordEn = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+function welcomeMsg(w, u, n) {
+  const mention = '<@' + u.id + '>'; const nm = dcSafe(u.global_name || u.username || ''); n = n > 0 ? n | 0 : 0;
+  const fill = (s) => String(s).replace(/\{user\}/g, mention).replace(/\{name\}/g, nm).replace(/\{n\}/g, n ? String(n) : '?');
+  const zh = w.msg ? fill(w.msg) : mention + ' 歡迎加入！🍚\n' + (n ? '你是我們的第 **' + n + '** 位客人！🎉\n' : '') + '來玩一局 Nasi Lemak 吧：' + SITE_URL;
+  const en = w.en ? fill(w.en) : (w.msg ? '' : 'Welcome ' + mention + '! ' + (n ? 'You are our **' + ordEn(n) + '** guest 🎉\n' : '') + 'Come and play a round of Nasi Lemak: ' + SITE_URL);
   const emb = { color: 0xd9822b, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🍚  歡迎 · Welcome', description: (zh + (en ? '\n\n' + en : '')).slice(0, 2000) };
   if (u.avatar && /^[a-z0-9_]+$/i.test(String(u.avatar))) emb.thumbnail = { url: 'https://cdn.discordapp.com/avatars/' + u.id + '/' + u.avatar + '.png?size=128' };
   return { content: mention, embeds: [emb], allowed_mentions: { users: [String(u.id)] } };
@@ -452,7 +453,7 @@ function wsOpen(u, h) {
   req.end();
   return { send(t) { write(1, Buffer.from(String(t))); }, close(code) { const b = Buffer.alloc(2); b.writeUInt16BE(code || 1000); write(8, b); setTimeout(() => finish(code || 1000, 'local'), 300); } };
 }
-const GW = { st: 'off', err: '', joins: 0, guilds: new Set(), roleErr: '', chErr: '', last: 0 };
+const GW = { st: 'off', err: '', joins: 0, guilds: new Set(), roleErr: '', chErr: '', last: 0, cnt: {} };
 let gwSeq = null, gwSess = '', gwUrl = '', gwHbT = null, gwHbI = null, gwAck = true, gwTry = 0, gwOn = false, gwRetry = null, gwWs = null;
 const gwHbClear = () => { clearTimeout(gwHbT); clearInterval(gwHbI); gwHbT = gwHbI = null; };
 function gwStart() { if (gwOn || !DCA.bot) return; gwOn = true; gwTry = 0; gwConnect(); }
@@ -476,9 +477,10 @@ function gwConnect() {
         const d = p.d || {};
         if (p.t === 'READY') { gwSess = d.session_id || ''; gwUrl = d.resume_gateway_url || ''; GW.st = 'on'; GW.err = ''; gwTry = 0; GW.guilds = new Set((d.guilds || []).map((g) => g.id)); console.log('Discord gateway ready'); }
         else if (p.t === 'RESUMED') { GW.st = 'on'; GW.err = ''; gwTry = 0; }
-        else if (p.t === 'GUILD_CREATE') GW.guilds.add(d.id);
-        else if (p.t === 'GUILD_DELETE') { if (!d.unavailable) GW.guilds.delete(d.id); }
-        else if (p.t === 'GUILD_MEMBER_ADD') gwJoin(d).catch((e) => console.log('welcome error', e && e.message));
+        else if (p.t === 'GUILD_CREATE') { GW.guilds.add(d.id); if (d.member_count != null) GW.cnt[d.id] = +d.member_count || 0; }
+        else if (p.t === 'GUILD_DELETE') { if (!d.unavailable) { GW.guilds.delete(d.id); delete GW.cnt[d.id]; } }
+        else if (p.t === 'GUILD_MEMBER_REMOVE') { if (GW.cnt[d.guild_id] > 0) GW.cnt[d.guild_id]--; }
+        else if (p.t === 'GUILD_MEMBER_ADD') { if (GW.cnt[d.guild_id] != null) GW.cnt[d.guild_id]++; gwJoin(d).catch((e) => console.log('welcome error', e && e.message)); }
         else if (p.t === 'GUILD_MEMBER_UPDATE') { const k = String(d.guild_id) + ':' + (d.user && d.user.id); if (d.pending === false && gwPend.has(k)) { gwPend.delete(k); gwJoin(Object.assign({}, d, { pending: false })).catch(() => { }); } }
       }
     },
@@ -493,6 +495,14 @@ function gwConnect() {
   });
   gwWs = ws;
 }
+/* "you are our Nth guest": the server's member count minus bots (needs the members intent, which the welcome feature already uses) */
+async function guestNo(gid) {
+  let n = GW.cnt[gid];
+  if (!(n > 0)) { const r = await dcBot('GET', '/guilds/' + gid + '?with_counts=true'); n = r.ok && r.json ? +r.json.approximate_member_count || 0 : 0; if (n > 0) GW.cnt[gid] = n; }
+  if (!(n > 0)) return 0;
+  if (n <= 1000) { const r = await dcBot('GET', '/guilds/' + gid + '/members?limit=1000'); if (r.ok && Array.isArray(r.json)) n -= r.json.filter((m) => m.user && m.user.bot).length; }
+  return Math.max(1, n);
+}
 const gwPend = new Map(), wJoinSeen = new Map();
 async function gwJoin(m) {
   const u = m && m.user; if (!u || !u.id || u.bot) return; const w = await getW(); if (!w.ch && !w.role) return;
@@ -502,7 +512,7 @@ async function gwJoin(m) {
   if (wJoinSeen.get(k) > nw - 600000) return; wJoinSeen.set(k, nw); if (wJoinSeen.size > 500) for (const [kk, t] of wJoinSeen) if (t < nw - 600000) wJoinSeen.delete(kk);
   GW.joins++; GW.last = nw;
   if (w.role && !(m.roles || []).includes(w.role)) { const r = await dcBot('PUT', '/guilds/' + gid + '/members/' + u.id + '/roles/' + w.role, null, 'Nasi Lemak auto role'); GW.roleErr = r.ok ? '' : r.status + ' ' + r.text.slice(0, 140); if (!r.ok) console.log('auto role failed', GW.roleErr); }
-  if (w.ch) { const r = await dcBot('POST', '/channels/' + w.ch + '/messages', welcomeMsg(w, u)); GW.chErr = r.ok ? '' : r.status + ' ' + r.text.slice(0, 140); if (!r.ok) console.log('welcome post failed', GW.chErr); }
+  if (w.ch) { const gn = await guestNo(gid).catch(() => 0); const r = await dcBot('POST', '/channels/' + w.ch + '/messages', welcomeMsg(w, u, gn)); GW.chErr = r.ok ? '' : r.status + ' ' + r.text.slice(0, 140); if (!r.ok) console.log('welcome post failed', GW.chErr); }
 }
 async function dcCheck(gid, roleId) {
   const out = { inGuild: false, manage: false, below: null, exists: null, name: '' };
@@ -542,7 +552,7 @@ async function dcWelcome(it, lg) {
   }
   if (sub.name === 'message') {
     const zh = clip(opt('text'), 300).trim(); const en = clip(opt('text_en'), 300).trim(); if (!zh) return out(Z(lg, '內容不能是空的', 'The text cannot be empty'));
-    await setW({ msg: zh, en }); return out(Z(lg, '✅ 已更換歡迎文字（{user} 會變成 @新成員，{name} 是名字）。用 `/welcome test` 預覽。', '✅ Welcome text updated ({user} becomes the @mention, {name} is the display name). Use `/welcome test` to preview.'));
+    await setW({ msg: zh, en }); return out(Z(lg, '✅ 已更換歡迎文字（{user} 會變成 @新成員，{name} 是名字，{n} 是第幾位客人）。用 `/welcome test` 預覽。', '✅ Welcome text updated ({user} becomes the @mention, {name} is the display name, {n} is the guest number). Use `/welcome test` to preview.'));
   }
   if (sub.name === 'off') {
     const t = opt('target') || 'all'; const patch = {}; if (t === 'channel' || t === 'all') patch.ch = ''; if (t === 'role' || t === 'all') patch.role = ''; if (t === 'message' || t === 'all') { patch.msg = ''; patch.en = ''; }
@@ -551,8 +561,8 @@ async function dcWelcome(it, lg) {
   }
   if (sub.name === 'test') {
     const w = await getW(); if (!w.ch) return out(Z(lg, '還沒設定歡迎頻道，先用 `/welcome channel`', 'No welcome channel yet. Use `/welcome channel` first'));
-    const u = (it.member && it.member.user) || it.user || {}; const r = await dcBot('POST', '/channels/' + w.ch + '/messages', welcomeMsg(w, u));
-    if (r.ok) return out(Z(lg, '✅ 已在 <#' + w.ch + '> 發出預覽（這只是測試，沒有給身分組）', '✅ Preview posted in <#' + w.ch + '> (test only, no role was given)'));
+    const u = (it.member && it.member.user) || it.user || {}; const gn = gid ? await guestNo(gid).catch(() => 0) : 0; const r = await dcBot('POST', '/channels/' + w.ch + '/messages', welcomeMsg(w, u, gn));
+    if (r.ok) return out(Z(lg, '✅ 已在 <#' + w.ch + '> 發出預覽（這只是測試，沒有給身分組；預覽裡的第幾位是用目前人數算的）', '✅ Preview posted in <#' + w.ch + '> (test only, no role was given; the guest number uses the current head count)'));
     return out(Z(lg, '⚠ 發不出去（' + r.status + '）。通常是機器人不在這個伺服器，或沒有該頻道的「發送訊息／嵌入連結」權限。用 `/welcome status` 看邀請連結。', '⚠ Could not post (' + r.status + '). Usually the bot is not in this server or lacks Send Messages / Embed Links in that channel. See `/welcome status` for the invite link.'));
   }
   /* status */
