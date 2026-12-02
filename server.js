@@ -74,16 +74,17 @@ const kv = {
     return [...(memZ.get(k) || new Map()).entries()].map(([m, score]) => ({ m, score })).sort((a, b) => b.score - a.score).slice(0, n);
   },
 };
+const cleanAv = (x) => (typeof x === 'string' && /^[a-z0-9_]{1,12}$/.test(x) ? x : '');
 const cleanName = (x) => String(x || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 14) || 'Player';
-const ST0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0 };
+const ST0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0, xp: 0, qd: 0 };
 const num = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0)));
-function pubAcct(a) { return { id: a.id, name: a.name, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created }; }
+function pubAcct(a) { return { id: a.id, name: a.name, av: a.av || '', eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created }; }
 async function loadAcct(id) { const r = await kv.get('a:' + id); return r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; }
 async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); await Promise.all([kv.zadd('lb:wins', a.st.wins, a.id), kv.zadd('lb:streak', a.st.maxStreak, a.id), kv.zadd('lb:daily', a.st.dailyWins, a.id)]); }
 async function authed(b) { if (!b || typeof b.token !== 'string' || b.token.length < 20 || b.token.length > 80) return null; const id = await kv.get('t:' + sha(b.token)); return id ? loadAcct(id) : null; }
 function sanitizeImport(im) {
   const st = Object.assign({}, ST0); if (!im || typeof im !== 'object') return { st, daily: {}, ach: {} };
-  const lim = { played: 5000, wins: 5000, best: 999, packs: 20000, swat: 10000, chase: 10000, trade: 10000, streak: 200, maxStreak: 200, maxPacks: 12, maxSwat: 10, dailyWins: 400 };
+  const lim = { played: 5000, wins: 5000, best: 999, packs: 20000, swat: 10000, chase: 10000, trade: 10000, streak: 200, maxStreak: 200, maxPacks: 12, maxSwat: 10, dailyWins: 400, xp: 60000, qd: 800 };
   Object.keys(lim).forEach((k) => { st[k] = num(im[k], lim[k]); }); if (st.wins > st.played) st.wins = st.played;
   const daily = {}; if (im.daily && typeof im.daily === 'object') Object.keys(im.daily).slice(-90).forEach((d) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && im.daily[d] && im.daily[d].win) daily[d] = { win: true }; });
   const ach = {}; if (im.ach && typeof im.ach === 'object') Object.keys(im.ach).slice(0, 40).forEach((k) => { if (/^[a-z0-9_]{1,20}$/.test(k)) ach[k] = Date.now(); });
@@ -102,7 +103,7 @@ async function handleAcct(req, res, p, ip) {
       if (!allow(ip, 'reg', 8, 3600000)) return jsonRes(res, 429, { err: 'rate' });
       const id = rndStr(10, CODE_ALPHA); const code = rndStr(16, CODE_ALPHA); const token = crypto.randomBytes(24).toString('hex');
       const im = sanitizeImport(b.imp);
-      const a = { id, name: cleanName(b.name), created: Date.now(), eq: null, ch: sha(code), st: im.st, daily: im.daily, ach: im.ach, lastRep: 0 };
+      const a = { id, name: cleanName(b.name), av: cleanAv(b.av), created: Date.now(), eq: null, ch: sha(code), st: im.st, daily: im.daily, ach: im.ach, lastRep: 0 };
       await saveAcct(a); await kv.set('c:' + a.ch, id); await kv.set('t:' + sha(token), id, 15552000);
       return jsonRes(res, 200, { token, code: code.replace(/(.{4})/g, '$1-').slice(0, 19), acct: pubAcct(a) });
     }
@@ -122,7 +123,7 @@ async function handleAcct(req, res, p, ip) {
       if (!a) {
         if (!allow(ip, 'reg', 8, 3600000)) return jsonRes(res, 429, { err: 'rate' });
         id = rndStr(10, CODE_ALPHA); const im = sanitizeImport(b.imp); fresh = true;
-        a = { id, name: cleanName(b.name || info.given_name || info.name), created: Date.now(), eq: null, ch: null, gs: sha(info.sub), st: im.st, daily: im.daily, ach: im.ach, lastRep: 0 };
+        a = { id, name: cleanName(b.name || info.given_name || info.name), av: cleanAv(b.av), created: Date.now(), eq: null, ch: null, gs: sha(info.sub), st: im.st, daily: im.daily, ach: im.ach, lastRep: 0 };
         await saveAcct(a); await kv.set('gs:' + sha(info.sub), id);
       }
       await kv.set('t:' + sha(token), a.id, 15552000);
@@ -131,6 +132,7 @@ async function handleAcct(req, res, p, ip) {
     const a = await authed(b); if (!a) return jsonRes(res, 200, { err: 'auth' });
     if (p === '/api/acct/me') return jsonRes(res, 200, { acct: pubAcct(a) });
     if (p === '/api/acct/logout') { await kv.del('t:' + sha(b.token)); return jsonRes(res, 200, {}); }
+    if (p === '/api/acct/profile') { if (typeof b.name === 'string' && b.name.trim()) a.name = cleanName(b.name); if (typeof b.av === 'string') a.av = cleanAv(b.av); if ('eq' in b) a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/rename') { a.name = cleanName(b.name); await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/equip') { a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/delete') { delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id)]); return jsonRes(res, 200, {}); }
@@ -139,7 +141,7 @@ async function handleAcct(req, res, p, ip) {
       if (Date.now() - (a.lastRep || 0) < 8000) return jsonRes(res, 200, { err: 'fast', acct: pubAcct(a) });
       if (!(await kv.setnx('g:' + a.id + ':' + gid, '1', 604800))) return jsonRes(res, 200, { acct: pubAcct(a), dup: true });
       const st = a.st, win = !!b.win; const packs = num(b.packs, 12), swat = num(b.swat, 10), turns = num(b.turns, 999);
-      st.played++; a.lastRep = Date.now();
+      st.played++; a.lastRep = Date.now(); st.xp = Math.min(60000, (st.xp || 0) + num(b.xp, 400)); st.qd = Math.min(800, (st.qd || 0) + num(b.qd, 10));
       if (win) { st.wins = Math.min(st.wins + 1, st.played); st.streak++; st.maxStreak = Math.max(st.maxStreak, st.streak); if (turns && (!st.best || turns < st.best)) st.best = turns; } else st.streak = 0;
       st.packs += packs; st.swat += swat; st.chase += num(b.chase, 30); st.trade += num(b.trade, 30); st.maxPacks = Math.max(st.maxPacks, packs); st.maxSwat = Math.max(st.maxSwat, swat);
       const today = new Date().toISOString().slice(0, 10);
