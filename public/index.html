@@ -4519,7 +4519,7 @@ const Deal = {
     };
     const names = Object.keys(STY); const pickS = window.__sty || names.slice().sort(() => Math.random() - .5).slice(0, 2);
     /* bots comment while the cards fly */
-    const talk = (q, text) => { const sq = seats[q]; if (!sq || !this.el) return; const b2 = document.createElement('div'); b2.className = 'sbub'; b2.textContent = text; b2.style.left = Math.max(70, Math.min(W - 70, sq.x)) + 'px'; b2.style.top = (sq.y + 58) + 'px'; el.appendChild(b2); setTimeout(() => b2.remove(), 3400); };
+    const talk = (q, text) => { const sq = seats[q]; if (!sq || !this.el) return; const b2 = document.createElement('div'); b2.className = 'sbub'; b2.textContent = text; b2.style.left = Math.max(70, Math.min(W - 70, sq.x)) + 'px'; b2.style.top = (sq.y + 58) + 'px'; el.appendChild(b2); { const hw = b2.offsetWidth / 2 + 8, cx = Math.max(hw, Math.min(W - hw, sq.x)); b2.style.left = cx + 'px'; b2.style.setProperty('--tx', (sq.x - cx) + 'px'); } setTimeout(() => b2.remove(), 3400); };
     const botQ = opp.filter((q) => G.players[q].bot); const chatters = botQ.slice().sort(() => Math.random() - .5);
     [900, 3300, 5600].forEach((ms, k) => { const q = chatters[k % Math.max(1, chatters.length)]; if (q === undefined) return; setTimeout(() => { if (!live()) return; const nm = G.players[q].name.replace(/^🤖\s*/, ''); const L = (typeof BOTP !== 'undefined' && BOTP[nm] && BOTP[nm].SH) || null; if (L) { const x = L[Math.floor(Math.random() * L.length)]; talk(q, x[lang === 'zh' ? 1 : 0]); } }, ms); });
     for (let k = 0; k < pickS.length; k++) { const sty = STY[pickS[k]]; cap((lang === 'zh' ? '花式洗牌：' + sty.zh : 'Fancy shuffle: ' + sty.en)); await sty.run(); if (!live()) return; await sleep(260); }
