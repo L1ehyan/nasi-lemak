@@ -843,6 +843,8 @@ body.bigtext{font-size:16.5px}
 #modal input[type=text],#modal input:not([type]){font:inherit}
 .minirow .btn{font-size:13px;padding:8px 4px;white-space:nowrap}body.bigtext .minirow .btn{font-size:15.3px}
 body.hc .ttag{border-width:2px;color:#000}
+
+.gbtn{display:flex;justify-content:center;margin:10px 0 4px;min-height:44px}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -1549,7 +1551,7 @@ const I18N = {
     turnSecs: '每回合時間', botLevel: '機器人難度（簡單較笨，困難會盯著領先的人）', easy: '簡單', hard: '困難', sfxVol: '音效', rejoin: '回到房間 {0}', rejoinSub: '你上次還在這一局', lobbyBtn: '大廳', lobbyTitle: '公開大廳', lobbyEmpty: '目前沒有公開房間，建立一個吧！', lobbyWait: '等待中', lobbyPlay: '遊戲中・可觀戰', lobbyBack: '返回', lobbyHost: '房主：{0}', lobbyN: '{0} 人', lobbyBots: '＋{0} 電腦', lobbyLoading: '載入中…', lobbyFail: '無法連線到大廳',
     createT: '建立房間', roomName: '房間名稱', roomNamePh: '例如：新手歡迎', roomVis: '房間類型', roomPub: '🌐 公開', roomPriv: '🔒 私人', roomPubHint: '會出現在大廳，任何人都能加入', roomPrivHint: '不會出現在大廳，只能用代碼或連結進入', roomDef: '{0} 的房間', createGo: '建立',
     tabStats: '戰績', tabTitles: '稱號', tabBoard: '排行榜', tabAcct: '帳號',
-    acctIntro: '雲端存檔是選用的，不登入也能完整遊玩。登入後，戰績和稱號換手機也不會不見，還能登上排行榜。', acctCreate: '☁ 建立雲端存檔', acctCode: '已有恢復碼？', acctCodePh: 'XXXX-XXXX-XXXX-XXXX', acctLogin: '登入', acctBad: '找不到這組恢復碼', acctNet: '連線失敗，請稍後再試', acctRate: '操作太頻繁，請稍後再試', acctSaveT: '請把這組恢復碼截圖或抄下來', acctSaveW: '它是找回帳號的唯一鑰匙，離開這個畫面就不會再顯示。', acctCopy: '複製恢復碼', acctDone: '我已保存', acctHi: '☁ 已登入：{0}', acctRename: '儲存新名字', acctLogout: '登出（資料仍保存在雲端）', acctDelete: '刪除帳號與雲端資料', acctDelSure: '再按一次確認刪除（無法復原）', acctSynced: '☁ 已與雲端同步', acctChip: '☁ 登入／建立雲端存檔（選用）',
+    acctIntro: '雲端存檔是選用的，不登入也能完整遊玩。登入後，戰績和稱號換手機也不會不見，還能登上排行榜。', acctCreate: '☁ 建立雲端存檔', acctCode: '已有恢復碼？', acctCodePh: 'XXXX-XXXX-XXXX-XXXX', acctLogin: '登入', acctBad: '找不到這組恢復碼', acctNet: '連線失敗，請稍後再試', acctRate: '操作太頻繁，請稍後再試', acctSaveT: '請把這組恢復碼截圖或抄下來', acctSaveW: '它是找回帳號的唯一鑰匙，離開這個畫面就不會再顯示。', acctCopy: '複製恢復碼', acctDone: '我已保存', acctHi: '☁ 已登入：{0}', acctRename: '儲存新名字', acctLogout: '登出（資料仍保存在雲端）', acctDelete: '刪除帳號與雲端資料', acctDelSure: '再按一次確認刪除（無法復原）', acctSynced: '☁ 已與雲端同步', acctOr: '或', acctGBad: 'Google 登入失敗，請再試一次', acctChip: '☁ 登入／建立雲端存檔（選用）',
     boardWins: '勝場', boardStreak: '最長連勝', boardDaily: '每日挑戰', boardEmpty: '還沒有人上榜', boardNote: '只有登入的玩家會上榜。成績由玩家的裝置回報，請當作休閒榜。', ptsU: '勝', 
     titleUse: '使用', titleOn: '使用中', titleNone: '不顯示稱號', titleNew: '🎖 新稱號：{0}', rar_common: '普通', rar_rare: '稀有', rar_epic: '史詩', rar_legend: '傳說', titleHint: '稱號會顯示在遊戲中你的名字旁。', hostSwitch: '房主換人', hostNow: '你現在是房主', a2hsT: '加到主畫面，玩起來更順', a2hsIos: '點 Safari 下方的「分享」⬆︎ → 選「加入主畫面」。全螢幕遊玩，戰績和成就也會穩穩存在手機裡。', a2hsAnd: '全螢幕遊玩，戰績和成就也會穩穩存在手機裡。', a2hsAndMenu: '點瀏覽器右上角「⋮」→「加到主畫面」。全螢幕遊玩，戰績和成就也會穩穩存在手機裡。', a2hsGo: '安裝', emote: '表情', emHurry: '快點！', emNice: '好牌！', emWait: '等我一下', emGG: 'GG', spectate: '以觀戰者加入', specBar: '👀 觀戰中', specView: '視角：{0}', specNext: '換視角', specEnded: '這局已經結束了', specNoAct: '觀戰中不能操作',
     notif: '輪到你時通知', notifOn: '已開啟「輪到你」通知', notifOff: '通知被關閉或被瀏覽器封鎖', turnTitle: '🔔 輪到你了！', turnBody: '該你出牌了', more: '更多設定', bigtext: '大字體', hc: '高對比（色盲友善）', on: '開', off: '關',
@@ -1596,7 +1598,7 @@ const I18N = {
     turnSecs: 'Turn time', botLevel: 'Bot difficulty (easy is clumsy, hard targets the leader)', easy: 'Easy', hard: 'Hard', sfxVol: 'Sound FX', rejoin: 'Back to room {0}', rejoinSub: 'You were in this game', lobbyBtn: 'Lobby', lobbyTitle: 'Public lobby', lobbyEmpty: 'No public rooms right now. Create one!', lobbyWait: 'Waiting', lobbyPlay: 'In game · spectate', lobbyBack: 'Back', lobbyHost: 'Host: {0}', lobbyN: '{0} players', lobbyBots: '+{0} bots', lobbyLoading: 'Loading…', lobbyFail: 'Cannot reach the lobby',
     createT: 'Create room', roomName: 'Room name', roomNamePh: 'e.g. Beginners welcome', roomVis: 'Room type', roomPub: '🌐 Public', roomPriv: '🔒 Private', roomPubHint: 'Listed in the lobby, anyone can join', roomPrivHint: 'Not listed, code or link only', roomDef: '{0}\'s room', createGo: 'Create',
     tabStats: 'Stats', tabTitles: 'Titles', tabBoard: 'Ranking', tabAcct: 'Account',
-    acctIntro: 'A cloud save is optional, you can play fully without it. With one, your stats and titles survive a new phone and you can join the rankings.', acctCreate: '☁ Create cloud save', acctCode: 'Already have a recovery code?', acctCodePh: 'XXXX-XXXX-XXXX-XXXX', acctLogin: 'Log in', acctBad: 'That recovery code was not found', acctNet: 'Connection failed, try again later', acctRate: 'Too many attempts, try again later', acctSaveT: 'Screenshot or write down this recovery code', acctSaveW: 'It is the only key to get your account back and will not be shown again.', acctCopy: 'Copy code', acctDone: 'I saved it', acctHi: '☁ Logged in: {0}', acctRename: 'Save new name', acctLogout: 'Log out (data stays in the cloud)', acctDelete: 'Delete account and cloud data', acctDelSure: 'Tap again to confirm (cannot be undone)', acctSynced: '☁ Synced with the cloud', acctChip: '☁ Log in / create cloud save (optional)',
+    acctIntro: 'A cloud save is optional, you can play fully without it. With one, your stats and titles survive a new phone and you can join the rankings.', acctCreate: '☁ Create cloud save', acctCode: 'Already have a recovery code?', acctCodePh: 'XXXX-XXXX-XXXX-XXXX', acctLogin: 'Log in', acctBad: 'That recovery code was not found', acctNet: 'Connection failed, try again later', acctRate: 'Too many attempts, try again later', acctSaveT: 'Screenshot or write down this recovery code', acctSaveW: 'It is the only key to get your account back and will not be shown again.', acctCopy: 'Copy code', acctDone: 'I saved it', acctHi: '☁ Logged in: {0}', acctRename: 'Save new name', acctLogout: 'Log out (data stays in the cloud)', acctDelete: 'Delete account and cloud data', acctDelSure: 'Tap again to confirm (cannot be undone)', acctSynced: '☁ Synced with the cloud', acctOr: 'or', acctGBad: 'Google sign-in failed, please try again', acctChip: '☁ Log in / create cloud save (optional)',
     boardWins: 'Wins', boardStreak: 'Best streak', boardDaily: 'Daily', boardEmpty: 'Nobody is ranked yet', boardNote: 'Only logged-in players are ranked. Results are reported by players\' devices, so treat it as a casual board.', ptsU: 'W',
     titleUse: 'Use', titleOn: 'In use', titleNone: 'Show no title', titleNew: '🎖 New title: {0}', rar_common: 'Common', rar_rare: 'Rare', rar_epic: 'Epic', rar_legend: 'Legend', titleHint: 'Your title is shown next to your name in games.', hostSwitch: 'Host changed', hostNow: 'You are the host now', a2hsT: 'Add to Home Screen for a better game', a2hsIos: 'Tap Share ⬆︎ in Safari, then "Add to Home Screen". Full-screen play, and your stats and achievements stay safely on your phone.', a2hsAnd: 'Full-screen play, and your stats and achievements stay safely on your phone.', a2hsAndMenu: 'Tap the browser menu ⋮, then "Add to Home screen". Full-screen play, and your stats and achievements stay safely on your phone.', a2hsGo: 'Install', emote: 'Emotes', emHurry: 'Hurry up!', emNice: 'Nice hand!', emWait: 'Wait for me', emGG: 'GG', spectate: 'Join as spectator', specBar: '👀 Spectating', specView: 'View: {0}', specNext: 'Next seat', specEnded: 'This game has ended', specNoAct: 'Spectators cannot act',
     notif: 'Notify me on my turn', notifOn: 'Turn notifications on', notifOff: 'Notifications are off or blocked by the browser', turnTitle: '🔔 Your turn!', turnBody: 'It is your turn to play', more: 'More settings', bigtext: 'Large text', hc: 'High contrast (colour-blind friendly)', on: 'On', off: 'Off',
@@ -2326,7 +2328,7 @@ function myTitleId() { return myTitle && titlesOf(curStats()).includes(myTitle) 
 function titleTag(id) { const x = TITLES.find((y) => y.id === id); return x ? '<span class="ttag r-' + x.rar + '">' + esc(tName(x)) + '</span>' : ''; }
 /* optional cloud account (nickname + recovery code). Everything works without it. */
 let tok = load('nl_tok') || ''; let acct = null; try { acct = JSON.parse(load('nl_acct') || 'null'); } catch (e) { acct = null; }
-let siteOn = false, acctSrv = false;
+let siteOn = false, acctSrv = false, gid = '';
 function curStats() { if (tok && acct) return Object.assign({}, STAT0, acct.st, { ach: acct.ach || {}, daily: acct.daily || {} }); return loadStats(); }
 async function api(path, body) { const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }); if (r.status === 429) return { err: 'rate' }; return r.json(); }
 function setAcct(a, t2) { acct = a; if (t2 !== undefined) { tok = t2; save('nl_tok', tok); } if (a) save('nl_acct', JSON.stringify(a)); else { save('nl_acct', 'null'); } }
@@ -2334,7 +2336,7 @@ async function probeSite() {
   try {
     if (!/^https?:$/.test(location.protocol) || window.claude) return;
     const r = await fetch('/api/ping'); if (!r.ok) return; siteOn = true;
-    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on;
+    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || '';
     if (tok && acctSrv) { const m = await api('/api/acct/me', { token: tok }); if (m.acct) setAcct(m.acct); else if (m.err === 'auth') { setAcct(null, ''); } flushReports(); }
     if (screen === 'start' && ui.step === 'mode' && !ui.busy) renderStart();
   } catch (e) { /* offline: keep local data */ }
@@ -3229,11 +3231,35 @@ function titlesBody() {
       (ok ? '<button class="btn sm' + (cur === x.id ? ' primary' : '') + '" data-act="settitle" data-id="' + x.id + '">' + esc(cur === x.id ? t('titleOn') : t('titleUse')) + '</button>' : '') + '</div>';
   }).join('') + '</div><button class="btn sm" data-act="settitle" data-id="" style="margin-top:8px">' + esc(t('titleNone')) + '</button>';
 }
+let gScript = 0;
+function initGoogle() {
+  const box = $('#gbtn'); if (!box || !gid) return;
+  const draw = () => {
+    try {
+      window.google.accounts.id.initialize({ client_id: gid, callback: onGoogle, ux_mode: 'popup', auto_select: false });
+      box.innerHTML = ''; window.google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: lang === 'zh' ? 'zh-TW' : 'en', width: Math.min(300, Math.max(200, box.clientWidth || 260)) });
+    } catch (e) { box.textContent = ''; }
+  };
+  if (window.google && window.google.accounts && window.google.accounts.id) return draw();
+  if (!gScript) { gScript = 1; const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => { gScript = 2; initGoogle(); }; s.onerror = () => { gScript = 0; }; document.head.appendChild(s); }
+}
+async function onGoogle(resp) {
+  const m = $('#acmsg');
+  try {
+    const r = await api('/api/acct/google', { credential: resp.credential, name: myName || '', imp: loadStats() });
+    if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : r.err === 'net' ? 'acctNet' : 'acctGBad'); return; }
+    setAcct(r.acct, r.token);
+    if (r.fresh) { if (myTitle) api('/api/acct/equip', { token: tok, eq: myTitle }).catch(() => { }); }
+    else if (r.acct.eq) { myTitle = r.acct.eq; save('nl_title', myTitle); }
+    toast(t('acctHi', r.acct.name)); flushReports(); openStatsModal('ac'); if (screen === 'start') renderStart();
+  } catch (e) { if (m) m.textContent = t('acctNet'); }
+}
 function acctBody() {
   if (ui.newCode) return '<div class="codebox2"><b>' + esc(t('acctSaveT')) + '</b><div class="rcode">' + esc(ui.newCode) + '</div><small>' + esc(t('acctSaveW')) + '</small><div class="row"><button class="btn" data-act="cpcode">' + esc(t('acctCopy')) + '</button><span style="flex:1"></span><button class="btn primary" data-act="acdone">' + esc(t('acctDone')) + '</button></div></div>';
   if (tok && acct) return '<div class="note"><b>' + esc(t('acctHi', acct.name)) + '</b> ' + titleTag(myTitleId()) + '</div><div class="row grow"><input id="acname" maxlength="14" value="' + esc(acct.name) + '"><button class="btn sm" data-act="acrenamego">' + esc(t('acctRename')) + '</button></div>' +
     '<div class="morelist"><button class="btn" data-act="aclogout">' + esc(t('acctLogout')) + '</button><button class="btn" data-act="acdel" style="color:var(--danger)">' + esc(ui.delArm ? t('acctDelSure') : t('acctDelete')) + '</button></div><div class="err" id="acmsg"></div>';
-  return '<div class="note">' + esc(t('acctIntro')) + '</div><button class="btn primary big" data-act="acreg" style="width:100%;margin:8px 0">' + esc(t('acctCreate')) + '</button><div class="note">' + esc(t('acctCode')) + '</div><div class="row grow"><input id="accode" placeholder="' + esc(t('acctCodePh')) + '" autocomplete="off" style="text-transform:uppercase"><button class="btn" data-act="aclogin">' + esc(t('acctLogin')) + '</button></div><div class="err" id="acmsg"></div>';
+  setTimeout(initGoogle, 60);
+  return '<div class="note">' + esc(t('acctIntro')) + '</div>' + (gid ? '<div id="gbtn" class="gbtn"></div><div class="note" style="text-align:center;margin:2px 0 6px">' + esc(t('acctOr')) + '</div>' : '') + '<button class="btn primary big" data-act="acreg" style="width:100%;margin:8px 0">' + esc(t('acctCreate')) + '</button><div class="note">' + esc(t('acctCode')) + '</div><div class="row grow"><input id="accode" placeholder="' + esc(t('acctCodePh')) + '" autocomplete="off" style="text-transform:uppercase"><button class="btn" data-act="aclogin">' + esc(t('acctLogin')) + '</button></div><div class="err" id="acmsg"></div>';
 }
 function openStatsModal(tab) {
   tab = tab || ui.stTab || 'me'; ui.stTab = tab; const cloud = siteOn && acctSrv;
