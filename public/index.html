@@ -979,6 +979,24 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 .mechip .btn.ico{flex:none;width:38px;height:34px;padding:0;margin-left:auto;font-size:17px;border-radius:99px}body.bigtext .mechip .btn.ico{font-size:20.1px}.mechip .btn.ico+.btn{margin-left:6px}
 .fab.fr{bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:24px}
 .card2 .row.grow{flex-wrap:wrap}.card2 .row.grow .btn{flex:1 1 auto;min-width:0;white-space:nowrap;padding-inline:14px}
+.pitem>b,.pitem .nm{min-width:0}
+.pitem{gap:6px}.pitem>*{flex-shrink:0}.pitem>b{flex:1 1 auto;min-width:1.5em;flex-shrink:1}
+.pitem .tag{padding:2px 8px;font-size:11px;white-space:nowrap}body.bigtext .pitem .tag{font-size:13.0px}
+@media (max-width:380px){.pitem{padding:8px 8px}.pitem .avw>*{max-width:38px}.pitem .tag{padding:1px 6px;font-size:10px}body.bigtext .pitem .tag{font-size:11.8px}}
+
+/* narrow-screen safety */
+.mechip .btn{flex-shrink:1;min-width:0;white-space:nowrap}
+.cdnum.go{font-size:min(11vw,64px);white-space:nowrap;max-width:100%}
+.pile>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:360px){.pile{font-size:10.5px}body.bigtext .pile{font-size:12.4px}.pile>span{padding:1px 6px}.pitem .rchk{width:30px;height:30px;flex:none}.pitem .lvb{display:none}}
+.me .st .seg{flex:none}.me .st .timer{min-width:24px;flex:0 1 70px}.me .st .tbadge,.me .st .lvb{flex:none}
+@media (max-width:480px) and (orientation:portrait){.me .st{flex-wrap:wrap;row-gap:4px}}
+.hc.blocked .card{filter:grayscale(1) brightness(.85);opacity:.6}.hc.blocked .pbtn{filter:grayscale(1);opacity:.7}
+.pile>span{white-space:normal;text-overflow:clip;overflow:visible;text-align:center;line-height:1.15;padding:2px 8px;border-radius:10px;font-size:11.5px;overflow-wrap:anywhere}body.bigtext .pile>span{font-size:13.6px}
+.pl .pn b{white-space:normal;text-overflow:clip;overflow:visible;line-height:1.1;font-size:12.5px;overflow-wrap:anywhere}body.bigtext .pl .pn b{font-size:14.8px}
+.pl .pn{align-items:center}
+.me .st b,.me .st .note{white-space:normal;text-overflow:clip;overflow:visible;line-height:1.15;max-width:none}
+.mechip b{white-space:normal;text-overflow:clip;overflow:visible;line-height:1.15}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -1697,7 +1715,7 @@ const I18N = {
     offlineNote: '目前無法連線多人功能，只能單機練習。', noWrite: '你沒有寫入權限。請房主用「編輯者」邀請你，或讓你加入同一個組織。', roomNotFound: '找不到這個房間', roomStarted: '這個房間已經開始遊戲了', connecting: '連線中…',
     inviteNote: '朋友需要被邀請為「編輯者」才能一起玩。',
     yourTurn: '你的回合', turnOf: '{0} 的回合', waitingFor: '等待 {0}…', draw2: '抽 2 張牌', placeHand: '放入手牌', addEnd: '放到最後', dragHint: '把新抽的牌拖進你的手牌裡想放的位置',
-    make: '做椰漿飯', trade: '交易', chase: '趕烏鴉', endTurn: '結束回合', moves: '動作', auto: '自動整理', manual: '手動整理', pass: '跳過',
+    make: '做椰漿飯', trade: '交易', chase: '趕烏鴉', endTurn: '結束回合', moves: '動作', auto: '自動', manual: '手動', pass: '跳過',
     drawPile: '抽牌堆', discard: '棄牌堆', nlPile: '椰漿飯牌堆', crowPile: '烏鴉', play: '出牌', cancel: '取消', confirm: '確定', accept: '接受', decline: '拒絕', close: '關閉', send: '送出',
     log: '紀錄', handCount: '手牌', yourNL: '你的椰漿飯', crowHere: '烏鴉在這裡', under: '烏鴉底下 {0} 個食材',
     pickFlyTarget: '選一份椰漿飯放上蒼蠅', pickPlayer: '選一位玩家', pickOwnFly: '選一份有蒼蠅的椰漿飯', pickFanTarget: '選要把蒼蠅趕到哪一份椰漿飯', pickCancel: '取消選擇',
@@ -1744,7 +1762,7 @@ const I18N = {
     offlineNote: 'Multiplayer is not available here, so only practice mode works.', noWrite: 'You cannot write here. Ask the host to invite you as an Editor, or join the same organization.', roomNotFound: 'Room not found', roomStarted: 'This room has already started', connecting: 'Connecting…',
     inviteNote: 'Friends must be invited as Editors to play together.',
     yourTurn: 'Your turn', turnOf: "{0}'s turn", waitingFor: 'Waiting for {0}…', draw2: 'Draw 2 cards', placeHand: 'Put in hand', addEnd: 'Add to end', dragHint: 'Drag the new cards into your hand where you want them',
-    make: 'Make Nasi Lemak', trade: 'Trade', chase: 'Chase crow', endTurn: 'End turn', moves: 'Moves', auto: 'Auto sort', manual: 'Manual sort', pass: 'Pass',
+    make: 'Make Nasi Lemak', trade: 'Trade', chase: 'Chase crow', endTurn: 'End turn', moves: 'Moves', auto: 'Auto', manual: 'Manual', pass: 'Pass',
     drawPile: 'Draw pile', discard: 'Discard', nlPile: 'Nasi Lemak pile', crowPile: 'Crows', play: 'Play', cancel: 'Cancel', confirm: 'Confirm', accept: 'Accept', decline: 'Decline', close: 'Close', send: 'Send',
     log: 'Log', handCount: 'Hand', yourNL: 'Your Nasi Lemak', crowHere: 'Crow is here', under: '{0} ingredients under the crow',
     pickFlyTarget: 'Pick a Nasi Lemak to put the fly on', pickPlayer: 'Pick a player', pickOwnFly: 'Pick one of your Nasi Lemak with a fly', pickFanTarget: 'Pick where to fan the fly to', pickCancel: 'Cancel',
@@ -1761,7 +1779,7 @@ const I18N = {
     drawHint: 'Draw: tap the button or the pile', errDrawn: 'You already drew this turn', music: 'Music', musicCredit: 'Music: A Short Walk With You by Purrple Cat, Cat Cafe by Snoozybeats (lobby); Dancing Needles by Ondrosik, Keep Speech Free by Tubebackr, Vacation by Sakura Girl (in game)',
     errTradeEnd: 'Draw pile is empty - no more trading', errTradeLimit: 'You already traded twice this turn', e_final: 'Draw pile is empty! Everyone gets one more turn', finalBanner: 'Final round!', finalLeft: 'Final round: {0} left', tradesLeft: '{0} trades left', revealGo: 'Time to flip!', botsMax: 'Up to 5 bots',
     results: 'Results', winner: 'Winner', tie: 'Tie', pts: 'pts', packs: 'packs', flyInvalid: 'fly, not counted', playAgain: 'Back to lobby', rulesTitle: 'Quick rules',
-    namePrompt: "What's your name?", namePh: 'Type your name', pickAvatar: 'Pick an avatar', randAv: 'Random', enterGame: 'Enter game', hello: 'Hi, ', modeTitle: 'How do you want to play?', modeAI: 'Play vs AI', modeAISub: 'Solo with computer players', modeRoom: 'Create room', modeRoomSub: 'Invite friends to play', joinHint: 'Already have a room code?', joinGo: 'Join', changeMe: '‹ Change name / avatar',
+    namePrompt: "What's your name?", namePh: 'Type your name', pickAvatar: 'Pick an avatar', randAv: 'Random', enterGame: 'Enter game', hello: 'Hi, ', modeTitle: 'How do you want to play?', modeAI: 'Play vs AI', modeAISub: 'Solo with computer players', modeRoom: 'Create room', modeRoomSub: 'Invite friends to play', joinHint: 'Already have a room code?', joinGo: 'Join', changeMe: '‹ Edit profile',
     ready: 'Ready', cancelReady: 'Cancel ready', readyOk: 'Ready', notReady: 'Not ready', waitN: '{0} player(s) not ready yet', allReadyHint: 'Everyone is ready, you can start!', waitHostStart: 'Waiting for the host to start', cdTitle: 'Game starting!', cdAgain: 'Round two!', cdGo: "Let's eat!", cdCancelled: 'Someone cancelled, countdown stopped', startingNow: 'Counting down…', rematch: 'Play again', rematchCancel: 'Cancel', toMain: 'Back to main menu', rematchHint: 'When everybody is checked, a 5 second countdown starts the next game', rematchNeed: 'Not enough players for another game', hostLeft: 'The host left the room', rematchTitle: 'Play again?',
     leaveQ: 'Leave the game?', leaveHostNote: 'You are the host: leaving closes the room and sends everyone back to the main menu.', leaveGuestNote: 'You cannot rejoin this game once you leave, and your cards go back into the piles.', leaveSoloNote: 'This game will not be saved.', stay: 'Keep playing', leaveYes: 'Leave',
     modeTut: 'Tutorial', modeTutSub: 'Guided and interactive: learn step by step (~5 min)',
@@ -3137,6 +3155,22 @@ function handList() {
   else { const set = new Set(ids); const out = ui.order.filter((c) => set.has(c)); const have = new Set(out); ids.forEach((c) => { if (!have.has(c)) out.push(c); }); ids = out; }
   ui.order = ids.slice(); return ids;
 }
+function cardBlocked(c) {
+  const k = G.cards[c]; if (!ACT_SET.has(k) || G.phase !== 'play') return false;
+  const m = me(); const P = G.players[m]; let g = guardAct();
+  if (g === 'errMoves' && k === 'oyen' && !E.anyCrow(G)) g = null;
+  if (g) return true;
+  if (E.CHARS.indexOf(k) >= 0 && (G.ch || 0) >= 1) return true;
+  const oth = others(); const freeNL = (q) => G.players[q].nl.some((x) => x.fly === null);
+  const hasFly = P.nl.some((x) => x.fly !== null);
+  if (k === 'officer' || k === 'thief') return !oth.some((q) => G.players[q].hand.length);
+  if (k === 'mak') return !!P.crow || !G.nlPile.length || !E.mak3Plan(G, P.hand);
+  if (k === 'fly') return !oth.some(freeNL);
+  if (k === 'swatter') return !hasFly;
+  if (k === 'fan') return !hasFly || !oth.some(freeNL);
+  if (k === 'oyen') return !P.crow && (E.anyCrow(G) || !G.draw.length);
+  return false;
+}
 function canMakeNow() { const P = G.players[me()]; return !P.crow && G.nlPile.length > 0 && !!E.makePlan(G, P.hand); }
 function guardAct() {
   const m = me();
@@ -3183,7 +3217,7 @@ function renderMe() {
     const ids = handList();
     h += '<div class="handwrap"><div id="hand">' + ids.map((c) => {
       const ty = G.cards[c]; const isAct = ACT_SET.has(ty);
-      return '<div class="hc' + (ui.sel === c ? ' sel' : '') + '" data-cid="' + c + '">' + cardHTML(ty) + (isAct ? '<button class="pbtn" data-act="playcard" data-cid="' + c + '">' + esc(t('play')) + '</button>' : '') + '</div>';
+      return '<div class="hc' + (ui.sel === c ? ' sel' : '') + (cardBlocked(c) ? ' blocked' : '') + '" data-cid="' + c + '">' + cardHTML(ty) + (isAct ? '<button class="pbtn" data-act="playcard" data-cid="' + c + '">' + esc(t('play')) + '</button>' : '') + '</div>';
     }).join('') + '</div></div><div class="handhint">' + esc(t('handHint')) + '</div>';
   } else h += '<div class="handhint">' + esc(G.phase === 'reveal' ? t('revealHint') : '') + '</div>';
   setHTML(el, h); el.classList.toggle('turn', myTurn);
