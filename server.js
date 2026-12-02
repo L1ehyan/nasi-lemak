@@ -361,6 +361,11 @@ const DC_CMDS = [
     { type: 1, name: 'clear', description: 'Take the announcement down', description_localizations: zl('撤下目前公告') },
     { type: 1, name: 'show', description: 'Show the current announcement', description_localizations: zl('查看目前公告') }] },
   { name: 'leaderboard', name_localizations: zl('排行榜'), description: 'Refresh the live leaderboard message now', description_localizations: zl('立即更新 Discord 的即時排行榜'), dm_permission: false },
+  { name: 'ticket', name_localizations: zl('客服'), description: 'Support tickets: post the panel, set the category, check status', description_localizations: zl('客服票口：貼出面板、設定分類、檢查狀態'), dm_permission: false, options: [
+    { type: 1, name: 'panel', name_localizations: zl('面板'), description: 'Post the "open a ticket" panel in this channel', description_localizations: zl('在這個頻道貼出「開票」面板') },
+    { type: 1, name: 'category', name_localizations: zl('分類'), description: 'Pick the category where new tickets are created', description_localizations: zl('選擇新票要建立在哪個分類底下'), options: [
+      { type: 7, name: 'category', name_localizations: zl('分類'), description: 'A category', description_localizations: zl('選一個分類'), required: true, channel_types: [4] }] },
+    { type: 1, name: 'status', name_localizations: zl('狀態'), description: 'Check that tickets are ready', description_localizations: zl('檢查客服票口是否就緒') }] },
   { name: 'welcome', name_localizations: zl('歡迎'), description: 'Welcome new members and give them a role automatically', description_localizations: zl('歡迎新成員，並自動給身分組'), dm_permission: false, options: [
     { type: 1, name: 'channel', name_localizations: zl('頻道'), description: 'Set the channel for welcome messages', description_localizations: zl('設定發歡迎訊息的頻道'), options: [
       { type: 7, name: 'channel', name_localizations: zl('頻道'), description: 'Pick a text channel', description_localizations: zl('選一個文字頻道'), required: true, channel_types: [0, 5] }] },
@@ -389,7 +394,7 @@ if (DC_BOT) setTimeout(dcRegister, 3000);
 
 /* ================= welcome new members + auto role (needs the Discord Gateway: a small built-in WebSocket client, zero dependencies) ================= */
 const GW_URL = process.env.DISCORD_GATEWAY_URL || 'wss://gateway.discord.gg';
-const BOT_PERMS = '268454912'; // View Channel + Send Messages + Embed Links + Manage Roles
+const BOT_PERMS = '268520464'; // View Channel + Send Messages + Embed Links + Read History + Manage Roles + Manage Channels
 let wCache;
 async function wRaw() { if (wCache === undefined) { try { const r = await kv.get('dc:wcfg'); wCache = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : {}; } catch (e) { wCache = {}; } } return wCache; }
 const dcId = (x) => (/^\d{5,25}$/.test(String(x || '')) ? String(x) : '');
@@ -515,12 +520,12 @@ async function gwJoin(m) {
   if (w.ch) { const gn = await guestNo(gid).catch(() => 0); const r = await dcBot('POST', '/channels/' + w.ch + '/messages', welcomeMsg(w, u, gn)); GW.chErr = r.ok ? '' : r.status + ' ' + r.text.slice(0, 140); if (!r.ok) console.log('welcome post failed', GW.chErr); }
 }
 async function dcCheck(gid, roleId) {
-  const out = { inGuild: false, manage: false, below: null, exists: null, name: '' };
+  const out = { inGuild: false, manage: false, chan: false, below: null, exists: null, name: '' };
   if (!gid) return out; const rr = await dcBot('GET', '/guilds/' + gid + '/roles'); if (!rr.ok || !Array.isArray(rr.json)) return out;
   const mr = await dcBot('GET', '/guilds/' + gid + '/members/' + DCA.app); if (!mr.ok || !mr.json) return out;
   out.inGuild = true; const roles = rr.json, mine = mr.json.roles || []; const ev = roles.find((r) => r.id === gid);
   let perm = BigInt((ev && ev.permissions) || 0), top = 0; roles.forEach((r) => { if (mine.includes(r.id)) { perm |= BigInt(r.permissions || 0); top = Math.max(top, r.position); } });
-  out.manage = !!(perm & (0x8n | 0x10000000n));
+  out.manage = !!(perm & (0x8n | 0x10000000n)); out.chan = !!(perm & (0x8n | 0x10n));
   if (roleId) { const tr = roles.find((r) => r.id === roleId); out.exists = !!tr; out.name = tr ? tr.name : ''; out.below = tr ? top > tr.position : null; }
   return out;
 }
@@ -581,6 +586,93 @@ async function dcWelcome(it, lg) {
 }
 if (DCA.bot) setTimeout(async () => { try { const w = await getW(); if (w.ch || w.role) gwStart(); } catch (e) { /* ignore */ } }, 4000);
 
+/* ================= Discord support tickets: a button opens a private channel for the player and the admins ================= */
+const TK_PLAYER = 1024 | 2048 | 16384 | 32768 | 65536; // view, send, embed links, attach files, read history
+const TK_TYPES = { bug: { e: '🐞', zh: '遊戲問題', en: 'Bug', slug: 'bug', col: 0xe0622d, ph: '發生了什麼事？怎麼重現？ / What happened? How can we reproduce it?' }, idea: { e: '💡', zh: '功能建議', en: 'Idea', slug: 'idea', col: 0xf0a43a, ph: '你想要什麼功能或改善？ / What would you like to see?' }, acct: { e: '👤', zh: '帳號問題', en: 'Account', slug: 'account', col: 0x5865f2, ph: '登入、停權、資料不見…請說明 / Login, ban, lost data… tell us more' }, other: { e: '💬', zh: '其他', en: 'Other', slug: 'other', col: 0x7a8a99, ph: '想說什麼都可以 / Anything else' } };
+let tkCache; const tkCool = new Map();
+async function tkRaw() { if (tkCache === undefined) { try { const r = await kv.get('dc:tkcfg'); tkCache = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : {}; } catch (e) { tkCache = {}; } } return tkCache; }
+async function getTk() { const c = await tkRaw(); return { cat: dcId(c.cat) || dcId(process.env.DISCORD_TICKET_CATEGORY_ID), n: Math.max(0, +c.n || 0) }; }
+async function setTk(p) { const c = Object.assign({}, await tkRaw(), p); Object.keys(c).forEach((k) => { if (c[k] === '' || c[k] == null) delete c[k]; }); tkCache = c; await kv.set('dc:tkcfg', JSON.stringify(c)); }
+const tkParse = (topic) => { const m = /^tk\|(\d{5,25})\|([a-z]+)\|(\d+)\|(open|closed)$/.exec(String(topic || '')); return m && TK_TYPES[m[2]] ? { uid: m[1], type: m[2], n: +m[3], state: m[4] } : null; };
+const tkTopic = (p, state) => ['tk', p.uid, p.type, p.n, state].join('|');
+const tkNoPerm = (lg) => ({ content: Z(lg, '⛔ 你沒有權限做這件事', '⛔ You are not allowed to do that'), embeds: [], components: [] });
+function tkModal(t) {
+  const T = TK_TYPES[t];
+  return { type: 9, data: { custom_id: 'tk|m|' + t, title: (T.e + ' ' + T.zh + ' / ' + T.en).slice(0, 45), components: [
+    { type: 1, components: [{ type: 4, custom_id: 't', label: '標題 Title', style: 1, min_length: 2, max_length: 80, required: true, placeholder: '一句話說明 / One-line summary' }] },
+    { type: 1, components: [{ type: 4, custom_id: 'd', label: '詳細說明 Details', style: 2, min_length: 5, max_length: 1000, required: true, placeholder: T.ph.slice(0, 100) }] }] } };
+}
+/* answers that must be given right away (a modal, or a confirm question); everything else is deferred */
+function dcTkQuick(it, cid, lg, uid) {
+  const [, act, t] = cid.split('|');
+  if (act === 'new') return TK_TYPES[t] ? tkModal(t) : { type: 4, data: { content: '?', flags: 64 } };
+  if (act === 'close' || act === 'del') {
+    if (act === 'del' && !DCA.admins.includes(uid)) return { type: 4, data: Object.assign(tkNoPerm(lg), { flags: 64 }) };
+    return { type: 4, data: { flags: 64, content: act === 'del' ? Z(lg, '要永久刪除這個頻道嗎？對話紀錄會一起消失。', 'Delete this channel for good? The conversation will be lost.') : Z(lg, '要關閉這張票嗎？關閉後客服還是看得到內容。', 'Close this ticket? The team can still read it afterwards.'), components: [{ type: 1, components: [btn(4, act === 'del' ? Z(lg, '🗑 確定刪除', '🗑 Delete') : Z(lg, '🔒 確定關閉', '🔒 Close it'), act === 'del' ? 'tk|delok' : 'tk|closeok'), btn(2, Z(lg, '取消', 'Cancel'), 'tk|no')] }] } };
+  }
+  return null;
+}
+async function dcModal(it) {
+  const lg = dcLang(it); const cid = String((it.data && it.data.custom_id) || ''); const t = cid.split('|')[2]; const T = TK_TYPES[t]; const gid = String(it.guild_id || '');
+  const user = (it.member && it.member.user) || it.user || {}; const uid = String(user.id || ''); if (!T || !gid || !/^\d{5,25}$/.test(uid)) return { content: Z(lg, '⚠ 無法建立這張票', '⚠ Could not open the ticket') };
+  const val = {}; ((it.data && it.data.components) || []).forEach((r) => (r.components || []).forEach((c) => { val[c.custom_id] = String(c.value || ''); }));
+  const title = clip(val.t, 80).trim(), desc = clip(val.d, 1000).trim(); if (!title || !desc) return { content: Z(lg, '標題和說明都要填喔', 'Please fill in both the title and the details') };
+  const nw = Date.now(); if (nw - (tkCool.get(uid) || 0) < 20000) return { content: Z(lg, '請稍等幾秒再開下一張票', 'Please wait a few seconds before opening another ticket') }; tkCool.set(uid, nw);
+  const chs = await dcBot('GET', '/guilds/' + gid + '/channels'); if (!chs.ok || !Array.isArray(chs.json)) return { content: Z(lg, '⚠ 機器人現在無法使用，請通知管理員', '⚠ The bot cannot work right now, please tell an admin') };
+  let mine = 0, maxN = 0; chs.json.forEach((c) => { const p = tkParse(c.topic); if (p) { maxN = Math.max(maxN, p.n); if (p.uid === uid && p.state === 'open') mine++; } });
+  if (mine >= 3) return { content: Z(lg, '你已經有 3 張還沒關閉的票，請先到原本的票處理或關閉一張。', 'You already have 3 open tickets. Please finish or close one first.') };
+  const cfg = await getTk(); const n = Math.max(cfg.n, maxN) + 1; await setTk({ n });
+  const staff = []; for (const id of DCA.admins) { if (id === uid) continue; const r = await dcBot('GET', '/guilds/' + gid + '/members/' + id); if (r.ok) staff.push(id); }
+  const ow = [{ id: gid, type: 0, allow: '0', deny: '1024' }, { id: uid, type: 1, allow: String(TK_PLAYER), deny: '0' }, { id: DCA.app, type: 1, allow: String(TK_PLAYER | 16), deny: '0' }].concat(staff.map((id) => ({ id, type: 1, allow: String(TK_PLAYER), deny: '0' })));
+  const p = { uid, type: t, n }; const body = { name: T.slug + '-' + String(n).padStart(4, '0'), type: 0, topic: tkTopic(p, 'open'), permission_overwrites: ow }; if (cfg.cat) body.parent_id = cfg.cat;
+  let r = await dcBot('POST', '/guilds/' + gid + '/channels', body, 'Ticket #' + n);
+  if (!r.ok && cfg.cat) { delete body.parent_id; r = await dcBot('POST', '/guilds/' + gid + '/channels', body, 'Ticket #' + n); }
+  if (!r.ok || !r.json || !r.json.id) { console.log('ticket create failed', r.status, r.text.slice(0, 200)); return { content: Z(lg, '⚠ 建立失敗（' + r.status + '）。請通知管理員檢查機器人的「管理頻道」和「管理身分組」權限。', '⚠ Could not create it (' + r.status + '). Please ask an admin to check the bot\'s "Manage Channels" and "Manage Roles" permissions.') }; }
+  const ch = r.json.id; const who = dcSafe(user.global_name || user.username || '');
+  await dcBot('POST', '/channels/' + ch + '/messages', { content: ['<@' + uid + '>'].concat(staff.map((id) => '<@' + id + '>')).join(' '), embeds: [{ color: T.col, title: T.e + ' ' + T.zh + ' / ' + T.en + ' · #' + String(n).padStart(4, '0'), description: '**' + title.replace(/[*_~`|>]/g, '').replace(/@(everyone|here)/g, '@\u200b$1') + '**\n' + desc.replace(/@(everyone|here)/g, '@​$1'), fields: [{ name: '玩家 Player', value: '<@' + uid + '>' + (who ? ' (' + who + ')' : ''), inline: true }], footer: { text: '謝謝你！客服會盡快回覆 · Thanks! We will reply soon.' }, timestamp: new Date().toISOString() }], components: [{ type: 1, components: [btn(2, '🔒 關閉票 Close', 'tk|close')] }], allowed_mentions: { users: [uid].concat(staff) } });
+  return { content: Z(lg, '✅ 你的票已建立：<#' + ch + '>\n請到那個頻道，客服會盡快回覆你。', '✅ Your ticket is ready: <#' + ch + '>\nHead over there. Our team will reply soon.') };
+}
+async function dcTkAct(it, lg, act) {
+  if (act === 'no') return { content: Z(lg, '已取消', 'Cancelled'), embeds: [], components: [] };
+  const user = (it.member && it.member.user) || it.user || {}; const uid = String(user.id || ''); const isAdmin = DCA.admins.includes(uid); const chId = String(it.channel_id || (it.channel && it.channel.id) || '');
+  const r = await dcBot('GET', '/channels/' + chId); const ch = r.ok ? r.json : null; const p = ch ? tkParse(ch.topic) : null;
+  if (!p) return { content: Z(lg, '這不是一張票', 'This is not a ticket'), embeds: [], components: [] };
+  const nameBase = String(ch.name || '').replace(/^closed-/, ''); const ows = ch.permission_overwrites || [];
+  if (act === 'closeok') {
+    if (!isAdmin && uid !== p.uid) return tkNoPerm(lg); if (p.state === 'closed') return { content: Z(lg, '這張票已經關閉了', 'Already closed'), embeds: [], components: [] };
+    const ow = ows.map((o) => (o.id === p.uid ? { id: o.id, type: o.type, allow: '0', deny: String(1024 | 2048) } : { id: o.id, type: o.type, allow: o.allow, deny: o.deny }));
+    const u = await dcBot('PATCH', '/channels/' + chId, { name: 'closed-' + nameBase, topic: tkTopic(p, 'closed'), permission_overwrites: ow }, 'Ticket closed'); if (!u.ok) return { content: Z(lg, '⚠ 關閉失敗（' + u.status + '），請檢查機器人權限', '⚠ Could not close it (' + u.status + '), check the bot permissions'), embeds: [], components: [] };
+    await dcBot('POST', '/channels/' + chId + '/messages', { embeds: [{ color: 0x7a8a99, title: '🔒 票已關閉 · Ticket closed', description: '<@' + uid + '> 關閉了這張票。客服可以重新開啟或刪除。\n<@' + uid + '> closed this ticket. The team can reopen or delete it.' }], components: [{ type: 1, components: [btn(3, '🔓 重新開啟 Reopen', 'tk|reopen'), btn(4, '🗑 刪除 Delete', 'tk|del')] }], allowed_mentions: { parse: [] } });
+    return { content: Z(lg, '🔒 已關閉', '🔒 Closed'), embeds: [], components: [] };
+  }
+  if (!isAdmin) return tkNoPerm(lg);
+  if (act === 'reopen') {
+    const ow = ows.map((o) => (o.id === p.uid ? { id: o.id, type: o.type, allow: String(TK_PLAYER), deny: '0' } : { id: o.id, type: o.type, allow: o.allow, deny: o.deny }));
+    const u = await dcBot('PATCH', '/channels/' + chId, { name: nameBase, topic: tkTopic(p, 'open'), permission_overwrites: ow }, 'Ticket reopened'); if (!u.ok) return { content: Z(lg, '⚠ 重新開啟失敗（' + u.status + '）', '⚠ Could not reopen it (' + u.status + ')'), embeds: [], components: [] };
+    return { content: '<@' + p.uid + '>', embeds: [{ color: 0x2f7d4f, title: '🔓 票已重新開啟 · Ticket reopened', description: '客服重新開啟了這張票，請繼續說明。\nThe team reopened this ticket. Feel free to continue.' }], components: [{ type: 1, components: [btn(2, '🔒 關閉票 Close', 'tk|close')] }], allowed_mentions: { users: [p.uid] } };
+  }
+  if (act === 'delok') { const d = await dcBot('DELETE', '/channels/' + chId, null, 'Ticket deleted'); return { content: d.ok ? '🗑 OK' : Z(lg, '⚠ 刪除失敗（' + d.status + '）', '⚠ Could not delete it (' + d.status + ')'), embeds: [], components: [] }; }
+  return { content: '?', embeds: [], components: [] };
+}
+async function dcTicketCmd(it, lg) {
+  const d = it.data || {}; const sub = (d.options && d.options[0]) || {}; const so = sub.options || []; const opt = (n) => { const x = so.find((o) => o.name === n); return x ? x.value : undefined; };
+  const gid = String(it.guild_id || ''); const out = (t) => ({ content: t, allowed_mentions: { parse: [] } });
+  if (sub.name === 'category') { const id = dcId(opt('category')); if (!id) return out(Z(lg, '請選一個分類', 'Please pick a category')); await setTk({ cat: id }); return out(Z(lg, '✅ 新的票會建立在分類 <#' + id + '> 底下\n分類代碼：`' + id + '`' + (!PERSIST ? '\n⚠ 沒有接 Upstash，重啟後會消失。可以把它填進 Render 環境變數 `DISCORD_TICKET_CATEGORY_ID`。' : ''), '✅ New tickets will be created under <#' + id + '>\nCategory ID: `' + id + '`' + (!PERSIST ? '\n⚠ No Upstash, so this is lost on restart. You can put it in the Render environment variable `DISCORD_TICKET_CATEGORY_ID`.' : ''))); }
+  if (sub.name === 'panel') {
+    const row = { type: 1, components: [btn(4, '🐞 遊戲問題 / Bug', 'tk|new|bug'), btn(1, '💡 功能建議 / Idea', 'tk|new|idea'), btn(2, '👤 帳號問題 / Account', 'tk|new|acct'), btn(2, '💬 其他 / Other', 'tk|new|other')] };
+    const r = await dcBot('POST', '/channels/' + String(it.channel_id || '') + '/messages', { embeds: [{ color: 0xd9822b, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🎫 客服中心 · Support', description: '遇到問題、發現 Bug，或有好點子？\n按下面的按鈕開一張票，你會得到一個只有你和客服看得到的私人頻道。\n\nGot a problem, found a bug or have an idea?\nPress a button below to open a ticket. You will get a private channel that only you and our team can see.' }], components: [row] });
+    return out(r.ok ? Z(lg, '✅ 已在這個頻道貼出客服面板', '✅ The support panel is posted in this channel') : Z(lg, '⚠ 貼不出去（' + r.status + '）。機器人需要這個頻道的「檢視頻道、發送訊息、嵌入連結」權限。', '⚠ Could not post it (' + r.status + '). The bot needs View Channel, Send Messages and Embed Links here.'));
+  }
+  /* status */
+  const cfg = await getTk(); const c = await dcCheck(gid, ''); const L = [];
+  L.push(Z(lg, '**機器人**　', '**Bot**　') + (c.inGuild ? Z(lg, '✅ 在這個伺服器內', '✅ in this server') : Z(lg, '❌ 不在這個伺服器。邀請連結：\n' + dcInvite(String(DCA.guild || gid)), '❌ not in this server. Invite link:\n' + dcInvite(String(DCA.guild || gid)))));
+  if (c.inGuild) { L.push(Z(lg, '**管理頻道權限**　', '**Manage Channels**　') + (c.chan ? '✅' : Z(lg, '❌ 沒有。請到 伺服器設定 → 身分組，替機器人的身分組打開「管理頻道」', '❌ missing. Server Settings → Roles → turn on "Manage Channels" for the bot\'s role'))); L.push(Z(lg, '**管理身分組權限**　', '**Manage Roles**　') + (c.manage ? '✅' : Z(lg, '❌ 沒有（開票時要設定誰看得到頻道，需要這個權限）', '❌ missing (needed to decide who can see a ticket channel)'))); }
+  L.push(Z(lg, '**票的分類**　', '**Ticket category**　') + (cfg.cat ? '<#' + cfg.cat + '>' : Z(lg, '未設定（會建立在最上面）。用 `/ticket category` 選一個', 'not set (tickets go to the top). Use `/ticket category`')));
+  const chs = c.inGuild ? await dcBot('GET', '/guilds/' + gid + '/channels') : null; if (chs && chs.ok && Array.isArray(chs.json)) { let o = 0, cl = 0; chs.json.forEach((x) => { const p = tkParse(x.topic); if (p) { if (p.state === 'open') o++; else cl++; } }); L.push(Z(lg, '**目前的票**　', '**Tickets now**　') + Z(lg, o + ' 張進行中、' + cl + ' 張已關閉', o + ' open, ' + cl + ' closed')); }
+  L.push(Z(lg, '**客服人員**　', '**Staff**　') + DCA.admins.map((x) => '<@' + x + '>').join(' '));
+  return out(L.join('\n'));
+}
+
 let annCache;
 async function getAnn() { if (annCache === undefined) { try { const r = await kv.get('ann'); annCache = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; } catch (e) { annCache = null; } } return annCache; }
 
@@ -637,6 +729,7 @@ function dcBoardsClear() { delete lbCache.wins; delete lbCache.streak; delete lb
 async function dcComponent(it, cid) {
   const lg = dcLang(it); const [kind, act, a, b2, c2] = cid.split('|');
   if (kind === 'st') return dcStats(lg);
+  if (kind === 'tk') return dcTkAct(it, lg, act);
   if (kind === 'fb') {
     const st = b2 === 'all' ? 'all' : 'open', pg = parseInt(c2, 10) || 1;
     if (act === 'nav') return dcFeedback(lg, st, parseInt(a, 10) || 1);
@@ -664,6 +757,7 @@ async function dcCommand(it) {
   if (d.name === 'player') return dcPlayer(lg, await acctSearch(String(opt('query') || '').trim().slice(0, 40)));
   if (d.name === 'leaderboard') { if (!DC_LB_ANY) return { content: Z(lg, '⚠ 還沒設定排行榜的 webhook（DISCORD_LB_WINS_WEBHOOK_URL 等）', '⚠ No leaderboard webhook is set (DISCORD_LB_WINS_WEBHOOK_URL etc.)') }; lbLast = ''; await lbUpdate(true); return { content: Z(lg, '🏆 排行榜已更新', '🏆 Leaderboard refreshed') }; }
   if (d.name === 'welcome') return dcWelcome(it, lg);
+  if (d.name === 'ticket') return dcTicketCmd(it, lg);
   if (d.name === 'announce') {
     const sub = (d.options && d.options[0]) || {}; const so = sub.options || [];
     const show = (a) => Z(lg, a.text, a.en || a.text).replace(/\n/g, ' ');
@@ -680,10 +774,13 @@ function handleDiscord(req, res) {
     let it; try { it = JSON.parse(raw); } catch (e) { return jsonRes(res, 400, {}); }
     if (it.type === 1) return jsonRes(res, 200, { type: 1 });
     const lg = dcLang(it); const uid = (it.member && it.member.user && it.member.user.id) || (it.user && it.user.id) || '';
-    if (!DCA.admins.includes(uid)) return jsonRes(res, 200, { type: 4, data: { content: Z(lg, '⛔ 你沒有使用權限', '⛔ You are not allowed to use this'), flags: 64 } });
-    if (it.type !== 2 && it.type !== 3) return jsonRes(res, 200, { type: 4, data: { content: Z(lg, '不支援的操作', 'Unsupported action'), flags: 64 } });
-    jsonRes(res, 200, it.type === 2 ? { type: 5, data: { flags: 64 } } : { type: 6 });
-    let msg; try { msg = it.type === 2 ? await dcCommand(it) : await dcComponent(it, String((it.data && it.data.custom_id) || '')); } catch (e) { console.log('discord cmd error', e && e.message); msg = { content: Z(lg, '⚠ 發生錯誤，請稍後再試', '⚠ Something went wrong, please try again'), embeds: [], components: [] }; }
+    const cid0 = it.type === 3 || it.type === 5 ? String((it.data && it.data.custom_id) || '') : ''; const isTk = cid0.startsWith('tk|'); /* ticket buttons and forms are open to every player; everything else is admin only */
+    if (!DCA.admins.includes(uid) && !isTk) return jsonRes(res, 200, { type: 4, data: { content: Z(lg, '⛔ 你沒有使用權限', '⛔ You are not allowed to use this'), flags: 64 } });
+    if (it.type !== 2 && it.type !== 3 && it.type !== 5) return jsonRes(res, 200, { type: 4, data: { content: Z(lg, '不支援的操作', 'Unsupported action'), flags: 64 } });
+    if (it.type === 5 && !isTk) return jsonRes(res, 200, { type: 4, data: { content: Z(lg, '不支援的操作', 'Unsupported action'), flags: 64 } });
+    if (isTk && it.type === 3) { const quick = dcTkQuick(it, cid0, lg, uid); if (quick) return jsonRes(res, 200, quick); }
+    jsonRes(res, 200, it.type === 2 || it.type === 5 ? { type: 5, data: { flags: 64 } } : { type: 6 });
+    let msg; try { msg = it.type === 2 ? await dcCommand(it) : it.type === 5 ? await dcModal(it) : await dcComponent(it, String((it.data && it.data.custom_id) || '')); } catch (e) { console.log('discord cmd error', e && e.message); msg = { content: Z(lg, '⚠ 發生錯誤，請稍後再試', '⚠ Something went wrong, please try again'), embeds: [], components: [] }; }
     if (msg.embeds === undefined) msg.embeds = []; if (msg.components === undefined) msg.components = [];
     await fetch(DCA.api + '/webhooks/' + DCA.app + '/' + it.token + '/messages/@original', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(msg) }).catch(() => { });
   });
