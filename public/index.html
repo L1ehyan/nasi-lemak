@@ -845,6 +845,37 @@ body.bigtext{font-size:16.5px}
 body.hc .ttag{border-width:2px;color:#000}
 
 .gbtn{display:flex;justify-content:center;margin:10px 0 4px;min-height:44px}
+/* v29: level, xp, quests, welcome, login block */
+.lvb{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:#2b2418;color:#ffe9a8;border:1px solid #6b5a30;line-height:1.5;vertical-align:middle;margin-left:4px;white-space:nowrap}body.bigtext /* v29: level,body.bigtext xp,body.bigtext quests,body.bigtext welcome,body.bigtext login block */
+.lvb{font-size:12.4px}
+.lvb.big{font-size:14px;padding:3px 11px;margin:0}body.bigtext .lvb.big{font-size:16.5px}
+.xpwrap{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.xpwrap small{font-size:11px;color:var(--muted,#7a6f58)}body.bigtext .xpwrap small{font-size:13.0px}
+.xpbar{height:8px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}
+.xpbar>i{display:block;height:100%;background:linear-gradient(90deg,#f0a43a,#e0622d);border-radius:99px;transition:width .5s}
+.progchip{display:flex;align-items:center;gap:10px;width:100%;margin:6px 0 2px;padding:9px 12px;border-radius:16px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.55);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.progchip .pcm{flex:1;min-width:0}
+.progchip .qn{font-size:12px;font-weight:700;white-space:nowrap}body.bigtext .progchip .qn{font-size:14.2px}
+.lvrow{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.welcome{text-align:center;margin:6px 0 10px}
+.welcome .wname{font-size:18px;margin-top:6px}body.bigtext .welcome .wname{font-size:21.2px}.welcome .wname b{font-size:22px}
+.welcome .wtags{margin:6px 0}.welcome .xpwrap{max-width:240px;margin:6px auto}
+.wlinks{justify-content:center;margin-top:10px;gap:8px}
+.loginblk{margin-top:14px;padding:12px;border-radius:16px;border:1px dashed rgba(0,0,0,.25);background:rgba(255,255,255,.4)}
+.loginblk .lbh{font-weight:800;text-align:center;font-size:13px;margin-bottom:4px}body.bigtext .loginblk .lbh{font-size:15.3px}
+.ldet{margin-top:6px}.ldet summary{cursor:pointer;font-size:13px;text-align:center;padding:6px;font-weight:700;list-style:none;text-decoration:underline}body.bigtext .ldet summary{font-size:15.3px}
+.ldet summary::-webkit-details-marker{display:none}
+.xpres{margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(240,164,58,.14);border:1px solid rgba(240,164,58,.4)}
+.xpres b{font-size:18px}body.bigtext .xpres b{font-size:21.2px}.xpres .xpbar{margin:6px 0 3px}
+.lvup{font-weight:800;color:#c24a14;margin-top:6px}.qdone{font-size:13px;margin-top:4px;font-weight:700}body.bigtext .qdone{font-size:15.3px}
+.qrow{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border-radius:12px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.1)}
+.qrow.done{opacity:.65;background:rgba(80,170,90,.15)}
+.qrow .qt{flex:1;min-width:0}.qrow .qt b{font-size:14px;display:block;margin-bottom:5px}body.bigtext .qrow .qt b{font-size:16.5px}
+.qbar{height:6px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}.qbar>i{display:block;height:100%;background:#4aa65a}
+.qrow .qr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12px}body.bigtext .qrow .qr{font-size:14.2px}.qxp{font-weight:800;color:#b5551a}
+.dlist{padding-left:0;list-style:none;margin:8px 0}.dlist li{margin:6px 0;font-size:14px}body.bigtext .dlist li{font-size:16.5px}
+.dstat{margin:10px 0;padding:10px;border-radius:12px;background:rgba(240,164,58,.16);font-weight:800;text-align:center}.dstat.used{background:rgba(0,0,0,.08)}
+.ldet input{min-width:0;flex:1}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -934,7 +965,7 @@ body.hc .ttag{border-width:2px;color:#000}
       ver: 1, seq: 0, cards, draw: deck, discard: [], nlPile: nl, crowPile: crows, eaten: [],
       gid: Math.floor(rng() * 1e9).toString(36) + Date.now().toString(36),
       hostId: st.hostId || null, vote: null, voteCd: 0,
-      players: players.map((p) => ({ id: p.id, name: p.name, av: p.av || '', tt: p.tt || '', bot: !!p.bot, left: false, hand: [], nl: [], crow: null })),
+      players: players.map((p) => ({ id: p.id, name: p.name, av: p.av || '', tt: p.tt || '', lv: p.lv || 1, bot: !!p.bot, left: false, hand: [], nl: [], crow: null })),
       turn: Math.floor(rng() * players.length), moves: 0, drawn: false, staged: [], pending: null,
       phase: 'play', endgame: false, streak: 0, final: null, tr: 0, ch: 0, turns: 0, revealed: {}, ev: [], evn: 0,
       settings: st, t0: 0, now: 0
@@ -1640,6 +1671,24 @@ const I18N = {
     timeoutAuto: 'Time is up, handled automatically', yourTurnBanner: "It's your turn!", youDrew: 'You drew', staged: 'Put the cards in your hand', handHint: 'Click to inspect, double-click to play, wheel to scroll'
   }
 };
+Object.assign(I18N.zh, {
+  welcomeBack: '歡迎回來，', welcomeCloud: '已登入雲端存檔', editProf: '修改名字／頭像', acctLogoutS: '登出', guestNote: '不登入也能完整遊玩，戰績只存在這支手機。', haveAcct: '已有帳號？登入後戰績、稱號、等級都會跟著你',
+  codeLoginSum: '用恢復碼登入／建立雲端存檔', acctCreateS: '建立雲端存檔（取得恢復碼）', acctCreateNote: '會使用上方的名字和頭像，並保留這支手機上的戰績。', newAcctNote: '雲端帳號已建立！請確認你的名字和頭像，之後登入都會沿用。', editProfNote: '修改後按「進入遊戲」就會同步到雲端。', enterGuest: '以訪客進入遊戲',
+  questShort: '今日 {0}/3 · 本週 {1}/3', xpQuestPart: '對局 {0} + 任務 {1}', lvUp: '升級了！現在是 Lv.{0}', questDone: '任務完成：{0}（+{1} XP）', questAllDay: '今日任務全數完成，額外 +50 XP！', questAllWeek: '本週任務全數完成，額外 +150 XP！',
+  questTitle: '任務', questDaily: '每日任務', questWeekly: '每週任務', questAllDayHint: '全部完成可再得 +50 XP', questAllDayGot: '今日任務全數完成 ✔（已領 +50 XP）', questAllWeekHint: '全部完成可再得 +150 XP', questAllWeekGot: '本週任務全數完成 ✔（已領 +150 XP）',
+  questNote: '每日任務每天 00:00 重置，每週任務每週一 00:00 重置（依你的手機時間）。任務進度記錄在這支裝置，經驗值則會存進雲端帳號。',
+  dIntro: '每天一副全世界相同的牌，對手是困難機器人，看看你能不能贏。', dLi1: '今天所有玩家拿到的牌組一樣，公平比拼。', dLi2: '每天只能挑戰 1 次：按下「開始挑戰」就算用掉今天的機會，中途離開也不能重來。', dLi3: '獎勵：參加 +10 XP，獲勝 +50 XP，還會累計每日連勝與稱號。', dLi4: '連續獲勝可解鎖「七日不輟」等稱號與成就。', dLi5: '每天 08:00（UTC+8）更新。',
+  dAsk: '你要參加今天的每日挑戰嗎？', dYes: '開始挑戰', dNo: '先不要', dTriedWin: '今天已經挑戰過了，而且贏了 ✔ 明天再來！', dTriedLose: '今天的機會已經用掉了，明天再挑戰！',
+});
+Object.assign(I18N.en, {
+  welcomeBack: 'Welcome back, ', welcomeCloud: 'Signed in to your cloud save', editProf: 'Edit name / avatar', acctLogoutS: 'Log out', guestNote: 'You can play fully without an account; stats stay on this phone.', haveAcct: 'Have an account? Stats, titles and level follow you',
+  codeLoginSum: 'Log in with recovery code / create a cloud save', acctCreateS: 'Create cloud save (get a recovery code)', acctCreateNote: 'Uses the name and avatar above and keeps this phone\'s stats.', newAcctNote: 'Cloud account created! Confirm your name and avatar, we will reuse them next time.', editProfNote: 'Tap "Enter game" to sync changes to the cloud.', enterGuest: 'Play as guest',
+  questShort: 'Today {0}/3 · Week {1}/3', xpQuestPart: 'game {0} + quests {1}', lvUp: 'Level up! You are now Lv.{0}', questDone: 'Quest complete: {0} (+{1} XP)', questAllDay: 'All daily quests done, bonus +50 XP!', questAllWeek: 'All weekly quests done, bonus +150 XP!',
+  questTitle: 'Quests', questDaily: 'Daily quests', questWeekly: 'Weekly quests', questAllDayHint: 'Finish all for +50 XP', questAllDayGot: 'All daily quests done ✔ (+50 XP claimed)', questAllWeekHint: 'Finish all for +150 XP', questAllWeekGot: 'All weekly quests done ✔ (+150 XP claimed)',
+  questNote: 'Daily quests reset at 00:00 and weekly quests on Monday 00:00 (your device time). Quest progress is kept on this device, XP goes to your cloud account.',
+  dIntro: 'One shared deal for everyone each day, against hard bots. Can you win?', dLi1: 'Everyone gets the same cards today, a fair fight.', dLi2: 'Only 1 attempt per day: tapping "Start" uses it up, even if you leave midway.', dLi3: 'Rewards: +10 XP for playing, +50 XP for winning, plus daily streaks and titles.', dLi4: 'Win on consecutive days to unlock titles and achievements.', dLi5: 'Resets daily at 08:00 (UTC+8).',
+  dAsk: 'Join today\'s daily challenge?', dYes: 'Start challenge', dNo: 'Not now', dTriedWin: 'You already played today, and won ✔ See you tomorrow!', dTriedLose: 'You used today\'s attempt. Try again tomorrow!',
+});
 /* In-memory db with the same subset of the claude `db` API (used for practice mode / when db is unavailable). */
 class MemDb {
   constructor() { this.d = new Map(); this.subs = new Set(); }
@@ -2125,7 +2174,7 @@ async function startDaily() {
   const dk = dayKey(); const sd = seedOf(dk);
   await startSolo(); await sleep(80);
   await db.doc(roomPath()).update({ settings: Object.assign({}, room.settings, { botLevel: 'hard', botSpeed: 'fast', handSize: 5 + (sd % 3) }) }); await sleep(80);
-  dailyRun = dk; await startGame();
+  dailyRun = dk; save('nl_dtry', dk); await startGame();
 }
 function errText(e) { return e && e.code === 'not_granted' || (e && /permission|forbidden|not_writer/i.test(e.message || '')) ? t('noWrite') : (e && e.message) || String(e); }
 
@@ -2143,7 +2192,7 @@ const botName = (i) => { const l = I18N[lang].botNames.split(','); return '🤖 
 async function enterRoom(c, asHost, asSpec) {
   cleanup(); code = c; isHost = asHost; screen = 'lobby'; spec = !!asSpec; document.body.classList.toggle('spec', spec);
   myRdy = 0;
-  if (!spec) await db.doc(roomPath() + '/players/' + uid).set({ name: myName || 'Player', av: myAv, tt: myTitleId(), rdy: 0, joined: Date.now(), seen: Date.now() });
+  if (!spec) await db.doc(roomPath() + '/players/' + uid).set({ name: myName || 'Player', av: myAv, tt: myTitleId(), lv: myLv(), rdy: 0, joined: Date.now(), seen: Date.now() });
   unsubs.push(db.doc(roomPath()).onSnapshot((s) => { if (!s.exists) { leave(t('hostLeft')); return; } room = s.data(); if (!soloMode && !spec) { if (room.host === uid && !isHost) becomeHost(); else if (room.host !== uid && isHost) stepDown(); } route(); syncCountdown(); checkAuto(); }, () => { }));
   unsubs.push(db.collection(roomPath() + '/players').onSnapshot((q) => {
     plist = q.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.joined || 0) - (b.joined || 0)); plReady = true;
@@ -2178,7 +2227,7 @@ async function enterRoom(c, asHost, asSpec) {
   /* quick emotes */
   { let first = true; unsubs.push(db.collection(roomPath() + '/emotes').onSnapshot((q) => { q.docs.forEach((d) => { const x = d.data(); if (!x || seenEm.has(d.id)) return; seenEm.add(d.id); if (!first && Date.now() - (x.ts || 0) < 8000) showEmote(x.p, x.n); }); first = false; }, () => { })); }
   if (!soloMode && !spec) hwTimer = setInterval(hostWatch, 3000);
-  if (!spec) hbTimer = setInterval(() => { db.doc(roomPath() + '/players/' + uid).set({ name: myName || 'Player', av: myAv, tt: myTitleId(), rdy: myRdy, joined: (plist.find((p) => p.id === uid) || {}).joined || Date.now(), seen: Date.now() }).catch(() => { }); }, 8000);
+  if (!spec) hbTimer = setInterval(() => { db.doc(roomPath() + '/players/' + uid).set({ name: myName || 'Player', av: myAv, tt: myTitleId(), lv: myLv(), rdy: myRdy, joined: (plist.find((p) => p.id === uid) || {}).joined || Date.now(), seen: Date.now() }).catch(() => { }); }, 8000);
   if (!spec) { save('nl_room', c); save('nl_roomon', soloMode ? '0' : '1'); }
   route();
 }
@@ -2263,7 +2312,7 @@ function syncCountdown() {
 
 async function startGame() {
   if (!isHost) return;
-  const players = plist.filter(activeP).map((p) => ({ id: p.id, name: p.name || 'Player', av: p.av || avDefault(p.id), tt: p.tt || '', bot: !!p.bot }));
+  const players = plist.filter(activeP).map((p) => ({ id: p.id, name: p.name || 'Player', av: p.av || avDefault(p.id), tt: p.tt || '', lv: p.lv || 1, bot: !!p.bot }));
   if (players.length < 2) return;
   const rng = dailyRun ? E.rngFrom(seedOf(dailyRun)) : E.secureRng();
   E.shuffle(players, rng, 3);
@@ -2296,13 +2345,98 @@ function sendAction(a) {
 
 
 /* ===== stats, achievements, titles, optional cloud account ===== */
-const ACH = ['first', 'chef', 'swat', 'crow', 'trade', 'vet', 'streak', 'daily'];
-const STAT0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0 };
+const ACHS = [
+  { id: 'first', zh: '首勝', en: 'First win', dz: '贏下第一場', de: 'Win your first game', ok: (s) => s.wins >= 1 },
+  { id: 'chef', zh: '大廚', en: 'Head chef', dz: '一局做出 4 包以上', de: 'Make 4+ packs in one game', ok: (s) => s.maxPacks >= 4 },
+  { id: 'swat', zh: '拍蒼蠅高手', en: 'Fly swatter', dz: '一局拍掉 2 隻蒼蠅', de: 'Swat 2 flies in one game', ok: (s) => s.maxSwat >= 2 },
+  { id: 'crow', zh: '趕鴉達人', en: 'Crow chaser', dz: '累計趕烏鴉 10 次', de: 'Chase crows 10 times', ok: (s) => s.chase >= 10 },
+  { id: 'trade', zh: '生意人', en: 'Dealmaker', dz: '累計成功交易 5 次', de: 'Complete 5 trades', ok: (s) => s.trade >= 5 },
+  { id: 'vet', zh: '老饕', en: 'Regular', dz: '玩滿 10 場', de: 'Play 10 games', ok: (s) => s.played >= 10 },
+  { id: 'streak', zh: '三連勝', en: 'Hat trick', dz: '連勝 3 場', de: 'Win 3 in a row', ok: (s) => s.maxStreak >= 3 },
+  { id: 'daily', zh: '每日冠軍', en: 'Daily champ', dz: '贏下一次每日挑戰', de: 'Win a daily challenge', ok: (s) => s.dailyWins >= 1 },
+  { id: 'wins10', zh: '十勝達成', en: '10 wins', dz: '累計 10 勝', de: '10 wins in total', ok: (s) => s.wins >= 10 },
+  { id: 'wins25', zh: '二十五勝', en: '25 wins', dz: '累計 25 勝', de: '25 wins in total', ok: (s) => s.wins >= 25 },
+  { id: 'wins50', zh: '五十勝', en: '50 wins', dz: '累計 50 勝', de: '50 wins in total', ok: (s) => s.wins >= 50 },
+  { id: 'played50', zh: '五十場老手', en: '50 games', dz: '累計玩滿 50 場', de: 'Play 50 games', ok: (s) => s.played >= 50 },
+  { id: 'played100', zh: '百場傳奇', en: '100 games', dz: '累計玩滿 100 場', de: 'Play 100 games', ok: (s) => s.played >= 100 },
+  { id: 'packs50', zh: '包飯達人', en: 'Pack master', dz: '累計做出 50 包椰漿飯', de: 'Make 50 packs in total', ok: (s) => s.packs >= 50 },
+  { id: 'packs200', zh: '飯糰工廠', en: 'Pack factory', dz: '累計做出 200 包椰漿飯', de: 'Make 200 packs in total', ok: (s) => s.packs >= 200 },
+  { id: 'maxpacks6', zh: '極限大廚', en: 'Extreme chef', dz: '一局做出 6 包以上', de: 'Make 6+ packs in one game', ok: (s) => s.maxPacks >= 6 },
+  { id: 'swat20', zh: '滅蠅部隊', en: 'Fly exterminator', dz: '累計拍掉 20 隻蒼蠅', de: 'Swat 20 flies in total', ok: (s) => s.swat >= 20 },
+  { id: 'chase50', zh: '烏鴉剋星', en: 'Crow nemesis', dz: '累計趕烏鴉 50 次', de: 'Chase crows 50 times', ok: (s) => s.chase >= 50 },
+  { id: 'trade25', zh: '談判專家', en: 'Negotiator', dz: '累計成功交易 25 次', de: 'Complete 25 trades', ok: (s) => s.trade >= 25 },
+  { id: 'streak5', zh: '五連勝', en: '5 in a row', dz: '連勝 5 場', de: 'Win 5 in a row', ok: (s) => s.maxStreak >= 5 },
+  { id: 'streak7', zh: '七連勝', en: '7 in a row', dz: '連勝 7 場', de: 'Win 7 in a row', ok: (s) => s.maxStreak >= 7 },
+  { id: 'daily3', zh: '每日三勝', en: 'Daily x3', dz: '累計贏下 3 次每日挑戰', de: 'Win 3 daily challenges', ok: (s) => s.dailyWins >= 3 },
+  { id: 'daily7', zh: '七日不輟', en: '7-day streak', dz: '每日挑戰連續 7 天獲勝', de: 'Win daily challenge 7 days in a row', ok: (s) => dailyBest(s) >= 7 },
+  { id: 'lv10', zh: '等級 10', en: 'Level 10', dz: '升到 Lv.10', de: 'Reach Lv.10', ok: (s) => lvOf(s.xp).lv >= 10 },
+  { id: 'lv25', zh: '等級 25', en: 'Level 25', dz: '升到 Lv.25', de: 'Reach Lv.25', ok: (s) => lvOf(s.xp).lv >= 25 },
+  { id: 'quest10', zh: '勤勞食客', en: 'Quest runner', dz: '完成 10 個任務', de: 'Complete 10 quests', ok: (s) => (s.qd || 0) >= 10 },
+  { id: 'quest50', zh: '任務達人', en: 'Quest master', dz: '完成 50 個任務', de: 'Complete 50 quests', ok: (s) => (s.qd || 0) >= 50 },
+];
+const ACH = ACHS.map((x) => x.id);
+const achN = (k) => { const x = ACHS.find((y) => y.id === k); return x ? (lang === 'zh' ? x.zh : x.en) : k; };
+const achD = (k) => { const x = ACHS.find((y) => y.id === k); return x ? (lang === 'zh' ? x.dz : x.de) : ''; };
+const STAT0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0, xp: 0, qd: 0 };
 function loadStats() { let s = {}; try { s = JSON.parse(load('nl_stats') || '{}'); } catch (e) { s = {}; } const o = Object.assign({}, STAT0, s); o.ach = o.ach || {}; o.daily = o.daily || {}; o.maxStreak = Math.max(o.maxStreak, o.streak); return o; }
-function achSet(st) { const ok = { first: st.wins >= 1, chef: st.maxPacks >= 4, swat: st.maxSwat >= 2, crow: st.chase >= 10, trade: st.trade >= 5, vet: st.played >= 10, streak: st.maxStreak >= 3, daily: st.dailyWins >= 1 }; const r = {}; ACH.forEach((k) => { if (ok[k] || (st.ach && st.ach[k])) r[k] = 1; }); return r; }
+function achSet(st) { const r = {}; ACHS.forEach((x) => { if (x.ok(st) || (st.ach && st.ach[x.id])) r[x.id] = 1; }); return r; }
 const dkey = (k) => new Date(Date.now() - k * 86400000).toISOString().slice(0, 10);
 function dailyStreak(s) { let i = (s.daily[dkey(0)] && s.daily[dkey(0)].win) ? 0 : 1, n = 0; for (; i < 400; i++) { if (s.daily[dkey(i)] && s.daily[dkey(i)].win) n++; else break; } return n; }
 function dailyBest(s) { const ks = Object.keys(s.daily || {}).filter((k) => s.daily[k].win).sort(); let best = 0, run = 0, prev = 0; ks.forEach((k) => { const d = Date.parse(k + 'T00:00:00Z') / 86400000; run = d - prev === 1 ? run + 1 : 1; prev = d; best = Math.max(best, run); }); return best; }
+/* ===== XP / levels ===== */
+const LV_MAX = 50;
+function lvCum(L) { return (L - 1) * (60 + 10 * L); }
+function lvOf(xp) { xp = Math.max(0, xp || 0); let L = 1; while (L < LV_MAX && lvCum(L + 1) <= xp) L++; const base = lvCum(L), need = L >= LV_MAX ? 0 : lvCum(L + 1) - base; return { lv: L, cur: xp - base, need, pct: need ? Math.min(100, Math.round((xp - base) / need * 100)) : 100 }; }
+function gameXp(d) { let x = 20; if (d.win) x += 30; x += Math.min(d.packs, 8) * 6 + Math.min(d.swat, 5) * 3 + Math.min(d.chase, 5) * 2 + Math.min(d.trade, 5) * 2; if (d.daily) x += d.win ? 50 : 10; return Math.min(160, x); }
+const lvTag = (n) => (n > 0 ? '<span class="lvb">Lv.' + n + '</span>' : '');
+function myLv() { return lvOf(curStats().xp).lv; }
+/* ===== quests (progress is kept on this device; XP goes to your account when logged in) ===== */
+const QD = [
+  { id: 'd_play1', t: 1, m: 'play', g: 1, xp: 25, zh: '完成 1 場遊戲', en: 'Finish 1 game' },
+  { id: 'd_play2', t: 1, m: 'play', g: 2, xp: 30, zh: '完成 2 場遊戲', en: 'Finish 2 games' },
+  { id: 'd_crow2', t: 1, m: 'chase', g: 2, xp: 30, zh: '趕走烏鴉 2 次', en: 'Chase crows 2 times' },
+  { id: 'd_win1', t: 2, m: 'win', g: 1, xp: 40, zh: '贏下 1 場', en: 'Win 1 game' },
+  { id: 'd_pack2', t: 2, m: 'packs', g: 2, xp: 40, zh: '累計做出 2 包椰漿飯', en: 'Make 2 packs' },
+  { id: 'd_trade2', t: 2, m: 'trade', g: 2, xp: 40, zh: '成功交易 2 次', en: 'Complete 2 trades' },
+  { id: 'd_swat1', t: 2, m: 'swat', g: 1, xp: 40, zh: '拍掉 1 隻蒼蠅', en: 'Swat 1 fly' },
+  { id: 'd_win2', t: 3, m: 'win', g: 2, xp: 60, zh: '贏下 2 場', en: 'Win 2 games' },
+  { id: 'd_pack5', t: 3, m: 'packs', g: 5, xp: 60, zh: '累計做出 5 包椰漿飯', en: 'Make 5 packs' },
+  { id: 'd_daily', t: 3, m: 'daily', g: 1, xp: 60, zh: '參加每日挑戰', en: 'Play the daily challenge' },
+  { id: 'd_human', t: 3, m: 'human', g: 1, xp: 60, zh: '和真人玩家對戰 1 場', en: 'Play 1 game with real players' },
+];
+const QW = [
+  { id: 'w_play10', m: 'play', g: 10, xp: 150, zh: '本週完成 10 場遊戲', en: 'Finish 10 games' },
+  { id: 'w_win5', m: 'win', g: 5, xp: 200, zh: '本週贏下 5 場', en: 'Win 5 games' },
+  { id: 'w_pack15', m: 'packs', g: 15, xp: 180, zh: '本週累計做出 15 包椰漿飯', en: 'Make 15 packs' },
+  { id: 'w_swat6', m: 'swat', g: 6, xp: 160, zh: '本週拍掉 6 隻蒼蠅', en: 'Swat 6 flies' },
+  { id: 'w_chase12', m: 'chase', g: 12, xp: 160, zh: '本週趕走烏鴉 12 次', en: 'Chase crows 12 times' },
+  { id: 'w_trade10', m: 'trade', g: 10, xp: 160, zh: '本週成功交易 10 次', en: 'Complete 10 trades' },
+  { id: 'w_daily3', m: 'daily', g: 3, xp: 180, zh: '本週參加 3 次每日挑戰', en: 'Play the daily challenge 3 times' },
+  { id: 'w_human3', m: 'human', g: 3, xp: 180, zh: '本週和真人玩家對戰 3 場', en: 'Play 3 games with real players' },
+];
+const lkey = (dt) => { dt = dt || new Date(); const p = (n) => (n < 10 ? '0' : '') + n; return dt.getFullYear() + '-' + p(dt.getMonth() + 1) + '-' + p(dt.getDate()); };
+const wkey = () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return lkey(d); };
+function seedPick(arr, seedStr, n) { const a = arr.slice(); let h = seedOf(seedStr); const rnd = () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; }; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a.slice(0, n); }
+const qDef = (id) => QD.concat(QW).find((x) => x.id === id);
+function qLoad() {
+  let q = null; try { q = JSON.parse(load('nl_q') || 'null'); } catch (e) { q = null; }
+  const dk = lkey(), wk = wkey(); let ch = false;
+  if (!q || typeof q !== 'object') { q = {}; ch = true; }
+  if (q.d !== dk) { q.d = dk; q.dq = [1, 2, 3].map((tier) => ({ id: seedPick(QD.filter((x) => x.t === tier), dk + tier, 1)[0].id, p: 0, done: 0 })); q.dAll = 0; ch = true; }
+  if (q.w !== wk) { q.w = wk; q.wq = seedPick(QW, wk, 3).map((x) => ({ id: x.id, p: 0, done: 0 })); q.wAll = 0; ch = true; }
+  if (ch) save('nl_q', JSON.stringify(q));
+  return q;
+}
+function questProgress(d) {
+  const q = qLoad(); let xp = 0; const done = []; const bonus = [];
+  const inc = { play: 1, win: d.win ? 1 : 0, packs: d.packs, swat: d.swat, chase: d.chase, trade: d.trade, daily: d.daily ? 1 : 0, human: d.human ? 1 : 0 };
+  [['dq', 'dAll', 50, 'dayAll'], ['wq', 'wAll', 150, 'weekAll']].forEach((c) => {
+    q[c[0]].forEach((it) => { if (it.done) return; const df = qDef(it.id); if (!df) return; it.p = Math.min(df.g, it.p + (inc[df.m] || 0)); if (it.p >= df.g) { it.done = 1; xp += df.xp; done.push(df); } });
+    if (!q[c[1]] && q[c[0]].every((it) => it.done)) { q[c[1]] = 1; xp += c[2]; bonus.push(c[3]); }
+  });
+  save('nl_q', JSON.stringify(q)); return { xp, done, bonus };
+}
+function questCount() { const q = qLoad(); return { d: q.dq.filter((x) => x.done).length, w: q.wq.filter((x) => x.done).length }; }
 /* titles: shown next to your name in games. Each one unlocks from your stats. */
 const TITLES = [
   { id: 'rookie', rar: 'common', zh: '新手食客', en: 'Newbie Diner', dz: '每位玩家的起點', de: 'Everyone starts here', ok: () => true },
@@ -2318,6 +2452,22 @@ const TITLES = [
   { id: 'wins25', rar: 'epic', zh: '椰漿王者', en: 'Nasi King', dz: '累計 25 勝', de: '25 wins in total', ok: (s) => s.wins >= 25 },
   { id: 'streak5', rar: 'epic', zh: '不敗食神', en: 'Unbeaten Gourmet', dz: '連勝 5 場', de: 'Win 5 games in a row', ok: (s) => s.maxStreak >= 5 },
   { id: 'daily7', rar: 'epic', zh: '七日不輟', en: 'Seven-Day Devotee', dz: '每日挑戰連續 7 天獲勝', de: 'Win the daily challenge 7 days in a row', ok: (s) => dailyBest(s) >= 7 },
+  { id: 'played50', rar: 'rare', zh: '飯桌常駐', en: 'Table Regular', dz: '累計玩滿 50 場', de: 'Play 50 games', ok: (s) => s.played >= 50 },
+  { id: 'packs50', rar: 'rare', zh: '包飯達人', en: 'Pack Master', dz: '累計做出 50 包椰漿飯', de: 'Make 50 packs in total', ok: (s) => s.packs >= 50 },
+  { id: 'trade25', rar: 'rare', zh: '談判專家', en: 'Negotiator', dz: '累計成功交易 25 次', de: 'Complete 25 trades', ok: (s) => s.trade >= 25 },
+  { id: 'swat20', rar: 'epic', zh: '滅蠅部隊', en: 'Fly Exterminator', dz: '累計拍掉 20 隻蒼蠅', de: 'Swat 20 flies in total', ok: (s) => s.swat >= 20 },
+  { id: 'chase50', rar: 'epic', zh: '烏鴉剋星', en: 'Crow Nemesis', dz: '累計趕烏鴉 50 次', de: 'Chase crows 50 times', ok: (s) => s.chase >= 50 },
+  { id: 'maxpacks6', rar: 'epic', zh: '極限大廚', en: 'Extreme Chef', dz: '一局做出 6 包以上', de: 'Make 6+ packs in one game', ok: (s) => s.maxPacks >= 6 },
+  { id: 'wins50', rar: 'epic', zh: '連鎖店主', en: 'Franchise Owner', dz: '累計 50 勝', de: '50 wins in total', ok: (s) => s.wins >= 50 },
+  { id: 'played200', rar: 'epic', zh: '營業到打烊', en: 'Open Till Close', dz: '累計玩滿 200 場', de: 'Play 200 games', ok: (s) => s.played >= 200 },
+  { id: 'daily15', rar: 'epic', zh: '每日常客', en: 'Daily Regular', dz: '累計贏下 15 次每日挑戰', de: 'Win 15 daily challenges', ok: (s) => s.dailyWins >= 15 },
+  { id: 'streak7', rar: 'legend', zh: '無雙食神', en: 'Peerless Gourmet', dz: '連勝 7 場', de: 'Win 7 games in a row', ok: (s) => s.maxStreak >= 7 },
+  { id: 'lv5', rar: 'common', zh: '香蕉葉學徒', en: 'Banana-leaf Apprentice', dz: '升到 Lv.5', de: 'Reach Lv.5', ok: (s) => lvOf(s.xp).lv >= 5 },
+  { id: 'lv10', rar: 'rare', zh: '炒鍋達人', en: 'Wok Adept', dz: '升到 Lv.10', de: 'Reach Lv.10', ok: (s) => lvOf(s.xp).lv >= 10 },
+  { id: 'lv20', rar: 'epic', zh: '辣椒醬大師', en: 'Sambal Master', dz: '升到 Lv.20', de: 'Reach Lv.20', ok: (s) => lvOf(s.xp).lv >= 20 },
+  { id: 'lv30', rar: 'epic', zh: '椰漿宗師', en: 'Nasi Grandmaster', dz: '升到 Lv.30', de: 'Reach Lv.30', ok: (s) => lvOf(s.xp).lv >= 30 },
+  { id: 'lv40', rar: 'legend', zh: '傳說老饕', en: 'Legendary Gourmand', dz: '升到 Lv.40', de: 'Reach Lv.40', ok: (s) => lvOf(s.xp).lv >= 40 },
+  { id: 'lv50', rar: 'legend', zh: '椰漿傳奇', en: 'Nasi Lemak Legend', dz: '升到 Lv.50（滿級）', de: 'Reach Lv.50 (max)', ok: (s) => lvOf(s.xp).lv >= 50 },
   { id: 'wins100', rar: 'legend', zh: '椰漿之神', en: 'Nasi Lemak Deity', dz: '累計 100 勝', de: '100 wins in total', ok: (s) => s.wins >= 100 },
 ];
 const tName = (x) => (lang === 'zh' ? x.zh : x.en);
@@ -2337,10 +2487,17 @@ async function probeSite() {
     if (!/^https?:$/.test(location.protocol) || window.claude) return;
     const r = await fetch('/api/ping'); if (!r.ok) return; siteOn = true;
     const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || '';
-    if (tok && acctSrv) { const m = await api('/api/acct/me', { token: tok }); if (m.acct) setAcct(m.acct); else if (m.err === 'auth') { setAcct(null, ''); } flushReports(); }
-    if (screen === 'start' && ui.step === 'mode' && !ui.busy) renderStart();
+    if (tok && acctSrv) { const m = await api('/api/acct/me', { token: tok }); if (m.acct) { setAcct(m.acct); adoptAcct(m.acct); } else if (m.err === 'auth') { setAcct(null, ''); } flushReports(); }
+    if (screen === 'start' && !ui.busy && (ui.step === 'mode' || (ui.step === 'name' && !(document.activeElement && document.activeElement.id === 'nm')))) renderStart();
   } catch (e) { /* offline: keep local data */ }
 }
+function adoptAcct(a) {
+  if (!a) return;
+  if (a.name) { myName = a.name; save('nl_name', myName); }
+  if (a.av && avById(a.av)) { myAv = a.av; save('nl_av', myAv); }
+  if (a.eq) { myTitle = a.eq; save('nl_title', myTitle); } else if (myTitle && tok) syncProfile();
+}
+function syncProfile() { if (!tok) return; api('/api/acct/profile', { token: tok, name: myName, av: myAv, eq: myTitle }).then((r) => { if (r && r.acct) setAcct(r.acct); }).catch(() => { }); }
 let flushing = false;
 async function flushReports() {
   if (flushing || !tok) return; flushing = true;
@@ -2358,21 +2515,28 @@ async function flushReports() {
 }
 function queueReport(rep) { if (!tok) return; let q = []; try { q = JSON.parse(load('nl_pend') || '[]'); } catch (e) { q = []; } q.push(rep); save('nl_pend', JSON.stringify(q.slice(-20))); flushReports(); }
 function statsDailyDone() { const s = curStats(); return !!(s.daily[dayKey()] && s.daily[dayKey()].win); }
+const STAT_KEYS = Object.keys(STAT0);
+function applyGame(st, d) {
+  st.played++; if (d.win) { st.wins++; st.streak++; st.maxStreak = Math.max(st.maxStreak, st.streak); if (!st.best || d.turns < st.best) st.best = d.turns; } else st.streak = 0;
+  st.packs += d.packs; st.swat += d.swat; st.chase += d.chase; st.trade += d.trade; st.maxPacks = Math.max(st.maxPacks, d.packs); st.maxSwat = Math.max(st.maxSwat, d.swat);
+  if (d.daily) { const old = st.daily[d.daily]; const had = !!(old && old.win); st.daily[d.daily] = { win: d.win || had, pts: Math.max(d.dpts, old ? old.pts || 0 : 0) }; if (d.win && !had) st.dailyWins++; }
+  st.xp = (st.xp || 0) + d.xp; st.qd = (st.qd || 0) + d.qd;
+}
 function recordGame(sc) {
-  if (spec || !G || me() < 0) return null; const m = me(); const st = loadStats(); const P = G.players[m]; if (P.left) return null;
-  const before = { a: achSet(st), t: titlesOf(st) };
+  if (spec || !G || me() < 0) return null; const m = me(); const P = G.players[m]; if (P.left) return null;
   const mine = (ty) => G.ev.filter((e) => e.t === ty && (e.p === m || (ty === 'trade' && e.to === m))).length;
-  const win = sc.winners.indexOf(m) >= 0; const packs = P.nl.length; const swat = mine('swat'); const chase = mine('chase'), trade = mine('trade');
-  st.played++; if (win) { st.wins++; st.streak++; st.maxStreak = Math.max(st.maxStreak, st.streak); if (!st.best || G.turns < st.best) st.best = G.turns; } else st.streak = 0;
-  st.packs += packs; st.swat += swat; st.chase += chase; st.trade += trade; st.maxPacks = Math.max(st.maxPacks, packs); st.maxSwat = Math.max(st.maxSwat, swat);
-  let dres = null;
-  if (G.daily) { const old = st.daily[G.daily]; const had = !!(old && old.win); st.daily[G.daily] = { win: win || had, pts: Math.max(sc.res[m].pts, old ? old.pts || 0 : 0) }; if (win && !had) st.dailyWins++; dres = { win, streak: dailyStreak(st) }; }
-  const now = achSet(st); const freshA = Object.keys(now).filter((k) => !before.a[k]); freshA.forEach((k) => { st.ach[k] = Date.now(); });
-  const nowT = titlesOf(st); const freshT = nowT.filter((k) => before.t.indexOf(k) < 0);
+  const d = { win: sc.winners.indexOf(m) >= 0, packs: P.nl.length, swat: mine('swat'), chase: mine('chase'), trade: mine('trade'), turns: G.turns, daily: G.daily || '', dpts: sc.res[m].pts, human: G.players.filter((p) => !p.bot && !p.left).length >= 2 };
+  const gx = gameXp(d); const qr = questProgress(d); d.xp = gx + qr.xp; d.qd = qr.done.length;
+  const st = loadStats(); const cs = (tok && acct) ? curStats() : null; const base = cs || st;
+  const before = { a: achSet(base), t: titlesOf(base), lv: lvOf(base.xp).lv };
+  applyGame(st, d); if (cs) applyGame(cs, d); const fin = cs || st;
+  const now = achSet(fin); const freshA = Object.keys(now).filter((k) => !before.a[k]); freshA.forEach((k) => { fin.ach[k] = Date.now(); if (cs) st.ach[k] = Date.now(); });
+  const freshT = titlesOf(fin).filter((k) => before.t.indexOf(k) < 0);
   save('nl_stats', JSON.stringify(st));
-  if (freshT.length && !myTitle) { const best = TITLES.filter((x) => freshT.includes(x.id) && x.id !== 'rookie').pop(); if (best) { myTitle = best.id; save('nl_title', myTitle); } }
-  queueReport({ gid: G.gid, win, packs, swat, chase, trade, turns: G.turns, daily: G.daily || '' });
-  return { fresh: freshA, freshT, dres };
+  if (cs) { STAT_KEYS.forEach((k) => { acct.st[k] = cs[k]; }); acct.daily = cs.daily; acct.ach = cs.ach; setAcct(acct); }
+  if (freshT.length && !myTitle) { const best = TITLES.filter((x) => freshT.includes(x.id) && x.id !== 'rookie').pop(); if (best) { myTitle = best.id; save('nl_title', myTitle); syncProfile(); } }
+  queueReport({ gid: G.gid, win: d.win, packs: d.packs, swat: d.swat, chase: d.chase, trade: d.trade, turns: G.turns, daily: G.daily || '', xp: d.xp, qd: d.qd });
+  return { fresh: freshA, freshT, dres: G.daily ? { win: d.win, streak: dailyStreak(fin) } : null, xp: { g: gx, q: qr.xp, total: d.xp }, lv0: before.lv, lv1: lvOf(fin.xp).lv, qdone: qr.done, bonus: qr.bonus, prog: lvOf(fin.xp) };
 }
 /* ===== add-to-home-screen hint ===== */
 let installEv = null;
@@ -2447,18 +2611,37 @@ function renderStart() {
   if (ui.step === 'name') renderNameStep(); else if (ui.step === 'rooms' && siteOn) renderRoomsStep(); else renderModeStep();
 }
 function renderNameStep() {
+  const cloud = siteOn && acctSrv; const inAcc = !!(tok && acct);
+  const head = '<div class="starthead"><img class="logoimg" src="c/logo.webp" alt="Nasi Lemak-webgame"><div class="sbtns">' + langBtn() + '</div></div><div class="creator">' + esc(t('creator')) + '</div><h1>' + esc(t('title')) + '</h1><div class="subt">' + esc(t('sub')) + '</div>';
+  const credit = '<div class="note" style="font-size:11px;text-align:center">' + esc(t('musicCredit')) + '</div>';
+  if (inAcc && !ui.editProf) {
+    const lp = lvOf(curStats().xp);
+    $('#app').innerHTML = '<div class="screen"><div class="sheet startsheet">' + head +
+      '<div class="welcome"><div class="avprev">' + avatarHTML(myAv, 108, 'pop') + '</div><div class="wname">' + esc(t('welcomeBack')) + '<b>' + esc(myName) + '</b></div>' +
+      '<div class="wtags">' + lvTag(lp.lv) + titleTag(myTitleId()) + '</div>' + xpBarHTML(lp) + '<div class="note" style="text-align:center">☁ ' + esc(t('welcomeCloud')) + '</div></div>' +
+      '<button class="btn primary big enterbtn" data-act="enter">' + esc(t('enterGame')) + ' →</button>' +
+      '<div class="row wlinks"><button class="btn sm" data-act="editprof">✎ ' + esc(t('editProf')) + '</button><button class="btn sm" data-act="aclogout">' + esc(t('acctLogoutS')) + '</button></div>' + credit + '</div></div>';
+    return;
+  }
   const grid = AV_IDS.map((id) => '<button class="avopt' + (id === myAv ? ' on' : '') + '" data-act="pickav" data-id="' + id + '" aria-label="' + esc(avName(id)) + '">' + avatarHTML(id, 54) + '</button>').join('');
-  $('#app').innerHTML = '<div class="screen"><div class="sheet startsheet">' +
-    '<div class="starthead"><img class="logoimg" src="c/logo.webp" alt="Nasi Lemak-webgame"><div class="sbtns">' + langBtn() + '</div></div>' +
-    '<div class="creator">' + esc(t('creator')) + '</div>' +
-    '<h1>' + esc(t('title')) + '</h1><div class="subt">' + esc(t('sub')) + '</div>' +
-    '<div class="avprev" id="avprev">' + avatarHTML(myAv, 108, 'pop') + '<div class="avname" id="avname">' + esc(avName(myAv)) + '</div></div>' +
+  const guestNote = cloud && !inAcc ? '<div class="note" style="text-align:center">' + esc(t('guestNote')) + '</div>' : '';
+  const login = cloud && !inAcc ? '<div class="loginblk"><div class="lbh">☁ ' + esc(t('haveAcct')) + '</div>' + (gid ? '<div id="gbtn" class="gbtn"></div>' : '') +
+    '<details class="ldet"' + (ui.ldOpen ? ' open' : '') + '><summary>' + esc(t('codeLoginSum')) + '</summary><div class="row grow"><input id="accode" placeholder="' + esc(t('acctCodePh')) + '" autocomplete="off" style="text-transform:uppercase"><button class="btn" data-act="aclogin">' + esc(t('acctLogin')) + '</button></div>' +
+    '<button class="btn sm" data-act="acreg" style="margin-top:8px;width:100%">☁ ' + esc(t('acctCreateS')) + '</button><div class="note" style="font-size:11px">' + esc(t('acctCreateNote')) + '</div></details><div class="err" id="acmsg"></div></div>' : '';
+  const editNote = inAcc ? '<div class="note" style="text-align:center">☁ ' + esc(ui.newAcctNote ? t('newAcctNote') : t('editProfNote')) + '</div>' : '';
+  $('#app').innerHTML = '<div class="screen"><div class="sheet startsheet">' + head +
+    '<div class="avprev" id="avprev">' + avatarHTML(myAv, 108, 'pop') + '<div class="avname" id="avname">' + esc(avName(myAv)) + '</div></div>' + editNote +
     '<label class="f">' + esc(t('namePrompt')) + '<input type="text" id="nm" maxlength="14" value="' + esc(myName) + '" placeholder="' + esc(t('namePh')) + '" autocomplete="off"></label>' +
     '<div class="avhead"><b>' + esc(t('pickAvatar')) + '</b><button class="btn sm" data-act="randav">🎲 ' + esc(t('randAv')) + '</button></div>' +
     '<div class="avgrid" id="avgrid">' + grid + '</div>' +
-    '<button class="btn primary big enterbtn" data-act="enter">' + esc(t('enterGame')) + ' →</button>' +
-    '<div class="note" style="font-size:11px;text-align:center">' + esc(t('musicCredit')) + '</div>' +
+    '<button class="btn primary big enterbtn" data-act="enter">' + esc(cloud && !inAcc ? t('enterGuest') : t('enterGame')) + ' →</button>' + guestNote + login + credit +
     '</div></div>';
+  if (login) setTimeout(initGoogle, 60);
+}
+function xpBarHTML(lp) { return '<div class="xpwrap"><div class="xpbar"><i style="width:' + lp.pct + '%"></i></div><small>' + (lp.need ? lp.cur + ' / ' + lp.need + ' XP' : 'MAX') + '</small></div>'; }
+function progChip() {
+  const lp = lvOf(curStats().xp); const qc = questCount();
+  return '<button class="progchip" data-act="quests"><span class="lvb big">Lv.' + lp.lv + '</span><span class="pcm">' + xpBarHTML(lp) + '</span><span class="qn">📜 ' + esc(t('questShort', qc.d, qc.w)) + '</span></button>';
 }
 function refreshAvPick() {
   const pv = $('#avprev'); if (pv) pv.innerHTML = avatarHTML(myAv, 108, 'pop') + '<div class="avname" id="avname">' + esc(avName(myAv)) + '</div>';
@@ -2499,7 +2682,7 @@ function renderModeStep() {
     '<div class="starthead"><img class="logoimg sm" src="c/logo.webp" alt="Nasi Lemak-webgame"><div class="sbtns">' + langBtn() + '</div></div>' +
     '<div class="creator">' + esc(t('creator')) + '</div>' +
     '<div class="mechip">' + avatarHTML(myAv, 46) + '<b>' + esc(t('hello') + myName) + '</b><button class="btn sm" data-act="changeme">' + esc(t('changeMe')) + '</button></div>' +
-    '<h1 class="h1s">' + esc(t('modeTitle')) + '</h1>' +
+    progChip() + '<h1 class="h1s">' + esc(t('modeTitle')) + '</h1>' +
     '<div class="modes">' +
     '<button class="mode ai" data-act="solo"' + (ui.busy ? ' disabled' : '') + '><div class="mi"><span class="robot">🤖</span><span class="fan">' + fan + '</span></div><b>' + esc(t('modeAI')) + '</b><small>' + esc(t('modeAISub')) + '</small></button>' +
     '<button class="mode room" data-act="create"' + (ui.busy ? ' disabled' : '') + '><div class="mi"><span class="crowd">' + crowd + '</span></div><b>' + esc(t('modeRoom')) + '</b><small>' + esc(t('modeRoomSub')) + '</small></button>' +
@@ -2537,7 +2720,7 @@ function renderLobby() {
   };
   const rows2 = plist.map((p) => {
     const on = activeP(p); const rd = isReady(p); const nmx = (p.name || 'Player').replace(/^🤖\s*/, '');
-    return '<div class="pitem' + (rd ? ' rdy' : '') + '"><span class="avw">' + avatarHTML(p.av || avDefault(p.id), 44) + '<i class="dot ' + (on ? 'on' : '') + '"></i></span><b>' + esc(nmx) + '</b>' + (p.tt ? titleTag(p.tt) : '') + (p.id === room.host ? '<span class="tag">' + esc(t('host')) + '</span>' : '') + (p.id === uid ? '<span class="tag me">' + esc(t('you')) + '</span>' : '') +
+    return '<div class="pitem' + (rd ? ' rdy' : '') + '"><span class="avw">' + avatarHTML(p.av || avDefault(p.id), 44) + '<i class="dot ' + (on ? 'on' : '') + '"></i></span><b>' + esc(nmx) + '</b>' + lvTag(p.lv) + (p.tt ? titleTag(p.tt) : '') + (p.id === room.host ? '<span class="tag">' + esc(t('host')) + '</span>' : '') + (p.id === uid ? '<span class="tag me">' + esc(t('you')) + '</span>' : '') +
       (p.bot && isHost ? '<button class="btn sm" data-act="rmbot" data-id="' + esc(p.id) + '">' + esc(t('removeBot')) + '</button>' : '') +
       '<span class="rchk' + (rd ? ' on' : '') + '" title="' + esc(rd ? t('readyOk') : t('notReady')) + '">' + (rd ? '✔' : '') + '</span></div>';
   }).join('');
@@ -2697,7 +2880,7 @@ function renderOpps() {
     const p = (m + k) % n; const P = G.players[p]; const turn = G.phase === 'play' && G.turn === p;
     if (P.left) { h += '<div class="pl opp gone" data-p="' + p + '"><div class="pn">' + avatarHTML(P.av || avDefault(P.id), 24) + '<b>' + esc(P.name.replace(/^🤖\s*/, '')) + '</b></div><div class="lefttag">' + esc(t('leftTag')) + '</div></div>'; continue; }
     const cnt = Math.min(P.hand.length, 9); let backs = ''; for (let i = 0; i < cnt; i++) backs += cardHTML('back');
-    h += '<div class="pl opp' + (turn ? ' turn' : '') + '" data-p="' + p + '"><div class="pn">' + avatarHTML(P.av || avDefault(P.id), 24) + (P.bot ? '' : '<span class="dot ' + (isOnline(P) ? 'on' : '') + '"></span>') + '<b>' + esc(P.name.replace(/^🤖\s*/, '')) + '</b><span class="cnt" title="' + esc(t('handCount')) + '">🂠 ' + P.hand.length + '</span></div>' + (P.tt ? '<div class="ttl2">' + titleTag(P.tt) + '</div>' : '') +
+    h += '<div class="pl opp' + (turn ? ' turn' : '') + '" data-p="' + p + '"><div class="pn">' + avatarHTML(P.av || avDefault(P.id), 24) + (P.bot ? '' : '<span class="dot ' + (isOnline(P) ? 'on' : '') + '"></span>') + '<b>' + esc(P.name.replace(/^🤖\s*/, '')) + '</b><span class="cnt" title="' + esc(t('handCount')) + '">🂠 ' + P.hand.length + '</span></div>' + ((P.tt || P.lv > 1) ? '<div class="ttl2">' + lvTag(P.lv) + (P.tt ? titleTag(P.tt) : '') + '</div>' : '') +
       '<div class="hz" data-p="' + p + '">' + backs + '</div><div class="nlrow">' + nlRowHTML(p, false) + '</div>' + crowHTML(p) + '<div class="tbar"><i></i></div></div>';
   }
   setHTML($('#opps'), h); $('#opps').classList.toggle('hide', n < 2);
@@ -2738,7 +2921,7 @@ function guardAct() {
 function renderMe() {
   const m = me(); const el = $('#me'); if (m < 0) { el.innerHTML = ''; return; }
   const P = G.players[m]; const play = G.phase === 'play'; const myTurn = play && G.turn === m; const reveal = G.phase === 'reveal' || G.phase === 'over';
-  let h = '<div class="st">' + avatarHTML(P.av || avDefault(P.id), 26) + '<b>' + esc(P.name) + '</b>' + (P.tt ? titleTag(P.tt) : '');
+  let h = '<div class="st">' + avatarHTML(P.av || avDefault(P.id), 26) + '<b>' + esc(P.name) + '</b>' + lvTag(P.lv) + (P.tt ? titleTag(P.tt) : '');
   if (myTurn) {
     h += '<span class="pips" title="' + esc(t('moves')) + '">';
     for (let i = 0; i < E.MAX_MOVES; i++) h += '<i class="' + (i < E.MAX_MOVES - G.moves ? 'on' : '') + '"></i>';
@@ -2865,7 +3048,7 @@ function showResults() {
     return '<tr class="' + (win ? 'win' : '') + '"><td><span class="rn">' + (win ? '🏆' : '') + avatarHTML(P.av || avDefault(P.id), 30) + '<span>' + esc(P.name) + '</span></span></td><td>' + r.pts + ' ' + esc(t('pts')) + '</td><td>' + P.nl.length + ' ' + esc(t('packs')) + (flies ? ' <span class="note">(' + flies + ' ' + esc(t('flyInvalid')) + ')</span>' : '') + '</td></tr>';
   }).join('');
   const names = sc.winners.map((p) => G.players[p].name).join(' & ');
-  let extra = ''; if (G.gid !== ui.statGid) { ui.statGid = G.gid; try { const rg = recordGame(sc); if (rg) { if (rg.dres) extra += '<div class="note"><b>' + esc(t('dailyRes', (rg.dres.win ? t('dailyWin') : t('dailyLose')) + (rg.dres.streak ? ' · ' + t('dailyStreak', rg.dres.streak) : ''))) + '</b></div>'; rg.fresh.forEach((k) => { extra += '<div class="note"><b>' + esc(t('achNew', t('ach_' + k))) + '</b></div>'; }); rg.freshT.forEach((k) => { const x = TITLES.find((y) => y.id === k); if (x && k !== 'rookie') extra += '<div class="note"><b>' + esc(t('titleNew', tName(x))) + '</b></div>'; }); } } catch (e) { logErr(e.message); } }
+  let extra = ''; if (G.gid !== ui.statGid) { ui.statGid = G.gid; try { const rg = recordGame(sc); if (rg) { if (rg.dres) extra += '<div class="note"><b>' + esc(t('dailyRes', (rg.dres.win ? t('dailyWin') : t('dailyLose')) + (rg.dres.streak ? ' · ' + t('dailyStreak', rg.dres.streak) : ''))) + '</b></div>'; extra += resXpHTML(rg); rg.fresh.forEach((k) => { extra += '<div class="note"><b>' + esc(t('achNew', achN(k))) + '</b></div>'; }); rg.freshT.forEach((k) => { const x = TITLES.find((y) => y.id === k); if (x && k !== 'rookie') extra += '<div class="note"><b>' + esc(t('titleNew', tName(x))) + '</b></div>'; }); } } catch (e) { logErr(e.message); } }
   openModal('results', '<h2>' + esc(t('results')) + '</h2><div style="font-size:20px;font-weight:800">' + esc(sc.winners.length > 1 ? t('tie') + ': ' : t('winner') + ': ') + esc(names) + '</div>' + extra + '<table class="res">' + rows + '</table>' +
     '<div class="rematch"><div class="rmtitle">' + esc(t('rematchTitle')) + '</div><div class="rmlist" id="rmlist"></div><div class="rhint" id="rmhint"></div></div>' +
     '<div class="row"><button class="btn" data-act="tomain">' + esc(t('toMain')) + '</button><span style="flex:1"></span>' + (spec ? '' : '<button class="btn primary big" id="rmbtn" data-act="again">' + esc(t('rematch')) + '</button>') + '</div>');
@@ -3085,7 +3268,10 @@ const acts = {
   a2hsgo: () => { if (!installEv) return; try { installEv.prompt(); installEv.userChoice.then(() => { installEv = null; renderStart(); }); } catch (e) { /* ignore */ } },
   spectate: () => { if (ui.specCode) spectateRoom(ui.specCode); },
   specnext: () => { if (!G) return; ui.specSeat = (me() + 1) % G.players.length; renderGame(); },
-  daily: () => { readName(); startDaily(); },
+  daily: () => { readName(); openDailyIntro(); },
+  dailygo: () => { closeModal(); if (dailyTried()) return; startDaily(); },
+  quests: () => openQuestsModal(),
+  editprof: () => { ui.editProf = true; renderStart(); },
   stats: (b) => openStatsModal(b && b.dataset && b.dataset.t ? b.dataset.t : 'me'),
   more: () => openMoreModal(),
   tgbig: () => { a11y.big = !a11y.big; save('nl_big', a11y.big ? '1' : '0'); applyA11y(); openMoreModal(); },
@@ -3131,7 +3317,7 @@ const acts = {
   vote_no: () => sendAction({ type: 'vote', yes: false }),
   enter: () => {
     readName(); if (!myName) myName = lang === 'zh' ? '玩家' : 'Player';
-    save('nl_name', myName); save('nl_av', myAv); ui.step = 'mode'; ui.msg = ''; renderStart();
+    save('nl_name', myName); save('nl_av', myAv); ui.step = 'mode'; ui.msg = ''; ui.editProf = false; ui.newAcctNote = false; if (tok) syncProfile(); renderStart();
     if (qroom && !ui.autoJoined) { ui.autoJoined = true; joinRoom(qroom); }
   },
   pickav: (b) => { myAv = b.dataset.id; save('nl_av', myAv); refreshAvPick(); snd('ding'); },
@@ -3156,18 +3342,18 @@ const acts = {
   roomjoin: (b) => joinRoom(b.dataset.code),
   sttab: (b) => { ui.delArm = false; openStatsModal(b.dataset.t); },
   lbkind: (b) => { ui.lbKind = b.dataset.k; openStatsModal('lb'); },
-  settitle: (b) => { myTitle = b.dataset.id || ''; save('nl_title', myTitle); if (tok) api('/api/acct/equip', { token: tok, eq: myTitle }).then((r) => { if (r.acct) setAcct(r.acct); }).catch(() => { }); openStatsModal('ti'); },
+  settitle: (b) => { myTitle = b.dataset.id || ''; save('nl_title', myTitle); if (tok) syncProfile(); openStatsModal('ti'); },
   acreg: async () => {
-    const m = $('#acmsg'); try { const r = await api('/api/acct/register', { name: myName || 'Player', imp: loadStats() }); if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : 'acctNet'); return; } setAcct(r.acct, r.token); ui.newCode = r.code; if (myTitle) api('/api/acct/equip', { token: tok, eq: myTitle }).catch(() => { }); openStatsModal('ac'); } catch (e) { if (m) m.textContent = t('acctNet'); }
+    readName(); const m = $('#acmsg'); try { const r = await api('/api/acct/register', { name: myName || 'Player', av: myAv, imp: loadStats() }); if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : 'acctNet'); return; } setAcct(r.acct, r.token); ui.newCode = r.code; if (myTitle) syncProfile(); openStatsModal('ac'); if (screen === 'start') renderStart(); } catch (e) { if (m) m.textContent = t('acctNet'); }
   },
   aclogin: async () => {
     const m = $('#acmsg'); const code = ($('#accode') || {}).value || '';
-    try { const r = await api('/api/acct/login', { code }); if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : 'acctBad'); return; } setAcct(r.acct, r.token); if (r.acct.eq) { myTitle = r.acct.eq; save('nl_title', myTitle); } toast(t('acctHi', r.acct.name)); flushReports(); openStatsModal('ac'); } catch (e) { if (m) m.textContent = t('acctNet'); }
+    try { const r = await api('/api/acct/login', { code }); if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : 'acctBad'); return; } setAcct(r.acct, r.token); adoptAcct(r.acct); toast(t('acctHi', r.acct.name)); flushReports(); afterAuth(); } catch (e) { if (m) m.textContent = t('acctNet'); }
   },
-  aclogout: async () => { try { await api('/api/acct/logout', { token: tok }); } catch (e) { /* ignore */ } setAcct(null, ''); save('nl_pend', '[]'); openStatsModal('ac'); if (screen === 'start') renderStart(); },
-  acdel: async () => { if (!ui.delArm) { ui.delArm = true; openStatsModal('ac'); return; } ui.delArm = false; try { await api('/api/acct/delete', { token: tok }); } catch (e) { /* ignore */ } setAcct(null, ''); save('nl_pend', '[]'); openStatsModal('ac'); if (screen === 'start') renderStart(); },
-  acrenamego: async () => { const v = ($('#acname') || {}).value || ''; try { const r = await api('/api/acct/rename', { token: tok, name: v }); if (r.acct) { setAcct(r.acct); toast(t('acctHi', r.acct.name)); } } catch (e) { /* ignore */ } openStatsModal('ac'); },
-  acdone: () => { ui.newCode = null; openStatsModal('ac'); },
+  aclogout: async () => { try { await api('/api/acct/logout', { token: tok }); } catch (e) { /* ignore */ } setAcct(null, ''); save('nl_pend', '[]'); ui.editProf = false; afterAuth(); },
+  acdel: async () => { if (!ui.delArm) { ui.delArm = true; openStatsModal('ac'); return; } ui.delArm = false; try { await api('/api/acct/delete', { token: tok }); } catch (e) { /* ignore */ } setAcct(null, ''); save('nl_pend', '[]'); ui.editProf = false; afterAuth(); },
+  acrenamego: async () => { const v = ($('#acname') || {}).value || ''; try { const r = await api('/api/acct/rename', { token: tok, name: v }); if (r.acct) { setAcct(r.acct); myName = r.acct.name; save('nl_name', myName); toast(t('acctHi', r.acct.name)); } } catch (e) { /* ignore */ } openStatsModal('ac'); },
+  acdone: () => { ui.newCode = null; if (screen === 'start' && ui.step === 'name') { closeModal(); renderStart(); } else openStatsModal('ac'); },
   cpcode: () => { if (ui.newCode) copyText(ui.newCode); },
   join: () => { readName(); joinRoom(($('#jc') || {}).value); },
   solo: () => { readName(); startSolo(); },
@@ -3215,13 +3401,37 @@ function hitFx(p, good) {
     if (!good && p === m && !spec) { hap('boom'); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 450); } else hap(good ? 'ding' : 'play');
   } catch (e) { /* ignore */ }
 }
+function afterAuth() { if (ui.modal === 'stats') openStatsModal('ac'); if (screen === 'start') renderStart(); }
+function resXpHTML(rg) {
+  let h = '<div class="xpres"><b>+' + rg.xp.total + ' XP</b>' + (rg.xp.q ? ' <small>(' + esc(t('xpQuestPart', rg.xp.g, rg.xp.q)) + ')</small>' : '') + '<div class="xpbar"><i style="width:' + rg.prog.pct + '%"></i></div><small>Lv.' + rg.lv1 + (rg.prog.need ? ' · ' + rg.prog.cur + ' / ' + rg.prog.need : ' MAX') + '</small>';
+  if (rg.lv1 > rg.lv0) h += '<div class="lvup">🎉 ' + esc(t('lvUp', rg.lv1)) + '</div>';
+  rg.qdone.forEach((q) => { h += '<div class="qdone">✔ ' + esc(t('questDone', lang === 'zh' ? q.zh : q.en, q.xp)) + '</div>'; });
+  rg.bonus.forEach((k) => { h += '<div class="qdone">🎁 ' + esc(t(k === 'dayAll' ? 'questAllDay' : 'questAllWeek')) + '</div>'; });
+  return h + '</div>';
+}
+function dailyTried() { return load('nl_dtry') === dayKey(); }
+function openDailyIntro() {
+  const s = curStats(); const dd = s.daily[dayKey()]; const tried = dailyTried() || !!dd; const ds = dailyStreak(s);
+  const status = tried ? '<div class="dstat used">' + esc(dd && dd.win ? t('dTriedWin') : t('dTriedLose')) + '</div>' : '<div class="dstat">' + esc(t('dAsk')) + '</div>';
+  openModal('daily', '<h2>🗓 ' + esc(t('daily')) + '</h2><div class="note">' + esc(t('dIntro')) + '</div><ul class="dlist"><li>🃏 ' + esc(t('dLi1')) + '</li><li>☝ ' + esc(t('dLi2')) + '</li><li>⭐ ' + esc(t('dLi3')) + '</li><li>🔥 ' + esc(t('dLi4')) + '</li><li>🕗 ' + esc(t('dLi5')) + '</li></ul>' +
+    (ds ? '<div class="note"><b>' + esc(t('dailyStreak', ds)) + '</b></div>' : '') + status +
+    '<div class="row"><button class="btn" data-act="closemodal">' + esc(tried ? t('close') : t('dNo')) + '</button>' + (tried ? '' : '<span style="flex:1"></span><button class="btn primary" data-act="dailygo">' + esc(t('dYes')) + '</button>') + '</div>');
+}
+function openQuestsModal() {
+  const q = qLoad(); const lp = lvOf(curStats().xp);
+  const row = (it) => { const df = qDef(it.id); if (!df) return ''; return '<div class="qrow' + (it.done ? ' done' : '') + '"><div class="qt"><b>' + esc(lang === 'zh' ? df.zh : df.en) + '</b><div class="qbar"><i style="width:' + Math.round(it.p / df.g * 100) + '%"></i></div></div><div class="qr"><small>' + it.p + '/' + df.g + '</small><span class="qxp">' + (it.done ? '✔' : '+' + df.xp + ' XP') + '</span></div></div>'; };
+  openModal('quests', '<h2>📜 ' + esc(t('questTitle')) + '</h2><div class="lvrow"><span class="lvb big">Lv.' + lp.lv + '</span>' + xpBarHTML(lp) + '</div>' +
+    '<h3>' + esc(t('questDaily')) + '</h3>' + q.dq.map(row).join('') + '<div class="note">' + esc(t(q.dAll ? 'questAllDayGot' : 'questAllDayHint')) + '</div>' +
+    '<h3>' + esc(t('questWeekly')) + '</h3>' + q.wq.map(row).join('') + '<div class="note">' + esc(t(q.wAll ? 'questAllWeekGot' : 'questAllWeekHint')) + '</div>' +
+    '<div class="note" style="font-size:11px">' + esc(t('questNote')) + '</div><div class="row"><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
+}
 function statsBody() {
   const s = curStats(); const rate = s.played ? Math.round(s.wins / s.played * 100) + '%' : '—'; const aset = achSet(s);
   const cells = [[t('stPlayed'), s.played], [t('stWins'), s.wins], [t('stRate'), rate], [t('stBest'), s.best ? s.best + ' ' + t('stBestU') : '—'], [t('stPacks'), s.packs], [t('stSwat'), s.swat], [t('stChase'), s.chase], [t('stTrade'), s.trade]];
   const dd = s.daily[dayKey()]; const ds = dailyStreak(s);
-  return (tok && acct ? '<div class="note">' + esc(t('acctSynced')) + '</div>' : '') + '<div class="statgrid">' + cells.map((c) => '<div><b>' + esc(String(c[1])) + '</b><small>' + esc(c[0]) + '</small></div>').join('') + '</div>' +
+  const lp = lvOf(s.xp); return (tok && acct ? '<div class="note">' + esc(t('acctSynced')) + '</div>' : '') + '<div class="lvrow"><span class="lvb big">Lv.' + lp.lv + '</span>' + xpBarHTML(lp) + '</div><div class="statgrid">' + cells.map((c) => '<div><b>' + esc(String(c[1])) + '</b><small>' + esc(c[0]) + '</small></div>').join('') + '</div>' +
     '<div class="note">🗓 ' + esc(t('daily')) + ': ' + esc(dd && dd.win ? t('dailyDone') : t('dailyTodo')) + (ds ? ' · ' + esc(t('dailyStreak', ds)) : '') + '</div>' +
-    '<h3>' + esc(t('achTitle')) + '</h3><div class="achlist">' + ACH.map((k) => '<div class="ach' + (aset[k] ? ' on' : '') + '"><span>' + (aset[k] ? '🏅' : '🔒') + '</span><div><b>' + esc(t('ach_' + k)) + '</b><small>' + esc(t('ach_' + k + '_d')) + '</small></div></div>').join('') + '</div>';
+    '<h3>' + esc(t('achTitle')) + '</h3><div class="achlist">' + ACH.map((k) => '<div class="ach' + (aset[k] ? ' on' : '') + '"><span>' + (aset[k] ? '🏅' : '🔒') + '</span><div><b>' + esc(achN(k)) + '</b><small>' + esc(achD(k)) + '</small></div></div>').join('') + '</div>';
 }
 function titlesBody() {
   const s = curStats(); const have = titlesOf(s); const cur = myTitleId();
@@ -3246,12 +3456,11 @@ function initGoogle() {
 async function onGoogle(resp) {
   const m = $('#acmsg');
   try {
-    const r = await api('/api/acct/google', { credential: resp.credential, name: myName || '', imp: loadStats() });
+    const r = await api('/api/acct/google', { credential: resp.credential, name: (($('#nm') || {}).value || '').trim(), av: myAv, imp: loadStats() });
     if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : r.err === 'net' ? 'acctNet' : 'acctGBad'); return; }
     setAcct(r.acct, r.token);
-    if (r.fresh) { if (myTitle) api('/api/acct/equip', { token: tok, eq: myTitle }).catch(() => { }); }
-    else if (r.acct.eq) { myTitle = r.acct.eq; save('nl_title', myTitle); }
-    toast(t('acctHi', r.acct.name)); flushReports(); openStatsModal('ac'); if (screen === 'start') renderStart();
+    if (r.fresh) { if (r.acct.name) { myName = r.acct.name; save('nl_name', myName); } ui.editProf = true; ui.newAcctNote = true; if (myTitle) syncProfile(); } else adoptAcct(r.acct);
+    toast(t('acctHi', r.acct.name)); flushReports(); afterAuth();
   } catch (e) { if (m) m.textContent = t('acctNet'); }
 }
 function acctBody() {
