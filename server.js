@@ -85,7 +85,7 @@ const num = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0)));
 function pubAcct(a) { return { id: a.id, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created }; }
 async function loadAcct(id) { const r = await kv.get('a:' + id); return r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; }
 async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); await Promise.all([kv.zadd('lb:wins', a.st.wins, a.id), kv.zadd('lb:streak', a.st.maxStreak, a.id), kv.zadd('lb:daily', a.st.dailyWins, a.id), kv.zadd('lb:xp', a.st.xp || 0, a.id)]); lbDirty = true; }
-async function authed(b) { if (!b || typeof b.token !== 'string' || b.token.length < 20 || b.token.length > 80) return null; const id = await kv.get('t:' + sha(b.token)); return id ? loadAcct(id) : null; }
+async function authed(b) { if (!b || typeof b.token !== 'string' || b.token.length < 20 || b.token.length > 80) return null; const id = await kv.get('t:' + sha(b.token)); const a = id ? await loadAcct(id) : null; return a && a.ban ? null : a; }
 function sanitizeImport(im) {
   const st = Object.assign({}, ST0); if (!im || typeof im !== 'object') return { st, daily: {}, ach: {} };
   const lim = { played: 5000, wins: 5000, best: 999, packs: 20000, swat: 10000, chase: 10000, trade: 10000, streak: 200, maxStreak: 200, maxPacks: 12, maxSwat: 10, dailyWins: 400, xp: 60000, qd: 800, fb: 400 };
@@ -150,7 +150,7 @@ async function handleAcct(req, res, p, ip) {
     if (p === '/api/acct/login') {
       if (!allow(ip, 'login', 12, 600000)) return jsonRes(res, 429, { err: 'rate' });
       const code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 16) return jsonRes(res, 200, { err: 'notfound' });
-      const id = await kv.get('c:' + sha(code)); const a = id ? await loadAcct(id) : null; if (!a) return jsonRes(res, 200, { err: 'notfound' });
+      const id = await kv.get('c:' + sha(code)); const a = id ? await loadAcct(id) : null; if (!a) return jsonRes(res, 200, { err: 'notfound' }); if (a.ban) return jsonRes(res, 200, { err: 'ban' });
       const token = crypto.randomBytes(24).toString('hex'); await kv.set('t:' + sha(token), a.id, 15552000);
       return jsonRes(res, 200, { token, acct: pubAcct(a) });
     }
@@ -160,6 +160,7 @@ async function handleAcct(req, res, p, ip) {
       let info; try { const r = await fetch(TOKENINFO + '?id_token=' + encodeURIComponent(cred)); info = await r.json(); if (!r.ok) return jsonRes(res, 200, { err: 'bad' }); } catch (e) { return jsonRes(res, 200, { err: 'net' }); }
       if (!info || info.aud !== GOOGLE_CID || !info.sub || !/^[0-9]{5,30}$/.test(String(info.sub)) || (+info.exp || 0) * 1000 < Date.now() || !/^https:\/\/accounts\.google\.com$|^accounts\.google\.com$/.test(String(info.iss || ''))) return jsonRes(res, 200, { err: 'bad' });
       const token = crypto.randomBytes(24).toString('hex'); let id = await kv.get('gs:' + sha(info.sub)); let a = id ? await loadAcct(id) : null; let fresh = false;
+      if (a && a.ban) return jsonRes(res, 200, { err: 'ban' });
       if (!a) {
         if (!allow(ip, 'reg', 8, 3600000)) return jsonRes(res, 429, { err: 'rate' });
         id = rndStr(10, CODE_ALPHA); const im = sanitizeImport(b.imp); fresh = true;
@@ -291,6 +292,151 @@ async function lbUpdate(force) {
 }
 if (DC_LB) { setTimeout(() => lbUpdate(true), 8000); setInterval(() => lbUpdate(false), 30000); }
 
+
+/* ================= Discord admin bot: slash commands through the Interactions endpoint (optional, zh/en) ================= */
+const DCA = { app: process.env.DISCORD_APP_ID || '', key: process.env.DISCORD_PUBLIC_KEY || '', bot: process.env.DISCORD_BOT_TOKEN || '', guild: process.env.DISCORD_GUILD_ID || '', api: process.env.DISCORD_API_BASE || 'https://discord.com/api/v10', admins: (process.env.DISCORD_ADMIN_IDS || '').split(/[,\s]+/).filter((x) => /^\d{5,25}$/.test(x)) };
+const DC_BOT = /^[0-9a-f]{64}$/i.test(DCA.key) && /^\d{5,25}$/.test(DCA.app) && DCA.admins.length > 0;
+let dcPub = null; if (DC_BOT) { try { dcPub = crypto.createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(DCA.key, 'hex')]), format: 'der', type: 'spki' }); } catch (e) { dcPub = null; } }
+function dcVerify(req, raw) { try { const sig = req.headers['x-signature-ed25519'], ts = req.headers['x-signature-timestamp']; if (!dcPub || !sig || !ts) return false; return crypto.verify(null, Buffer.from(String(ts) + raw), dcPub, Buffer.from(String(sig), 'hex')); } catch (e) { return false; } }
+/* every reply follows the language of the Discord client of whoever pressed the button: Chinese for zh-*, English otherwise */
+const dcLang = (it) => (/^zh/i.test(String((it && (it.locale || it.guild_locale)) || '')) ? 'zh' : 'en');
+const Z = (lg, zh, en) => (lg === 'zh' ? zh : en);
+const zl = (zh) => ({ 'zh-TW': zh, 'zh-CN': zh });
+const DC_CMDS = [
+  { name: 'feedback', name_localizations: zl('回報'), description: 'Review player feedback; mark as done or delete', description_localizations: zl('查看玩家回報，可標記已處理或刪除'), dm_permission: false, options: [
+    { type: 3, name: 'status', description: 'Which ones to show', description_localizations: zl('要看哪些'), choices: [{ name: 'Open', name_localizations: zl('未處理'), value: 'open' }, { name: 'All', name_localizations: zl('全部'), value: 'all' }] },
+    { type: 4, name: 'page', description: 'Page number', description_localizations: zl('第幾頁'), min_value: 1 }] },
+  { name: 'stats', name_localizations: zl('統計'), description: 'Visitors today / last 7 days, and who is online now', description_localizations: zl('今日與近 7 日訪客數據、目前在線'), dm_permission: false },
+  { name: 'player', name_localizations: zl('玩家'), description: 'Find a player by name or account ID; reset name or ban', description_localizations: zl('用名字或帳號代碼查玩家，可重設名字或停權'), dm_permission: false, options: [
+    { type: 3, name: 'query', description: 'Player name (partial is fine) or account ID', description_localizations: zl('玩家名字（部分即可）或帳號 ID'), required: true, max_length: 40 }] },
+  { name: 'announce', name_localizations: zl('公告'), description: 'Show an announcement banner to players', description_localizations: zl('向所有玩家發布公告'), dm_permission: false, options: [
+    { type: 1, name: 'post', description: 'Publish an announcement', description_localizations: zl('發布公告'), options: [
+      { type: 3, name: 'text', description: 'Chinese text (max 200 chars)', description_localizations: zl('中文公告內容（最多 200 字）'), required: true, max_length: 200 },
+      { type: 3, name: 'text_en', description: 'English text (optional; shown to players using English)', description_localizations: zl('英文內容（選填，英文介面的玩家會看到）'), max_length: 200 }] },
+    { type: 1, name: 'clear', description: 'Take the announcement down', description_localizations: zl('撤下目前公告') },
+    { type: 1, name: 'show', description: 'Show the current announcement', description_localizations: zl('查看目前公告') }] },
+  { name: 'leaderboard', name_localizations: zl('排行榜'), description: 'Refresh the live leaderboard message now', description_localizations: zl('立即更新 Discord 的即時排行榜'), dm_permission: false },
+];
+async function dcRegister() {
+  if (!DC_BOT || !DCA.bot) return;
+  const url = DCA.api + '/applications/' + DCA.app + (/^\d{5,25}$/.test(DCA.guild) ? '/guilds/' + DCA.guild : '') + '/commands';
+  const strip = (o) => { const c = JSON.parse(JSON.stringify(o)); (function w(x) { if (Array.isArray(x)) x.forEach(w); else if (x && typeof x === 'object') { delete x.name_localizations; delete x.description_localizations; Object.keys(x).forEach((k) => w(x[k])); } })(c); return c; };
+  for (const loc of [true, false]) {
+    const body = loc ? DC_CMDS : strip(DC_CMDS);
+    const r = await fetch(url, { method: 'PUT', headers: { authorization: 'Bot ' + DCA.bot, 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+    if (r && r.ok) { console.log('Discord slash commands registered' + (loc ? '' : ' (no localizations)')); return; }
+    console.log('Discord command registration failed', r ? r.status : 'net', r ? (await r.text().catch(() => '')).slice(0, 300) : '');
+  }
+}
+if (DC_BOT) setTimeout(dcRegister, 3000);
+
+let annCache;
+async function getAnn() { if (annCache === undefined) { try { const r = await kv.get('ann'); annCache = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; } catch (e) { annCache = null; } } return annCache; }
+
+const FBT = { bug: ['🐞 問題回報', '🐞 Bug report'], idea: ['💡 功能建議', '💡 Suggestion'], other: ['💬 其他', '💬 Other'] };
+const fbTime = (t) => new Date(t + 8 * 3600000).toISOString().slice(0, 16).replace('T', ' ') + ' (UTC+8)';
+async function fbLoad() { const top = await kv.ztop('fb:idx', 200); const raws = await kv.mget(top.map((x) => 'fb:' + x.m)); const items = []; raws.forEach((r) => { if (r) { try { items.push(JSON.parse(typeof r === 'string' ? r : JSON.stringify(r))); } catch (e) { /* skip */ } } }); return items; }
+const btn = (style, label, id, dis) => ({ type: 2, style, label: label.slice(0, 80), custom_id: id, disabled: !!dis });
+async function dcFeedback(lg, st, pg, confirm) {
+  const all = await fbLoad(); const open = all.filter((x) => !x.done); const list = st === 'all' ? all : open; const PS = 4; const pages = Math.max(1, Math.ceil(list.length / PS)); pg = Math.min(Math.max(1, pg | 0), pages);
+  const embeds = [], rows = [];
+  list.slice((pg - 1) * PS, pg * PS).forEach((it) => {
+    const fields = []; if (it.contact) fields.push({ name: Z(lg, '聯絡方式', 'Contact'), value: clip(it.contact, 60), inline: true }); if (it.ver) fields.push({ name: Z(lg, '版本', 'Version'), value: clip(it.ver, 12), inline: true }); if (it.acct) fields.push({ name: Z(lg, '帳號', 'Account'), value: Z(lg, '已登入', 'Logged in'), inline: true });
+    const ty = FBT[it.type] || FBT.other;
+    embeds.push({ title: (it.done ? '✅ ' : '') + Z(lg, ty[0], ty[1]) + ' · ' + (dcSafe(it.name) || Z(lg, '匿名', 'Anonymous')), description: clip(it.text, 900), color: it.done ? 0x7a8a99 : it.type === 'bug' ? 0xe0622d : it.type === 'idea' ? 0xf0a43a : 0x7a8a99, fields, footer: { text: 'ID ' + it.id + ' · ' + fbTime(it.t) } });
+    const base = '|' + it.id + '|' + st + '|' + pg;
+    rows.push({ type: 1, components: confirm === it.id ? [btn(4, Z(lg, '⚠ 確定刪除', '⚠ Confirm delete'), 'fb|delok' + base), btn(2, Z(lg, '取消', 'Cancel'), 'fb|x' + base)] : [it.done ? btn(2, Z(lg, '↩ 還原為未處理', '↩ Reopen'), 'fb|undo' + base) : btn(3, Z(lg, '✅ 已處理', '✅ Mark done'), 'fb|done' + base), btn(2, Z(lg, '🗑 刪除', '🗑 Delete'), 'fb|del' + base)] });
+  });
+  rows.push({ type: 1, components: [btn(2, '◀', 'fb|nav|' + (pg - 1) + '|' + st + '|p', pg <= 1), btn(2, pg + ' / ' + pages, 'fb|nav|' + pg + '|' + st + '|r'), btn(2, '▶', 'fb|nav|' + (pg + 1) + '|' + st + '|n', pg >= pages), btn(1, st === 'all' ? Z(lg, '只看未處理', 'Open only') : Z(lg, '看全部', 'Show all'), 'fb|tg|1|' + (st === 'all' ? 'open' : 'all') + '|t')] });
+  const head = Z(lg, '📬 **玩家回報** · ' + (st === 'all' ? '全部' : '未處理') + ' ' + list.length + ' 則（未處理共 ' + open.length + '）', '📬 **Player feedback** · ' + (st === 'all' ? 'All' : 'Open') + ': ' + list.length + ' (' + open.length + ' open in total)');
+  return { content: head + (list.length ? '' : '\n' + Z(lg, '🎉 目前沒有回報', '🎉 Nothing here')), embeds, components: rows, allowed_mentions: { parse: [] } };
+}
+const SPARK = '▁▂▃▄▅▆▇█';
+async function dcStats(lg) {
+  const now = Date.now(); const ds = []; for (let i = 13; i >= 0; i--) ds.push(new Date(now - i * 86400000).toISOString().slice(0, 10));
+  const days = await Promise.all(ds.map((d) => dayStat(d))); const today = days[13]; const w = days.slice(7); const sum = (a, k) => a.reduce((n, x) => n + (x[k] || 0), 0);
+  const mx = Math.max(1, ...days.map((x) => x.u || 0)); const spark = days.map((x) => SPARK[Math.min(7, Math.round(((x.u || 0) / mx) * 7))]).join('');
+  const on = []; for (const [, v] of vis) if (now - v.t < 100000) on.push(v); const inGame = on.filter((v) => v.sc === 'game' || v.sc === 'solo').length;
+  const refs = {}; w.forEach((x) => Object.keys(x.ref || {}).forEach((k) => { refs[k] = (refs[k] || 0) + x.ref[k]; })); const topRef = Object.keys(refs).sort((a, b) => refs[b] - refs[a]).slice(0, 5).map((k) => dcSafe(k) + ' ' + refs[k]).join('\n') || Z(lg, '沒有資料', 'No data');
+  const names = on.filter((v) => v.nm).sort((a, b) => b.t - a.t).slice(0, 10).map((v) => dcSafe(v.nm) + (v.lg ? '✔' : '')).join(', ') || '—';
+  const sl = (x) => Z(lg, '訪客 **', 'Visitors **') + (x.u || 0) + Z(lg, '**\n新訪客 ', '**\nNew ') + (x.nv || 0) + Z(lg, ' · 手機 ', ' · Mobile ') + (x.mb || 0) + Z(lg, ' · 登入 ', ' · Logged in ') + (x.lg || 0);
+  const wk = { u: sum(w, 'u'), nv: sum(w, 'nv'), mb: sum(w, 'mb'), lg: sum(w, 'lg') };
+  return { content: '', embeds: [{ title: Z(lg, '📊 Nasi Lemak 數據', '📊 Nasi Lemak stats'), color: 0xd9822b, fields: [
+    { name: Z(lg, '今日', 'Today'), value: sl(today), inline: true }, { name: Z(lg, '近 7 日', 'Last 7 days'), value: sl(wk), inline: true },
+    { name: Z(lg, '目前在線', 'Online now'), value: '**' + on.length + Z(lg, '** 人（遊戲中 ', '** (in game: ') + inGame + Z(lg, '）\n', ')\n') + names },
+    { name: Z(lg, '14 天趨勢', '14-day trend'), value: '`' + spark + '`' }, { name: Z(lg, '近 7 日來源', 'Top sources (7 days)'), value: topRef }], footer: { text: PERSIST ? Z(lg, '資料已永久保存', 'Data is stored permanently') : Z(lg, '⚠ 未設定 Upstash，重啟後歸零', '⚠ No Upstash: resets on restart') }, timestamp: new Date().toISOString() }], components: [{ type: 1, components: [btn(2, Z(lg, '🔄 重新整理', '🔄 Refresh'), 'st|r')] }], allowed_mentions: { parse: [] } };
+}
+async function acctSearch(q) {
+  if (/^[A-Za-z0-9]{10}$/.test(q)) { const a = await loadAcct(q.toUpperCase()); if (a) return [a]; }
+  const ids = await kv.ztop('lb:xp', 2000); const out = []; const lq = q.toLowerCase();
+  for (let i = 0; i < ids.length && out.length < 4; i += 100) { const chunk = ids.slice(i, i + 100); const raws = await kv.mget(chunk.map((x) => 'a:' + x.m)); for (const r of raws) { if (!r) continue; let a; try { a = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); } catch (e) { continue; } if (a && String(a.name || '').toLowerCase().includes(lq)) { out.push(a); if (out.length >= 4) break; } } }
+  return out;
+}
+async function dcPlayer(lg, list, note) {
+  if (!list.length) return { content: Z(lg, '找不到符合的玩家（只搜尋有帳號的玩家）', 'No matching player (only players with an account can be found)'), embeds: [], components: [] };
+  const embeds = [], rows = []; list.forEach((a) => {
+    const st = a.st || {}; embeds.push({ title: (a.ban ? '🚫 ' : '') + dcSafe(a.name), color: a.ban ? 0xc0392b : 0x4caf50, thumbnail: a.av ? { url: SITE_URL + '/c/av/' + a.av + '.webp' } : undefined, fields: [
+      { name: Z(lg, '帳號 ID', 'Account ID'), value: '`' + a.id + '`', inline: true }, { name: Z(lg, '等級', 'Level'), value: 'Lv.' + lvOfXp(st.xp) + ' · ' + (st.xp || 0) + ' XP', inline: true }, { name: Z(lg, '登入方式', 'Login'), value: a.gs ? 'Google' : Z(lg, '登入碼', 'Code'), inline: true },
+      { name: Z(lg, '場次 / 勝場', 'Played / Wins'), value: (st.played || 0) + ' / ' + (st.wins || 0), inline: true }, { name: Z(lg, '最高連勝', 'Best streak'), value: String(st.maxStreak || 0), inline: true }, { name: Z(lg, '註冊', 'Joined'), value: fbTime(a.created || 0).slice(0, 10), inline: true }], footer: { text: (a.vip ? Z(lg, '專屬頭像 · ', 'Exclusive avatar · ') : '') + (a.ban ? Z(lg, '已停權（不顯示於排行榜、無法登入）', 'Banned (hidden from leaderboards, cannot log in)') : Z(lg, '正常', 'Active')) } });
+    rows.push({ type: 1, components: [btn(2, Z(lg, '🧹 重設名字', '🧹 Reset name'), 'pl|rn|' + a.id), a.ban ? btn(3, Z(lg, '✅ 解除停權', '✅ Unban'), 'pl|unban|' + a.id) : btn(4, Z(lg, '🚫 停權', '🚫 Ban'), 'pl|ban|' + a.id)] });
+  });
+  return { content: note || Z(lg, '🔎 找到 ' + list.length + ' 位玩家', '🔎 Found ' + list.length + ' player(s)'), embeds, components: rows, allowed_mentions: { parse: [] } };
+}
+function dcBoardsClear() { delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; lbDirty = true; }
+async function dcComponent(it, cid) {
+  const lg = dcLang(it); const [kind, act, a, b2, c2] = cid.split('|');
+  if (kind === 'st') return dcStats(lg);
+  if (kind === 'fb') {
+    const st = b2 === 'all' ? 'all' : 'open', pg = parseInt(c2, 10) || 1;
+    if (act === 'nav') return dcFeedback(lg, st, parseInt(a, 10) || 1);
+    if (act === 'tg') return dcFeedback(lg, st, 1);
+    const id = /^[a-z0-9]{3,20}$/.test(a || '') ? a : ''; if (!id) return dcFeedback(lg, st, pg);
+    if (act === 'del') return dcFeedback(lg, st, pg, id);
+    if (act === 'delok') { await kv.del('fb:' + id); await kv.zrem('fb:idx', id); return dcFeedback(lg, st, pg); }
+    if (act === 'done' || act === 'undo') { const r = await kv.get('fb:' + id); if (r) { const o = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); o.done = act === 'done'; await kv.set('fb:' + id, JSON.stringify(o)); } return dcFeedback(lg, st, pg); }
+    return dcFeedback(lg, st, pg);
+  }
+  if (kind === 'pl') {
+    const id = /^[A-Za-z0-9]{10}$/.test(a || '') ? a.toUpperCase() : ''; const o = id ? await loadAcct(id) : null; if (!o) return { content: Z(lg, '找不到這位玩家（可能已刪除）', 'Player not found (maybe deleted)'), embeds: [], components: [] };
+    let note = '';
+    if (act === 'rn') { o.name = Z(lg, '玩家', 'Player') + o.id.slice(0, 4); await kv.set('a:' + o.id, JSON.stringify(o)); note = Z(lg, '🧹 已把名字重設為「' + o.name + '」', '🧹 Name reset to "' + o.name + '"'); }
+    if (act === 'ban') { o.ban = 1; await kv.set('a:' + o.id, JSON.stringify(o)); await Promise.all(['wins', 'streak', 'daily', 'xp'].map((k) => kv.zrem('lb:' + k, o.id))); pres.delete(o.id); note = Z(lg, '🚫 已停權：已從排行榜移除，且無法再登入帳號', '🚫 Banned: removed from leaderboards and can no longer log in'); }
+    if (act === 'unban') { o.ban = 0; await saveAcct(o); note = Z(lg, '✅ 已解除停權', '✅ Unbanned'); }
+    dcBoardsClear(); return dcPlayer(lg, [o], note);
+  }
+  return { content: Z(lg, '已過期的按鈕', 'This button has expired'), embeds: [], components: [] };
+}
+async function dcCommand(it) {
+  const lg = dcLang(it); const d = it.data || {}; const opt = (n, os) => { const x = (os || d.options || []).find((o) => o.name === n); return x ? x.value : undefined; };
+  if (d.name === 'feedback') return dcFeedback(lg, opt('status') === 'all' ? 'all' : 'open', parseInt(opt('page'), 10) || 1);
+  if (d.name === 'stats') return dcStats(lg);
+  if (d.name === 'player') return dcPlayer(lg, await acctSearch(String(opt('query') || '').trim().slice(0, 40)));
+  if (d.name === 'leaderboard') { if (!DC_LB) return { content: Z(lg, '⚠ 還沒設定 DISCORD_LB_WEBHOOK_URL', '⚠ DISCORD_LB_WEBHOOK_URL is not set') }; lbLast = ''; await lbUpdate(true); return { content: Z(lg, '🏆 排行榜已更新', '🏆 Leaderboard refreshed') }; }
+  if (d.name === 'announce') {
+    const sub = (d.options && d.options[0]) || {}; const so = sub.options || [];
+    const show = (a) => Z(lg, a.text, a.en || a.text).replace(/\n/g, ' ');
+    if (sub.name === 'post') { const text = clip(opt('text', so), 200).trim(); const en = clip(opt('text_en', so), 200).trim(); if (!text) return { content: Z(lg, '公告內容不能是空的', 'The announcement cannot be empty') }; annCache = { id: Date.now().toString(36), text, en, t: Date.now() }; await kv.set('ann', JSON.stringify(annCache)); return { content: Z(lg, '📢 已發布公告（玩家下次連線時會看到）：\n> ', '📢 Announcement published (players see it on their next ping):\n> ') + show(annCache) + (en ? '' : Z(lg, '\n（沒填英文，英文玩家會看到中文）', '\n(No English text given; English players will see the Chinese text)')), allowed_mentions: { parse: [] } }; }
+    if (sub.name === 'clear') { annCache = null; await kv.del('ann'); return { content: Z(lg, '📢 已撤下公告', '📢 Announcement removed') }; }
+    const a = await getAnn(); return { content: a ? Z(lg, '📢 目前公告：\n> ', '📢 Current announcement:\n> ') + show(a) : Z(lg, '目前沒有公告', 'No announcement right now'), allowed_mentions: { parse: [] } };
+  }
+  return { content: '?' };
+}
+function handleDiscord(req, res) {
+  if (req.method !== 'POST' || !DC_BOT) { res.writeHead(404); res.end(); return; }
+  readBody(req, async (raw) => {
+    if (!dcVerify(req, raw)) { res.writeHead(401); res.end('invalid request signature'); return; }
+    let it; try { it = JSON.parse(raw); } catch (e) { return jsonRes(res, 400, {}); }
+    if (it.type === 1) return jsonRes(res, 200, { type: 1 });
+    const lg = dcLang(it); const uid = (it.member && it.member.user && it.member.user.id) || (it.user && it.user.id) || '';
+    if (!DCA.admins.includes(uid)) return jsonRes(res, 200, { type: 4, data: { content: Z(lg, '⛔ 你沒有使用權限', '⛔ You are not allowed to use this'), flags: 64 } });
+    if (it.type !== 2 && it.type !== 3) return jsonRes(res, 200, { type: 4, data: { content: Z(lg, '不支援的操作', 'Unsupported action'), flags: 64 } });
+    jsonRes(res, 200, it.type === 2 ? { type: 5, data: { flags: 64 } } : { type: 6 });
+    let msg; try { msg = it.type === 2 ? await dcCommand(it) : await dcComponent(it, String((it.data && it.data.custom_id) || '')); } catch (e) { console.log('discord cmd error', e && e.message); msg = { content: Z(lg, '⚠ 發生錯誤，請稍後再試', '⚠ Something went wrong, please try again'), embeds: [], components: [] }; }
+    if (msg.embeds === undefined) msg.embeds = []; if (msg.components === undefined) msg.components = [];
+    await fetch(DCA.api + '/webhooks/' + DCA.app + '/' + it.token + '/messages/@original', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(msg) }).catch(() => { });
+  });
+}
+
 /* ================= player feedback (+ admin page) ================= */
 const ADMIN_KEY = process.env.ADMIN_KEY || '';
 const DISCORD = /^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(process.env.DISCORD_WEBHOOK_URL || '') ? process.env.DISCORD_WEBHOOK_URL : '';
@@ -405,7 +551,7 @@ function handleHit(req, res, ip) {
       if (ref && (st.ref[ref] || Object.keys(st.ref).length < 40)) st.ref[ref] = (st.ref[ref] || 0) + 1;
       kv.set('vs:' + d, JSON.stringify(st), 5184000).catch(() => { });
     }
-    jsonRes(res, 200, { ok: 1 });
+    jsonRes(res, 200, { ok: 1, ann: await getAnn() });
   });
 }
 let lobbyCache = { t: 0, v: [] };
@@ -430,6 +576,7 @@ function lobbyList() {
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x'); const p = u.pathname;
   if (p.startsWith('/api/acct/')) { handleAcct(req, res, p, ipOf(req)); return; }
+  if (p === '/api/discord') { handleDiscord(req, res); return; }
   if (p === '/api/join') { handleJoin(req, res, ipOf(req)).catch(() => jsonRes(res, 500, {})); return; }
   if (p === '/api/feedback') { handleFeedback(req, res, ipOf(req)).catch(() => jsonRes(res, 500, {})); return; }
   if (p === '/admin') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); res.end(ADMIN_HTML); return; }
