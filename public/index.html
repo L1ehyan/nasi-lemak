@@ -1966,7 +1966,9 @@ const AVATARS = [
   ['貓咪', 'Cat'], ['公雞', 'Rooster'], ['乳牛', 'Cow'], ['青蛙', 'Frog'], ['紅毛猩猩', 'Orangutan']
 ].map((n, i) => ({ id: 'av' + String(i + 1).padStart(2, '0'), zh: n[0], en: n[1] }));
 const AV_IDS = AVATARS.map((a) => a.id);
-function avById(id) { return AVATARS.find((a) => a.id === id) || null; }
+/* private avatars: shown to everyone, but only selectable by the matching Google account (a.vip from the server) */
+const VIPAV = [{ id: 'vip_f', zh: '專屬・粉紅女孩', en: 'Exclusive · Pink Girl' }, { id: 'vip_m', zh: '專屬・綠色男孩', en: 'Exclusive · Green Boy' }];
+function avById(id) { return AVATARS.find((a) => a.id === id) || VIPAV.find((a) => a.id === id) || null; }
 function avDefault(seed) { let h = 0; String(seed || '').split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return AV_IDS[h % AV_IDS.length]; }
 function avatarHTML(id, sz, cls) {
   const a = avById(id) || avById(avDefault(id)); sz = sz || 40;
@@ -2735,7 +2737,9 @@ let tok = load('nl_tok') || ''; let acct = null; try { acct = JSON.parse(load('n
 let siteOn = false, acctSrv = false, gid = '';
 function curStats() { if (tok && acct) return Object.assign({}, STAT0, acct.st, { ach: acct.ach || {}, daily: acct.daily || {} }); return loadStats(); }
 async function api(path, body) { const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }); if (r.status === 429) return { err: 'rate' }; return r.json(); }
-function setAcct(a, t2) { acct = a; if (t2 !== undefined) { tok = t2; save('nl_tok', tok); if (!tok) stopPing(); else startPing(); } if (a) save('nl_acct', JSON.stringify(a)); else { save('nl_acct', 'null'); } }
+function vipGuard() { if (/^vip_/.test(myAv) && !(acct && acct.vip === myAv)) { myAv = AV_IDS[Math.floor(Math.random() * AV_IDS.length)]; save('nl_av', myAv); } }
+function setAcct(a, t2) { acct = a; if (t2 !== undefined) { tok = t2; save('nl_tok', tok); if (!tok) stopPing(); else startPing(); } if (a) save('nl_acct', JSON.stringify(a)); else { save('nl_acct', 'null'); } vipGuard(); }
+vipGuard();
 async function probeSite() {
   try {
     if (!/^https?:$/.test(location.protocol) || window.claude) return;
@@ -2762,7 +2766,7 @@ function startHit() { if (hitT) return; sendHit(); hitT = setInterval(() => { if
 function adoptAcct(a) {
   if (!a) return;
   if (a.name) { myName = a.name; save('nl_name', myName); }
-  if (a.av && avById(a.av)) { myAv = a.av; save('nl_av', myAv); }
+  if (a.av && avById(a.av) && (!/^vip_/.test(a.av) || a.vip === a.av)) { myAv = a.av; save('nl_av', myAv); }
   if (a.eq) { myTitle = a.eq; save('nl_title', myTitle); } else if (myTitle && tok) syncProfile();
 }
 function syncProfile() { if (!tok) return; api('/api/acct/profile', { token: tok, name: myName, av: myAv, eq: myTitle }).then((r) => { if (r && r.acct) setAcct(r.acct); }).catch(() => { }); }
@@ -2931,7 +2935,8 @@ function renderNameStep() {
       '<div class="row wlinks"><button class="btn sm" data-act="editprof">✎ ' + esc(t('editProf')) + '</button><button class="btn sm" data-act="aclogout">' + esc(t('acctLogoutS')) + '</button></div>' + credit + '</div></div>';
     return;
   }
-  const grid = AV_IDS.map((id) => '<button class="avopt' + (id === myAv ? ' on' : '') + '" data-act="pickav" data-id="' + id + '" aria-label="' + esc(avName(id)) + '">' + avatarHTML(id, 54) + '</button>').join('');
+  const vipId = acct && acct.vip && avById(acct.vip) ? acct.vip : '';
+  const grid = (vipId ? [vipId] : []).concat(AV_IDS).map((id) => '<button class="avopt' + (id === myAv ? ' on' : '') + '" data-act="pickav" data-id="' + id + '" aria-label="' + esc(avName(id)) + '">' + avatarHTML(id, 54) + '</button>').join('');
   const guestNote = cloud && !inAcc ? '<div class="note" style="text-align:center">' + esc(t('guestNote')) + '</div>' : '';
   const login = cloud && !inAcc ? '<div class="loginblk"><div class="lbh">☁ ' + esc(t('haveAcct')) + '</div>' + (gid ? '<div id="gbtn" class="gbtn"></div>' : '') +
     '<details class="ldet"' + (ui.ldOpen ? ' open' : '') + '><summary>' + esc(t('codeLoginSum')) + '</summary><div class="row grow"><input id="accode" placeholder="' + esc(t('acctCodePh')) + '" autocomplete="off" style="text-transform:uppercase"><button class="btn" data-act="aclogin">' + esc(t('acctLogin')) + '</button></div>' +
