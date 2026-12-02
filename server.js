@@ -75,11 +75,14 @@ const kv = {
     return [...(memZ.get(k) || new Map()).entries()].map(([m, score]) => ({ m, score })).sort((a, b) => b.score - a.score).slice(0, n);
   },
 };
-const cleanAv = (x) => (typeof x === 'string' && /^[a-z0-9_]{1,12}$/.test(x) ? x : '');
+const cleanAv = (x) => (typeof x === 'string' && /^[a-z0-9_]{1,12}$/.test(x) && !/^vip_/.test(x) ? x : '');
+/* private avatars: only the Google accounts whose (hashed) e-mail is listed here can use them */
+const VIP = { '06bdcacd1d84c7bec3628cd70e7c375b81791fb6b109ff9604bfb4366f89acf6': 'vip_f', '693dbf2f134778a3e68525b9c6209010b937aa46ec25088c87314bba22b404b4': 'vip_m' };
+const vipOf = (info) => { try { if (!info || !info.email || !(info.email_verified === true || info.email_verified === 'true')) return ''; const m = String(info.email).toLowerCase().split('@'); if (m.length !== 2) return ''; const k = sha(m[0].split('+')[0] + '@' + m[1]); return VIP[k] || ''; } catch (e) { return ''; } };
 const cleanName = (x) => String(x || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 14) || 'Player';
 const ST0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0, xp: 0, qd: 0, fb: 0 };
 const num = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0)));
-function pubAcct(a) { return { id: a.id, name: a.name, av: a.av || '', fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created }; }
+function pubAcct(a) { return { id: a.id, name: a.name, av: a.av || '', vip: a.vip || '', fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created }; }
 async function loadAcct(id) { const r = await kv.get('a:' + id); return r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; }
 async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); await Promise.all([kv.zadd('lb:wins', a.st.wins, a.id), kv.zadd('lb:streak', a.st.maxStreak, a.id), kv.zadd('lb:daily', a.st.dailyWins, a.id)]); }
 async function authed(b) { if (!b || typeof b.token !== 'string' || b.token.length < 20 || b.token.length > 80) return null; const id = await kv.get('t:' + sha(b.token)); return id ? loadAcct(id) : null; }
@@ -164,6 +167,7 @@ async function handleAcct(req, res, p, ip) {
         a.st.fb = Math.max(a.st.fb || 0, a.fl.best);
         await saveAcct(a); await kv.set('gs:' + sha(info.sub), id);
       }
+      { const v = vipOf(info); if (v && a.vip !== v) { a.vip = v; a.av = v; await saveAcct(a); } }
       await kv.set('t:' + sha(token), a.id, 15552000);
       return jsonRes(res, 200, { token, fresh, google: true, acct: pubAcct(a) });
     }
@@ -205,7 +209,7 @@ async function handleAcct(req, res, p, ip) {
       const pp = pres.get(to); return jsonRes(res, 200, { ok: 1, on: !!(pp && Date.now() - pp.t < ONLINE_MS) });
     }
     if (p === '/api/acct/logout') { tokCache.delete(sha(b.token)); pres.delete(a.id); await kv.del('t:' + sha(b.token)); return jsonRes(res, 200, {}); }
-    if (p === '/api/acct/profile') { if (typeof b.name === 'string' && b.name.trim()) a.name = cleanName(b.name); if (typeof b.av === 'string') a.av = cleanAv(b.av); if ('eq' in b) a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
+    if (p === '/api/acct/profile') { if (typeof b.name === 'string' && b.name.trim()) a.name = cleanName(b.name); if (typeof b.av === 'string') a.av = (a.vip && b.av === a.vip) ? a.vip : cleanAv(b.av); if ('eq' in b) a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/rename') { a.name = cleanName(b.name); await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/equip') { a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/delete') { tokCache.delete(sha(b.token)); pres.delete(a.id); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id)]); return jsonRes(res, 200, {}); }
