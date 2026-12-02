@@ -955,6 +955,29 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 .frow .avw{border-radius:50%}.frow .fi small{display:block;font-size:12px;margin-top:1px}body.bigtext .frow .fi small{font-size:14.2px}
 .frow.on .fi small{color:#2e8a4a;font-weight:700}
 .frow .fa .btn{border-radius:99px}
+.progrow .progchip{flex-wrap:wrap;row-gap:4px;padding:8px 12px}
+.progrow .progchip .pcm{flex:1 1 100px;min-width:100px}
+.progrow .progchip .pcm *{white-space:nowrap}
+.progrow .progchip .qn{flex:1 0 100%;font-size:12px}body.bigtext .progrow .progchip .qn{font-size:14.2px}
+.progrow .flamechip{align-self:stretch;min-width:64px;justify-content:center}
+
+.mode.lobby{background:linear-gradient(160deg,#e6dcff,#c4b0f2)}
+.mode .globe{font-size:46px;animation:bobu 2.2s ease-in-out infinite}
+.modes.n4{grid-template-columns:1fr 1fr}
+@media (max-width:700px){.modes.n4{grid-template-columns:1fr 1fr}.modes.n4 .mode.lobby{grid-column:auto}}
+@media (max-width:560px){.modes.n4{grid-template-columns:1fr}.mode .globe{font-size:38px}}
+
+.mode.daily{background:linear-gradient(160deg,#ffe9a8,#f5cf5c)}
+.modes.n5 .mode.tut{grid-column:1/-1}
+@media (max-width:560px){.modes.n5 .mode.tut{grid-column:auto}}
+
+.fab{position:fixed;z-index:50;right:max(14px,calc(50vw - 372px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;border:2px solid rgba(0,0,0,.12);background:#fff;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28);padding:0;color:inherit}
+.fab:active{transform:scale(.92)}.fab .rdot{position:absolute;top:2px;right:2px}
+.minirow .btn{flex:1 1 0;min-width:0;white-space:nowrap}
+.minirow .btn:last-child{flex:1 1 0}
+
+.mechip .btn.ico{flex:none;width:38px;height:34px;padding:0;margin-left:auto;font-size:17px;border-radius:99px}body.bigtext .mechip .btn.ico{font-size:20.1px}.mechip .btn.ico+.btn{margin-left:6px}
+.fab.fr{bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:24px}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -1659,7 +1682,7 @@ const I18N = {
     creator: '創作者：楊依', title: 'Nasi Lemak-webgame', sub: '多人線上卡牌遊戲', yourName: '你的名字', createRoom: '建立房間', joinRoom: '加入房間', roomCode: '房間代碼', join: '加入',
     solo: '單機練習（對電腦）', or: '或', lobby: '遊戲大廳', copyCode: '複製代碼', copyLink: '複製邀請', copied: '已複製', settings: '房間設定', hostOnly: '只有房主可以修改',
     turnSecs: '每回合時間', botLevel: '機器人難度（簡單較笨，困難會盯著領先的人）', easy: '簡單', hard: '困難', sfxVol: '音效', rejoin: '回到房間 {0}', rejoinSub: '你上次還在這一局', lobbyBtn: '大廳', lobbyTitle: '公開大廳', lobbyEmpty: '目前沒有公開房間，建立一個吧！', lobbyWait: '等待中', lobbyPlay: '遊戲中・可觀戰', lobbyBack: '返回', lobbyHost: '房主：{0}', lobbyN: '{0} 人', lobbyBots: '＋{0} 電腦', lobbyLoading: '載入中…', lobbyFail: '無法連線到大廳',
-    createT: '建立房間', roomName: '房間名稱', roomNamePh: '例如：新手歡迎', roomVis: '房間類型', roomPub: '🌐 公開', roomPriv: '🔒 私人', roomPubHint: '會出現在大廳，任何人都能加入', roomPrivHint: '不會出現在大廳，只能用代碼或連結進入', roomDef: '{0} 的房間', createGo: '建立',
+    createT: '建立房間', roomName: '房間名稱', roomNamePh: '例如：新手歡迎', roomVis: '房間類型', roomPub: '🌐 公開', roomPriv: '🔒 私人', roomPubHint: '會出現在大廳，任何人都能加入', roomPrivHint: '會顯示在大廳（有 🔒），進入時需要輸入密碼', roomDef: '{0} 的房間', createGo: '建立',
     tabStats: '戰績', tabTitles: '稱號', tabBoard: '排行榜', tabAcct: '帳號',
     acctIntro: '雲端存檔是選用的，不登入也能完整遊玩。登入後，戰績和稱號換手機也不會不見，還能登上排行榜。', acctCreate: '☁ 建立雲端存檔', acctCode: '已有恢復碼？', acctCodePh: 'XXXX-XXXX-XXXX-XXXX', acctLogin: '登入', acctBad: '找不到這組恢復碼', acctNet: '連線失敗，請稍後再試', acctRate: '操作太頻繁，請稍後再試', acctSaveT: '請把這組恢復碼截圖或抄下來', acctSaveW: '它是找回帳號的唯一鑰匙，離開這個畫面就不會再顯示。', acctCopy: '複製恢復碼', acctDone: '我已保存', acctHi: '☁ 已登入：{0}', acctRename: '儲存新名字', acctLogout: '登出（資料仍保存在雲端）', acctDelete: '刪除帳號與雲端資料', acctDelSure: '再按一次確認刪除（無法復原）', acctSynced: '☁ 已與雲端同步', acctOr: '或', acctGBad: 'Google 登入失敗，請再試一次', acctChip: '☁ 登入／建立雲端存檔（選用）',
     boardWins: '勝場', boardStreak: '最長連勝', boardDaily: '每日挑戰', boardEmpty: '還沒有人上榜', boardNote: '只有登入的玩家會上榜。成績由玩家的裝置回報，請當作休閒榜。', ptsU: '勝', 
@@ -1706,7 +1729,7 @@ const I18N = {
     creator: 'Creator: Yang Yi', title: 'Nasi Lemak-webgame', sub: 'Online multiplayer card game', yourName: 'Your name', createRoom: 'Create room', joinRoom: 'Join room', roomCode: 'Room code', join: 'Join',
     solo: 'Practice vs bots (offline)', or: 'or', lobby: 'Lobby', copyCode: 'Copy code', copyLink: 'Copy invite', copied: 'Copied', settings: 'Room settings', hostOnly: 'Only the host can change these',
     turnSecs: 'Turn time', botLevel: 'Bot difficulty (easy is clumsy, hard targets the leader)', easy: 'Easy', hard: 'Hard', sfxVol: 'Sound FX', rejoin: 'Back to room {0}', rejoinSub: 'You were in this game', lobbyBtn: 'Lobby', lobbyTitle: 'Public lobby', lobbyEmpty: 'No public rooms right now. Create one!', lobbyWait: 'Waiting', lobbyPlay: 'In game · spectate', lobbyBack: 'Back', lobbyHost: 'Host: {0}', lobbyN: '{0} players', lobbyBots: '+{0} bots', lobbyLoading: 'Loading…', lobbyFail: 'Cannot reach the lobby',
-    createT: 'Create room', roomName: 'Room name', roomNamePh: 'e.g. Beginners welcome', roomVis: 'Room type', roomPub: '🌐 Public', roomPriv: '🔒 Private', roomPubHint: 'Listed in the lobby, anyone can join', roomPrivHint: 'Not listed, code or link only', roomDef: '{0}\'s room', createGo: 'Create',
+    createT: 'Create room', roomName: 'Room name', roomNamePh: 'e.g. Beginners welcome', roomVis: 'Room type', roomPub: '🌐 Public', roomPriv: '🔒 Private', roomPubHint: 'Listed in the lobby, anyone can join', roomPrivHint: 'Listed in the lobby with a 🔒, password required to enter', roomDef: '{0}\'s room', createGo: 'Create',
     tabStats: 'Stats', tabTitles: 'Titles', tabBoard: 'Ranking', tabAcct: 'Account',
     acctIntro: 'A cloud save is optional, you can play fully without it. With one, your stats and titles survive a new phone and you can join the rankings.', acctCreate: '☁ Create cloud save', acctCode: 'Already have a recovery code?', acctCodePh: 'XXXX-XXXX-XXXX-XXXX', acctLogin: 'Log in', acctBad: 'That recovery code was not found', acctNet: 'Connection failed, try again later', acctRate: 'Too many attempts, try again later', acctSaveT: 'Screenshot or write down this recovery code', acctSaveW: 'It is the only key to get your account back and will not be shown again.', acctCopy: 'Copy code', acctDone: 'I saved it', acctHi: '☁ Logged in: {0}', acctRename: 'Save new name', acctLogout: 'Log out (data stays in the cloud)', acctDelete: 'Delete account and cloud data', acctDelSure: 'Tap again to confirm (cannot be undone)', acctSynced: '☁ Synced with the cloud', acctOr: 'or', acctGBad: 'Google sign-in failed, please try again', acctChip: '☁ Log in / create cloud save (optional)',
     boardWins: 'Wins', boardStreak: 'Best streak', boardDaily: 'Daily', boardEmpty: 'Nobody is ranked yet', boardNote: 'Only logged-in players are ranked. Results are reported by players\' devices, so treat it as a casual board.', ptsU: 'W',
@@ -1751,6 +1774,8 @@ const I18N = {
   }
 };
 Object.assign(I18N.zh, {
+  modeDailySub: '每天一副固定牌，只能挑戰一次',
+  modeLobby: '遊戲大廳', modeLobbySub: '加入別人公開的房間',
   roomPw: '房間密碼', roomPwPh: '設定 3–12 個字的密碼', roomPwShort: '密碼至少 3 個字', roomPwT: '這是私人房間', roomPwAsk: '請輸入房主設定的密碼才能進入', roomPwWrong: '密碼不正確，請再試一次', roomPwGo: '進入房間',
   welcomeBack: '歡迎回來，', welcomeCloud: '已登入雲端存檔', editProf: '修改名字／頭像', acctLogoutS: '登出', guestNote: '不登入也能完整遊玩，戰績只存在這支手機。', haveAcct: '已有帳號？登入後戰績、稱號、等級都會跟著你',
   codeLoginSum: '用恢復碼登入／建立雲端存檔', acctCreateS: '建立雲端存檔（取得恢復碼）', acctCreateNote: '會使用上方的名字和頭像，並保留這支手機上的戰績。', newAcctNote: '雲端帳號已建立！請確認你的名字和頭像，之後登入都會沿用。', editProfNote: '修改後按「進入遊戲」就會同步到雲端。', enterGuest: '以訪客進入遊戲',
@@ -1767,6 +1792,8 @@ Object.assign(I18N.zh, {
   flameT: '每日遊玩火花', flameDays: '天', flameLit: '今天已點亮，明天繼續！', flameTodo: '今天玩完 1 場遊戲，就能延續火花', flameSaved: '昨天沒玩，今天玩完 1 場會自動使用補簽保護', flameOut: '火花熄滅了，玩 1 場遊戲重新點亮', flameStart: '玩完 1 場遊戲，點亮你的第一朵火花', flameShield: '補簽保護（每週 1 次）', flameShOk: '本週可用', flameShUsed: '本週已用', flameBest: '最長紀錄', flameNext: '下個稱號', flameLeft: '還差 {0} 天', flameRule: '每天玩完（打到結算畫面）至少 1 場遊戲，火花就會亮起，連續天數 +1。每週有 1 次補簽保護：漏掉一天時，下一次玩遊戲會自動使用，連續天數不會中斷。每天 08:00（UTC+8）換日。', flameGuest: '登入帳號後，火花會存在雲端，換手機也不會消失。', flameGot: '🔥 火花點亮！連續 {0} 天', flameShUsedNow: '（已使用補簽保護）',
 });
 Object.assign(I18N.en, {
+  modeDailySub: 'One fixed deck a day, one attempt',
+  modeLobby: 'Game lobby', modeLobbySub: 'Join a public room',
   roomPw: 'Room password', roomPwPh: 'Set a 3–12 character password', roomPwShort: 'Password needs at least 3 characters', roomPwT: 'Private room', roomPwAsk: 'Enter the password set by the host to join', roomPwWrong: 'Wrong password, try again', roomPwGo: 'Join room',
   welcomeBack: 'Welcome back, ', welcomeCloud: 'Signed in to your cloud save', editProf: 'Edit name / avatar', acctLogoutS: 'Log out', guestNote: 'You can play fully without an account; stats stay on this phone.', haveAcct: 'Have an account? Stats, titles and level follow you',
   codeLoginSum: 'Log in with recovery code / create a cloud save', acctCreateS: 'Create cloud save (get a recovery code)', acctCreateNote: 'Uses the name and avatar above and keeps this phone\'s stats.', newAcctNote: 'Cloud account created! Confirm your name and avatar, we will reuse them next time.', editProfNote: 'Tap "Enter game" to sync changes to the cloud.', enterGuest: 'Play as guest',
@@ -2875,14 +2902,18 @@ function renderModeStep() {
   $('#app').innerHTML = '<div class="screen"><div class="sheet startsheet">' +
     '<div class="starthead"><img class="logoimg sm" src="c/logo.webp" alt="Nasi Lemak-webgame"><div class="sbtns">' + langBtn() + '</div></div>' +
     '<div class="creator">' + esc(t('creator')) + '</div>' +
-    '<div class="mechip">' + avatarHTML(myAv, 46) + '<b>' + esc(t('hello') + myName) + '</b><button class="btn sm" data-act="changeme">' + esc(t('changeMe')) + '</button></div>' +
+    '<div class="mechip">' + avatarHTML(myAv, 46) + '<b>' + esc(t('hello') + myName) + '</b><button class="btn sm ico" data-act="stats" aria-label="' + esc(t('stats')) + '">📊</button><button class="btn sm" data-act="changeme">' + esc(t('changeMe')) + '</button></div>' +
     progChip() + '<h1 class="h1s">' + esc(t('modeTitle')) + '</h1>' +
-    '<div class="modes">' +
+    (siteOn && acctSrv ? '<button class="fab fr" data-act="friends" aria-label="' + esc(t('frTitle')) + '">👥' + (frReq ? '<i class="rdot"></i>' : '') + '</button>' : '') +
+    '<button class="fab" data-act="more" aria-label="' + esc(t('more')) + '">⚙' + (logUnseen() ? '<i class="rdot"></i>' : '') + '</button>' +
+    '<div class="modes n4' + (siteOn ? ' n5' : '') + '">' +
     '<button class="mode ai" data-act="solo"' + (ui.busy ? ' disabled' : '') + '><div class="mi"><span class="robot">🤖</span><span class="fan">' + fan + '</span></div><b>' + esc(t('modeAI')) + '</b><small>' + esc(t('modeAISub')) + '</small></button>' +
     '<button class="mode room" data-act="create"' + (ui.busy ? ' disabled' : '') + '><div class="mi"><span class="crowd">' + crowd + '</span></div><b>' + esc(t('modeRoom')) + '</b><small>' + esc(t('modeRoomSub')) + '</small></button>' +
+    (siteOn ? '<button class="mode lobby" data-act="rooms"' + (ui.busy ? ' disabled' : '') + '><div class="mi"><span class="globe">🌐</span></div><b>' + esc(t('modeLobby')) + '</b><small>' + esc(t('modeLobbySub')) + '</small></button>' : '') +
+    '<button class="mode daily" data-act="daily"' + (ui.busy ? ' disabled' : '') + '><div class="mi"><span class="globe">🗓</span></div><b>' + esc(t('daily')) + (statsDailyDone() ? ' ✔' : '') + '</b><small>' + esc(t('modeDailySub')) + '</small></button>' +
     '<button class="mode tut" data-act="tutorial"' + (ui.busy ? ' disabled' : '') + '><div class="mi"><span class="cap">🎓</span><span class="mini">' + ['officer', 'fly', 'swatter'].map((ty, i) => cardHTML(ty, '', 'style="--r:' + ((i - 1) * 10) + 'deg"')).join('') + '</span></div><b>' + esc(t('modeTut')) + '</b><small>' + esc(t('modeTutSub')) + '</small></button>' +
     '</div>' +
-    a2hsHTML() + '<div class="minirow">' + (siteOn ? '<button class="btn" data-act="rooms">🌐 ' + esc(t('lobbyBtn')) + '</button>' : '') + '<button class="btn" data-act="daily"' + (ui.busy ? ' disabled' : '') + '>🗓 ' + esc(t('daily')) + (statsDailyDone() ? ' ✔' : '') + '</button>' + (siteOn && acctSrv ? '<button class="btn" data-act="friends">👥' + (frReq ? '<i class="rdot"></i>' : '') + '</button>' : '') + '<button class="btn" data-act="stats">📊 ' + esc(t('stats')) + '</button><button class="btn" data-act="more">⚙' + (logUnseen() ? '<i class="rdot"></i>' : '') + '</button></div>' + acctChip() + '<div class="joinbox"><div class="note">' + esc(t('joinHint')) + '</div><div class="row grow"><input type="text" id="jc" maxlength="4" value="' + esc(qroom) + '" placeholder="' + esc(t('roomCode')) + '" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center"><button class="btn primary" data-act="join"' + (ui.busy ? ' disabled' : '') + '>' + esc(t('joinGo')) + '</button></div></div>' +
+    a2hsHTML() + '' + acctChip() + '<div class="joinbox"><div class="note">' + esc(t('joinHint')) + '</div><div class="row grow"><input type="text" id="jc" maxlength="4" value="' + esc(qroom) + '" placeholder="' + esc(t('roomCode')) + '" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center"><button class="btn primary" data-act="join"' + (ui.busy ? ' disabled' : '') + '>' + esc(t('joinGo')) + '</button></div></div>' +
     (ui.msg ? '<div class="err">' + esc(ui.msg) + '</div>' : '') + (ui.specCode ? '<button class="btn big" data-act="spectate" style="width:100%;margin:6px 0">👀 ' + esc(t('spectate')) + '</button>' : '') +
     (hosted ? '' : '<div class="note">' + esc(t('inviteNote')) + '</div>') +
     '<div class="note" style="font-size:11px;text-align:center">' + esc(t('musicCredit')) + '</div>' +
@@ -2921,6 +2952,7 @@ function renderLobby() {
   const nr = notReadyCount(); const ready = allReady(); const counting = !!room.cd;
   const myDoc = plist.find((p) => p.id === uid); const iAm = myDoc ? isReady(myDoc) : false;
   const hint = counting ? t('startingNow') : isHost ? (plist.length < 2 ? t('needTwo') : ready ? t('allReadyHint') : t('waitN', nr)) : (iAm ? t('waitHostStart') : t('waitN', nr));
+  const keepA = ($('#app .screen') || {}).scrollTop || 0, keepB = ($('#app .lobbysheet') || {}).scrollTop || 0; /* keep scroll position when the lobby re-renders */
   $('#app').innerHTML = '<div class="screen"><div class="sheet lobbysheet">' +
     '<div class="lhead"><h1>' + esc(t('lobby')) + '</h1><div class="sbtns">' + langBtn() + '<button class="btn sm" data-act="leave">' + esc(t('leave')) + '</button></div></div>' +
     (soloMode ? '' : (room.name ? '<div class="roomtitle">' + (room.pw ? '🔒 ' : '🌐 ') + esc(room.name) + '</div>' : '') + '<div class="card2"><div class="codebox">' + esc(code) + '</div><div class="row grow"><button class="btn" data-act="copycode">' + esc(t('copyCode')) + '</button><button class="btn" data-act="copylink">' + esc(t('copyLink')) + '</button>' + (tok && acct && siteOn && acctSrv ? '<button class="btn" data-act="invfriends">👥 ' + esc(t('invFriends')) + '</button>' : '') + '</div>' + (hosted ? '' : '<div class="note">' + esc(t('inviteNote')) + '</div>') + '</div>') +
@@ -2938,6 +2970,7 @@ function renderLobby() {
     (isHost ? '<button class="btn primary big" data-act="start"' + (!ready || counting ? ' disabled' : '') + '>' + esc(counting ? t('startingNow') : t('start')) + '</button>'
       : '<button class="btn big ' + (iAm ? 'cancelrd' : 'primary') + '" data-act="ready">' + esc(iAm ? '✔ ' + t('cancelReady') : t('ready')) + '</button>') + '</div>' +
     '</div></div>';
+  { const a1 = $('#app .screen'), b1 = $('#app .lobbysheet'); if (a1) a1.scrollTop = keepA; if (b1) b1.scrollTop = keepB; }
 }
 function addBot() {
   const used = plist.filter((p) => p.bot).length; if (used >= 5) return;
