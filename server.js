@@ -52,6 +52,8 @@ const UP_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.UPSTASH_URL || 
 const UP_TOK = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.UPSTASH_TOKEN || '';
 const PERSIST = !!(UP_URL && UP_TOK);                       // permanent storage (Upstash Redis) configured?
 const ACCT_ON = PERSIST || process.env.NL_FORCE_ACCT === '1'; // accounts are only offered when saving is permanent
+const GOOGLE_CID = process.env.GOOGLE_CLIENT_ID || '218980839577-0f69ckpaubg4hh45o55aba97fjm6f33h.apps.googleusercontent.com';
+const TOKENINFO = process.env.NL_TOKENINFO || 'https://oauth2.googleapis.com/tokeninfo';
 const sha = (x) => crypto.createHash('sha256').update(String(x)).digest('hex');
 const rndStr = (n, alpha) => { const b = crypto.randomBytes(n); let o = ''; for (let i = 0; i < n; i++) o += alpha[b[i] % alpha.length]; return o; };
 const CODE_ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -91,7 +93,7 @@ const jsonRes = (res, code, o) => { res.writeHead(code, { 'content-type': 'appli
 function readJson(req, res, cb) { readBody(req, (txt) => { let b; try { b = JSON.parse(txt); } catch (e) { return jsonRes(res, 400, { err: 'bad' }); } Promise.resolve(cb(b)).catch((e) => { console.error(e); jsonRes(res, 500, { err: 'server' }); }); }); }
 const lbCache = {};
 async function handleAcct(req, res, p, ip) {
-  if (p === '/api/acct/info') return jsonRes(res, 200, { on: ACCT_ON, persist: PERSIST });
+  if (p === '/api/acct/info') return jsonRes(res, 200, { on: ACCT_ON, persist: PERSIST, gid: GOOGLE_CID });
   if (!ACCT_ON) return jsonRes(res, 503, { err: 'off' });
   if (req.method !== 'POST') return jsonRes(res, 405, { err: 'method' });
   if (!allow(ip, 'acct', 120, 600000)) return jsonRes(res, 429, { err: 'rate' });
@@ -111,12 +113,27 @@ async function handleAcct(req, res, p, ip) {
       const token = crypto.randomBytes(24).toString('hex'); await kv.set('t:' + sha(token), a.id, 15552000);
       return jsonRes(res, 200, { token, acct: pubAcct(a) });
     }
+    if (p === '/api/acct/google') {
+      if (!allow(ip, 'ggl', 20, 600000)) return jsonRes(res, 429, { err: 'rate' });
+      const cred = String(b.credential || ''); if (cred.length < 100 || cred.length > 4000) return jsonRes(res, 200, { err: 'bad' });
+      let info; try { const r = await fetch(TOKENINFO + '?id_token=' + encodeURIComponent(cred)); info = await r.json(); if (!r.ok) return jsonRes(res, 200, { err: 'bad' }); } catch (e) { return jsonRes(res, 200, { err: 'net' }); }
+      if (!info || info.aud !== GOOGLE_CID || !info.sub || !/^[0-9]{5,30}$/.test(String(info.sub)) || (+info.exp || 0) * 1000 < Date.now() || !/^https:\/\/accounts\.google\.com$|^accounts\.google\.com$/.test(String(info.iss || ''))) return jsonRes(res, 200, { err: 'bad' });
+      const token = crypto.randomBytes(24).toString('hex'); let id = await kv.get('gs:' + sha(info.sub)); let a = id ? await loadAcct(id) : null; let fresh = false;
+      if (!a) {
+        if (!allow(ip, 'reg', 8, 3600000)) return jsonRes(res, 429, { err: 'rate' });
+        id = rndStr(10, CODE_ALPHA); const im = sanitizeImport(b.imp); fresh = true;
+        a = { id, name: cleanName(b.name || info.given_name || info.name), created: Date.now(), eq: null, ch: null, gs: sha(info.sub), st: im.st, daily: im.daily, ach: im.ach, lastRep: 0 };
+        await saveAcct(a); await kv.set('gs:' + sha(info.sub), id);
+      }
+      await kv.set('t:' + sha(token), a.id, 15552000);
+      return jsonRes(res, 200, { token, fresh, google: true, acct: pubAcct(a) });
+    }
     const a = await authed(b); if (!a) return jsonRes(res, 200, { err: 'auth' });
     if (p === '/api/acct/me') return jsonRes(res, 200, { acct: pubAcct(a) });
     if (p === '/api/acct/logout') { await kv.del('t:' + sha(b.token)); return jsonRes(res, 200, {}); }
     if (p === '/api/acct/rename') { a.name = cleanName(b.name); await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/equip') { a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
-    if (p === '/api/acct/delete') { delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; await Promise.all([kv.del('a:' + a.id), kv.del('c:' + a.ch), kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id)]); return jsonRes(res, 200, {}); }
+    if (p === '/api/acct/delete') { delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id)]); return jsonRes(res, 200, {}); }
     if (p === '/api/acct/report') {
       const gid = String(b.gid || '').slice(0, 40); if (!gid) return jsonRes(res, 200, { err: 'bad' });
       if (Date.now() - (a.lastRep || 0) < 8000) return jsonRes(res, 200, { err: 'fast', acct: pubAcct(a) });
