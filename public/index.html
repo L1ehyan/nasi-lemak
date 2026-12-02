@@ -1968,7 +1968,10 @@ const AVATARS = [
 const AV_IDS = AVATARS.map((a) => a.id);
 /* private avatars: shown to everyone, but only selectable by the matching Google account (a.vip from the server) */
 const VIPAV = [{ id: 'vip_f', zh: '專屬・粉紅女孩', en: 'Exclusive · Pink Girl' }, { id: 'vip_m', zh: '專屬・綠色男孩', en: 'Exclusive · Green Boy' }];
-function avById(id) { return AVATARS.find((a) => a.id === id) || VIPAV.find((a) => a.id === id) || null; }
+/* the five bot characters (same order as I18N botNames) */
+const BOTAV = [{ id: 'bot_muthu', zh: 'Uncle Muthu', en: 'Uncle Muthu' }, { id: 'bot_din', zh: 'Pak Din', en: 'Pak Din' }, { id: 'bot_lim', zh: 'Auntie Lim', en: 'Auntie Lim' }, { id: 'bot_timah', zh: 'Mak Timah', en: 'Mak Timah' }, { id: 'bot_hock', zh: 'Ah Hock', en: 'Ah Hock' }];
+const botAvFor = (i) => BOTAV[i % BOTAV.length].id;
+function avById(id) { return AVATARS.find((a) => a.id === id) || VIPAV.find((a) => a.id === id) || BOTAV.find((a) => a.id === id) || null; }
 function avDefault(seed) { let h = 0; String(seed || '').split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return AV_IDS[h % AV_IDS.length]; }
 function avatarHTML(id, sz, cls) {
   const a = avById(id) || avById(avDefault(id)); sz = sz || 40;
@@ -2402,7 +2405,7 @@ async function startSolo() {
   cleanup(); db = new MemDb(); online = false; soloMode = true; uid = load('nl_uid') || 'u' + Math.random().toString(36).slice(2, 8);
   await db.doc('rooms/SOLO').set({ host: uid, phase: 'lobby', gen: 1, settings: E.defaultSettings(), created: Date.now() });
   await enterRoom('SOLO', true);
-  const bav = pickBotAvs(2);
+  const bav = [botAvFor(0), botAvFor(1)];
   await db.doc(roomPath() + '/players/bot-1').set({ name: botName(0), av: bav[0], bot: true, joined: Date.now() + 1 });
   await db.doc(roomPath() + '/players/bot-2').set({ name: botName(1), av: bav[1], bot: true, joined: Date.now() + 2 });
 }
@@ -2678,8 +2681,20 @@ function questProgress(d) {
     q[c[0]].forEach((it) => { if (it.done) return; const df = qDef(it.id); if (!df) return; it.p = Math.min(df.g, it.p + (inc[df.m] || 0)); if (it.p >= df.g) { it.done = 1; xp += df.xp; done.push(df); } });
     if (!q[c[1]] && q[c[0]].every((it) => it.done)) { q[c[1]] = 1; xp += c[2]; bonus.push(c[3]); }
   });
-  save('nl_q', JSON.stringify(q)); return { xp, done, bonus };
+  save('nl_q', JSON.stringify(q)); qPush(); return { xp, done, bonus };
 }
+function qMergePart(a, b, key, list, all) { /* a, b = quest states; returns merged copy of the (day|week) part */
+  const o = {}; o[key] = a[key]; o[list] = a[list]; o[all] = a[all];
+  if (!b || !b[key]) return o;
+  if (b[key] > a[key]) { o[key] = b[key]; o[list] = b[list]; o[all] = b[all]; return o; }
+  if (b[key] < a[key]) return o;
+  o[list] = (a[list] || []).map((it) => { const r = (b[list] || []).find((x) => x.id === it.id); return r ? { id: it.id, p: Math.max(it.p || 0, r.p || 0), done: (it.done || r.done) ? 1 : 0 } : it; });
+  o[all] = (a[all] || b[all]) ? 1 : 0; return o;
+}
+function qMerge(a, b) { return Object.assign({}, qMergePart(a, b, 'd', 'dq', 'dAll'), qMergePart(a, b, 'w', 'wq', 'wAll')); }
+let qPushT = null;
+function qPush() { if (!tok) return; clearTimeout(qPushT); qPushT = setTimeout(() => { api('/api/acct/quest', { token: tok, q: qLoad() }).catch(() => { }); }, 1500); }
+function qAdopt(r) { if (!r) return; const mine = qLoad(); const m = qMerge(mine, r); save('nl_q', JSON.stringify(m)); if (JSON.stringify(m) !== JSON.stringify(r)) qPush(); }
 function questCount() { const q = qLoad(); return { d: q.dq.filter((x) => x.done).length, w: q.wq.filter((x) => x.done).length }; }
 /* titles: shown next to your name in games. Each one unlocks from your stats. */
 const TITLES = [
@@ -2737,7 +2752,7 @@ let tok = load('nl_tok') || ''; let acct = null; try { acct = JSON.parse(load('n
 let siteOn = false, acctSrv = false, gid = '';
 function curStats() { if (tok && acct) return Object.assign({}, STAT0, acct.st, { ach: acct.ach || {}, daily: acct.daily || {} }); return loadStats(); }
 async function api(path, body) { const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }); if (r.status === 429) return { err: 'rate' }; return r.json(); }
-function vipGuard() { if (/^vip_/.test(myAv) && !(acct && acct.vip === myAv)) { myAv = AV_IDS[Math.floor(Math.random() * AV_IDS.length)]; save('nl_av', myAv); } }
+function vipGuard() { if ((/^vip_/.test(myAv) && !(acct && acct.vip === myAv)) || /^bot_/.test(myAv)) { myAv = AV_IDS[Math.floor(Math.random() * AV_IDS.length)]; save('nl_av', myAv); } }
 function setAcct(a, t2) { acct = a; if (t2 !== undefined) { tok = t2; save('nl_tok', tok); if (!tok) stopPing(); else startPing(); } if (a) save('nl_acct', JSON.stringify(a)); else { save('nl_acct', 'null'); } vipGuard(); }
 vipGuard();
 async function probeSite() {
@@ -2765,8 +2780,9 @@ function sendHit() {
 function startHit() { if (hitT) return; sendHit(); hitT = setInterval(() => { if (!document.hidden) sendHit(); }, 45000); }
 function adoptAcct(a) {
   if (!a) return;
+  if (a.q) qAdopt(a.q); else if (tok) qPush();
   if (a.name) { myName = a.name; save('nl_name', myName); }
-  if (a.av && avById(a.av) && (!/^vip_/.test(a.av) || a.vip === a.av)) { myAv = a.av; save('nl_av', myAv); }
+  if (a.av && avById(a.av) && (!/^vip_/.test(a.av) || a.vip === a.av) && !/^bot_/.test(a.av)) { myAv = a.av; save('nl_av', myAv); }
   if (a.eq) { myTitle = a.eq; save('nl_title', myTitle); } else if (myTitle && tok) syncProfile();
 }
 function syncProfile() { if (!tok) return; api('/api/acct/profile', { token: tok, name: myName, av: myAv, eq: myTitle }).then((r) => { if (r && r.acct) setAcct(r.acct); }).catch(() => { }); }
@@ -3067,7 +3083,7 @@ function renderLobby() {
 function addBot() {
   const used = plist.filter((p) => p.bot).length; if (used >= 5) return;
   const id = 'bot-' + (Date.now().toString(36));
-  db.doc(roomPath() + '/players/' + id).set({ name: botName(used), av: pickBotAvs(1)[0], bot: true, joined: Date.now() });
+  db.doc(roomPath() + '/players/' + id).set({ name: botName(used), av: botAvFor(used), bot: true, joined: Date.now() });
 }
 /* ===== app part B: game screen, animation, interactions ===== */
 function refreshMusicUI() { $$('[data-act="music"]').forEach((b) => b.classList.toggle('off', !Music.on)); const t2 = $('[data-act="musictoggle"]'); if (t2) t2.textContent = Music.on ? 'ON' : 'OFF'; }
@@ -3683,7 +3699,7 @@ const acts = {
   vote_no: () => sendAction({ type: 'vote', yes: false }),
   enter: () => {
     readName(); if (!myName) myName = lang === 'zh' ? '玩家' : 'Player';
-    save('nl_name', myName); save('nl_av', myAv); ui.step = 'mode'; ui.msg = ''; ui.editProf = false; ui.newAcctNote = false; if (tok) syncProfile(); renderStart();
+    save('nl_name', myName); save('nl_av', myAv); try { api('/api/join', { token: tok || '', name: myName, av: myAv }).catch(() => { }); } catch (e) { } ui.step = 'mode'; ui.msg = ''; ui.editProf = false; ui.newAcctNote = false; if (tok) syncProfile(); renderStart();
     if (qroom && !ui.autoJoined) { ui.autoJoined = true; joinRoom(qroom); }
   },
   pickav: (b) => { myAv = b.dataset.id; save('nl_av', myAv); refreshAvPick(); snd('ding'); },
@@ -4849,7 +4865,7 @@ async function startTutorial() {
   cleanup(); db = new MemDb(); online = false; soloMode = true; uid = load('nl_uid') || 'u' + Math.random().toString(36).slice(2, 8);
   await db.doc('rooms/SOLO').set({ host: uid, phase: 'lobby', gen: 1, settings: E.defaultSettings(), created: Date.now() });
   await enterRoom('SOLO', true);
-  const bav = pickBotAvs(2);
+  const bav = [botAvFor(0), botAvFor(1)];
   const players = [{ id: uid, name: myName || 'Player', av: myAv, bot: false }, { id: 'bot-1', name: botName(0), av: bav[0], bot: true }, { id: 'bot-2', name: botName(1), av: bav[1], bot: true }];
   const S = Tut.build(players); S.now = Date.now(); S.t0 = S.now;
   lastEv = 0; ui.resultsShown = false; ui.order = []; ui.placed = new Set(); ui.sel = null;
