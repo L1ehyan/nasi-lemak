@@ -214,7 +214,7 @@ async function handleAcct(req, res, p, ip) {
     if (p === '/api/acct/profile') { if (typeof b.name === 'string' && b.name.trim()) a.name = cleanName(b.name); if (typeof b.av === 'string') a.av = (a.vip && b.av === a.vip) ? a.vip : cleanAv(b.av); if ('eq' in b) a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/rename') { a.name = cleanName(b.name); await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/equip') { a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
-    if (p === '/api/acct/delete') { tokCache.delete(sha(b.token)); pres.delete(a.id); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id)]); return jsonRes(res, 200, {}); }
+    if (p === '/api/acct/delete') { tokCache.delete(sha(b.token)); pres.delete(a.id); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.today; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id)]); return jsonRes(res, 200, {}); }
     if (p === '/api/acct/report') {
       const gid = String(b.gid || '').slice(0, 40); if (!gid) return jsonRes(res, 200, { err: 'bad' });
       if (Date.now() - (a.lastRep || 0) < 8000) return jsonRes(res, 200, { err: 'fast', acct: pubAcct(a) });
@@ -227,18 +227,19 @@ async function handleAcct(req, res, p, ip) {
       if (win) { const tw = twDay(); if (!a.dw || a.dw.d !== tw) a.dw = { d: tw, n: 0 }; a.dw.n++; await kv.zadd('lb:dw:' + tw, a.dw.n, a.id); }
       const today = new Date().toISOString().slice(0, 10);
       if (win && b.daily === today && !(a.daily[today] && a.daily[today].win)) { a.daily[today] = { win: true }; st.dailyWins++; const ks = Object.keys(a.daily).sort(); while (ks.length > 90) delete a.daily[ks.shift()]; }
-      await saveAcct(a); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily;
+      await saveAcct(a); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today;
       return jsonRes(res, 200, { acct: pubAcct(a) });
     }
     return jsonRes(res, 404, { err: 'nf' });
   });
 }
 async function handleLeaderboard(res, u) {
-  const kind = u.searchParams.get('kind'); if (!['wins', 'streak', 'daily'].includes(kind) || !ACCT_ON) return jsonRes(res, 200, { rows: [] });
-  const c = lbCache[kind]; if (c && Date.now() - c.t < 15000) return jsonRes(res, 200, { rows: c.rows });
-  const top = (await kv.ztop('lb:' + kind, 30)).filter((x) => x.score > 0); const rows = [];
+  const kind = u.searchParams.get('kind'); if (!['wins', 'streak', 'today'].includes(kind) || !ACCT_ON) return jsonRes(res, 200, { rows: [] });
+  const zk = kind === 'today' ? 'dw:' + twDay() : kind;
+  const c = lbCache[kind]; if (c && c.k === zk && Date.now() - c.t < 15000) return jsonRes(res, 200, { rows: c.rows });
+  const top = (await kv.ztop('lb:' + zk, 30)).filter((x) => x.score > 0); const rows = [];
   for (const x of top) { const a = await loadAcct(x.m); if (a) rows.push({ name: a.name, eq: a.eq || null, score: x.score }); }
-  lbCache[kind] = { t: Date.now(), rows }; return jsonRes(res, 200, { rows });
+  lbCache[kind] = { t: Date.now(), k: zk, rows }; return jsonRes(res, 200, { rows });
 }
 
 
@@ -426,7 +427,7 @@ async function dcPlayer(lg, list, note) {
   });
   return { content: note || Z(lg, '🔎 找到 ' + list.length + ' 位玩家', '🔎 Found ' + list.length + ' player(s)'), embeds, components: rows, allowed_mentions: { parse: [] } };
 }
-function dcBoardsClear() { delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; lbDirty = true; }
+function dcBoardsClear() { delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; lbDirty = true; }
 async function dcComponent(it, cid) {
   const lg = dcLang(it); const [kind, act, a, b2, c2] = cid.split('|');
   if (kind === 'st') return dcStats(lg);
