@@ -252,6 +252,9 @@ function mergeQuest(a, b) { return Object.assign({}, mergeQPart(a, b, 'd', 'dq',
 /* ================= Discord: join notices + live leaderboard (webhooks, optional) ================= */
 const hookOk = (u) => (/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(u || '') ? u : '');
 const DC_JOIN = hookOk(process.env.DISCORD_JOIN_WEBHOOK_URL), DC_LB = hookOk(process.env.DISCORD_LB_WEBHOOK_URL), DC_ANN = hookOk(process.env.DISCORD_ANN_WEBHOOK_URL);
+/* one channel per board (preferred); DISCORD_LB_WEBHOOK_URL alone = all three boards in one message */
+const DC_LBS = { wins: hookOk(process.env.DISCORD_LB_WINS_WEBHOOK_URL), daily: hookOk(process.env.DISCORD_LB_DAILY_WEBHOOK_URL), streak: hookOk(process.env.DISCORD_LB_STREAK_WEBHOOK_URL) };
+const DC_LB_ANY = !!(DC_LB || DC_LBS.wins || DC_LBS.daily || DC_LBS.streak);
 const SITE_URL = (process.env.SITE_URL || 'https://nasilemak-webgame.online').replace(/\/$/, '');
 const dcSafe = (x) => String(x == null ? '' : x).replace(/[\u0000-\u001f]/g, '').replace(/[@`*_~|>\\[\]()#]/g, (c) => '​' + c).slice(0, 40);
 const joinSeen = new Map();
@@ -284,23 +287,32 @@ async function lbBoard(kind, n, unit) {
   return { text: lines.length ? lines.join('\n') : '還沒有人上榜 · No one yet', av };
 }
 async function lbBackfill() { if (await kv.get('lb:xpfill')) return; const ids = await kv.ztop('lb:wins', 2000); for (const x of ids) { const a = await loadAcct(x.m); if (a && a.st) await kv.zadd('lb:xp', a.st.xp || 0, a.id); } await kv.set('lb:xpfill', '1'); }
+async function lbSend(url, key, body) {
+  const mid = await kv.get(key); let ok = false;
+  if (mid) { const r = await fetch(url + '/messages/' + mid, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null); ok = !!(r && r.ok); }
+  if (!ok) { const m = await dcPost(url, body); if (m && m.id) await kv.set(key, String(m.id)); }
+}
 async function lbUpdate(force) {
-  if (!DC_LB || !ACCT_ON || lbBusy || (!lbDirty && !force)) return; lbBusy = true; lbDirty = false;
+  if (!DC_LB_ANY || !ACCT_ON || lbBusy || (!lbDirty && !force)) return; lbBusy = true; lbDirty = false;
   try {
     await lbBackfill();
     const [w, d, k] = await Promise.all([lbBoard('wins', 10, '勝'), lbBoard('dw:' + twDay(), 10, '勝'), lbBoard('streak', 10, '連勝')]);
     const ts = Math.floor(Date.now() / 1000); const th = (b) => (b.av ? { url: SITE_URL + '/c/av/' + b.av + '.webp' } : undefined);
-    const body = { embeds: [
-      { color: 0xd9822b, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🏆  排行榜  ·  Leaderboard', description: '🔄 每 30 秒自動更新 · Auto-updates every 30s\n🕒 最後更新 Last update：<t:' + ts + ':T>（<t:' + ts + ':R>）' },
-      { color: 0xf5b83d, title: '🥇  總勝場  ·  Total Wins', description: w.text, thumbnail: th(w) },
-      { color: 0x3fae6a, title: '📅  今日勝場  ·  Wins Today', description: '-# 每天 00:00（台灣時間）重新計算 · Resets daily at 00:00 (UTC+8)\n' + d.text, thumbnail: th(d) },
-      { color: 0xe0622d, title: '🔥  最高連勝紀錄  ·  Best Win Streak', description: '-# 紀錄只會上升，輸了也不會歸零 · Your record never goes down\n' + k.text, thumbnail: th(k), footer: { text: '只計入登入帳號 · Logged-in players only' } }], allowed_mentions: { parse: [] } };
-    const mid = await kv.get('dc:lbmsg'); let ok = false;
-    if (mid) { const r = await fetch(DC_LB + '/messages/' + mid, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null); ok = !!(r && r.ok); }
-    if (!ok) { const m = await dcPost(DC_LB, body); if (m && m.id) await kv.set('dc:lbmsg', String(m.id)); }
+    const stamp = '🔄 每 30 秒自動更新 · Auto-updates every 30s\n🕒 最後更新 Last update：<t:' + ts + ':T>（<t:' + ts + ':R>）';
+    const author = { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL };
+    const foot = { text: '只計入登入帳號 · Logged-in players only' };
+    const E = {
+      wins: { color: 0xf5b83d, title: '🥇  總勝場  ·  Total Wins', description: '-# 所有時間累計的勝場 · All-time wins\n' + w.text, thumbnail: th(w) },
+      daily: { color: 0x3fae6a, title: '📅  今日勝場  ·  Wins Today', description: '-# 每天 00:00（台灣時間）重新計算 · Resets daily at 00:00 (UTC+8)\n' + d.text, thumbnail: th(d) },
+      streak: { color: 0xe0622d, title: '🔥  最高連勝紀錄  ·  Best Win Streak', description: '-# 紀錄只會上升，輸了也不會歸零 · Your record never goes down\n' + k.text, thumbnail: th(k) } };
+    if (DC_LBS.wins || DC_LBS.daily || DC_LBS.streak) {
+      for (const key of ['wins', 'daily', 'streak']) if (DC_LBS[key]) await lbSend(DC_LBS[key], 'dc:lbmsg:' + key, { embeds: [Object.assign({ author, footer: foot, timestamp: new Date().toISOString() }, E[key], { description: E[key].description + '\n\n' + stamp })], allowed_mentions: { parse: [] } });
+    } else {
+      await lbSend(DC_LB, 'dc:lbmsg', { embeds: [{ color: 0xd9822b, author, title: '🏆  排行榜  ·  Leaderboard', description: stamp }, E.wins, E.daily, Object.assign({ footer: foot }, E.streak)], allowed_mentions: { parse: [] } });
+    }
   } catch (e) { lbDirty = true; } lbBusy = false;
 }
-if (DC_LB) { setTimeout(() => lbUpdate(true), 8000); setInterval(() => lbUpdate(true), 30000); }
+if (DC_LB_ANY) { setTimeout(() => lbUpdate(true), 8000); setInterval(() => lbUpdate(true), 30000); }
 
 /* ---- changelog -> Discord: when a new version shows up in public/index.html (i.e. after a deploy), post its notes once ---- */
 const DC_LOG = hookOk(process.env.DISCORD_LOG_WEBHOOK_URL) || DC_ANN;
@@ -443,7 +455,7 @@ async function dcCommand(it) {
   if (d.name === 'feedback') return dcFeedback(lg, opt('status') === 'all' ? 'all' : 'open', parseInt(opt('page'), 10) || 1);
   if (d.name === 'stats') return dcStats(lg);
   if (d.name === 'player') return dcPlayer(lg, await acctSearch(String(opt('query') || '').trim().slice(0, 40)));
-  if (d.name === 'leaderboard') { if (!DC_LB) return { content: Z(lg, '⚠ 還沒設定 DISCORD_LB_WEBHOOK_URL', '⚠ DISCORD_LB_WEBHOOK_URL is not set') }; lbLast = ''; await lbUpdate(true); return { content: Z(lg, '🏆 排行榜已更新', '🏆 Leaderboard refreshed') }; }
+  if (d.name === 'leaderboard') { if (!DC_LB_ANY) return { content: Z(lg, '⚠ 還沒設定排行榜的 webhook（DISCORD_LB_WINS_WEBHOOK_URL 等）', '⚠ No leaderboard webhook is set (DISCORD_LB_WINS_WEBHOOK_URL etc.)') }; lbLast = ''; await lbUpdate(true); return { content: Z(lg, '🏆 排行榜已更新', '🏆 Leaderboard refreshed') }; }
   if (d.name === 'announce') {
     const sub = (d.options && d.options[0]) || {}; const so = sub.options || [];
     const show = (a) => Z(lg, a.text, a.en || a.text).replace(/\n/g, ' ');
