@@ -1037,6 +1037,8 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 .pitem .pnm{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.15}.pitem .pnm b{flex:none;overflow-wrap:anywhere}.pitem .pnm small{font-size:11px;color:#7a4a10;font-weight:700}body.bigtext .pitem .pnm small{font-size:13.0px}
 .sbub:before{margin-left:calc(var(--tx,0px) - 7px)}
 .pitem .pnm small.stars{color:#e0a020;letter-spacing:1px;font-size:12px;white-space:nowrap}body.bigtext .pitem .pnm small.stars{font-size:14.2px}
+#dealov .dseat.sm b{font-size:10.5px}body.bigtext #dealov .dseat.sm b{font-size:12.4px}
+.sbub{width:max-content}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -4404,7 +4406,7 @@ const Deal = {
     const seatW = Math.min(110, (W - 16) / Math.max(1, opp.length)); const seats = {}; const cnt = {};
     opp.forEach((q, i) => {
       const P = G.players[q]; const sx = (W / opp.length) * (i + 0.5); cnt[q] = 0;
-      const s = document.createElement('div'); s.className = 'dseat'; s.style.left = (sx - seatW / 2) + 'px'; s.style.width = seatW + 'px';
+      const s = document.createElement('div'); s.className = 'dseat' + (opp.length >= 4 ? ' sm' : ''); s.style.left = (sx - seatW / 2) + 'px'; s.style.width = seatW + 'px';
       s.innerHTML = avatarHTML(P.av || avDefault(P.id), 34) + '<b>' + esc(P.name.replace(/^🤖\s*/, '')) + '</b><i class="dn">0</i>';
       el.appendChild(s); seats[q] = { x: sx, y: 92, el: s };
     });
@@ -4417,7 +4419,7 @@ const Deal = {
     if (!live()) return; await sleep(500);
     /* ---- 1. pick out Nasi Lemak cards (left) and crow cards (right) ---- */
     ttl(t('dealT1')); cap(t('dealC1', nNL));
-    const nlSpot = { x: W * 0.17, y: cy + ch * 0.1 }; const crSpot = { x: W * 0.83, y: cy + ch * 0.1 };
+    const nlSpot = { x: W * 0.2, y: cy + ch * 1.7 }; const crSpot = { x: W * 0.8, y: cy + ch * 1.7 };
     const pickOut = async (face, spot, n, label) => {
       const arr = []; const K = Math.min(5, Math.max(1, n));
       for (let i = 0; i < K; i++) {
@@ -4469,7 +4471,7 @@ const Deal = {
       toss: { zh: '拋牌洗牌', en: 'Toss shuffle', run: async () => {
         await Promise.all(deck.map((d, i) => { const dl = Math.random() * 450; return mv(d, rest0[i][0] + (Math.random() - .5) * cw * 1.6, rest0[i][1] - ch * (.7 + Math.random() * .5), { dur: 340, delay: dl, rot: (Math.random() - .5) * 90, ease: 'cubic-bezier(.2,.8,.4,1)' }).then(() => mv(d, rest0[i][0], rest0[i][1], { dur: 300, rot: 0, ease: 'cubic-bezier(.5,0,.9,.6)' })); })); snd('draw'); await sleep(120); } },
       corner: { zh: '分堆洗牌', en: 'Pile shuffle', run: async () => {
-        const spots = [[-cw * 1.5, -ch * .35], [cw * 1.5, -ch * .35], [-cw * 1.5, ch * .55], [cw * 1.5, ch * .55]];
+        const spots = [[-cw * 1.35, -ch * .6], [cw * 1.35, -ch * .6], [-cw * 1.35, ch * .15], [cw * 1.35, ch * .15]];
         for (let i = R - 1; i >= 0; i--) { const sp = spots[(R - 1 - i) % 4]; const k = Math.floor((R - 1 - i) / 4); mv(deck[i], X0 + sp[0], rest0[0][1] + sp[1] - k * 2, { dur: 220, rot: (Math.random() - .5) * 8 }); if (i % 3 === 0) snd('flip'); await sleep(85); }
         await sleep(350); const order = [2, 0, 3, 1];
         for (const gi of order) { const ids = []; for (let i = R - 1; i >= 0; i--) if ((R - 1 - i) % 4 === gi) ids.push(i); ids.forEach((i, j) => mv(deck[i], X0, rest0[i][1] - 10, { dur: 260, rot: 0, delay: j * 30 })); await sleep(330); }
