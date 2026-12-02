@@ -1011,6 +1011,32 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 #dealov .dseat .dn.bump{animation:dbump .25s}@keyframes dbump{50%{transform:scale(1.35)}}
 #dealov .dlbl{position:absolute;width:110px;text-align:center;color:#fff;font-weight:700;font-size:12px;z-index:5;background:rgba(0,0,0,.32);border-radius:10px;padding:1px 4px}body.bigtext #dealov .dlbl{font-size:14.2px}
 #coach .ccard{float:left;margin:0 10px 2px 0}#coach .ccard .card{box-shadow:0 2px 6px rgba(0,0,0,.3)}#coach .cb:after{content:'';display:block;clear:both}
+#dealov .dtable{background:url(c/wood.webp) center/cover #a87442;box-shadow:inset 0 0 120px rgba(50,25,5,.55)}
+#dealov .dtable:before{inset:9% 7%;background:repeating-linear-gradient(100deg,rgba(255,255,255,.1) 0 2px,transparent 2px 22px),radial-gradient(ellipse at 40% 35%,#8fc06a,#5f9a45 70%,#4e8a3a);border-radius:46% 54% 50% 50%/60% 55% 45% 40%;box-shadow:0 8px 24px rgba(30,20,0,.45),inset 0 0 30px rgba(20,60,10,.45);opacity:.95}
+#dealov .dttl,#dealov .dseat,#dealov .dcap{color:#fff8e6;text-shadow:0 2px 5px rgba(40,20,0,.85)}
+#dealov .dtable:before{display:none}
+#dealov .dtable{background:linear-gradient(rgba(150,100,40,.30),rgba(120,75,25,.38)),url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAFbAggDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDugM/Sl257UA84AozXDdHQKBjtQ3SgHNOx6GmhDE5HTilx7U7aKUjpVWC43j0pw9KSlFNCAj0pvQc06lxQ0O5H17UmMc1IBQBnqKnlC4zsKToaeQBTdvNJodxMUYycU4LxRtweOtFguJxR1pxXOB60m3mgAFFLgg5oxTABSd8il70hHpSAKTBpelFADShIx2pdp9qWlH0o5QGEHPtQFJ+lPxnrS47UKIXG7frinAYpcUdatIm4uKSiimAh6cd6aRj0FPIHemYz2zUtARkhXxjOakGQevWkKneCRTiOamzGJuHcU4Y7UxqMkDg/lTTsA49+KAfQ00E55NPPoKadxDSDjrQv+c0v40q4Ap2AKMg8AUp5o4pgJjjpQehzS8YoPTpSYEZznrSHPen4ppFQ0O4go47DmjGemaXAFIBOB60m4ds0pNA6ZoGN7A0uMjnvQcdcYpuc0AOJx705CMdOTUapk5pSfxpruJkhOF6UDDcYpVYdulB4HFVqIQrjvzSYz1oVvm5yaeAAOKEAzGMBj3peep6UuPemsPQjNACHB7cDpRnI5HNGPUZ+tBHOFFSMMjtyRRSgdhxRTsA3p0pcAg5zmlApdwJxSSHcYisoxThxTqUU7CuHWj60hPz4pxwaoQ3qeKdSd+KWhALj0pMUufSge9MBKOaXFAoAaRmindqb1pMAHWl70mDSgc0AGMmgDFLQelFgG/zpeaUDjkc0uKLBcZScU72pQBzRYLjKMU8KPSlIpcoXGBaXFHelp2C4mKU0nelzQAlFLSc0wFpBS59KKBB9aOnSijvmgYnJNFLSZpANZQecnNNVWB6U+l4pWuAm3njrS49etHTpS1VhCBaMYGMUtLQA0ik+lONFACZyaOcijHNKOM9KQxDntTSDjtTx1pD9aLAMIz35poHNOYZPHWl5C471DQyM8dOtL1PU5pQM9OfXNPCgdaErhciYGkYNjpUvQ5NB5HHNPlC5EDtH1p2znNKUHcigrzjrRsAvcdKdjuaRQR1xSkEjimIadoPvSrk5NLgDg9KXtwMCmkA3ORmk69qCecAUgIzyTSuAA5OD0owB0oGS2T0pwIPSkAgB6k0UuD3ooVwGN1PtTBnORinsBg89aRANp9QaQxwYnJ4py5x0poXBp4z9KoQd+lL9DR+FJzmmAopcUnWjGKAClyTwBSMSD0pRnPSmIBmg+tBzj60etACGkGc07GR9KSkMXjFGMUlLzTABSkZ+tIOTTqaEJznil4FFLRYBpGe1IBilY5oHTpQACiiigBKKWjFIBAOaKUUtADTQD0pTTQOeaAFo70UUABozRxSHH0zQAHnvSZxQo45pcdiaQwozS4xSUwAdaWkz3pRzQAClJ9qPoKKBBTQfal+gxRjuaADH50HBpwpvSgBOlA6cGl5PIxRilYBPc8Gm96kwPWmHripkMF7inHmm/TrSjOfSmn0AMA0Y9qd07UVQiIqfSjdgGpfamkAHmpasO4g55NLmgHHWl96pCG5IFGf7xp3uetNYHGeppMBDg9OKQ4wPWl4I5PNIR+NJjEJzyad0FHT3pwxQkAh6Z6UU1ueetFDYES89RxSbuT1oZs/d70beMmouUSkgYpQ2O+ajAOOOaXr14p3CxJv/ACo3ADJpgHBpaoQ8Hd07U4DNNj54xTzxTEN6nHFIvFOA60YHpTEJjmgDn0NA9adnjOaVhgeKQjigjjrnNAFMQHrSilIpMYFAB3pRSdKCSKaAUmkFJnJp1ACNxg4oo70EgUALSUZoz2pAAoox3pRTATHpRj1p1JTsAhoxlqDzRSADQKKDQAGm96XvQBjmkAYxRilNJ0oATJzR16UYyadQAg5HNL07UAUvenYA60lLRRYBBk0c0pHejtRYBMj0oPpSgUmOetACH2peSOaMH2ox60AB5FNx6nNO747UmMms2hjcEninDIoVSDxSmmkAYoHPOKauQeakqkxDc+1J3JpSfQU3vxQ2AEheeTRnjPejPrzSDrmkmMXP60vbrTcjd6UD6UCEcfLSrgAZoOMkGmBgDxUt2ZQ/FH0pMmkJPam2FhTz2xRTaKi4DF2gZOM0qkMOabICTkflTuEX3NAwPy/SlUZByDijdkDFL7ZNMBR06Uds0oGec8elLgfTNUSIrdMCnk5HpSLweKVgc5zTAUd8UuKavA5pQwJ70xCY5pD0607vmggHqKAEUgjmgDFBUdqXtQAtBozSEmmAGlzSd6UmgBuBnNKOlJ3pRSATvR3pTSAc0AH0oFFAFAC0ooFLiqQBRRRQAmKAKWjHFACYpDS0YpWATHSl7DNL2pKAExzQaWjFFgEAp2KUUYppCuIaTtS0uKYXG4op2KDSC43mlOcdKUUGgLjaXPFIeKB+VAwo4OaBS49qGIaaKUg/WlA9ai2o7ibqTGRzTiKQDFPrqFwAAoP6UtBH0osA0nim9qcwpp6VIxMGl5FIDTjwKEgBgMUwj61JjIyaCKpoRCFOcU4hR0HNKw2tkmmqdx6cVFugx2R3poGeRxilyO/WgA4zihjQHjmikPJ4oqbjIywDZzSOc9uM07auM4OTSAZ70wBMgE4pQfTjNLkEHFGeeBTSE2PHHNOB9qapJpc+tUId3opufrxQOetACnn8aOe1L0FJkdaYgDHpgDNOzzg03qeaD0yKAHZxR74poyeTTqADApD1oHWjvQAY9c0cmil6CgBvel5xSjilPNACZ5pOTz0oNGD60DClpM5+tKKBCg0tAoqhMKKKO9MAo59KKO9AXEoyaWgUgEpRQaB60AFKOtJS0wA0ZpDRQIWlpBR14oAWkNFLQAlBooNACHHU0n1pfrRSGApaBRTBhjvR+FLSUhCEZ9qCTjilxSGlYYgIzmkJAPQ07j0xTSMc5pAL1pu3nNOGKQj0pMYY60cUc/hS7cnJpoA7Uh6UvBPFDdPemAwjikBx9KceO1IelSMacE5pe1NySfYU7IXvSAQkDiim/wARNFSMR8npQOmOtOHpSYwfamA04FAB7CnDB4wMUNkcA5piFUmlyKYHGeDS9aAJMccUmMmm8ipFNUIbj3oNO60hHvQAnOM96Rgfwp233ox60DGnIUYp3brRzR3pAA4JoB4o7Zo7UAL1ozSUtMAHXk0tJjFFAhSaQc0HpRmgBSKBQDSHigBwoP5UDpRmncApaQn0o6UJiFopARTqoLCGik70UgFJopBS0DCikxQaBAaUUlHSmFhaWkByKXNABmg0maTnNAC0ZpaO1AgoFIB9aWgBaKTNGaAFopM0lAC0YpD1oyKVxhR+FHHrSHHY0rgJwKM8ZpM+1HapuMAeelO3EHFN5A4pcZ60tQF60h4+tIen0pgJzyKfN3AcWwOaaW75p3U9KaeT6YoYxc0Hp2oxiggVOoDGooI70UrDHUh60ZpD3psBc0jruFH4UvPpSAjA5AOAKk2jtQODnHWn1SExoGKfjAyaQHPFOA4FUITBpRnvS0hOaADAxSdM0p57UYoASgCg0lAxSOMUGl96SgBO1L3pBSnrQAtIKM0lIBaSlpDTAM9hThimDmnCgQtLgUnWimAYFKMUUnSiwC4FKaSincApCaWm4zSAcKM0EjFJz6UXAUUhoH1owaADNLSYpQOKADNLSYpRTAKUGkPSgYoELRg0lLTAWm0vNJQIWko6UA0hi0GjNFAhKQ9adSUuUdxtHU9ad1pAMUuULiHOKQU7kigjjrQ4gIOvFLnHtRj3pp57U1oMUkHg0hUHkGlAB4oxj0oauA3GO9AHJNB5HPFIBt56mpAMetDKT0FHJ60YB70ugxp4opSPQ0UgEpOc0e9ICO9Ax2SOlH50DFFMBeaX2pNw/Gl9OaBCjrkU+mCndzVAFHTtQfWgGgQcjgc0lKTTRz70AHbNL2pKUYoAXoc0lLzkmigBKKKKBiYzS46HNFBNAB3oPUYFFGec0ABFABzTsg9KKBBRRnnFFMAJpM5+lLSY7CgANGaQGloAM0vNJ+NLQAU0k5p2KSkwAZ74pcZpM5pQaEAUUUdKoBRxSZoPtRikAe9GeKPwpO/IpXAWnA00+1GfahPUTHUlGaKq4BRRiigYUZzRSUCHfSk570UUxBRjFKKKAEpMkU7FJQMT8KD65paQikwEAI9KMZ60YA60nvSGBzSHNHUUDjrzSAacnjpSBwDilc56VHuwcY5qG9RokHGcnNFM3ZHTFFFxinnrSYz3pcZpcUANA496d3opKBi/SlzSUoFMQoNL24pMcUopiFPaikzzRyOlMBaKPrRjNABxS00CloELR3ozQfagBKKBRQAUlLQRQAgpaXHFIe1ACiiig0AApabTqYBRRQaAEPPWkIPQGl4700ntSAVSemKUj3pN3aj0xTAMmlHNGDQKAEK8jmhRjNOo6UAFJ9aQEk0tAC0tNB5pc0wFxTe9KT2oFLQAxSgYpKWhJAKKSlzTSaeghSeKSkB45pRRdDDNBoooAWkx6GkoyKBC55xSikBozQFh2aSkz70H1xSuFgJpu7BpetJx7UDFzjtQRSA8UZyKAEP0ppIPAzilb3JpuB/DUtjQBeOelMcEHkcU8sc+1Abnmo0YyMcUU9gDziiiwXDvwKXOe1BPHy9qASTzincBMUnen03HPWgYo6UuTRjpzSUxDqUU33xSjOBQIUUuM0mKWqAX600mlpDQAd6U0gzSigBoJ7UvNOpKBAMg80cUooxQAnvTqTtSYNAC0UfhRzmmADrRR9aUY70gEFLRRTAKKKKAEIzTW6U7np+tHT0zQAnUUmadgkc00jH0oAAxzzTgc/Wm0DnvigBwoxnrSdKM89KAF6dDSc0uaSgBMHtSg9j1pRSH6UAL3paQc0tABSikooAU0hFLml696bQDMZ4FAFO6UUrANoJNOzTTRYBODQfalI5JooATOKXOe1Jz6UE44xQAnfJpcknrxS5pCeKVgA+1IRzzRml6UXAMUE80nOaQmi4AzZGBTNvA6UHBOT1pSal2YwGO1Ln1qMA9sYpy8DBqUxilqKaeeAaKbAQEq1SY5z3oH04p3UUkgbGNk9KAPmwTTj0BxQAM5qrBcTByKCDTs568Gjj1osK4g9zS4pCcHpS9qEAoFHWgHinDpVANoPFOOc0zP+RQIUflQBzxzSEgj3pVIzQA7FJgUtFMBOnSjGaP1pwoATFFJ3pc80AKOOaKKKaExD2oHH0oNIaQxaKQUtMQtFGBSGgYe1B5oH0o7elIBCaQDjk07t06UgPegBp9BR6ZFOPWm/rQAoApOgoGAelLjigBMkdaU8DNIBSHrSAcDSjn6U0elO6YpgLgDiijtTec0gFyT0FKDSAdc07tTQCHrS0lKCPSi4BRRkUhHvTEJmk60uBR3xSuMTnP1petISPSkJNK4D6T6VHz3NL+NLmAU4pM4zR2xQM4pMY3PvSk80hHXOKB15FIBQTk0EetAznpxTuDTsAzkUZGeafj1prJRYBO3HFN7804j3pCABSATOKKCMUUhjxwcAcU7tTR2Apx6VSExp5OKdTTyKXNMAIx9aMZOaXrQeDQAmN3tQvsKRic8UoORUrcY4UvA70m4UZycVRIEg9TTfpTiO3FNzxxTGLgAZ9aMcUgPH1pRk0AOXGKU0DkcUAetMQn0petJ9KXNIAo70UZxTAUe9FGc0n4mmAhzR1HIpTmjHrU9QAUUUUwDNFGO9FABSZ7UtJQAE4GaaOeacfSgCgBCKKU8c0ZFABjjrzSHpSkAjmgAdzxQAnI7cUBaOh5zS5oAMd6M84NHOaTHzAkUgHUmMilpjHFMBw+tOFMFOzilcBSKaKXJoNDAKKUCkyM0rABXNIQadkUhPpVWQDCM+tABH0peSaTk1Iw4oJz1oINDKMdOaLAJg9qADR+PSndqLAMA5PPWlyAPancEUmBRYBKXNGcDk5pppiFzSgDoTQOBSEjGDSATj0oY+1IWHamFs1LYxc59qKAM9RRUjHDOTmnNTAcsaeKpAxKO/alwKa2AKYh3Skb5hzTR7073AoAF5FO6tSDNKOvWkhgR9KAM04AAUVViRrDqaauR1qRueaZ1I64oAMDHelBwe9HAPWgHr15pjHj60E0dqZkntTEOHJoNIKUAjrSAKKKDQAUopoNLQApNHcU0/WkBORSuA89KO1ITSZxTuA7FIaBzRj3pgKKTvS0ZxQAh60tH4UYoAQ8jFIPQ9qXFA6cCgANAope1AB1pKKATQA3PPNKO1Lj1o4+lSAtJ2o/WlqgEUE/Slxg80nenHpRYBKKUD3o+tDQgzSUvFJjmkMMikJpSKafpSbATOfunBpelIOeOlLj3zTABx1o3A9qDyKBgjrzQAH9aTGOtLSGgBvOaWjGe9J0NADhjHSk79KM4pMnNACjrQwH40Zx70E0mMZjj3pO+DSkd6AvfvUDG85PWinEZ6UUWC4AfMad060wEl/TinMy45PNCAMihhkfN1pFHHNKQe1MBeDScnOKOc84xTk6ZpbgApRS59qKuwg9qXtzSY796KYhcZ6UcUD1NJnvigBSKTNLnjOKb70AONJkUoNIaAFFFC0fWgBaaeKWjIoAORR2pMZo56mgYjEDnNA9qGGSKMc4pdQF680fhR9aX6UxAOKMGj60A0IA96KU8UnWmAtAx3oo7U0AE46Cj8MUw5pV9KQC0E0YoOelIBOfal+lJRigBaRsDk0opDjv0oAMgdaUHNNAyMml+hoAX6U4dKaCKfniqQmJ0Pej60tFADSKASadSH2osFxpGaT8KdnFNPWpaGAweaCTnilyOho+goATgdaTg8ig80YI+lAAcE4opCeelH40ALz0FNbNLQ3TmkMUHPWkPv0oHSjPoKADHvxQcAUh5oGSfagBMHOKOCPcUpBHvTe9IBGJ7UUE49qKQxo5kJJxSsvFIR82cGncUkrgOU8c0pPpTVOOlKWGOKdwFNKMelMB9epp9CBi9+KA2TzSYpwFUIKKWmk4piHY4zikOT14pAcjINKc9xQAdqTvS5oH0pAFBpaKYApwaKKQ89KACjFAo5oAPSkHtQTxS9qBh3FKOuaaTjrRupAO70UmeKQmmApPPFFN5pRQA/IH1pBz2pM5py5z0piEK85xTs+1Hako2Aa3Xg0pyBxQQM5pQeKNQFBpD3pcUhoATNIaM47Ud6VwA9KTd6jinfSm9Dz3oAXIPQ0EcUnAPNBoABntTx6GkxSgU0Ji0uaMc02qBDsg0maQ0g60gFNJS5zRSYxpJxQTig5zwKCM9aQCDBp2Md6YMqcml3etAAfwpAAcilznp0pOpxxSGAAHFNPJxTu/HamseKQBjHNKBxxTd3vShj3pJoB350mPegE9qQnsaq4Ck0hpM0mfWkwE5PWik3c0VFxiciQ0/qc4pOA+cU4A5poYgHWlHB4pelGaokXjFKtJnPejGKAHZHrSim9KcKYC5pgBJJ9KUnnikyAKAE/i44p2eKYaM4BoAkBHelH1pnsaX+dMQvIoyaOaCD3pDFoxSAY5FHvTEL+GKTOeAKO9LigBCKKXOKQ9KBiUAA0e9IKQDsUhNGfakNAB1FKKQc0oz1FACkUo4pRQKpCClxx0pMCg0xAfSgDHWhevelPTmgLhSUCkpDFpp6mnUnU0gE5HSjPtTu1JiiwDQKXvSkYpvGe4pXGOBOaXPFMBpQadxDskUU3vS/TFNMQuMd6Tg0HnrxR9KBhzSmk5pCSOCKAAEilLdsUnvjpR055OaQDDk0Dk4p+fU/pSd+BSATAzz3p23j0pMetHPPpQA3FIR6U8DvSY9KVhjABnmjr3oIOelNJK5HrUDJFXp81NPWhScUFuaoQhBB4pM89KcOmT+dBx1pDGYGelFLnHU0UrDFHLEGl49aRfv044IpxExAccdqdximijvVCFwe1AzmlHSjp9aAHUDrigGjrQAHikAAGT1oY8UgPH4UwEIJNFO96N2CPSgAwPSl6daQ4NHfigB49aDQOlIaYh2OKTGRRnjijPpQAlLmkJpM0DFzSZGOaWk5NABxjNAooINIA4zSEUuKQ0AGQKUUgpeKAFyAaUMOcU365pR16UxC5HTNB/lTCOacCQOaYDsgde9BI7Himg596Q/Kfai4hw9aU8imhgQfSlBBouOwopAaXvSAcnNAC0UmM0q/WgAJ4z2qNsnmn5BOKOPWk9QGA8dKdkUMoxxmmDg1OwyTPFLwKZ704HPIqkxBjNA96Dmm859KYDuMUDBoyQKASfQUAHFKSQOtNJ+lKelACZAxS4OaQ+9A475pAB470Z5oPrSE0ALmkyPpSjpzRSAYWAPXmmMVJ5Jp5ySTxUZGW5qWMcvGfSlPIGaTHB5po6cUhiNndweKdnjpTCcdTTgx9OKQxPyzRQAM8jj1op2EKp+bjpTsYpijEnXipcURGxoFLg5o/lQemaokDQvv1poann7uaBig0ZpB70ooEKwyOKZg08mkI4yaAEGTyaQnGOKce1NYZIPagAUhjk08cc0zaD0p3OOTQgHjkUhGKQGlzmmAlLSNxRmgBKXNJR2oAU9KUdKSgGgBQcdaPXmg4z0opiENJ1pTzScetIYvakBBzSHtSjH50gFx0peg60gJ/Kg9OxpgLn0pOSOaQdeM0tMBFyOOtKRxigevSloEMXpTgeaCOuaZnBqNhkmeKUcioz1qQU0wCg0m6kJxVCFB46U0+3agEEdaQHJ61Ix24etN6jiggdcUN7UALkgYHWlycc0xcf/XqTNCAM80ZzTTz3pMjNO4hxJH0oyD3pCPQ0jL6Gi4Dge2aXIPIpvPakz9KLjHjnkmjgdBTC23g0nPUg4pXCw4ckjtRjHemg5BwcClJHrRdAODetJuBpBzQcUAHUZprDHtS5xTWJPzEcelIYoH400tgfKvekBxjnFNLHOTUtjHjk/MaRRgnsKCe3Y0qj1oAYxopzrg5oosAqfeqSo1+/T6Igxe2BSfWl6UnvVkjCpzjpQhPSn8nkUgHPvQMU0ZJ/ClqNzjNADixyABUmeKjUbR9adQIWmnPQU7oKaSBzQAK2TinfjSL92kJ9aQxQadkUzFB5p3Cw6kz7UnvS5/Ki4WAetLkdxTc0vNAhevSkzyaOepNLjn1oAUMSKCTScUdaYBnim556U7vTcYPXNIBxxigDApMg9D0pQf1pgHNAIOR0prEk8CnAcg96AETOTSnk8GjoTikIFACjpilNIuaCR2oAQHAOaTHcmlIzxQT0FIBD1NOT0prHaaAT1zU3sxjz0wKaQcUZzSHHXPWquIVBwRS/pikxx7UhOR3oGP7cUwHqacfTB6UgHGTQxCLyO9O6daYOucU4jjnn0oQC+5NL+Apo9M0ZxyOaYDvwpjt2pwYnoKaSQeOaVwEBwMZoPPpRz14pMHOcYpAIV9aVfTJpW6Ck7j1osMXAJ9qOn4UvTjOaOpxkUgBG5PpRuBGMdKUY2HFNOAcCgQECmuM8ZPNPBNBIOaYyFkYcA9KcmDwaCeuRQT3x2qRiNxzjilAOeBxTeG5JpwJ7UADfWignnnvRSAVfvGnZpq53Hnil604gOo7UmcU7NUhMARjr1pCcGkPPNGD+NMQ7NNwPrS0gPrQAuaWikP1xQAtNOT6CjPrRmgAA5paTml7YoADRx2pB05OaQHFIYp9KKMmigBaXIplOzQDFpRSUv0piD6YpC3OKO4FBOOnemAL39KM89KBjPWkOSfagAzjOOtKAeveijPPSkAjHHakBB5Jp231oK8cGmAm7J6cUowR3o2jqc0EAdKQCYPal3c84ppPGaUc/Si4B1/CkHPPQ0vpQx5xSAaeeCacPu4J4pNoA9TS8kDpRYYhIpM/Ng9qUjsADSBSRzU7APzx9abk54puducc0FgWwKLgS5wM8UjEgUw5HNGc1QhAT6U8fXNNGO9L06UIYp44zyabnHFBORyKA3tigQZPXOKaG5Oe9OPzde1NwKQx4P4UAjOOeKaDuoHu3SncBxbPJFMBJyc4pxANIVAqdQEBB9c0/kZ/nUfHYdKd260DDLA4GKdkHqKYH5pTyMGgBzMFHSm7h1/SmkcYpQCR0ouAp9RnNIAaQ43nPOKcvqelIBm3HXnml+mBSkZbI4pMc+4oAMAnPeikLAd80UDHhuQCKXPNR55H1p/ahAx1Bz2pR0o7VSEGMUbsU0E5pw560xAelJ26UrdqM/KaBATg0cGm5PrQCaBij6UuPakJNICcGmIX73FHQUL0oIpDFPtTacaSgYAUc04UGgQ2lFFNPWgB31pc4plHai4Dm5FAPGDmmj71KetFwsJyCMU7pxSev1oB+Wi4C0oPvUJJPU06InpTuBJu5xSmk75oBJPJpiFPSg9OaQ96Q9KGA04zg/hS8/lUZJ3Y7VIOlSMRmOeOgpVOScjj1qMk5PPepMnIoAMAHNAHUig84zQ3A4piFBoI9KUAYoFMBjDkA4HFMUANzTmPOfamFicZNQ0MczfLwaBSfwGnR8g57UIGLgE80vHQU3+EHvTx90HvVCE9qUjjmgd6Q/doGJwBSFMjrTh0zR2pDI8YHejaT0p560En9aVguRk4OBS8nmnEDf0px4HFFgIwRgD1oYBTjrSH5QMetA5JzSANpzkAU7BPWhPvUA/MaAGnIc04nHoKR/vfhTHHApAOwccnrS/MAVFNXqfpSj+lAxegH60wsTk8CkLHA5pBzmkAYLHFFOT7pooGf/9k=) center/cover #d9c08a;box-shadow:inset 0 0 130px rgba(90,55,15,.5)}
+#dealov .dttl,#dealov .dseat,#dealov .dcap{color:#4a2c10;text-shadow:0 1px 0 rgba(255,245,220,.7)}
+#dealov .dseat .dn{background:rgba(74,44,16,.75);color:#fff6dc}
+#dealov .dlbl{background:rgba(74,44,16,.78);color:#fff6dc}
+#dealov .dlc .card{box-shadow:0 5px 12px rgba(60,30,5,.45)}
+#coach .cb{white-space:pre-line}
+#coach .cmas{float:left;font-size:30px;line-height:1;margin:0 8px 2px 0;display:inline-block;animation:cmwob 1.8s ease-in-out infinite}
+#coach .cmas.cheer{animation:cmjump .7s ease-in-out infinite}
+@keyframes cmwob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg) translateY(-2px)}}
+@keyframes cmjump{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.15)}}
+#coach .ct{font-weight:800}
+
+.ebub.tx{font-size:15px;white-space:normal;max-width:70vw;text-align:center}body.bigtext .ebub.tx{font-size:17.7px}
+#epop{grid-template-columns:repeat(3,auto);max-height:70vh;overflow:auto;max-width:calc(100vw - 16px)}
+#epop .em:not(.ic){font-size:13px;line-height:1.2;max-width:150px}body.bigtext #epop .em:not(.ic){font-size:15.3px}
+.sbub{position:fixed;z-index:2300;transform:translate(-50%,0);background:#fffaf0;color:#3a2410;border:2px solid #d9a441;border-radius:16px;padding:6px 12px;font-size:14px;font-weight:700;line-height:1.25;max-width:min(72vw,260px);text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.28);pointer-events:none;animation:sbub 3.4s ease-out forwards}body.bigtext .sbub{font-size:16.5px}
+.sbub:before{content:"";position:absolute;left:50%;top:-8px;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom:8px solid #d9a441}
+@keyframes sbub{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}10%{opacity:1;transform:translate(-50%,0) scale(1.08)}18%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-6px)}}
+.pitem .tag.bt{background:#fdebc8;color:#7a4a10}
+.pitem .pnm{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.15}.pitem .pnm b{flex:none;overflow-wrap:anywhere}.pitem .pnm small{font-size:11px;color:#7a4a10;font-weight:700}body.bigtext .pitem .pnm small{font-size:13.0px}
+.sbub:before{margin-left:calc(var(--tx,0px) - 7px)}
+.pitem .pnm small.stars{color:#e0a020;letter-spacing:1px;font-size:12px;white-space:nowrap}body.bigtext .pitem .pnm small.stars{font-size:14.2px}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -1565,6 +1591,13 @@ body.hc .tbadge{border-width:3px;border-color:#000}
   const T = (S, id) => S.cards[id];
   const pick = (arr, rng) => arr[Math.floor(rng() * arr.length)];
 
+  /* personalities: difficulty is decided by who the bot is (d = 1..10) */
+  const PERS = { 'Uncle Muthu': { d: 4 }, 'Pak Din': { d: 6, steal: 1.9 }, 'Auntie Lim': { d: 8.5, calm: 1 }, 'Mak Timah': { d: 5, gen: 1 }, 'Ah Hock': { d: 9.5, trick: 0.28 } };
+  function prof(S, p) {
+    const nm = ((S.players[p] && S.players[p].name) || '').replace(/^🤖\s*/, ''); const pr = PERS[nm];
+    if (!pr || S.daily) { const l = (S.settings && S.settings.botLevel) || 'normal'; return { lvl: S.daily ? 'hard' : l, pr: pr || {} }; }
+    return { lvl: pr.d <= 4.5 ? 'easy' : pr.d <= 7 ? 'normal' : 'hard', pr };
+  }
   function counts(S, hand) {
     const c = {};
     hand.forEach((id) => { const t = T(S, id); c[t] = (c[t] || 0) + 1; });
@@ -1591,7 +1624,7 @@ body.hc .tbadge{border-width:3px;border-color:#000}
   function ownFlies(S, p) { const o = []; S.players[p].nl.forEach((x, i) => { if (x.fly !== null) o.push(i); }); return o; }
 
   function move(S, p, rng) {
-    const lvl = (S.settings && S.settings.botLevel) || 'normal'; const easy = lvl === 'easy', hard = lvl === 'hard';
+    const pf = prof(S, p); const pr = pf.pr; const lvl = pf.lvl; const easy = lvl === 'easy', hard = lvl === 'hard'; const stl = pr.steal || 1;
     const lead = (qs) => qs.slice().sort((a, c) => (S.players[c].nl.length * 3 + S.players[c].hand.length) - (S.players[a].nl.length * 3 + S.players[a].hand.length))[0];
     const P = S.players[p]; const hand = P.hand; const n = S.players.length;
     if (!E.canAct(S, p)) return null;
@@ -1645,7 +1678,7 @@ body.hc .tbadge{border-width:3px;border-color:#000}
         const miss = missingTypes(S, hand).miss;
         const good = easy ? [] : H.filter((id) => miss.includes(T(S, id)));
         const take = good.concat(H.filter((id) => good.indexOf(id) < 0)).slice(0, 2);
-        opts.push({ w: 3, a: { type: 'act', card: off, target: q, take } });
+        opts.push({ w: 3 * stl, a: { type: 'act', card: off, target: q, take } });
       }
     }
     const fy = find('fly');
@@ -1662,7 +1695,7 @@ body.hc .tbadge{border-width:3px;border-color:#000}
       const tg = others.filter((q) => S.players[q].hand.length);
       if (tg.length) {
         const sel = tg.slice().sort(() => rng() - 0.5).slice(0, 3);
-        opts.push({ w: 2, a: { type: 'act', card: th, picks: sel.map((q) => ({ to: q, i: Math.floor(rng() * S.players[q].hand.length) })) } });
+        opts.push({ w: 2 * stl, a: { type: 'act', card: th, picks: sel.map((q) => ({ to: q, i: Math.floor(rng() * S.players[q].hand.length) })) } });
       }
     }
     const su = find('supplier');
@@ -1685,6 +1718,8 @@ body.hc .tbadge{border-width:3px;border-color:#000}
     if (S.ch >= 1) { for (let i = opts.length - 1; i >= 0; i--) { const o = opts[i]; if (o.a.type === 'act' && E.CHARS.indexOf(T(S, o.a.card)) >= 0) opts.splice(i, 1); } }
     if (!opts.length) return null;
     if (easy && rng() < 0.35) return null;
+    if (pr.calm) { const keep = opts.filter((o) => o.w >= 3 || rng() < 0.35); if (!keep.length) return null; opts.length = 0; keep.forEach((o) => opts.push(o)); }
+    if (pr.trick && rng() < pr.trick) return opts[Math.floor(rng() * opts.length)].a;
     const tot = opts.reduce((s, o) => s + o.w, 0); let r = rng() * tot;
     for (const o of opts) { r -= o.w; if (r <= 0) return o.a; }
     return opts[0].a;
@@ -1700,7 +1735,8 @@ body.hc .tbadge{border-width:3px;border-color:#000}
     const costly = pd.want.some((t) => (c[t] || 0) <= 1 && E.ING.indexOf(t) >= 0 && !miss.includes(t) && t !== 'chicken');
     const has = pd.want.every((t) => (c[t] || 0) >= pd.want.filter((x) => x === t).length);
     if (!has) return false;
-    const lv = (S.settings && S.settings.botLevel) || 'normal';
+    const pf = prof(S, p); const lv = pf.lvl;
+    if (pf.pr.gen) return has && (helps || !costly || rng() < 0.8) && rng() < 0.92;
     if (lv === 'easy') return rng() < 0.5;
     if (lv === 'hard') return helps && !costly;
     return helps ? !costly || rng() < 0.3 : (!costly && rng() < 0.35);
@@ -1807,6 +1843,7 @@ const I18N = {
   }
 };
 Object.assign(I18N.zh, {
+  ph0:'嘿嘿，謝啦！',ph1:'喂！那是我的！',ph2:'哎呦～我的食材！',ph3:'喂！不要偷啦！',ph4:'哎呀，今天真衰…',ph5:'哈哈哈報應！',ph6:'好棒喔！',ph7:'喔喔，好牌！',ph8:'下一局我贏！',ph9:'這才叫高手！',ph10:'等等，什麼？！',ph11:'欸？為什麼是我？',
   dealT0:'準備發牌',dealC0:'整副牌蓋在桌上',dealT1:'挑出特殊牌堆',dealC1:'先挑出椰漿飯牌 {0} 張',dealC1b:'再挑出烏鴉牌 {0} 張',dealNL:'椰漿飯牌 {0}',dealCrow:'烏鴉牌 {0}',dealT2:'洗牌',dealC2:'花式洗牌中⋯',dealT3:'發牌',dealC3:'每人 {0} 張，只有你看得到自己的牌',dealC4:'幫你整理好手牌',
   modeDailySub: '每天一副固定牌，只能挑戰一次',
   modeLobby: '遊戲大廳', modeLobbySub: '加入別人公開的房間',
@@ -1826,6 +1863,7 @@ Object.assign(I18N.zh, {
   flameT: '每日遊玩火花', flameDays: '天', flameLit: '今天已點亮，明天繼續！', flameTodo: '今天玩完 1 場遊戲，就能延續火花', flameSaved: '昨天沒玩，今天玩完 1 場會自動使用補簽保護', flameOut: '火花熄滅了，玩 1 場遊戲重新點亮', flameStart: '玩完 1 場遊戲，點亮你的第一朵火花', flameShield: '補簽保護（每週 1 次）', flameShOk: '本週可用', flameShUsed: '本週已用', flameBest: '最長紀錄', flameNext: '下個稱號', flameLeft: '還差 {0} 天', flameRule: '每天玩完（打到結算畫面）至少 1 場遊戲，火花就會亮起，連續天數 +1。每週有 1 次補簽保護：漏掉一天時，下一次玩遊戲會自動使用，連續天數不會中斷。每天 08:00（UTC+8）換日。', flameGuest: '登入帳號後，火花會存在雲端，換手機也不會消失。', flameGot: '🔥 火花點亮！連續 {0} 天', flameShUsedNow: '（已使用補簽保護）',
 });
 Object.assign(I18N.en, {
+  ph0:'Hehe, thanks!',ph1:'Oi! That\'s mine!',ph2:'AYOOO my ingredients!',ph3:'Oi! Don\'t steal lah!',ph4:'Aiyo, not my day…',ph5:'HAHAHA karma!',ph6:'That\'s great!',ph7:'Oho, useful card!',ph8:'Next round I win!',ph9:'That\'s how it\'s done!',ph10:'WAIT, WHAT?!',ph11:'EH? WHY ME?',
   dealT0:'Getting ready',dealC0:'The whole set, face down',dealT1:'Setting aside special piles',dealC1:'Picking out {0} Nasi Lemak cards',dealC1b:'Now {0} crow cards',dealNL:'Nasi Lemak {0}',dealCrow:'Crows {0}',dealT2:'Shuffling',dealC2:'Fancy shuffle…',dealT3:'Dealing',dealC3:'{0} cards each. Only you can see your own cards',dealC4:'Sorting your hand',
   modeDailySub: 'One fixed deck a day, one attempt',
   modeLobby: 'Game lobby', modeLobbySub: 'Join a public room',
@@ -2830,7 +2868,7 @@ function notifyTurn() {
   try { if (window.Notification && Notification.permission === 'granted') new Notification(t('turnTitle'), { body: t('turnBody'), tag: 'nl-turn', icon: 'c/icon-180.png' }); } catch (e) { /* ignore */ }
 }
 /* ===== quick emotes ===== */
-const EMOTES = [{ i: '👍' }, { i: '😂' }, { i: '😭' }, { i: '🔥' }, { i: '🎉' }, { k: 'emHurry' }, { k: 'emNice' }, { k: 'emWait' }, { k: 'emGG' }];
+const EMOTES = [{ i: '👍' }, { i: '😂' }, { i: '😭' }, { i: '🔥' }, { i: '🎉' }, { k: 'emHurry' }, { k: 'emNice' }, { k: 'emWait' }, { k: 'emGG' }, { k: 'ph0' }, { k: 'ph1' }, { k: 'ph2' }, { k: 'ph3' }, { k: 'ph4' }, { k: 'ph5' }, { k: 'ph6' }, { k: 'ph7' }, { k: 'ph8' }, { k: 'ph9' }, { k: 'ph10' }, { k: 'ph11' }];
 let emLast = 0;
 function sendEmote(n) {
   if (!db || !code || Date.now() - emLast < 1500) return; emLast = Date.now();
@@ -2842,7 +2880,7 @@ function sendEmote(n) {
 function showEmote(pid, n) {
   const em = EMOTES[n]; if (!em || !G || screen !== 'game') return; const p = G.players.findIndex((x) => x.id === pid); if (p < 0) return;
   const anchor = p === me() ? document.querySelector('#me .st') : document.querySelector('.pl.opp[data-p="' + p + '"]'); if (!anchor) return;
-  const r = anchor.getBoundingClientRect(); const b = document.createElement('div'); b.className = 'ebub'; b.textContent = em.i || t(em.k);
+  const r = anchor.getBoundingClientRect(); const b = document.createElement('div'); b.className = 'ebub' + (em.i ? '' : ' tx'); b.textContent = em.i || t(em.k);
   b.style.left = Math.max(8, Math.min(innerWidth - 8, r.left + r.width / 2)) + 'px'; b.style.top = Math.max(40, r.top + r.height / 2) + 'px';
   document.body.appendChild(b); setTimeout(() => b.remove(), 2600); hap('tap');
 }
@@ -2993,7 +3031,7 @@ function renderLobby() {
   };
   const rows2 = plist.map((p) => {
     const on = activeP(p); const rd = isReady(p); const nmx = (p.name || 'Player').replace(/^🤖\s*/, '');
-    return '<div class="pitem' + (rd ? ' rdy' : '') + '"><span class="avw">' + avatarHTML(p.av || avDefault(p.id), 44) + '<i class="dot ' + (on ? 'on' : '') + '"></i></span><b>' + esc(nmx) + '</b>' + lvTag(p.lv) + (p.tt ? titleTag(p.tt) : '') + (p.id === room.host ? '<span class="tag">' + esc(t('host')) + '</span>' : '') + (p.id === uid ? '<span class="tag me">' + esc(t('you')) + '</span>' : '') +
+    return '<div class="pitem' + (rd ? ' rdy' : '') + '"><span class="avw">' + avatarHTML(p.av || avDefault(p.id), 44) + '<i class="dot ' + (on ? 'on' : '') + '"></i></span>' + (p.bot && BOTP[nmx] ? '<span class="pnm"><b>' + esc(nmx) + '</b><small>' + esc(lang === 'zh' ? BOTP[nmx].zh : BOTP[nmx].en) + '</small><small class="stars">' + '★'.repeat(Math.ceil(BOTP[nmx].d / 2)) + '☆'.repeat(5 - Math.ceil(BOTP[nmx].d / 2)) + '</small></span>' : '<b>' + esc(nmx) + '</b>') + lvTag(p.lv) + (p.tt ? titleTag(p.tt) : '') + (p.id === room.host ? '<span class="tag">' + esc(t('host')) + '</span>' : '') + (p.id === uid ? '<span class="tag me">' + esc(t('you')) + '</span>' : '') +
       (p.bot && isHost ? '<button class="btn sm" data-act="rmbot" data-id="' + esc(p.id) + '">' + esc(t('removeBot')) + '</button>' : '') +
       '<span class="rchk' + (rd ? ' on' : '') + '" title="' + esc(rd ? t('readyOk') : t('notReady')) + '">' + (rd ? '✔' : '') + '</span></div>';
   }).join('');
@@ -3011,7 +3049,6 @@ function renderLobby() {
     (siteOn && !soloMode ? '<div class="setrow"><div class="lab">' + esc(t('roomVis')) + '<small>' + esc(room.pw ? t('roomPrivHint') : t('roomPubHint')) + '</small></div><b>' + esc(room.pw ? t('roomPriv') : t('roomPub')) + '</b></div>' : '') +
     setrow('turnSecs', 'turnSecs', [30, 45, 60, 90, 120], (v) => v + t('secs')) +
     setrow('botSpeed', 'botSpeed', ['slow', 'normal', 'fast'], (v) => t(v)) +
-    setrow('botLevel', 'botLevel', ['easy', 'normal', 'hard'], (v) => t(v)) +
     setrow('handSize', 'handSize', [5, 6, 7], (v) => v + ' ' + t('cards')) +
     '</div>' +
     '<div class="actbar">' + (isHost ? '<button class="btn" data-act="addbot"' + ((plist.filter((p) => p.bot).length >= 5) ? ' disabled' : '') + '>' + esc(t('addBot')) + '</button>' : '') +
@@ -3083,7 +3120,7 @@ function rebuildLog(upTo) {
 /* ---------- skeleton ---------- */
 function buildGame() {
   $('#app').innerHTML = '<div id="game"><header class="bar"><span class="ttl">' + esc(t('title')) + '</span>' + (soloMode ? '' : '<span class="room">' + esc(code) + '</span>') + '<span class="sp"></span>' +
-    (soloMode ? '' : '<button class="btn sm" data-act="emote" aria-label="' + esc(t('emote')) + '">💬</button>') + '<span class="desk"><button class="btn sm" data-act="rules">' + esc(t('rules')) + '</button><button class="btn sm" data-act="snd">' + (sound ? '🔊' : '🔇') + '</button>' + langBtn() + (canKick() ? '<button class="btn sm" data-act="kickmenu">🗳 ' + esc(t('kickBtn')) + '</button>' : '') + '</span>' +
+    ('<button class="btn sm" data-act="emote" aria-label="' + esc(t('emote')) + '">💬</button>') + '<span class="desk"><button class="btn sm" data-act="rules">' + esc(t('rules')) + '</button><button class="btn sm" data-act="snd">' + (sound ? '🔊' : '🔇') + '</button>' + langBtn() + (canKick() ? '<button class="btn sm" data-act="kickmenu">🗳 ' + esc(t('kickBtn')) + '</button>' : '') + '</span>' +
     '<button class="btn sm logbtn" data-act="logtoggle">' + esc(t('log')) + '</button><button class="btn sm mob" data-act="menu" aria-label="' + esc(t('menu')) + '">⋯</button><button class="btn sm desk" data-act="leave">' + esc(t('leave')) + '</button></header><div id="votebar" class="hide"></div>' +
     '<div class="board"><div class="opps" id="opps"></div><div class="table" id="table"></div><div class="me" id="me"></div></div><div id="stage" class="hide"></div>' +
     '<aside class="logp" id="logp"><h3><span>' + esc(t('log')) + '</span><button class="btn sm logbtn" data-act="logtoggle">✕</button></h3><div id="loglist"></div></aside></div>';
@@ -3112,7 +3149,7 @@ function onGameChange() {
   const evs = G.ev.filter((e) => e.n > lastEv);
   if (evs.length) lastEv = evs[evs.length - 1].n;
   evs.forEach((e) => {
-    if (e.t === 'flip') fresh.add(e.c); appendLog(e);
+    if (e.t === 'flip') fresh.add(e.c); appendLog(e); Chat.onEv(e);
   });
   if (!G.staged.length) ui.placed.clear();
   if (G.turn !== me() || G.phase !== 'play') { if (ui.pick) ui.pick = null; if (ui.modal && ui.modal !== 'incoming' && ui.modal !== 'results' && ui.modal !== 'rules' && ui.modal !== 'leave' && ui.modal !== 'more' && ui.modal !== 'report' && ui.modal !== 'stats') closeModal(); }
@@ -3330,7 +3367,7 @@ function showIncoming() {
   snd('ding'); updateTimers();
 }
 function showResults() {
-  if (typeof Tut !== 'undefined' && Tut.on) { Tut.finish(); return; }
+  if (typeof Tut !== 'undefined' && Tut.on) { if (Tut.allowFinish()) Tut.finish(); return; }
   const sc = E.score(G); const order = sc.res.slice().sort((a, b) => (a.left - b.left) || b.pts - a.pts || b.cards - a.cards);
   const rows = order.map((r) => {
     const P = G.players[r.p]; const win = sc.winners.indexOf(r.p) >= 0;
@@ -4331,7 +4368,7 @@ document.addEventListener('click', (e) => {
    Only MY cards are turned face up; everyone else only gets backs. Cannot be skipped. ===== */
 const Deal = {
   el: null, gid: null, tok: 0,
-  want() { return !!G && !spec && !(typeof Tut !== 'undefined' && Tut.on) && screen === 'game' && this.gid !== G.gid && G.evn <= 3 && !G.moves; },
+  want() { return !!G && !G.tut && !spec && !(typeof Tut !== 'undefined' && Tut.on) && screen === 'game' && this.gid !== G.gid && G.evn <= 3 && !G.moves; },
   maybe() { if (this.want()) this.run(); },
   stop() { this.tok++; if (this.el) { this.el.remove(); this.el = null; } },
   async run() {
@@ -4457,6 +4494,66 @@ const Deal = {
   tr(d, sc) { return 'translate(' + d._x + 'px,' + d._y + 'px) rotate(' + (d._r || 0) + 'deg) scale(' + (sc || 1) + ')'; },
   put(d) { d.style.transform = this.tr(d); }
 };
+/* ===== bot personalities: short speech bubbles beside their seats (not written to the log) ===== */
+const BOTP = {
+  'Uncle Muthu': { zh: '戲精大叔', en: 'The Drama King', d: 4, L: {
+    steal: ['Hehe, thanks for the ingredients!', '嘿嘿，謝啦～材料我收下囉！'], stolen: ['AIYOOOO! My precious ingredients!', '哎呦喂～我的寶貝食材啊！！'],
+    fail: ['Aiyo, not my day…', '哎呀，今天真衰啦…'], karma: ['HAHAHAH karma!', '哈哈哈哈報應啦！'], clever: ['WOW! That\'s great!', '哇～厲害耶！'],
+    rare: ['Oho! This could be useful!', '喔喔～這個有用喔！'], lose: ['Next round, I\'m taking the win!', '下一局我一定贏回來！'], win: ['WAAAH I WIN! Who\'s the champion? ME!', '哇哈哈我贏啦！冠軍就是我！'],
+    surprise: ['WAIT, WHAT?!', '等等，什麼？！'], flyme: ['EH? WHY ME?!', '欸？為什麼是我啦？！'], make: ['YESSS! Look look, Nasi Lemak!', '耶～你看你看，椰漿飯！'] } },
+  'Pak Din': { zh: '愛現鬼', en: 'The Show-Off', d: 6, L: {
+    steal: ['Haa, bold move! Thanks ya!', '哈！大膽吧～多謝啦！'], stolen: ['Oi! That\'s mine!', '喂！那是我的！'],
+    fail: ['Er… planned one lah, don\'t laugh.', '呃…我故意的啦，別笑！'], karma: ['Haha, kena!', '哈哈，活該！'], clever: ['Not bad lah… but mine is better.', '還不錯啦…不過我的更猛。'],
+    rare: ['Haa! The good stuff!', '哈！好東西來了！'], lose: ['Next round, I\'m taking the win!', '下一局我一定贏！'], win: ['That\'s how it\'s done!', '這才叫高手！'],
+    surprise: ['WAIT, WHAT?!', '等等，什麼？！'], flyme: ['EH? WHY ME?', '欸？為什麼是我？'], make: ['Haa, look! My Nasi Lemak is next-level!', '哈！看啊！我的椰漿飯超高級！'] } },
+  'Auntie Lim': { zh: '精算師', en: 'The Strategist', d: 8.5, L: {
+    steal: ['Mm. Thank you.', '嗯，謝謝。'], stolen: ['I noted that.', '我記下了。'],
+    fail: ['Hmm. Miscalculated.', '唔…算錯了。'], karma: ['Hehe… predictable.', '呵呵…意料之中。'], clever: ['Interesting move.', '有意思的一步。'],
+    rare: ['Hm. Useful.', '嗯，有用。'], lose: ['Well played. Next round.', '打得好。下一局見。'], win: ['Hehe... I saw it coming.', '呵呵…我早就料到了。'],
+    surprise: ['Hm? Not in my calculation.', '嗯？不在我的計算內。'], flyme: ['…I see.', '…我知道了。'], make: ['As planned.', '照計畫進行。'] } },
+  'Mak Timah': { zh: '甜嘴阿姨', en: 'The Sweet Talker', d: 5, L: {
+    steal: ['Sorry ya sayang… God blessed me today..', '不好意思啊親愛的…今天老天保佑我～'], stolen: ['Aiyo, it\'s okay sayang, you take lah.', '哎呀沒關係啦親愛的，你拿去～'],
+    fail: ['Aiyo, not my day…', '哎呀，今天真衰…'], karma: ['Aww, never mind ya sayang.', '哎呀別難過啦親愛的～'], clever: ['Wah, so pandai!', '哇～好聰明喔！'],
+    rare: ['Oho, this one useful ya.', '喔喔，這張有用喔～'], lose: ['Congrats sayang, next time I try again!', '恭喜喔親愛的，下次我再努力～'], win: ['Thank you ya everyone, so happy!', '謝謝大家啦，好開心～'],
+    surprise: ['Eh? WAIT, WHAT?!', '欸？等等，什麼？！'], flyme: ['Eh? Why me sayang?', '欸？為什麼是我啦親愛的？'], make: ['Yay, one more! Come, don\'t shy shy.', '耶～又做好一份！大家別客氣～'] } },
+  'Ah Hock': { zh: '搗蛋鬼', en: 'The Trickster', d: 9.5, L: {
+    steal: ['Hehe, didn\'t see that coming, right?', '嘿嘿，沒想到吧？'], stolen: ['Oi! Okay okay, I remember this.', '喂！好啦好啦，我記住了。'],
+    fail: ['Hah? That was supposed to work!', '哈？這招應該有用才對！'], karma: ['HAHAHAH karma!', '哈哈哈哈報應！'], clever: ['Oho, not bad. Now watch me.', '喔？不錯喔。接下來看我的。'],
+    rare: ['Oho… this could be fun.', '喔…這下好玩了。'], lose: ['Next round, I\'m taking the win. Hehe.', '下一局我贏回來，嘿嘿。'], win: ['That\'s how it\'s done! Hehe.', '這就是高手！嘿嘿。'],
+    surprise: ['WAIT, WHAT?!', '等等，什麼？！'], flyme: ['EH? WHY ME?! …who did this?', '欸？為什麼是我？！…誰幹的？'], make: ['Surprise! 😏', '驚喜吧！😏'] } }
+};
+const Chat = {
+  last: 0, per: {},
+  key(p) { const P = G && G.players[p]; return P ? P.name.replace(/^🤖\s*/, '') : ''; },
+  say(p, kind, prob, delay) {
+    if (!G || screen !== 'game' || G.tut) return; const P = G.players[p]; if (!P || !P.bot || P.left) return;
+    const B = BOTP[this.key(p)]; if (!B || !B.L[kind]) return; if (Math.random() > (prob === undefined ? 0.75 : prob)) return;
+    setTimeout(() => {
+      const now = Date.now(); if (screen !== 'game' || !G) return; if (now - this.last < 1400 || now - (this.per[p] || 0) < 5000) return; this.last = now; this.per[p] = now;
+      const el = document.querySelector('.pl.opp[data-p="' + p + '"]'); if (!el) return;
+      const r = el.getBoundingClientRect(); const b = document.createElement('div'); b.className = 'sbub'; b.textContent = B.L[kind][lang === 'zh' ? 1 : 0];
+      b.style.left = Math.max(8, Math.min(innerWidth - 8, r.left + r.width / 2)) + 'px'; b.style.top = Math.max(54, r.bottom - 4) + 'px';
+      document.body.appendChild(b); { const w = b.getBoundingClientRect().width; const cx = Math.max(w / 2 + 8, Math.min(innerWidth - w / 2 - 8, r.left + r.width / 2)); b.style.left = cx + 'px'; b.style.setProperty('--tx', Math.max(-w / 2 + 14, Math.min(w / 2 - 14, r.left + r.width / 2 - cx)) + 'px'); } setTimeout(() => b.remove(), 3400);
+    }, delay || 700);
+  },
+  bots() { return G.players.map((x, i) => i).filter((i) => G.players[i].bot && !G.players[i].left); },
+  other(not) { const l = this.bots().filter((i) => not.indexOf(i) < 0); return l.length ? l[Math.floor(Math.random() * l.length)] : -1; },
+  onEv(e) {
+    if (!G || G.tut || screen !== 'game') return; const A = e.p; const isBot = (x) => G.players[x] && G.players[x].bot;
+    const rs = (list, kind, prob, d) => { if (list >= 0) this.say(list, kind, prob, d); };
+    if (e.t === 'thief') { if (isBot(A)) this.say(A, 'steal', .8, 900); (e.hits || []).forEach((h, i) => { if (isBot(h.to)) this.say(h.to, 'stolen', .9, 1500 + i * 300); }); if (isBot(A) && BOTP[this.key(A)] && this.key(A) === 'Ah Hock') rs(this.other([A]), 'surprise', .5, 1800); }
+    else if (e.t === 'officer') { if (isBot(A)) this.say(A, 'steal', .8, 900); if (isBot(e.to)) this.say(e.to, 'stolen', .9, 1500); }
+    else if (e.t === 'supplier') { if (isBot(A)) this.say(A, 'steal', .7, 900); (e.got || []).forEach((g, i) => { if (isBot(g.from)) this.say(g.from, 'stolen', .7, 1500 + i * 300); }); }
+    else if (e.t === 'fly' || e.t === 'fan') { if (isBot(e.to)) this.say(e.to, 'flyme', 1, 1200); if (isBot(A) && this.key(A) === 'Ah Hock') rs(this.other([A, e.to]), 'surprise', .5, 1700); }
+    else if (e.t === 'make' || e.t === 'mak') { if (isBot(A)) { this.say(A, 'make', .8, 1300); rs(this.other([A]), 'clever', .4, 2300); } else rs(this.other([]), 'clever', .6, 1500); }
+    else if (e.t === 'wholesaler') { if (isBot(A) && e.kept && e.kept.length >= 2) this.say(A, 'rare', .7, 1500); }
+    else if (e.t === 'tradeNo') { const f = G.pending ? -1 : -1; if (e.to >= 0 && isBot(e.p) === false) rs(e.to, 'fail', .4, 600); rs(this.other([]), 'karma', .55, 1000); }
+    else if (e.t === 'oyen' || e.t === 'swat') { if (isBot(A)) this.say(A, 'clever', .25, 1200); }
+    else if (e.t === 'over') {
+      try { const sc = E.score(G); const w = sc.winners; w.forEach((x) => { if (isBot(x)) this.say(x, 'win', 1, 1600); }); const ls = this.bots().filter((i) => w.indexOf(i) < 0); if (ls.length) this.say(ls[Math.floor(Math.random() * ls.length)], 'lose', .9, 2400); } catch (er) { /* ignore */ }
+    }
+  }
+};
 /* ===== interactive tutorial: a scripted solo game with a fixed deck, coach bubbles and gated actions ===== */
 var Tut = {
   on: false, step: 0, ids: {}, plan: { 1: [], 2: [] }, raf: 0, mark: 0, lastKey: '', box: null, hl: null,
@@ -4464,7 +4561,7 @@ var Tut = {
   build(players) {
     const rng = E.rngFrom(20261201);
     const S = E.create(players, { expansion: true, handSize: 0, turnSecs: 3600, botSpeed: 'normal', hostId: uid }, rng);
-    S.rngf = rng;
+    S.rngf = rng; S.tut = 1;
     const by = {}; S.cards.forEach((ty, id) => { (by[ty] = by[ty] || []).push(id); });
     const used = new Set();
     const take = (ty) => { const id = by[ty].find((i) => !used.has(i)); used.add(id); return id; };
@@ -4501,47 +4598,121 @@ var Tut = {
     const T = this;
     const bt = (a) => ({ zh: (n) => a[0](n), en: (n) => a[1](n) });
     return [
-      { k: 'welcome', info: true, zh: () => '歡迎來到椰漿飯！接下來用一局小小的遊戲，一步一步教你怎麼玩。大約 5 分鐘，電腦對手會配合劇本演出。', en: () => 'Welcome! In this short guided game you will learn everything step by step. About 5 minutes — the computer players follow a script.' },
-      { k: 'table', info: true, hl: () => ['#table'], zh: () => '這是桌子，有四堆牌：抽牌堆（每回合從這裡抽）、棄牌堆、椰漿飯牌堆（做出椰漿飯就拿一張）、烏鴉牌堆。', en: () => 'The table has four piles: the draw pile (you draw from it each turn), the discard pile, the Nasi Lemak pile (you take one each time you cook), and the crow pile.' },
-      { k: 'goal', info: true, hl: () => ['#me'], zh: () => '目標：集齊 5 種食材──椰漿飯、蛋、黃瓜、花生、參巴醬──就能做出一份椰漿飯拿分。抽牌堆抽完後，分數最高的人獲勝！', en: () => 'Goal: collect 5 ingredients — coconut rice, egg, cucumber, peanuts and sambal — to cook a Nasi Lemak and score. When the draw pile runs out, the highest score wins!' },
-      { k: 'hand', info: true, hl: () => ['#hand'], zh: () => '這是你的手牌。食材牌用來做椰漿飯；人物牌（管理員、小偷…）和動作牌（蒼蠅、拍子…）有特殊效果。點一下牌可以看說明，連點兩下就是出牌。', en: () => 'This is your hand. Ingredient cards make Nasi Lemak; character cards (Officer, Thief…) and action cards (Fly, Swatter…) have special effects. Tap a card to read it, double-click to play it.' },
-      { k: 'moves', info: true, hl: () => ['.pips'], zh: () => '每回合：先抽 2 張牌，再做最多 3 個動作（做椰漿飯、交易、出牌、趕烏鴉）。這 3 個圓點就是你剩下的動作數。', en: () => 'Each turn: first draw 2 cards, then take up to 3 actions (cook, trade, play a card, chase a crow). These 3 dots are your remaining actions.' },
-      { k: 'draw', hl: () => ['[data-act="draw"]', '.pile[data-pile="draw"]'], ex: (a) => a.type === 'draw', done: () => G.drawn, zh: () => '輪到你了！先點「抽 2 張牌」（點抽牌堆也可以）。', en: () => 'Your turn! Tap "Draw 2 cards" first (tapping the draw pile works too).' },
-      { k: 'place', hl: () => ['[data-act="place"]'], ex: (a) => a.type === 'place', done: () => !G.staged.length, zh: () => '新抽的牌會先停在這裡。點「放入手牌」把它們收進手裡。（想自己排順序可以切到「手動整理」再拖曳）', en: () => 'The new cards wait here. Tap "Put in hand" to take them. (Switch to "Manual sort" if you like to drag cards into place.)' },
-      { k: 'make', hl: () => ['[data-act="make"]'], ex: (a) => a.type === 'make', done: () => G.players[me()].nl.length >= 1, zh: () => '看！你已經湊齊 5 種食材了。點「做椰漿飯」，這會用掉 1 個動作。', en: () => 'Look — you now have all 5 ingredients. Tap "Make Nasi Lemak" (costs 1 action).' },
-      { k: 'crowin', info: true, hl: () => ['#me .crowslot'], zh: () => '你拿到一份椰漿飯！不過烏鴉也飛來了 🐦‍⬛：烏鴉在你面前時，你不能再做新的椰漿飯，直到把牠趕走。', en: () => 'You got a Nasi Lemak! But a crow 🐦‍⬛ came too: while it sits in front of you, you cannot cook again until you chase it away.' },
-      { k: 'chase', hl: () => (T.modalOpen() ? ['#modal .opt[data-id="' + T.card('cucumber') + '"]'] : ['[data-act="chase"]']), ex: (a) => a.type === 'chase' && G.cards[a.c] === 'cucumber' ? true : { zh: '請選黃瓜', en: 'Please pick the cucumber' }, done: () => !G.players[me()].crow,
-        zh: () => '趕烏鴉：點「趕烏鴉」，丟一張食材蓋在牠身上（請選黃瓜），烏鴉就會飛到下一位玩家那裡。（也可以用小黃貓牌直接把牠吃掉）', en: () => 'Chase the crow: tap "Chase crow" and cover it with an ingredient (pick the cucumber). It flies to the next player. (Si Oyen, the cat, can also eat it.)' },
-      { k: 'officer', hl: () => (T.modalOpen() ? ['#modal .box'] : ui.pick ? ['.pl.opp[data-p="1"]'] : T.cardHl('officer')),
-        ex: (a) => a.type === 'act' && G.cards[a.card] === 'officer' ? (a.target === 1 ? true : { zh: '請選第一位電腦玩家', en: 'Please pick the first computer player' }) : false, done: () => T.card('officer') === null,
-        zh: (n) => '再用一張人物牌：管理員！在管理員牌上「連點兩下」就能出牌（手機：點一下選牌，再按牌上的「出牌」）→ 選「' + n[1] + '」→ 從他手牌拿走 2 張。（每回合只能出 1 張人物牌）', en: (n) => 'Now a character card: the Officer! Double-click it to play it (on a phone: tap once to select, then press "Play" on the card) → choose "' + n[1] + '" → take 2 cards from his hand. (Only 1 character card per turn.)' },
-      { k: 'end1', hl: () => ['[data-act="endturn"]'], ex: (a) => a.type === 'endturn', done: () => G.turn !== me(), zh: () => '3 個動作用完了！點「結束回合」。', en: () => 'All 3 actions used! Tap "End turn".' },
-      { k: 'bots', hl: () => [], wait: true, done: () => G.turn === me() && G.phase === 'play' && G.players[me()].nl[0] && G.players[me()].nl[0].fly !== null, zh: () => '換電腦玩家了，看看他們怎麼玩…', en: () => 'The computer players take their turns — watch what they do…' },
-      { k: 'draw2', hl: () => ['[data-act="draw"]', '.pile[data-pile="draw"]'], ex: (a) => a.type === 'draw', done: () => G.drawn, zh: (n) => '又輪到你了。' + n[1] + ' 在你的椰漿飯上放了蒼蠅 🪰！先照常抽 2 張牌。', en: (n) => 'Your turn again. ' + n[1] + ' put a fly 🪰 on your Nasi Lemak! Draw 2 cards first.' },
-      { k: 'place2', hl: () => ['[data-act="place"]'], ex: (a) => a.type === 'place', done: () => !G.staged.length, zh: () => '放入手牌。', en: () => 'Put them in your hand.' },
-      { k: 'swat', hl: () => T.cardHl('swatter'), ex: (a) => a.type === 'act' && G.cards[a.card] === 'swatter', done: () => G.players[me()].nl[0] && G.players[me()].nl[0].fly === null, zh: () => '被蒼蠅蓋住的椰漿飯不計分！用「拍子」把蒼蠅拍掉：在拍子牌上「連點兩下」出牌（手機：點一下選牌，再按「出牌」）。', en: () => 'A Nasi Lemak covered by a fly scores nothing! Play the Swatter to remove it: double-click the card (phone: tap once, then press "Play").' },
-      { k: 'trade', hl: () => (T.modalOpen() ? ['#modal .box'] : ['[data-act="trade"]']),
+      { k: 'welcome', info: true, zh: () => '🎉 嗨！歡迎來到椰漿飯！這場教學分兩段：先玩一小局，學會「一場遊戲怎麼進行」；再進入「🧪 特殊卡實驗室」，每張特殊卡一關，親手玩過才會懂！', en: () => '🎉 Hi! Welcome to Nasi Lemak! Two parts: first a short game to learn how a round flows, then the 🧪 Special Card Lab: one level per card, hands-on!' },
+      { k: 'goal', info: true, hl: () => ['#me'], zh: () => '🎯 目標超簡單：集齊 5 種食材──椰漿飯、蛋、黃瓜、花生、參巴醬──做出椰漿飯拿分。抽牌堆抽完後，椰漿飯最多的人獲勝！', en: () => '🎯 Easy goal: collect 5 ingredients (coconut rice, egg, cucumber, peanuts, sambal) to make Nasi Lemak. When the draw pile runs out, whoever made the most wins!' },
+      { k: 'opps', info: true, hl: () => ['#opps'], zh: () => '👀 這裡是你的對手。頭像下面是他們的手牌（背面朝上，你看不到內容），橘色框框代表現在輪到他。', en: () => '👀 These are your rivals. Their cards stay face down. The orange frame shows whose turn it is.' },
+      { k: 'table', info: true, hl: () => ['#table'], zh: () => '🍽️ 這是桌子中間，有四堆牌：抽牌堆（每回合從這裡抽）、棄牌堆、椰漿飯牌堆（做出椰漿飯就拿一張）、烏鴉牌堆。', en: () => '🍽️ The middle of the table has four piles: draw pile, discard pile, Nasi Lemak pile (you take one when you cook) and the crow pile.' },
+      { k: 'hand', info: true, hl: () => ['#hand'], zh: () => '🃏 這是你的手牌！食材牌用來做椰漿飯；人物牌和動作牌有特殊效果（等等實驗室會一張一張教）。點一下牌看說明，連點兩下出牌。', en: () => '🃏 Your hand! Ingredients make Nasi Lemak; character and action cards have special effects (the Lab teaches each one). Tap a card to inspect it, double-tap to play.' },
+      { k: 'moves', info: true, hl: () => ['#me .st'], zh: () => '⏱️ 每回合：先抽 2 張，再做最多 3 個動作（做椰漿飯、交易、出牌、趕烏鴉）。這排圓點就是剩下的動作數，旁邊是倒數計時。', en: () => '⏱️ Each turn: draw 2 cards, then up to 3 actions (cook, trade, play a card, chase a crow). The dots show actions left, next to the timer.' },
+      { k: 'logb', info: true, hl: () => ['.logbtn'], zh: () => '📜 看不懂剛剛發生了什麼？點右上角「紀錄」，所有人做過的事都在裡面。好，開始玩吧！', en: () => '📜 Missed what just happened? The Log button lists everything. OK, let us play!' },,
+      { k: 'draw', hl: () => ['[data-act="draw"]', '.pile[data-pile="draw"]'], ex: (a) => a.type === 'draw', done: () => G.drawn, zh: () => '🎲 輪到你囉！先點「抽 2 張牌」（點抽牌堆也可以）。', en: () => 'Your turn! Tap "Draw 2 cards" first (tapping the draw pile works too).' },,
+      { k: 'place', hl: () => ['[data-act="place"]'], ex: (a) => a.type === 'place', done: () => !G.staged.length, zh: () => '📥 新抽的牌會先停在這裡。點「放入手牌」把它們收進手裡。（想自己排順序可以切到「手動整理」再拖曳）', en: () => 'The new cards wait here. Tap "Put in hand" to take them. (Switch to "Manual sort" if you like to drag cards into place.)' },,
+      { k: 'make', hl: () => ['[data-act="make"]'], ex: (a) => a.type === 'make', done: () => G.players[me()].nl.length >= 1, zh: () => '🎉 看！你已經湊齊 5 種食材了。點「做椰漿飯」，這會用掉 1 個動作。', en: () => 'Look — you now have all 5 ingredients. Tap "Make Nasi Lemak" (costs 1 action).' },,
+      { k: 'crowin', info: true, hl: () => ['#me .crowslot'], zh: () => '🍛 你拿到一份椰漿飯！不過烏鴉也飛來了 🐦‍⬛：烏鴉在你面前時，你不能再做新的椰漿飯，直到把牠趕走。', en: () => 'You got a Nasi Lemak! But a crow 🐦‍⬛ came too: while it sits in front of you, you cannot cook again until you chase it away.' },,
+      { k: 'chase', hl: () => (Tut.modalOpen() ? ['#modal .opt[data-id="' + Tut.card('cucumber') + '"]'] : ['[data-act="chase"]']), ex: (a) => a.type === 'chase' && G.cards[a.c] === 'cucumber' ? true : { zh: '請選黃瓜', en: 'Please pick the cucumber' }, done: () => !G.players[me()].crow,
+        zh: () => '趕烏鴉：點「趕烏鴉」，丟一張食材蓋在牠身上（請選黃瓜），烏鴉就會飛到下一位玩家那裡。（也可以用小黃貓牌直接把牠吃掉）', en: () => 'Chase the crow: tap "Chase crow" and cover it with an ingredient (pick the cucumber). It flies to the next player. (Si Oyen, the cat, can also eat it.)' },,
+      { k: 'end1', hl: () => ['[data-act="endturn"]'], ex: (a) => a.type === 'endturn', done: () => G.turn !== me(), zh: () => '動作可以不用完才結束，這回合先到這裡！點「結束回合」。', en: () => 'You do not have to use all 3 actions. Good enough for now: tap "End turn".' },,
+      { k: 'bots', hl: () => [], wait: true, done: () => G.turn === me() && G.phase === 'play' && G.players[me()].nl[0] && G.players[me()].nl[0].fly !== null, zh: () => '換電腦玩家了，看看他們怎麼玩…', en: () => 'The computer players take their turns — watch what they do…' },,
+      { k: 'draw2', hl: () => ['[data-act="draw"]', '.pile[data-pile="draw"]'], ex: (a) => a.type === 'draw', done: () => G.drawn, zh: (n) => '又輪到你了。' + n[1] + ' 在你的椰漿飯上放了蒼蠅 🪰！哇，好壞！先照常抽 2 張牌（蒼蠅的處理方法，實驗室會教你）。', en: (n) => 'Your turn again. ' + n[1] + ' put a fly 🪰 on your Nasi Lemak! Draw 2 cards first.' },,
+      { k: 'place2', hl: () => ['[data-act="place"]'], ex: (a) => a.type === 'place', done: () => !G.staged.length, zh: () => '放入手牌。', en: () => 'Put them in your hand.' },,
+      { k: 'trade', hl: () => (Tut.modalOpen() ? ['#modal .box'] : ['[data-act="trade"]']),
         ex: (a) => { if (a.type !== 'trade_propose') return false; const g = a.give || []; return a.to === 2 && g.length === 1 && G.cards[g[0]] === 'egg' && a.want.length === 1 && a.want[0] === 'peanut' ? true : { zh: '請選 ' + T.names()[2] + '，給出 1 張蛋、想要 1 張花生', en: 'Pick ' + T.names()[2] + ', give 1 egg and ask for 1 peanut' }; },
         done: () => G.ev.some((e) => e.t === 'trade' && e.n > T.mark),
-        zh: (n) => '交易：和別人換牌。點「交易」→ 選「' + n[2] + '」→ 給出 1 張蛋、想要 1 張花生 → 按「送出」。對方同意才會成交。', en: (n) => 'Trade: swap cards with someone. Tap "Trade" → choose "' + n[2] + '" → give 1 egg, ask for 1 peanut → "Send". They must agree.' },
-      { k: 'g0', info: true, zh: () => '好，接下來是「特殊卡使用時機」小教室。每張卡會說明它做什麼，以及什麼時候用最划算。（不用操作，按「下一步」就好）', en: () => 'Now a mini-lesson on WHEN to use each special card. Just tap Next to go through them.' },
-      { k: 'g_chicken', info: true, card: 'chicken', zh: () => '【炸雞】萬用食材：可以代替「除了椰漿飯以外」的任何一種食材。時機：缺蛋、黃瓜、花生或參巴醬時直接補上；缺的是椰漿飯就不行。', en: () => '[Fried Chicken] A wild ingredient: it can stand in for any ingredient EXCEPT coconut rice. Use it to fill a missing egg, cucumber, peanut or sambal. It cannot replace rice.' },
-      { k: 'g_officer', info: true, card: 'officer', zh: () => '【管理員】（人物牌）看一位對手的手牌，並拿走 2 張。時機：你手上缺關鍵食材，而某位對手牌很多的時候；看了就一定要拿，所以別亂用。', en: () => '[Officer] (character) Look at one rival\'s hand and take 2 cards. Best when you miss a key ingredient and a rival holds many cards. Once you look you must take, so do not use it casually.' },
-      { k: 'g_thief', info: true, card: 'thief', zh: () => '【小偷】（人物牌）最多選 3 位玩家，各盲抽 1 張。時機：人多的時候最賺，一次可以補到 3 張；牌少的對手不值得偷。', en: () => '[Thief] (character) Pick up to 3 players and take one blind card from each. Best in bigger games where it can bring 3 cards at once; not worth it against players with almost no cards.' },
-      { k: 'g_wholesaler', info: true, card: 'wholesaler', zh: () => '【批發商】（人物牌）翻開抽牌堆最上面 3 張，只有食材能拿走，其他牌放回抽牌堆的隨機位置。時機：手牌少、想快速補食材的時候。', en: () => '[Wholesaler] (character) Reveal the top 3 cards of the draw pile; you keep only the ingredients, the rest go back at random spots. Good when you are short on cards and need ingredients fast.' },
-      { k: 'g_supplier', info: true, card: 'supplier', zh: () => '【供應商】（人物牌）宣布一種食材，其他人要把手上這種食材「全部」給你。時機：你缺的那種食材，很多對手手上都有的時候；遊戲最後一圈就沒什麼用了。', en: () => '[Supplier] (character) Announce one ingredient; every other player must give you ALL of it. Use it when many rivals hold the ingredient you lack. Weak in the final round.' },
-      { k: 'g_mak', info: true, card: 'mak', zh: () => '【椰漿飯阿姨】用 3 種「不同」的食材直接做出 1 份椰漿飯，其中一定要有椰漿飯或炸雞。時機：只湊到 3 種、又很難湊齊 5 種的時候。她不佔人物牌名額，而且烏鴉在你面前時不能用。', en: () => '[Mak Cik Nasi Lemak] Makes 1 Nasi Lemak from just 3 DIFFERENT ingredients (must include rice or chicken). Use it when 5 is too far away. She does not count as a character card, and cannot be used while a crow sits on you.' },
-      { k: 'g_fly', info: true, card: 'fly', zh: () => '【蒼蠅】停在別人的椰漿飯上，那一份就不計分。時機：越晚越有用，尤其是最後一圈對領先的人使用；只能放在還沒有蒼蠅的椰漿飯上。', en: () => '[Fly] Put it on a rival\'s Nasi Lemak and that one scores nothing. More valuable late in the game, especially against the leader in the final round. It needs a Nasi Lemak with no fly yet.' },
-      { k: 'g_swatter', info: true, card: 'swatter', zh: () => '【蒼蠅拍】拍掉停在你自己椰漿飯上的蒼蠅。時機：有人放蒼蠅在你身上就拍，不要拖到最後一圈才處理，不然可能來不及。', en: () => '[Fly Swatter] Removes a fly from one of YOUR Nasi Lemak. Use it as soon as a fly lands on you; do not wait until the final round.' },
-      { k: 'g_fan', info: true, card: 'fan', zh: () => '【風扇】把停在你自己椰漿飯上的蒼蠅，吹到別人的椰漿飯上。時機：比拍子更划算（一邊救自己、一邊害別人），有人蒼蠅放在你身上時優先考慮。', en: () => '[Fan] Blows a fly off YOUR Nasi Lemak onto a rival\'s. Better than a swatter when you can afford it: it saves you and hurts them at the same time.' },
-      { k: 'g_oyen', info: true, card: 'oyen', zh: () => '【小黃貓】直接吃掉你面前的烏鴉，不用丟食材。時機：烏鴉擋著你做椰漿飯的時候；場上沒有烏鴉時，可以拿來免費重抽 1 張牌（不消耗行動）。遊戲前段很少出現。', en: () => '[Si Oyen] Eats the crow in front of you, no ingredient needed. Use it whenever a crow blocks you. If there is no crow on the table it gives you a free redraw of 1 card (no action used). It rarely shows up early.' },
-      { k: 'g_end', info: true, zh: () => '特殊卡的重點整理：缺食材→管理員／小偷／批發商／供應商；材料不夠→椰漿飯阿姨、炸雞；對付蒼蠅→拍子或風扇；烏鴉煩人→小黃貓。完整說明隨時可在「選單 → 規則」查看。', en: () => 'Quick recap: missing ingredients → Officer / Thief / Wholesaler / Supplier; not enough ingredients → Mak Cik, Fried Chicken; flies → Swatter or Fan; crows → Si Oyen. Full rules are always in Menu → Rules.' },
-      { k: 'endgame', info: true, onNext: () => { const S = host.S; S.discard.push.apply(S.discard, S.draw.splice(0)); host.commit(); }, zh: () => '抽牌堆被抽光時，遊戲進入最後一圈：每位玩家再玩一回合，然後翻牌算分。我們現在幫你把抽牌堆清空，來體驗一下！', en: () => 'When the draw pile runs out, everyone gets one last turn, then it is time to reveal and score. Let us empty the pile now so you can try it!' },
-      { k: 'end2', hl: () => ['[data-act="endturn"]'], ex: (a) => a.type === 'endturn', done: () => G.turn !== me() || G.phase !== 'play', zh: () => '點「結束回合」。', en: () => 'Tap "End turn".' },
-      { k: 'final', hl: () => [], wait: true, done: () => G.phase === 'reveal', zh: () => '最後一圈！電腦玩家各玩最後一回合…', en: () => 'Final round! The computer players take their last turns…' },
-      { k: 'reveal', hl: () => ['#stage [data-act="flipnext"]'], ex: (a) => a.type === 'flip', done: () => G.phase === 'over' || G.players[me()].nl.every((x) => G.revealed[x.c]), zh: () => '翻牌時間！點「翻開我的椰漿飯」，看看是 1 分還是 2 分。', en: () => 'Reveal time! Tap "Flip my Nasi Lemak" to see whether it is worth 1 or 2 points.' },
-      { k: 'score', hl: () => [], wait: true, done: () => G.phase === 'over', zh: () => '計分：紅色的椰漿飯 2 分，一般的 1 分；被蒼蠅蓋住的不算。分數相同就比誰的椰漿飯多。', en: () => 'Scoring: red Nasi Lemak are worth 2, normal ones 1; ones under a fly do not count. Ties go to whoever has more Nasi Lemak.' }
+        zh: (n) => '交易：和別人換牌。點「交易」→ 選「' + n[2] + '」→ 給出 1 張蛋、想要 1 張花生 → 按「送出」。對方同意才會成交。', en: (n) => 'Trade: swap cards with someone. Tap "Trade" → choose "' + n[2] + '" → give 1 egg, ask for 1 peanut → "Send". They must agree.' },,
+      { k: 'endgame', info: true, onNext: () => { const S = host.S; S.discard.push.apply(S.discard, S.draw.splice(0)); host.commit(); }, zh: () => '抽牌堆被抽光時，遊戲進入最後一圈：每位玩家再玩一回合，然後翻牌算分。我們現在幫你把抽牌堆清空，來體驗一下！', en: () => 'When the draw pile runs out, everyone gets one last turn, then it is time to reveal and score. Let us empty the pile now so you can try it!' },,
+      { k: 'end2', hl: () => ['[data-act="endturn"]'], ex: (a) => a.type === 'endturn', done: () => G.turn !== me() || G.phase !== 'play', zh: () => '點「結束回合」。', en: () => 'Tap "End turn".' },,
+      { k: 'final', hl: () => [], wait: true, done: () => G.phase === 'reveal', zh: () => '最後一圈！電腦玩家各玩最後一回合…', en: () => 'Final round! The computer players take their last turns…' },,
+      { k: 'reveal', hl: () => ['#stage [data-act="flipnext"]'], ex: (a) => a.type === 'flip', done: () => G.phase === 'over' || G.players[me()].nl.every((x) => G.revealed[x.c]), zh: () => '翻牌時間！點「翻開我的椰漿飯」，看看是 1 分還是 2 分。', en: () => 'Reveal time! Tap "Flip my Nasi Lemak" to see whether it is worth 1 or 2 points.' },,
+      { k: 'score', hl: () => [], wait: true, done: () => G.phase === 'over', zh: () => '🏁 計分：紅色的椰漿飯 2 分，一般的 1 分；被蒼蠅蓋住的不算。分數相同就比誰的椰漿飯多。', en: () => 'Scoring: red Nasi Lemak are worth 2, normal ones 1; ones under a fly do not count. Ties go to whoever has more Nasi Lemak.' },
+      { k: 'lab0', info: true, lv: 0, zh: () => '🏆 第一段完成！你已經會玩一整局了。\n接下來是 🧪 特殊卡實驗室：10 關，每關一張牌，真的動手用一次！每關都有提示框會帶你操作。', en: () => '🏆 Part 1 done! You can play a whole game now.\nNext: the 🧪 Special Card Lab. 10 levels, one card each. You will actually use every card!', onNext: () => Tut.swap(Tut.lab(Tut.LABS[0].spec)) },
+      ...Tut.labSteps(0),
+      ...Tut.labSteps(1),
+      ...Tut.labSteps(2),
+      ...Tut.labSteps(3),
+      ...Tut.labSteps(4),
+      ...Tut.labSteps(5),
+      ...Tut.labSteps(6),
+      ...Tut.labSteps(7),
+      ...Tut.labSteps(8),
+      ...Tut.labSteps(9),
+      { k: 'fin', info: true, fin: true, lv: 11, onNext: () => Tut.finish(), zh: () => '🎓 全部通關！你已經是椰漿飯達人了！', en: () => '🎓 All levels cleared! You are a Nasi Lemak pro!' }
+    ].filter(Boolean);
+  },
+
+  /* ---------- Special Card Lab: one hands-on level per card ---------- */
+  LABS: [
+    { ty: 'chicken', face: 'chicken', spec: { me: ['rice', 'egg', 'cucumber', 'peanut', 'chicken', 'fan'], b1: ['sambal', 'egg', 'egg', 'cucumber'], b2: ['peanut', 'rice', 'officer', 'egg'] },
+      zh: () => '🍗【炸雞】萬用食材！可以頂替「除了椰漿飯以外」的任何一種食材。\n你有椰漿飯、蛋、黃瓜、花生，就缺參巴醬──但你有炸雞！點「做椰漿飯」試試看！', en: () => '🍗 [Fried Chicken] A wild ingredient! It stands in for any ingredient EXCEPT coconut rice.\nYou have rice, egg, cucumber and peanuts but no sambal. The chicken fills the gap! Tap "Make Nasi Lemak"!',
+      hl: () => ['[data-act="make"]'], ex: (a) => a.type === 'make', done: () => G.players[me()].nl.length >= 1,
+      cz: '成功！炸雞補上了參巴醬的位置。缺哪種食材（除了椰漿飯）都可以用它救場。', ce: 'Nice! The chicken replaced the sambal. Use it for any missing ingredient except rice.' },
+    { ty: 'mak', face: 'mak', spec: { me: ['mak', 'rice', 'egg', 'peanut', 'sambal'], b1: ['egg', 'egg', 'cucumber'], b2: ['peanut', 'sambal', 'egg'] },
+      zh: () => '👵【椰漿飯阿姨】只要 3 種「不同」的食材（要有椰漿飯或炸雞）就能直接做出 1 份椰漿飯！\n你只有 4 種食材，永遠湊不齊 5 種？雙擊阿姨出牌，選椰漿飯、蛋、花生！', en: () => '👵 [Mak Cik] Makes 1 Nasi Lemak from just 3 DIFFERENT ingredients (rice or chicken required)!\nYou only have 4 kinds. Double-tap Mak Cik, then pick rice, egg and peanuts!',
+      hl: () => (Tut.modalOpen() ? ['#modal .box'] : Tut.cardHl('mak')), ex: (a) => a.type === 'act' && G.cards[a.card] === 'mak', done: () => G.players[me()].nl.length >= 1,
+      cz: '漂亮！3 種就夠了。時機：手上食材湊不齊 5 種的時候。小提醒：烏鴉在你身上時她不能用。', ce: 'Lovely! Three kinds were enough. Use her when 5 kinds is too far away. Note: she cannot cook while a crow sits on you.' },
+    { ty: 'wholesaler', face: 'wholesaler', spec: { me: ['wholesaler', 'egg'], b1: ['egg', 'egg', 'cucumber'], b2: ['peanut', 'sambal', 'egg'], top: ['rice', 'officer', 'sambal'] },
+      zh: () => '📦【批發商】翻開抽牌堆最上面 3 張，食材全部歸你，其他牌放回抽牌堆！\n雙擊批發商出牌，看看你翻到什麼～', en: () => '📦 [Wholesaler] Reveals the top 3 cards of the draw pile. You keep all ingredients; the rest go back!\nDouble-tap the Wholesaler and see what you get!',
+      hl: () => Tut.cardHl('wholesaler'), ex: (a) => a.type === 'act' && G.cards[a.card] === 'wholesaler', done: () => Tut.card('wholesaler') === null,
+      cz: '賺到了！翻出椰漿飯和參巴醬。時機：想快速補食材、手牌又不多的時候。', ce: 'You got rice and sambal! Use it when you need ingredients fast and your hand is small.' },
+    { ty: 'supplier', face: 'supplier', spec: { me: ['supplier', 'egg'], b1: ['peanut', 'peanut', 'sambal', 'egg'], b2: ['peanut', 'rice', 'cucumber'] },
+      zh: () => '🚚【供應商】宣布一種食材，其他人要把手上這種食材「全部」交給你！\n偷看一下對手：花生最多對吧？出牌後選「花生」！', en: () => '🚚 [Supplier] Announce one ingredient: every rival must hand you ALL of it!\nPeek: rivals hold the most peanuts. Play it and choose peanuts!',
+      hl: () => (Tut.modalOpen() ? ['#modal .opt[data-ty="peanut"]'] : Tut.cardHl('supplier')), ex: (a) => a.type === 'act' && G.cards[a.card] === 'supplier' ? (a.ing === 'peanut' ? true : { zh: '這關請選花生，他們花生最多！', en: 'Pick peanuts this time, they hold the most!' }) : false, done: () => Tut.card('supplier') === null,
+      cz: '一次收走 3 張花生！時機：你缺的食材很多對手都有的時候；遊戲最後一圈就沒什麼用了。', ce: 'You grabbed 3 peanuts at once! Use it when many rivals hold what you lack. Weak in the final round.' },
+    { ty: 'officer', face: 'officer', spec: { me: ['officer', 'egg'], b1: ['rice', 'sambal', 'peanut', 'cucumber', 'egg'], b2: ['egg', 'egg'] },
+      zh: (n) => '👮【管理員】看一位對手的手牌，並拿走 2 張！看了就一定要拿喔。\n' + n[1] + ' 手上牌最多、還有你缺的食材。雙擊管理員 → 選他 → 拿走 2 張！', en: (n) => '👮 [Officer] Look at a rival\'s hand and take 2 cards! Once you look you must take.\n' + n[1] + ' holds the most cards, including what you lack. Double-tap Officer, pick them and take 2!',
+      hl: () => (Tut.modalOpen() ? ['#modal .box'] : ui.pick ? ['.pl.opp[data-p="1"]'] : Tut.cardHl('officer')), ex: (a) => a.type === 'act' && G.cards[a.card] === 'officer' ? (a.target === 1 ? true : { zh: '這關請選第一位對手，他牌最多', en: 'Pick the first rival, he has the most cards' }) : false, done: () => Tut.card('officer') === null,
+      cz: '搶到好牌！時機：缺關鍵食材、對手牌又多的時候。（每回合只能出 1 張人物牌）', ce: 'Great haul! Use it when you lack a key ingredient and a rival holds many cards. (Only 1 character card per turn.)' },
+    { ty: 'thief', face: 'thief', spec: { me: ['thief', 'egg'], b1: ['rice', 'peanut', 'egg'], b2: ['sambal', 'cucumber', 'egg'] },
+      zh: () => '🦹【小偷】最多選 3 位玩家，各盲抽 1 張！\n雙擊小偷，把兩位對手都選起來（可以按「🎲 隨機」），再確認偷走！', en: () => '🦹 [Thief] Pick up to 3 players and steal 1 blind card from each!\nDouble-tap the Thief, select both rivals (or tap "🎲 Random") and confirm!',
+      hl: () => (Tut.modalOpen() ? ['#modal .box'] : Tut.cardHl('thief')), ex: (a) => a.type === 'act' && G.cards[a.card] === 'thief', done: () => Tut.card('thief') === null,
+      cz: '得手！人越多越賺，一次能偷好幾張。對手牌太少就不划算。', ce: 'Got them! More players means more loot. Not worth it against rivals with almost no cards.' },
+    { ty: 'fly', face: 'fly', spec: { me: ['fly', 'egg'], b1: ['egg', 'egg'], b2: ['sambal', 'egg'], nl: [[1, 'nl1', null], [2, 'nl2', null]] },
+      zh: (n) => '🪰【蒼蠅】停在別人的椰漿飯上，那一份就不計分！\n' + n[1] + ' 和 ' + n[2] + ' 都有椰漿飯了。雙擊蒼蠅，選一份讓牠停上去！', en: (n) => '🪰 [Fly] Land it on a rival\'s Nasi Lemak and that one scores nothing!\n' + n[1] + ' and ' + n[2] + ' both have one. Double-tap the Fly and choose where it lands!',
+      hl: () => (ui.pick ? ['.pl.opp'] : Tut.cardHl('fly')), ex: (a) => a.type === 'act' && G.cards[a.card] === 'fly', done: () => Tut.card('fly') === null,
+      cz: '壞壞～對手的椰漿飯被蓋住了！越到後面越有用，尤其是最後一圈對領先的人使用。', ce: 'Naughty! That Nasi Lemak is covered. Best late in the game, especially against the leader in the final round.' },
+    { ty: 'swatter', face: 'swatter', spec: { me: ['swatter', 'egg'], b1: ['egg', 'egg'], b2: ['sambal', 'egg'], nl: [[0, 'nl2', 'fly']] },
+      zh: () => '🥄【蒼蠅拍】拍掉你自己椰漿飯上的蒼蠅！\n看，你的椰漿飯被蒼蠅蓋住了，不能計分。雙擊拍子，把牠拍掉！', en: () => '🥄 [Swatter] Removes a fly from YOUR Nasi Lemak!\nLook, a fly covers yours so it cannot score. Double-tap the Swatter and swat it!',
+      hl: () => (ui.pick ? ['#me .nlrow'] : Tut.cardHl('swatter')), ex: (a) => a.type === 'act' && G.cards[a.card] === 'swatter', done: () => { const x = G.players[me()].nl[0]; return !!x && x.fly === null; },
+      cz: '啪！蒼蠅消失了。有人放蒼蠅在你身上就盡快拍，不要拖到最後一圈。', ce: 'Splat! Swat flies as soon as they land. Do not wait until the final round.' },
+    { ty: 'fan', face: 'fan', spec: { me: ['fan', 'egg'], b1: ['egg', 'egg'], b2: ['sambal', 'egg'], nl: [[0, 'nl2', 'fly'], [1, 'nl1', null]] },
+      zh: (n) => '🪭【風扇】把你椰漿飯上的蒼蠅，吹到別人的椰漿飯上！\n一邊救自己，一邊整對手，比拍子更爽。雙擊風扇，把蒼蠅吹給 ' + n[1] + '！', en: (n) => '🪭 [Fan] Blows the fly off YOUR Nasi Lemak onto a rival\'s!\nSave yourself AND hurt a rival: better than a swatter. Double-tap the Fan and blow it onto ' + n[1] + '!',
+      hl: () => (ui.pick ? ['.pl.opp'] : Tut.cardHl('fan')), ex: (a) => a.type === 'act' && G.cards[a.card] === 'fan' ? (a.target === 1 ? true : { zh: '請選第一位對手', en: 'Pick the first rival' }) : false, done: () => Tut.card('fan') === null,
+      cz: '呼～蒼蠅飛走了！風扇一石二鳥，有蒼蠅在身上時優先考慮它。', ce: 'Whoosh! Two birds with one stone. Prefer it over the swatter when a fly sits on you.' },
+    { ty: 'oyen', face: 'oyen', spec: { me: ['oyen', 'egg'], b1: ['egg', 'egg'], b2: ['sambal', 'egg'], nl: [[0, 'nl2', null]], crow: 0 },
+      zh: () => '🐱【小黃貓】直接吃掉你面前的烏鴉，不用丟食材！\n烏鴉又來搗亂了。雙擊小黃貓，讓牠大吃一頓！（場上沒有烏鴉時，牠可以讓你免費重抽 1 張）', en: () => '🐱 [Si Oyen] Eats the crow in front of you, no ingredient needed!\nThe crow is back. Double-tap Si Oyen! (With no crow on the table it gives a free redraw.)',
+      hl: () => Tut.cardHl('oyen'), ex: (a) => a.type === 'act' && G.cards[a.card] === 'oyen', done: () => !G.players[me()].crow,
+      cz: '喵！烏鴉被吃掉了。烏鴉擋著你做椰漿飯時用，遊戲前段很少出現喔。', ce: 'Meow! Crow gone. Use it whenever a crow blocks you. It rarely shows up early.' }
+  ],
+  labSteps(i) {
+    const L = Tut.LABS[i]; const last = i === Tut.LABS.length - 1; const T = Tut;
+    return [
+      { k: 'L' + i, lv: i + 1, card: L.face, hl: L.hl, ex: L.ex, done: L.done, zh: L.zh, en: L.en },
+      { k: 'L' + i + 'c', lv: i + 1, info: true, cheer: true, card: L.face, zh: () => '🎉 過關！⭐ ' + (i + 1) + '/10\n' + L.cz, en: () => '🎉 Cleared! ⭐ ' + (i + 1) + '/10\n' + L.ce, onNext: last ? null : () => Tut.swap(Tut.lab(Tut.LABS[i + 1].spec)) }
     ];
+  },
+  /* build a fresh scripted table for one lab level */
+  lab(spec) {
+    const old = G.players; const rng = E.rngFrom(31337 + Math.floor(Math.random() * 1e6));
+    const players = old.map((p) => ({ id: p.id, name: p.name, av: p.av, bot: p.bot }));
+    const S = E.create(players, { expansion: true, handSize: 0, turnSecs: 3600, botSpeed: 'normal', hostId: uid }, rng); S.rngf = rng; S.tut = 1;
+    const by = {}; S.cards.forEach((ty, id) => { (by[ty] = by[ty] || []).push(id); }); const used = new Set();
+    const take = (ty) => { const id = by[ty].find((i) => !used.has(i)); used.add(id); return id; };
+    const P = S.players; P[0].hand = spec.me.map(take); P[1].hand = (spec.b1 || []).map(take); P[2].hand = (spec.b2 || []).map(take);
+    (spec.nl || []).forEach((x) => { P[x[0]].nl.push({ c: take(x[1]), fly: x[2] ? take(x[2]) : null }); });
+    if (spec.crow !== undefined) { const c = take('crow'); S.crowPile = S.crowPile.filter((id) => id !== c); P[spec.crow].crow = { c, under: [] }; }
+    S.nlPile = S.nlPile.filter((c) => !used.has(c));
+    const top = (spec.top || ['egg', 'cucumber', 'peanut', 'rice']).map(take);
+    const keep = (ty) => ty !== 'nl1' && ty !== 'nl2' && ty !== 'crow';
+    const rest = []; S.cards.forEach((ty, id) => { if (!used.has(id) && keep(ty)) rest.push(id); }); E.shuffle(rest, rng, 2);
+    S.draw = rest.concat(top.slice().reverse());
+    S.turn = 0; S.moves = 0; S.drawn = true; S.staged = []; S.turns = 1; S.ev = []; S.evn = 0; ev0(S);
+    return S;
+  },
+  swap(S) {
+    S.now = Date.now(); S.t0 = S.now; const h = host; if (!h) return;
+    h.S = S; h.key = S.turns + ':' + S.turn; h.busy = false; h.pk = null; h.commit(); h.schedule();
+  },
+  pop(big) {
+    try { sparks(innerWidth / 2, innerHeight * 0.4, ['⭐', '✨', '🎉', '🍛']); if (big) confetti(); snd('win'); } catch (e) { /* ignore */ }
   },
 
   start() {
@@ -4562,8 +4733,9 @@ var Tut = {
     if (!s) { this.box.innerHTML = ''; this.box.classList.add('hide'); return; }
     this.box.classList.remove('hide');
     const total = this.steps.length;
-    this.box.innerHTML = '<div class="cs"><span class="ct">🎓 ' + esc(lang === 'zh' ? '新手教學' : 'Tutorial') + ' ' + (this.step + 1) + '/' + total + '</span><button class="cx txt" data-act="tutquit">' + esc(lang === 'zh' ? '離開教學' : 'Exit tutorial') + '</button></div>' +
-      '<div class="cb">' + (s.card ? '<span class="ccard">' + cardHTML(s.card, '', 'style="--w:54px"') + '</span>' : '') + esc(this.tx(s[lang])) + '</div>' + (s.info ? '<div class="cn"><button class="btn primary sm" data-act="tutnext">' + esc(lang === 'zh' ? '下一步 ▶' : 'Next ▶') + '</button></div>' : '');
+    const lab = s.lv !== undefined; const ttl = lab ? (s.lv === 0 ? '🧪 ' + (lang === 'zh' ? '特殊卡實驗室' : 'Special Card Lab') : s.lv > 10 ? '🎓 ' + (lang === 'zh' ? '畢業' : 'Graduation') : '🧪 ' + (lang === 'zh' ? '實驗室 第 ' + s.lv + ' 關 / 10' : 'Lab level ' + s.lv + ' / 10')) : '📖 ' + (lang === 'zh' ? '認識遊戲 ' : 'How to play ') + (this.step + 1) + '/' + this.steps.findIndex((x) => x.k === 'lab0');
+    this.box.innerHTML = '<div class="cs"><span class="ct">' + esc(ttl) + '</span><button class="cx txt" data-act="tutquit">' + esc(lang === 'zh' ? '離開教學' : 'Exit tutorial') + '</button></div>' +
+      '<div class="cb"><span class="cmas' + (s.cheer ? ' cheer' : '') + '">' + (s.cheer ? '🥳' : '🧑‍🍳') + '</span>' + (s.card ? '<span class="ccard">' + cardHTML(s.card, '', 'style="--w:54px"') + '</span>' : '') + esc(this.tx(s[lang])) + '</div>' + (s.info ? '<div class="cn"><button class="btn primary sm" data-act="tutnext">' + esc(s.cheer ? (lang === 'zh' ? '下一關 ▶' : 'Next level ▶') : (lang === 'zh' ? '下一步 ▶' : 'Next ▶')) + '</button></div>' : '');
     this.box.classList.toggle('wait', !!s.wait);
     snd('ding');
   },
@@ -4573,9 +4745,10 @@ var Tut = {
     this.go(this.step + 1);
   },
   go(i) {
-    this.step = i; const s = this.cur();
+    const prev = this.cur(); this.step = i; const s = this.cur();
     if (s && s.k === 'trade') this.mark = G.evn;
     this.render();
+    if (prev && !prev.info && !prev.wait) this.pop(!!(s && s.cheer && s.k === 'L9c'));
   },
   /* called after every state change */
   sync() {
@@ -4630,10 +4803,11 @@ var Tut = {
     const all = rects.reduce((a, r) => ({ t: Math.min(a.t, r.t), b: Math.max(a.b, r.b) }), { t: 1e9, b: -1e9 });
     this.box.classList.toggle('low', all.t < topZone && all.b > 40 && !(all.t > innerHeight * 0.6));
   },
+  allowFinish() { const s = this.cur(); return !s || !!s.fin; },
   finish() {
     this.stop();
     openModal('tutdone', '<h2>🎉 ' + esc(lang === 'zh' ? '教學完成！' : 'Tutorial complete!') + '</h2><div class="note" style="font-size:14px;line-height:1.6">' +
-      esc(lang === 'zh' ? '你已經學會：抽牌、做椰漿飯、趕烏鴉、出人物牌、交易、拍蒼蠅、翻牌計分。每張特殊卡的使用時機也都學過了。完整規則隨時可以在「選單 → 規則」查看。' : 'You have learned: drawing, cooking, chasing crows, character cards, trading, swatting flies, and scoring. More cards await: Thief, Wholesaler, Supplier, Mak Cik, Fan, and Si Oyen the cat (eats the crow). Open "Menu → Rules" any time.') + '</div>' +
+      esc(lang === 'zh' ? '你已經會玩整局，也親手用過每一張特殊卡了！完整規則隨時可以在「選單 → 規則」查看。' : 'You have learned: drawing, cooking, chasing crows, character cards, trading, swatting flies, and scoring. More cards await: Thief, Wholesaler, Supplier, Mak Cik, Fan, and Si Oyen the cat (eats the crow). Open "Menu → Rules" any time.') + '</div>' +
       '<div class="row" style="flex-wrap:wrap"><button class="btn" data-act="tutend">' + esc(lang === 'zh' ? '回主畫面' : 'Main menu') + '</button><button class="btn" data-act="tutagain">' + esc(lang === 'zh' ? '再玩一次教學' : 'Replay') + '</button><span style="flex:1"></span><button class="btn primary" data-act="tutai">' + esc(lang === 'zh' ? '開始 AI 對戰' : 'Play vs AI') + '</button></div>', null, false);
     snd('win'); confetti();
   }
