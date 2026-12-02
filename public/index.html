@@ -4432,32 +4432,56 @@ const Deal = {
     if (nCr > 0) { cap(t('dealC1b', nCr)); await pickOut('crowb', crSpot, nCr, t('dealCrow', nCr)); if (!live()) return; }
     stack.filter((d) => d._gone).forEach((d) => d.remove()); const rest = stack.filter((d) => !d._gone);
     await sleep(500);
-    /* ---- 2. fancy shuffle: riffle x2, overhand, cut, then a fan-flourish ---- */
-    ttl(t('dealT2')); cap(t('dealC2'));
+    /* ---- 2. fancy shuffle: two random styles out of many, and the bots comment on it ---- */
+    ttl(t('dealT2'));
     const R = 14; const deck = []; rest.forEach((d) => d.remove());
     for (let i = 0; i < R; i++) deck.push(mk('back', cw, cx - cw / 2 + i * .5, cy - ch / 2 - i * 1.3, 10 + i));
     const rest0 = deck.map((d) => [d._x, d._y]);
+    const home = (dur, rev) => Promise.all(deck.map((d, i) => mv(d, rest0[i][0], rest0[i][1], { rot: 0, dur: dur || 300, delay: rev ? (R - i) * 16 : 0 })));
+    const X0 = cx - cw / 2;
     const riffle = async (spread) => {
-      const ps = deck.map((d, i) => { const side = i % 2 ? 1 : -1; const j = i >> 1; return mv(d, cx - cw / 2 + side * spread, rest0[i][1] - 6 - j * 1, { rot: side * 8, dur: 360, delay: j * 18 }); });
-      snd('draw'); await Promise.all(ps); await sleep(60);
-      const ps2 = deck.map((d, i) => { const side = i % 2 ? 1 : -1; const j = i >> 1; return mv(d, cx - cw / 2 + side * 6, rest0[i][1] - 14 - j * 2, { rot: side * 2, dur: 330, delay: (6 - j) * 20 }); });
-      snd('draw'); await Promise.all(ps2); await sleep(40);
-      await Promise.all(deck.map((d, i) => mv(d, rest0[i][0], rest0[i][1], { rot: 0, dur: 260 })));
+      await Promise.all(deck.map((d, i) => { const side = i % 2 ? 1 : -1; const j = i >> 1; return mv(d, X0 + side * spread, rest0[i][1] - 6 - j * 1, { rot: side * 8, dur: 360, delay: j * 18 }); })); snd('draw'); await sleep(60);
+      await Promise.all(deck.map((d, i) => { const side = i % 2 ? 1 : -1; const j = i >> 1; return mv(d, X0 + side * 6, rest0[i][1] - 14 - j * 2, { rot: side * 2, dur: 330, delay: (6 - j) * 20 }); })); snd('draw'); await sleep(40);
+      await home(260);
     };
-    await riffle(cw * .75); if (!live()) return; await riffle(cw * .9); if (!live()) return;
-    /* overhand: chunks hop to the side and back in reverse order */
-    for (let r = 0; r < 2; r++) {
-      const top = deck.slice(R - 5); await Promise.all(top.map((d, i) => mv(d, cx + cw * 1.15, d._y - 4, { dur: 300, delay: i * 40, rot: 6 }))); snd('flip');
-      await Promise.all(top.map((d, i) => mv(d, cx - cw / 2, rest0[i][1] - 4 + 0, { dur: 280, delay: i * 40, rot: 0 })));
-      await Promise.all(deck.map((d, i) => mv(d, rest0[i][0], rest0[i][1], { rot: 0, dur: 160 })));
-      if (!live()) return;
-    }
-    /* fan flourish: spread the whole deck out in an arc, then sweep it back */
-    snd('play');
-    await Promise.all(deck.map((d, i) => { const a = (i / (R - 1) - .5) * 1.5; return mv(d, cx - cw / 2 + Math.sin(a) * W * .3, cy - ch / 2 + (1 - Math.cos(a)) * ch * 1.4 - ch * .25, { rot: a * 55, dur: 520, delay: i * 22 }); }));
-    await sleep(350); if (!live()) return;
-    await Promise.all(deck.map((d, i) => mv(d, rest0[i][0], rest0[i][1], { rot: 0, dur: 460, delay: (R - i) * 16 }))); snd('flip');
-    await sleep(350);
+    const STY = {
+      riffle: { zh: '對插洗牌', en: 'Riffle shuffle', run: async () => { await riffle(cw * .75); if (live()) await riffle(cw * .9); } },
+      overhand: { zh: '疊洗', en: 'Overhand shuffle', run: async () => {
+        for (let r = 0; r < 3 && live(); r++) {
+          const top = deck.slice(R - 5 - r); await Promise.all(top.map((d, i) => mv(d, cx + cw * 1.15, d._y - 4, { dur: 300, delay: i * 40, rot: 6 }))); snd('flip');
+          await Promise.all(top.map((d, i) => mv(d, X0, rest0[i][1] - 4, { dur: 280, delay: i * 40, rot: 0 }))); await home(160);
+        } } },
+      fan: { zh: '扇形展牌', en: 'Fan spread', run: async () => {
+        snd('play'); await Promise.all(deck.map((d, i) => { const a = (i / (R - 1) - .5) * 1.7; return mv(d, X0 + Math.sin(a) * W * .32, cy - ch / 2 + (1 - Math.cos(a)) * ch * 1.5 - ch * .25, { rot: a * 55, dur: 520, delay: i * 22 }); }));
+        await sleep(450); if (!live()) return; await home(460, true); snd('flip'); } },
+      waterfall: { zh: '瀑布洗牌', en: 'Waterfall', run: async () => {
+        await Promise.all(deck.map((d, i) => { const side = i % 2 ? 1 : -1; return mv(d, X0 + side * cw * .95, rest0[i][1] - 4, { rot: side * 5, dur: 300 }); })); snd('draw');
+        for (let i = R - 1; i >= 0; i--) { const d = deck[i]; mv(d, X0, rest0[i][1] - 22, { dur: 150, rot: 0 }).then(() => mv(d, rest0[i][0], rest0[i][1], { dur: 150 })); if (i % 2) snd('flip'); await sleep(70); }
+        await sleep(300); } },
+      cut: { zh: '切牌', en: 'Cut the deck', run: async () => {
+        const g = [deck.slice(0, 5), deck.slice(5, 10), deck.slice(10)]; const sp = [-cw * 1.35, cw * 1.35, 0];
+        await Promise.all(g.map((grp, k) => Promise.all(grp.map((d, i) => mv(d, X0 + sp[k], d._y - (k === 2 ? ch * .45 : 0), { dur: 380, rot: sp[k] / cw * 3, delay: i * 25 }))))); snd('draw'); await sleep(250);
+        await Promise.all([g[2], g[0], g[1]].map((grp, k) => Promise.all(grp.map((d, i) => mv(d, X0, rest0[0][1] - ch * .2 - (k * 6 + i) * 1.3, { dur: 360, delay: k * 220 + i * 30, rot: 0 }))))); snd('flip'); await home(260); } },
+      tornado: { zh: '龍捲風洗牌', en: 'Tornado', run: async () => {
+        snd('play');
+        await Promise.all(deck.map((d, i) => { const ph = (i / R) * Math.PI * 2; const kf = []; for (let k = 0; k <= 10; k++) { const a = ph + k * .9; const rr = Math.sin((k / 10) * Math.PI) * cw * 1.6; d._x = X0 + Math.cos(a) * rr; d._y = rest0[i][1] + Math.sin(a) * rr * .6 - rr * .25; d._r = k * 40; kf.push({ transform: this.tr(d), offset: k / 10 }); } d._x = rest0[i][0]; d._y = rest0[i][1]; d._r = 0; const an = d.animate(kf, { duration: 1500, easing: 'ease-in-out', fill: 'both' }); return an.finished.then(() => { d.style.transform = this.tr(d); an.cancel(); }).catch(() => { }); }));
+        snd('flip'); } },
+      toss: { zh: '拋牌洗牌', en: 'Toss shuffle', run: async () => {
+        await Promise.all(deck.map((d, i) => { const dl = Math.random() * 450; return mv(d, rest0[i][0] + (Math.random() - .5) * cw * 1.6, rest0[i][1] - ch * (.7 + Math.random() * .5), { dur: 340, delay: dl, rot: (Math.random() - .5) * 90, ease: 'cubic-bezier(.2,.8,.4,1)' }).then(() => mv(d, rest0[i][0], rest0[i][1], { dur: 300, rot: 0, ease: 'cubic-bezier(.5,0,.9,.6)' })); })); snd('draw'); await sleep(120); } },
+      corner: { zh: '分堆洗牌', en: 'Pile shuffle', run: async () => {
+        const spots = [[-cw * 1.5, -ch * .35], [cw * 1.5, -ch * .35], [-cw * 1.5, ch * .55], [cw * 1.5, ch * .55]];
+        for (let i = R - 1; i >= 0; i--) { const sp = spots[(R - 1 - i) % 4]; const k = Math.floor((R - 1 - i) / 4); mv(deck[i], X0 + sp[0], rest0[0][1] + sp[1] - k * 2, { dur: 220, rot: (Math.random() - .5) * 8 }); if (i % 3 === 0) snd('flip'); await sleep(85); }
+        await sleep(350); const order = [2, 0, 3, 1];
+        for (const gi of order) { const ids = []; for (let i = R - 1; i >= 0; i--) if ((R - 1 - i) % 4 === gi) ids.push(i); ids.forEach((i, j) => mv(deck[i], X0, rest0[i][1] - 10, { dur: 260, rot: 0, delay: j * 30 })); await sleep(330); }
+        await home(260); } }
+    };
+    const names = Object.keys(STY); const pickS = window.__sty || names.slice().sort(() => Math.random() - .5).slice(0, 2);
+    /* bots comment while the cards fly */
+    const talk = (q, text) => { const sq = seats[q]; if (!sq || !this.el) return; const b2 = document.createElement('div'); b2.className = 'sbub'; b2.textContent = text; b2.style.left = Math.max(70, Math.min(W - 70, sq.x)) + 'px'; b2.style.top = (sq.y + 58) + 'px'; el.appendChild(b2); setTimeout(() => b2.remove(), 3400); };
+    const botQ = opp.filter((q) => G.players[q].bot); const chatters = botQ.slice().sort(() => Math.random() - .5);
+    [900, 3300, 5600].forEach((ms, k) => { const q = chatters[k % Math.max(1, chatters.length)]; if (q === undefined) return; setTimeout(() => { if (!live()) return; const nm = G.players[q].name.replace(/^🤖\s*/, ''); const L = (typeof BOTP !== 'undefined' && BOTP[nm] && BOTP[nm].SH) || null; if (L) { const x = L[Math.floor(Math.random() * L.length)]; talk(q, x[lang === 'zh' ? 1 : 0]); } }, ms); });
+    for (let k = 0; k < pickS.length; k++) { const sty = STY[pickS[k]]; cap((lang === 'zh' ? '花式洗牌：' + sty.zh : 'Fancy shuffle: ' + sty.en)); await sty.run(); if (!live()) return; await sleep(260); }
+    await home(200); await sleep(250);
     /* ---- 3. deal card by card ---- */
     ttl(t('dealT3')); cap(t('dealC3', hs));
     const mine = G.players[m].hand.slice(); const rowY = H - hh - Math.max(20, H * 0.04) - 8;
@@ -4496,27 +4520,27 @@ const Deal = {
 };
 /* ===== bot personalities: short speech bubbles beside their seats (not written to the log) ===== */
 const BOTP = {
-  'Uncle Muthu': { zh: '戲精大叔', en: 'The Drama King', d: 4, L: {
+  'Uncle Muthu': { SH: [['AIYOOO so many cards! Don\'t drop ah!', '哎呦～這麼多牌，別掉了啊！'], ['Wah, shuffle like casino leh!', '哇，洗得像賭場一樣！'], ['My heart! So excited!', '我的心臟啊！好緊張！']], zh: '戲精大叔', en: 'The Drama King', d: 4, L: {
     steal: ['Hehe, thanks for the ingredients!', '嘿嘿，謝啦～材料我收下囉！'], stolen: ['AIYOOOO! My precious ingredients!', '哎呦喂～我的寶貝食材啊！！'],
     fail: ['Aiyo, not my day…', '哎呀，今天真衰啦…'], karma: ['HAHAHAH karma!', '哈哈哈哈報應啦！'], clever: ['WOW! That\'s great!', '哇～厲害耶！'],
     rare: ['Oho! This could be useful!', '喔喔～這個有用喔！'], lose: ['Next round, I\'m taking the win!', '下一局我一定贏回來！'], win: ['WAAAH I WIN! Who\'s the champion? ME!', '哇哈哈我贏啦！冠軍就是我！'],
     surprise: ['WAIT, WHAT?!', '等等，什麼？！'], flyme: ['EH? WHY ME?!', '欸？為什麼是我啦？！'], make: ['YESSS! Look look, Nasi Lemak!', '耶～你看你看，椰漿飯！'] } },
-  'Pak Din': { zh: '愛現鬼', en: 'The Show-Off', d: 6, L: {
+  'Pak Din': { SH: [['Haa, watch this! Pro shuffle!', '哈！看好了，專業洗牌！'], ['Bold shuffle, no mistake!', '大膽洗，絕對不出錯！'], ['Cannot beat my style lah.', '我這個派頭你們比不上啦。']], zh: '愛現鬼', en: 'The Show-Off', d: 6, L: {
     steal: ['Haa, bold move! Thanks ya!', '哈！大膽吧～多謝啦！'], stolen: ['Oi! That\'s mine!', '喂！那是我的！'],
     fail: ['Er… planned one lah, don\'t laugh.', '呃…我故意的啦，別笑！'], karma: ['Haha, kena!', '哈哈，活該！'], clever: ['Not bad lah… but mine is better.', '還不錯啦…不過我的更猛。'],
     rare: ['Haa! The good stuff!', '哈！好東西來了！'], lose: ['Next round, I\'m taking the win!', '下一局我一定贏！'], win: ['That\'s how it\'s done!', '這才叫高手！'],
     surprise: ['WAIT, WHAT?!', '等等，什麼？！'], flyme: ['EH? WHY ME?', '欸？為什麼是我？'], make: ['Haa, look! My Nasi Lemak is next-level!', '哈！看啊！我的椰漿飯超高級！'] } },
-  'Auntie Lim': { zh: '精算師', en: 'The Strategist', d: 8.5, L: {
+  'Auntie Lim': { SH: [['Mm. Shuffle properly. I\'m watching.', '嗯，好好洗，我在看。'], ['Every card counts.', '每一張牌都算數。'], ['Fair and square, please.', '請公平地洗。']], zh: '精算師', en: 'The Strategist', d: 8.5, L: {
     steal: ['Mm. Thank you.', '嗯，謝謝。'], stolen: ['I noted that.', '我記下了。'],
     fail: ['Hmm. Miscalculated.', '唔…算錯了。'], karma: ['Hehe… predictable.', '呵呵…意料之中。'], clever: ['Interesting move.', '有意思的一步。'],
     rare: ['Hm. Useful.', '嗯，有用。'], lose: ['Well played. Next round.', '打得好。下一局見。'], win: ['Hehe... I saw it coming.', '呵呵…我早就料到了。'],
     surprise: ['Hm? Not in my calculation.', '嗯？不在我的計算內。'], flyme: ['…I see.', '…我知道了。'], make: ['As planned.', '照計畫進行。'] } },
-  'Mak Timah': { zh: '甜嘴阿姨', en: 'The Sweet Talker', d: 5, L: {
+  'Mak Timah': { SH: [['Slowly ya sayang, don\'t rush..', '慢慢洗喔親愛的，不用急～'], ['Wah, so pretty shuffle!', '哇，洗得好漂亮～'], ['Good luck everyone ya!', '大家好運喔～']], zh: '甜嘴阿姨', en: 'The Sweet Talker', d: 5, L: {
     steal: ['Sorry ya sayang… God blessed me today..', '不好意思啊親愛的…今天老天保佑我～'], stolen: ['Aiyo, it\'s okay sayang, you take lah.', '哎呀沒關係啦親愛的，你拿去～'],
     fail: ['Aiyo, not my day…', '哎呀，今天真衰…'], karma: ['Aww, never mind ya sayang.', '哎呀別難過啦親愛的～'], clever: ['Wah, so pandai!', '哇～好聰明喔！'],
     rare: ['Oho, this one useful ya.', '喔喔，這張有用喔～'], lose: ['Congrats sayang, next time I try again!', '恭喜喔親愛的，下次我再努力～'], win: ['Thank you ya everyone, so happy!', '謝謝大家啦，好開心～'],
     surprise: ['Eh? WAIT, WHAT?!', '欸？等等，什麼？！'], flyme: ['Eh? Why me sayang?', '欸？為什麼是我啦親愛的？'], make: ['Yay, one more! Come, don\'t shy shy.', '耶～又做好一份！大家別客氣～'] } },
-  'Ah Hock': { zh: '搗蛋鬼', en: 'The Trickster', d: 9.5, L: {
+  'Ah Hock': { SH: [['Hehe… maybe I peek one card?', '嘿嘿…我偷看一張好不好？'], ['This shuffle… got surprise inside.', '這次洗牌…裡面有驚喜喔。'], ['Everything under control. Maybe.', '一切都在掌握中。也許啦。']], zh: '搗蛋鬼', en: 'The Trickster', d: 9.5, L: {
     steal: ['Hehe, didn\'t see that coming, right?', '嘿嘿，沒想到吧？'], stolen: ['Oi! Okay okay, I remember this.', '喂！好啦好啦，我記住了。'],
     fail: ['Hah? That was supposed to work!', '哈？這招應該有用才對！'], karma: ['HAHAHAH karma!', '哈哈哈哈報應！'], clever: ['Oho, not bad. Now watch me.', '喔？不錯喔。接下來看我的。'],
     rare: ['Oho… this could be fun.', '喔…這下好玩了。'], lose: ['Next round, I\'m taking the win. Hehe.', '下一局我贏回來，嘿嘿。'], win: ['That\'s how it\'s done! Hehe.', '這就是高手！嘿嘿。'],
