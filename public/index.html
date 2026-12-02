@@ -818,6 +818,31 @@ body.bigtext{font-size:16.5px}
 .a2hs img{width:44px;height:44px;border-radius:11px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .a2hs div{flex:1;min-width:0}.a2hs b{display:block;font-size:14px}body.bigtext .a2hs b{font-size:16.5px}.a2hs small{display:block;font-size:12px;line-height:1.35;opacity:.8}body.bigtext .a2hs small{font-size:14.2px}
 .a2hs .x{border:0;background:none;font-size:16px;padding:4px 6px;cursor:pointer;color:inherit;opacity:.6}body.bigtext .a2hs .x{font-size:18.9px}
+
+/* v28: titles, lobby list, account */
+.ttag{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid transparent;line-height:1.5;vertical-align:middle;margin-left:4px;white-space:nowrap}body.bigtext /* v28: titles,body.bigtext lobby list,body.bigtext account */
+.ttag{font-size:12.4px}
+.ttag.r-common{background:#ece7da;color:#5b5444;border-color:#cfc6b0}
+.ttag.r-rare{background:#dcecff;color:#1b4f9c;border-color:#8db8f0}
+.ttag.r-epic{background:linear-gradient(90deg,#efe0ff,#ffd9f1);color:#7a2aa8;border-color:#c590e8}
+.ttag.r-legend{background:linear-gradient(100deg,#ffe58a,#ffb347,#ffe58a);background-size:200% 100%;color:#6a3b00;border-color:#e0a020;animation:shine 2.4s linear infinite}
+.ttag.r-lock{background:#eee;color:#999;border-color:#ddd}
+@keyframes shine{to{background-position:200% 0}}
+.ttl2{margin:-2px 0 2px 2px;line-height:1}.ttl2 .ttag{margin-left:0;font-size:9.5px;padding:0 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis}body.bigtext .ttl2 .ttag{font-size:11.2px}
+.sttabs{display:flex;gap:4px;margin:6px 0 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}.sttabs button{border:0;background:none;padding:7px 12px;font-weight:700;border-radius:10px 10px 0 0;cursor:pointer;opacity:.6;font-family:inherit}.sttabs button.on{opacity:1;background:var(--ink);color:#fff}
+.sttabs.sub{border:0;margin-top:0}.sttabs.sub button{border-radius:999px;border:1px solid var(--line)}
+.titlelist{display:grid;gap:6px;margin:8px 0}.trow{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:12px}.trow.lock{opacity:.6}.trow .tl{flex:1;min-width:0}.trow .tl small{display:block;font-size:11px;opacity:.75;margin-top:2px}body.bigtext .trow .tl small{font-size:13.0px}
+.lbl{display:grid;gap:4px}.lbr{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px}.lbr.me{background:rgba(228,176,42,.2);border-color:var(--gold)}.lbr .rk{width:28px;text-align:center;font-weight:800}.lbr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.codebox2{border:2px dashed var(--accent);border-radius:14px;padding:12px;display:grid;gap:8px;text-align:center}.codebox2 .rcode{font-size:24px;font-weight:900;letter-spacing:.06em;background:#fff;border-radius:10px;padding:8px;user-select:all}.codebox2 small{opacity:.8}
+.acchip{width:100%;border:1px dashed var(--line);background:transparent;border-radius:12px;padding:7px;font:inherit;font-weight:700;cursor:pointer;margin-bottom:6px;color:inherit;opacity:.85}.acchip.on{border-style:solid;background:var(--panel)}
+.roomlist{display:grid;gap:8px;margin-top:8px;max-height:60dvh;overflow:auto}.rcard{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 12px;font:inherit;cursor:pointer;color:inherit}.rcard .rn{display:flex;align-items:center;gap:8px}.rcard .rn b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}body.bigtext .rcard .rn b{font-size:18.9px}.rcard .rs{font-size:12.5px;opacity:.75;margin-top:3px}body.bigtext .rcard .rs{font-size:14.8px}
+.rbadge{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap}body.bigtext .rbadge{font-size:13.0px}.rbadge.lobby{background:#dff3df;color:#256b36}.rbadge.playing{background:#ffe9c9;color:#8a5200}
+.emptyr{text-align:center;padding:20px 0}
+.roomtitle{font-size:18px;font-weight:800;text-align:center;margin:4px 0}body.bigtext .roomtitle{font-size:21.2px}
+.seg.wide{display:flex;width:100%}.seg.wide button{flex:1;padding:9px}
+#modal input[type=text],#modal input:not([type]){font:inherit}
+.minirow .btn{font-size:13px;padding:8px 4px;white-space:nowrap}body.bigtext .minirow .btn{font-size:15.3px}
+body.hc .ttag{border-width:2px;color:#000}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -907,7 +932,7 @@ body.bigtext{font-size:16.5px}
       ver: 1, seq: 0, cards, draw: deck, discard: [], nlPile: nl, crowPile: crows, eaten: [],
       gid: Math.floor(rng() * 1e9).toString(36) + Date.now().toString(36),
       hostId: st.hostId || null, vote: null, voteCd: 0,
-      players: players.map((p) => ({ id: p.id, name: p.name, av: p.av || '', bot: !!p.bot, left: false, hand: [], nl: [], crow: null })),
+      players: players.map((p) => ({ id: p.id, name: p.name, av: p.av || '', tt: p.tt || '', bot: !!p.bot, left: false, hand: [], nl: [], crow: null })),
       turn: Math.floor(rng() * players.length), moves: 0, drawn: false, staged: [], pending: null,
       phase: 'play', endgame: false, streak: 0, final: null, tr: 0, ch: 0, turns: 0, revealed: {}, ev: [], evn: 0,
       settings: st, t0: 0, now: 0
@@ -1521,7 +1546,12 @@ const I18N = {
   zh: {
     creator: '創作者：楊依', title: 'Nasi Lemak-webgame', sub: '多人線上卡牌遊戲', yourName: '你的名字', createRoom: '建立房間', joinRoom: '加入房間', roomCode: '房間代碼', join: '加入',
     solo: '單機練習（對電腦）', or: '或', lobby: '遊戲大廳', copyCode: '複製代碼', copyLink: '複製邀請', copied: '已複製', settings: '房間設定', hostOnly: '只有房主可以修改',
-    turnSecs: '每回合時間', botLevel: '機器人難度（簡單較笨，困難會盯著領先的人）', easy: '簡單', hard: '困難', sfxVol: '音效', rejoin: '回到房間 {0}', rejoinSub: '你上次還在這一局', a2hsT: '加到主畫面，玩起來更順', a2hsIos: '點 Safari 下方的「分享」⬆︎ → 選「加入主畫面」。全螢幕遊玩，戰績和成就也會穩穩存在手機裡。', a2hsAnd: '全螢幕遊玩，戰績和成就也會穩穩存在手機裡。', a2hsAndMenu: '點瀏覽器右上角「⋮」→「加到主畫面」。全螢幕遊玩，戰績和成就也會穩穩存在手機裡。', a2hsGo: '安裝', emote: '表情', emHurry: '快點！', emNice: '好牌！', emWait: '等我一下', emGG: 'GG', spectate: '以觀戰者加入', specBar: '👀 觀戰中', specView: '視角：{0}', specNext: '換視角', specEnded: '這局已經結束了', specNoAct: '觀戰中不能操作',
+    turnSecs: '每回合時間', botLevel: '機器人難度（簡單較笨，困難會盯著領先的人）', easy: '簡單', hard: '困難', sfxVol: '音效', rejoin: '回到房間 {0}', rejoinSub: '你上次還在這一局', lobbyBtn: '大廳', lobbyTitle: '公開大廳', lobbyEmpty: '目前沒有公開房間，建立一個吧！', lobbyWait: '等待中', lobbyPlay: '遊戲中・可觀戰', lobbyBack: '返回', lobbyHost: '房主：{0}', lobbyN: '{0} 人', lobbyBots: '＋{0} 電腦', lobbyLoading: '載入中…', lobbyFail: '無法連線到大廳',
+    createT: '建立房間', roomName: '房間名稱', roomNamePh: '例如：新手歡迎', roomVis: '房間類型', roomPub: '🌐 公開', roomPriv: '🔒 私人', roomPubHint: '會出現在大廳，任何人都能加入', roomPrivHint: '不會出現在大廳，只能用代碼或連結進入', roomDef: '{0} 的房間', createGo: '建立',
+    tabStats: '戰績', tabTitles: '稱號', tabBoard: '排行榜', tabAcct: '帳號',
+    acctIntro: '雲端存檔是選用的，不登入也能完整遊玩。登入後，戰績和稱號換手機也不會不見，還能登上排行榜。', acctCreate: '☁ 建立雲端存檔', acctCode: '已有恢復碼？', acctCodePh: 'XXXX-XXXX-XXXX-XXXX', acctLogin: '登入', acctBad: '找不到這組恢復碼', acctNet: '連線失敗，請稍後再試', acctRate: '操作太頻繁，請稍後再試', acctSaveT: '請把這組恢復碼截圖或抄下來', acctSaveW: '它是找回帳號的唯一鑰匙，離開這個畫面就不會再顯示。', acctCopy: '複製恢復碼', acctDone: '我已保存', acctHi: '☁ 已登入：{0}', acctRename: '儲存新名字', acctLogout: '登出（資料仍保存在雲端）', acctDelete: '刪除帳號與雲端資料', acctDelSure: '再按一次確認刪除（無法復原）', acctSynced: '☁ 已與雲端同步', acctChip: '☁ 登入／建立雲端存檔（選用）',
+    boardWins: '勝場', boardStreak: '最長連勝', boardDaily: '每日挑戰', boardEmpty: '還沒有人上榜', boardNote: '只有登入的玩家會上榜。成績由玩家的裝置回報，請當作休閒榜。', ptsU: '勝', 
+    titleUse: '使用', titleOn: '使用中', titleNone: '不顯示稱號', titleNew: '🎖 新稱號：{0}', rar_common: '普通', rar_rare: '稀有', rar_epic: '史詩', rar_legend: '傳說', titleHint: '稱號會顯示在遊戲中你的名字旁。', hostSwitch: '房主換人', hostNow: '你現在是房主', a2hsT: '加到主畫面，玩起來更順', a2hsIos: '點 Safari 下方的「分享」⬆︎ → 選「加入主畫面」。全螢幕遊玩，戰績和成就也會穩穩存在手機裡。', a2hsAnd: '全螢幕遊玩，戰績和成就也會穩穩存在手機裡。', a2hsAndMenu: '點瀏覽器右上角「⋮」→「加到主畫面」。全螢幕遊玩，戰績和成就也會穩穩存在手機裡。', a2hsGo: '安裝', emote: '表情', emHurry: '快點！', emNice: '好牌！', emWait: '等我一下', emGG: 'GG', spectate: '以觀戰者加入', specBar: '👀 觀戰中', specView: '視角：{0}', specNext: '換視角', specEnded: '這局已經結束了', specNoAct: '觀戰中不能操作',
     notif: '輪到你時通知', notifOn: '已開啟「輪到你」通知', notifOff: '通知被關閉或被瀏覽器封鎖', turnTitle: '🔔 輪到你了！', turnBody: '該你出牌了', more: '更多設定', bigtext: '大字體', hc: '高對比（色盲友善）', on: '開', off: '關',
     stats: '戰績', statsTitle: '我的戰績', stPlayed: '場次', stWins: '勝場', stRate: '勝率', stBest: '最快獲勝', stBestU: '總回合', stPacks: '做出椰漿飯', stSwat: '拍掉蒼蠅', stChase: '趕走烏鴉', stTrade: '成功交易', achTitle: '成就', achNew: '🏅 解鎖成就：{0}',
     ach_first: '首勝', ach_first_d: '贏下第一場', ach_chef: '大廚', ach_chef_d: '一局做出 4 包以上', ach_swat: '拍蒼蠅高手', ach_swat_d: '一局拍掉 2 隻蒼蠅', ach_crow: '趕鴉達人', ach_crow_d: '累計趕烏鴉 10 次', ach_trade: '生意人', ach_trade_d: '累計成功交易 5 次', ach_vet: '老饕', ach_vet_d: '玩滿 10 場', ach_streak: '三連勝', ach_streak_d: '連續贏 3 場', ach_daily: '每日冠軍', ach_daily_d: '贏下一次每日挑戰',
@@ -1563,7 +1593,12 @@ const I18N = {
   en: {
     creator: 'Creator: Yang Yi', title: 'Nasi Lemak-webgame', sub: 'Online multiplayer card game', yourName: 'Your name', createRoom: 'Create room', joinRoom: 'Join room', roomCode: 'Room code', join: 'Join',
     solo: 'Practice vs bots (offline)', or: 'or', lobby: 'Lobby', copyCode: 'Copy code', copyLink: 'Copy invite', copied: 'Copied', settings: 'Room settings', hostOnly: 'Only the host can change these',
-    turnSecs: 'Turn time', botLevel: 'Bot difficulty (easy is clumsy, hard targets the leader)', easy: 'Easy', hard: 'Hard', sfxVol: 'Sound FX', rejoin: 'Back to room {0}', rejoinSub: 'You were in this game', a2hsT: 'Add to Home Screen for a better game', a2hsIos: 'Tap Share ⬆︎ in Safari, then "Add to Home Screen". Full-screen play, and your stats and achievements stay safely on your phone.', a2hsAnd: 'Full-screen play, and your stats and achievements stay safely on your phone.', a2hsAndMenu: 'Tap the browser menu ⋮, then "Add to Home screen". Full-screen play, and your stats and achievements stay safely on your phone.', a2hsGo: 'Install', emote: 'Emotes', emHurry: 'Hurry up!', emNice: 'Nice hand!', emWait: 'Wait for me', emGG: 'GG', spectate: 'Join as spectator', specBar: '👀 Spectating', specView: 'View: {0}', specNext: 'Next seat', specEnded: 'This game has ended', specNoAct: 'Spectators cannot act',
+    turnSecs: 'Turn time', botLevel: 'Bot difficulty (easy is clumsy, hard targets the leader)', easy: 'Easy', hard: 'Hard', sfxVol: 'Sound FX', rejoin: 'Back to room {0}', rejoinSub: 'You were in this game', lobbyBtn: 'Lobby', lobbyTitle: 'Public lobby', lobbyEmpty: 'No public rooms right now. Create one!', lobbyWait: 'Waiting', lobbyPlay: 'In game · spectate', lobbyBack: 'Back', lobbyHost: 'Host: {0}', lobbyN: '{0} players', lobbyBots: '+{0} bots', lobbyLoading: 'Loading…', lobbyFail: 'Cannot reach the lobby',
+    createT: 'Create room', roomName: 'Room name', roomNamePh: 'e.g. Beginners welcome', roomVis: 'Room type', roomPub: '🌐 Public', roomPriv: '🔒 Private', roomPubHint: 'Listed in the lobby, anyone can join', roomPrivHint: 'Not listed, code or link only', roomDef: '{0}\'s room', createGo: 'Create',
+    tabStats: 'Stats', tabTitles: 'Titles', tabBoard: 'Ranking', tabAcct: 'Account',
+    acctIntro: 'A cloud save is optional, you can play fully without it. With one, your stats and titles survive a new phone and you can join the rankings.', acctCreate: '☁ Create cloud save', acctCode: 'Already have a recovery code?', acctCodePh: 'XXXX-XXXX-XXXX-XXXX', acctLogin: 'Log in', acctBad: 'That recovery code was not found', acctNet: 'Connection failed, try again later', acctRate: 'Too many attempts, try again later', acctSaveT: 'Screenshot or write down this recovery code', acctSaveW: 'It is the only key to get your account back and will not be shown again.', acctCopy: 'Copy code', acctDone: 'I saved it', acctHi: '☁ Logged in: {0}', acctRename: 'Save new name', acctLogout: 'Log out (data stays in the cloud)', acctDelete: 'Delete account and cloud data', acctDelSure: 'Tap again to confirm (cannot be undone)', acctSynced: '☁ Synced with the cloud', acctChip: '☁ Log in / create cloud save (optional)',
+    boardWins: 'Wins', boardStreak: 'Best streak', boardDaily: 'Daily', boardEmpty: 'Nobody is ranked yet', boardNote: 'Only logged-in players are ranked. Results are reported by players\' devices, so treat it as a casual board.', ptsU: 'W',
+    titleUse: 'Use', titleOn: 'In use', titleNone: 'Show no title', titleNew: '🎖 New title: {0}', rar_common: 'Common', rar_rare: 'Rare', rar_epic: 'Epic', rar_legend: 'Legend', titleHint: 'Your title is shown next to your name in games.', hostSwitch: 'Host changed', hostNow: 'You are the host now', a2hsT: 'Add to Home Screen for a better game', a2hsIos: 'Tap Share ⬆︎ in Safari, then "Add to Home Screen". Full-screen play, and your stats and achievements stay safely on your phone.', a2hsAnd: 'Full-screen play, and your stats and achievements stay safely on your phone.', a2hsAndMenu: 'Tap the browser menu ⋮, then "Add to Home screen". Full-screen play, and your stats and achievements stay safely on your phone.', a2hsGo: 'Install', emote: 'Emotes', emHurry: 'Hurry up!', emNice: 'Nice hand!', emWait: 'Wait for me', emGG: 'GG', spectate: 'Join as spectator', specBar: '👀 Spectating', specView: 'View: {0}', specNext: 'Next seat', specEnded: 'This game has ended', specNoAct: 'Spectators cannot act',
     notif: 'Notify me on my turn', notifOn: 'Turn notifications on', notifOff: 'Notifications are off or blocked by the browser', turnTitle: '🔔 Your turn!', turnBody: 'It is your turn to play', more: 'More settings', bigtext: 'Large text', hc: 'High contrast (colour-blind friendly)', on: 'On', off: 'Off',
     stats: 'Stats', statsTitle: 'My stats', stPlayed: 'Games', stWins: 'Wins', stRate: 'Win rate', stBest: 'Fastest win', stBestU: 'total turns', stPacks: 'Packs made', stSwat: 'Flies swatted', stChase: 'Crows chased', stTrade: 'Trades done', achTitle: 'Achievements', achNew: '🏅 Unlocked: {0}',
     ach_first: 'First win', ach_first_d: 'Win your first game', ach_chef: 'Head chef', ach_chef_d: 'Make 4+ packs in one game', ach_swat: 'Fly swatter', ach_swat_d: 'Swat 2 flies in one game', ach_crow: 'Crow chaser', ach_crow_d: 'Chase crows 10 times in total', ach_trade: 'Dealmaker', ach_trade_d: 'Complete 5 trades in total', ach_vet: 'Regular', ach_vet_d: 'Play 10 games', ach_streak: 'Hat trick', ach_streak_d: 'Win 3 games in a row', ach_daily: 'Daily champ', ach_daily_d: 'Win a daily challenge',
@@ -1902,7 +1937,7 @@ let myAv = (load('nl_av') && avById(load('nl_av'))) ? load('nl_av') : AV_IDS[Mat
 const qroom = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
 let hosted = false, code = null, isHost = false, room = null, plist = [], G = null, recvAt = 0, lastEv = 0, host = null, unsubs = [], hbTimer = null, screen = 'start', actN = 0, soloMode = false, plReady = false;
 const ui = { sel: null, sort: load('nl_sort') || 'auto', order: [], placed: new Set(), pick: null, drag: null, modal: null, logOpen: false, msg: '', busy: false, trade: null, thief: null, mak: null, resultsShown: false, dirty: false, step: 'name', gid: null, specSeat: 0, specCode: null, turnKey: null };
-const seenAct = new Set(); const seenEm = new Set();
+const seenAct = new Set(); const seenEm = new Set(); let hwTimer = null, deadSince = 0, hostSince = 0;
 
 function genCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
 const roomPath = () => 'rooms/' + code;
@@ -1956,6 +1991,7 @@ class Host {
   }
   flush() {
     if (this.writing || !this.dirty) return;
+    if (!soloMode && room && room.host && room.host !== uid) { this.stop(); return; }
     this.writing = true; this.dirty = false;
     const body = { s: JSON.stringify(this.S) };
     db.doc(statePath()).set(body).catch(() => { }).then(() => { this.writing = false; if (this.dirty) this.flush(); });
@@ -2035,6 +2071,7 @@ class Host {
 function cleanup() {
   unsubs.forEach((u) => { try { u(); } catch (e) { /* ignore */ } }); unsubs = [];
   if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+  if (hwTimer) { clearInterval(hwTimer); hwTimer = null; } deadSince = 0; hostSince = 0;
   if (typeof Tut !== 'undefined' && Tut.on) Tut.stop();
   if (host) { host.stop(); host = null; }
   if (cdTimer) { clearTimeout(cdTimer); cdTimer = null; } shownCd = 0; myRdy = 0; ui.gid = null; try { Countdown.hide(true); } catch (e) { /* ignore */ }
@@ -2042,13 +2079,14 @@ function cleanup() {
   code = null; isHost = false; room = null; plist = []; plReady = false; G = null; lastEv = 0; seenAct.clear(); seenEm.clear(); ui.resultsShown = false; ui.order = []; ui.placed = new Set(); ui.sel = null;
   closeModal(); clearFx();
 }
-async function createRoom() {
+async function createRoom(o) {
+  o = o || {};
   { const now = Date.now(); let l = []; try { l = JSON.parse(load('nl_rc') || '[]').filter((x) => now - x < 600000); } catch (e) { l = []; } if (l.length >= 6) { ui.msg = t('rateLimit'); renderStart(); return; } l.push(now); save('nl_rc', JSON.stringify(l)); }
   ui.busy = true; ui.msg = ''; renderStart();
   try {
     await connect();
     let c; for (let i = 0; i < 8; i++) { c = genCode(); const s = await db.doc('rooms/' + c).get(); if (!s.exists) break; }
-    await db.doc('rooms/' + c).set({ host: uid, phase: 'lobby', gen: 1, settings: E.defaultSettings(), created: Date.now() });
+    await db.doc('rooms/' + c).set({ host: uid, phase: 'lobby', gen: 1, settings: E.defaultSettings(), created: Date.now(), name: (o.name || '').slice(0, 16), pub: !!o.pub });
     await enterRoom(c, true);
   } catch (e) { ui.msg = errText(e); }
   ui.busy = false; if (screen === 'start') renderStart();
@@ -2103,8 +2141,8 @@ const botName = (i) => { const l = I18N[lang].botNames.split(','); return '🤖 
 async function enterRoom(c, asHost, asSpec) {
   cleanup(); code = c; isHost = asHost; screen = 'lobby'; spec = !!asSpec; document.body.classList.toggle('spec', spec);
   myRdy = 0;
-  if (!spec) await db.doc(roomPath() + '/players/' + uid).set({ name: myName || 'Player', av: myAv, rdy: 0, joined: Date.now(), seen: Date.now() });
-  unsubs.push(db.doc(roomPath()).onSnapshot((s) => { if (!s.exists) { leave(t('hostLeft')); return; } room = s.data(); route(); syncCountdown(); checkAuto(); }, () => { }));
+  if (!spec) await db.doc(roomPath() + '/players/' + uid).set({ name: myName || 'Player', av: myAv, tt: myTitleId(), rdy: 0, joined: Date.now(), seen: Date.now() });
+  unsubs.push(db.doc(roomPath()).onSnapshot((s) => { if (!s.exists) { leave(t('hostLeft')); return; } room = s.data(); if (!soloMode && !spec) { if (room.host === uid && !isHost) becomeHost(); else if (room.host !== uid && isHost) stepDown(); } route(); syncCountdown(); checkAuto(); }, () => { }));
   unsubs.push(db.collection(roomPath() + '/players').onSnapshot((q) => {
     plist = q.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.joined || 0) - (b.joined || 0)); plReady = true;
     if (screen === 'lobby') renderLobby(); else if (screen === 'game') refreshRematch();
@@ -2117,15 +2155,16 @@ async function enterRoom(c, asHost, asSpec) {
       route();
     }, () => { }));
   }
+  hostSince = 0;
+  unsubs.push(db.collection(roomPath() + '/actions').onSnapshot((q) => {
+    if (!host || !isHost) return;
+    q.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((d) => !seenAct.has(d.id)).sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach((d) => {
+      seenAct.add(d.id);
+      try { if (d.pid && d.id.indexOf(d.pid + '_') === 0 && !(hostSince && (d.ts || 0) < hostSince)) host.handle(Object.assign({}, JSON.parse(d.a), { pid: d.pid })); } catch (e) { /* ignore */ }
+      db.doc(roomPath() + '/actions/' + d.id).delete().catch(() => { });
+    });
+  }, () => { }));
   if (isHost) {
-    unsubs.push(db.collection(roomPath() + '/actions').onSnapshot((q) => {
-      if (!host) return;
-      q.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((d) => !seenAct.has(d.id)).sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach((d) => {
-        seenAct.add(d.id);
-        try { if (d.pid && d.id.indexOf(d.pid + '_') === 0) host.handle(Object.assign({}, JSON.parse(d.a), { pid: d.pid })); } catch (e) { /* ignore */ }
-        db.doc(roomPath() + '/actions/' + d.id).delete().catch(() => { });
-      });
-    }, () => { }));
     // resume a running game after refresh
     try {
       const st = await db.doc(statePath()).get();
@@ -2136,16 +2175,41 @@ async function enterRoom(c, asHost, asSpec) {
   }
   /* quick emotes */
   { let first = true; unsubs.push(db.collection(roomPath() + '/emotes').onSnapshot((q) => { q.docs.forEach((d) => { const x = d.data(); if (!x || seenEm.has(d.id)) return; seenEm.add(d.id); if (!first && Date.now() - (x.ts || 0) < 8000) showEmote(x.p, x.n); }); first = false; }, () => { })); }
-  if (!spec) hbTimer = setInterval(() => { db.doc(roomPath() + '/players/' + uid).set({ name: myName || 'Player', av: myAv, rdy: myRdy, joined: (plist.find((p) => p.id === uid) || {}).joined || Date.now(), seen: Date.now() }).catch(() => { }); }, 8000);
+  if (!soloMode && !spec) hwTimer = setInterval(hostWatch, 3000);
+  if (!spec) hbTimer = setInterval(() => { db.doc(roomPath() + '/players/' + uid).set({ name: myName || 'Player', av: myAv, tt: myTitleId(), rdy: myRdy, joined: (plist.find((p) => p.id === uid) || {}).joined || Date.now(), seen: Date.now() }).catch(() => { }); }, 8000);
   if (!spec) { save('nl_room', c); save('nl_roomon', soloMode ? '0' : '1'); }
   route();
+}
+
+/* ---- host hand-over: if the host's device drops out, the next human takes over the game ---- */
+async function becomeHost() {
+  isHost = true; hostSince = Date.now(); deadSince = 0;
+  try {
+    if (room && room.phase === 'playing') {
+      const st = await db.doc(statePath()).get();
+      if (st.exists) { const S = JSON.parse(st.data().s); S.now = Date.now(); S.t0 = Date.now(); S.hostId = uid; if (host) host.stop(); host = new Host(S); }
+    }
+  } catch (e) { logErr('becomeHost ' + e.message); }
+  toast(t('hostNow')); if (screen === 'lobby') renderLobby(); else if (screen === 'game' && G) renderGame();
+}
+function stepDown() { isHost = false; hostSince = 0; if (host) { host.stop(); host = null; } if (cdTimer) { clearTimeout(cdTimer); cdTimer = null; } if (screen === 'lobby') renderLobby(); }
+function hostWatch() {
+  if (!room || !plReady || isHost || spec || soloMode || !code) return;
+  const hp = plist.find((p) => p.id === room.host); const dead = !hp || Date.now() - (hp.seen || 0) > 25000;
+  if (!dead) { deadSince = 0; return; }
+  if (!deadSince) deadSince = Date.now(); if (Date.now() - deadSince < 4000) return;
+  const cands = plist.filter((p) => !p.bot && p.id !== room.host && Date.now() - (p.seen || 0) < 25000).sort((a, b) => (a.joined || 0) - (b.joined || 0) || (a.id < b.id ? -1 : 1));
+  if (!cands.length || cands[0].id !== uid) return;
+  deadSince = 0; db.doc(roomPath()).update({ host: uid }).catch(() => { });
 }
 function leave(msg) {
   save('nl_roomon', '0');
   const was = code, wasHost = isHost, d = db, u = uid;
-  if (was && d && !wasHost) d.doc('rooms/' + was + '/players/' + u).delete().catch(() => { });
+  const cand = wasHost && !soloMode ? plist.filter((p) => !p.bot && p.id !== u && activeP(p)).sort((a, b) => (a.joined || 0) - (b.joined || 0))[0] : null;
+  if (was && d && (!wasHost || cand) && !spec) d.doc('rooms/' + was + '/players/' + u).delete().catch(() => { });
+  if (was && d && wasHost && cand) d.doc('rooms/' + was).update({ host: cand.id }).catch(() => { });
   cleanup();
-  if (was && d && wasHost && !soloMode) d.doc('rooms/' + was).delete().catch(() => { });
+  if (was && d && wasHost && !cand && !soloMode) d.doc('rooms/' + was).delete().catch(() => { });
   if (soloMode) { soloMode = false; db = null; online = false; }
   screen = 'start'; ui.msg = typeof msg === 'string' ? msg : ''; ui.step = 'mode'; renderStart();
 }
@@ -2197,7 +2261,7 @@ function syncCountdown() {
 
 async function startGame() {
   if (!isHost) return;
-  const players = plist.filter(activeP).map((p) => ({ id: p.id, name: p.name || 'Player', av: p.av || avDefault(p.id), bot: !!p.bot }));
+  const players = plist.filter(activeP).map((p) => ({ id: p.id, name: p.name || 'Player', av: p.av || avDefault(p.id), tt: p.tt || '', bot: !!p.bot }));
   if (players.length < 2) return;
   const rng = dailyRun ? E.rngFrom(seedOf(dailyRun)) : E.secureRng();
   E.shuffle(players, rng, 3);
@@ -2229,22 +2293,84 @@ function sendAction(a) {
 }
 
 
-/* ===== stats & achievements (stored on this device) ===== */
+/* ===== stats, achievements, titles, optional cloud account ===== */
 const ACH = ['first', 'chef', 'swat', 'crow', 'trade', 'vet', 'streak', 'daily'];
-function loadStats() { let s = {}; try { s = JSON.parse(load('nl_stats') || '{}'); } catch (e) { s = {}; } return Object.assign({ played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, ach: {}, daily: {} }, s); }
-function statsDailyDone() { const s = loadStats(); return !!(s.daily[dayKey()] && s.daily[dayKey()].win); }
-function dailyStreak(s) { const key = (k) => new Date(Date.now() - k * 86400000).toISOString().slice(0, 10); let i = (s.daily[key(0)] && s.daily[key(0)].win) ? 0 : 1, n = 0; for (; i < 400; i++) { if (s.daily[key(i)] && s.daily[key(i)].win) n++; else break; } return n; }
+const STAT0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0 };
+function loadStats() { let s = {}; try { s = JSON.parse(load('nl_stats') || '{}'); } catch (e) { s = {}; } const o = Object.assign({}, STAT0, s); o.ach = o.ach || {}; o.daily = o.daily || {}; o.maxStreak = Math.max(o.maxStreak, o.streak); return o; }
+function achSet(st) { const ok = { first: st.wins >= 1, chef: st.maxPacks >= 4, swat: st.maxSwat >= 2, crow: st.chase >= 10, trade: st.trade >= 5, vet: st.played >= 10, streak: st.maxStreak >= 3, daily: st.dailyWins >= 1 }; const r = {}; ACH.forEach((k) => { if (ok[k] || (st.ach && st.ach[k])) r[k] = 1; }); return r; }
+const dkey = (k) => new Date(Date.now() - k * 86400000).toISOString().slice(0, 10);
+function dailyStreak(s) { let i = (s.daily[dkey(0)] && s.daily[dkey(0)].win) ? 0 : 1, n = 0; for (; i < 400; i++) { if (s.daily[dkey(i)] && s.daily[dkey(i)].win) n++; else break; } return n; }
+function dailyBest(s) { const ks = Object.keys(s.daily || {}).filter((k) => s.daily[k].win).sort(); let best = 0, run = 0, prev = 0; ks.forEach((k) => { const d = Date.parse(k + 'T00:00:00Z') / 86400000; run = d - prev === 1 ? run + 1 : 1; prev = d; best = Math.max(best, run); }); return best; }
+/* titles: shown next to your name in games. Each one unlocks from your stats. */
+const TITLES = [
+  { id: 'rookie', rar: 'common', zh: '新手食客', en: 'Newbie Diner', dz: '每位玩家的起點', de: 'Everyone starts here', ok: () => true },
+  { id: 'first', rar: 'common', zh: '初嚐勝利', en: 'First Taste', dz: '贏下第一場', de: 'Win your first game', ok: (s) => s.wins >= 1 },
+  { id: 'regular', rar: 'common', zh: '老饕', en: 'Regular', dz: '玩滿 10 場', de: 'Play 10 games', ok: (s) => s.played >= 10 },
+  { id: 'dealer', rar: 'common', zh: '生意高手', en: 'Dealmaker', dz: '累計成功交易 5 次', de: 'Complete 5 trades', ok: (s) => s.trade >= 5 },
+  { id: 'chef', rar: 'rare', zh: '椰漿大廚', en: 'Head Chef', dz: '一局做出 4 包以上', de: 'Make 4+ packs in one game', ok: (s) => s.maxPacks >= 4 },
+  { id: 'swat', rar: 'rare', zh: '蒼蠅剋星', en: 'Fly Slayer', dz: '一局拍掉 2 隻蒼蠅', de: 'Swat 2 flies in one game', ok: (s) => s.maxSwat >= 2 },
+  { id: 'crow', rar: 'rare', zh: '逐鴉者', en: 'Crow Chaser', dz: '累計趕烏鴉 10 次', de: 'Chase crows 10 times', ok: (s) => s.chase >= 10 },
+  { id: 'streak3', rar: 'rare', zh: '連勝新星', en: 'Rising Star', dz: '連勝 3 場', de: 'Win 3 games in a row', ok: (s) => s.maxStreak >= 3 },
+  { id: 'daily', rar: 'rare', zh: '每日冠軍', en: 'Daily Champ', dz: '贏下一次每日挑戰', de: 'Win a daily challenge', ok: (s) => s.dailyWins >= 1 },
+  { id: 'wins10', rar: 'rare', zh: '辣椒醬教父', en: 'Sambal Godfather', dz: '累計 10 勝', de: '10 wins in total', ok: (s) => s.wins >= 10 },
+  { id: 'wins25', rar: 'epic', zh: '椰漿王者', en: 'Nasi King', dz: '累計 25 勝', de: '25 wins in total', ok: (s) => s.wins >= 25 },
+  { id: 'streak5', rar: 'epic', zh: '不敗食神', en: 'Unbeaten Gourmet', dz: '連勝 5 場', de: 'Win 5 games in a row', ok: (s) => s.maxStreak >= 5 },
+  { id: 'daily7', rar: 'epic', zh: '七日不輟', en: 'Seven-Day Devotee', dz: '每日挑戰連續 7 天獲勝', de: 'Win the daily challenge 7 days in a row', ok: (s) => dailyBest(s) >= 7 },
+  { id: 'wins100', rar: 'legend', zh: '椰漿之神', en: 'Nasi Lemak Deity', dz: '累計 100 勝', de: '100 wins in total', ok: (s) => s.wins >= 100 },
+];
+const tName = (x) => (lang === 'zh' ? x.zh : x.en);
+const titlesOf = (st) => TITLES.filter((x) => x.ok(st)).map((x) => x.id);
+let myTitle = load('nl_title'); /* '' = none shown */
+if (myTitle === null || myTitle === undefined) myTitle = '';
+function myTitleId() { return myTitle && titlesOf(curStats()).includes(myTitle) ? myTitle : ''; }
+function titleTag(id) { const x = TITLES.find((y) => y.id === id); return x ? '<span class="ttag r-' + x.rar + '">' + esc(tName(x)) + '</span>' : ''; }
+/* optional cloud account (nickname + recovery code). Everything works without it. */
+let tok = load('nl_tok') || ''; let acct = null; try { acct = JSON.parse(load('nl_acct') || 'null'); } catch (e) { acct = null; }
+let siteOn = false, acctSrv = false;
+function curStats() { if (tok && acct) return Object.assign({}, STAT0, acct.st, { ach: acct.ach || {}, daily: acct.daily || {} }); return loadStats(); }
+async function api(path, body) { const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }); if (r.status === 429) return { err: 'rate' }; return r.json(); }
+function setAcct(a, t2) { acct = a; if (t2 !== undefined) { tok = t2; save('nl_tok', tok); } if (a) save('nl_acct', JSON.stringify(a)); else { save('nl_acct', 'null'); } }
+async function probeSite() {
+  try {
+    if (!/^https?:$/.test(location.protocol) || window.claude) return;
+    const r = await fetch('/api/ping'); if (!r.ok) return; siteOn = true;
+    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on;
+    if (tok && acctSrv) { const m = await api('/api/acct/me', { token: tok }); if (m.acct) setAcct(m.acct); else if (m.err === 'auth') { setAcct(null, ''); } flushReports(); }
+    if (screen === 'start' && ui.step === 'mode' && !ui.busy) renderStart();
+  } catch (e) { /* offline: keep local data */ }
+}
+let flushing = false;
+async function flushReports() {
+  if (flushing || !tok) return; flushing = true;
+  try {
+    for (let n = 0; n < 20; n++) {
+      let q = []; try { q = JSON.parse(load('nl_pend') || '[]'); } catch (e) { q = []; } if (!q.length) break;
+      const r = await api('/api/acct/report', Object.assign({ token: tok }, q[0]));
+      if (r.err === 'fast') { setTimeout(flushReports, 9000); break; }
+      if (r.err === 'auth') { setAcct(null, ''); break; }
+      if (r.err === 'rate' || !r) break;
+      q.shift(); save('nl_pend', JSON.stringify(q)); if (r.acct) setAcct(r.acct);
+    }
+  } catch (e) { /* retry next time */ }
+  flushing = false;
+}
+function queueReport(rep) { if (!tok) return; let q = []; try { q = JSON.parse(load('nl_pend') || '[]'); } catch (e) { q = []; } q.push(rep); save('nl_pend', JSON.stringify(q.slice(-20))); flushReports(); }
+function statsDailyDone() { const s = curStats(); return !!(s.daily[dayKey()] && s.daily[dayKey()].win); }
 function recordGame(sc) {
   if (spec || !G || me() < 0) return null; const m = me(); const st = loadStats(); const P = G.players[m]; if (P.left) return null;
+  const before = { a: achSet(st), t: titlesOf(st) };
   const mine = (ty) => G.ev.filter((e) => e.t === ty && (e.p === m || (ty === 'trade' && e.to === m))).length;
-  const win = sc.winners.indexOf(m) >= 0; const packs = P.nl.length; const swat = mine('swat');
-  st.played++; if (win) { st.wins++; st.streak++; if (!st.best || G.turns < st.best) st.best = G.turns; } else st.streak = 0;
-  st.packs += packs; st.swat += swat; st.chase += mine('chase'); st.trade += mine('trade');
+  const win = sc.winners.indexOf(m) >= 0; const packs = P.nl.length; const swat = mine('swat'); const chase = mine('chase'), trade = mine('trade');
+  st.played++; if (win) { st.wins++; st.streak++; st.maxStreak = Math.max(st.maxStreak, st.streak); if (!st.best || G.turns < st.best) st.best = G.turns; } else st.streak = 0;
+  st.packs += packs; st.swat += swat; st.chase += chase; st.trade += trade; st.maxPacks = Math.max(st.maxPacks, packs); st.maxSwat = Math.max(st.maxSwat, swat);
   let dres = null;
-  if (G.daily) { const old = st.daily[G.daily]; const rec = { win: win || !!(old && old.win), pts: Math.max(sc.res[m].pts, old ? old.pts : 0) }; st.daily[G.daily] = rec; dres = { win, streak: dailyStreak(st) }; }
-  const ok = { first: st.wins >= 1, chef: packs >= 4, swat: swat >= 2, crow: st.chase >= 10, trade: st.trade >= 5, vet: st.played >= 10, streak: st.streak >= 3, daily: !!(G.daily && win) };
-  const fresh = []; ACH.forEach((k) => { if (ok[k] && !st.ach[k]) { st.ach[k] = Date.now(); fresh.push(k); } });
-  save('nl_stats', JSON.stringify(st)); return { fresh, dres };
+  if (G.daily) { const old = st.daily[G.daily]; const had = !!(old && old.win); st.daily[G.daily] = { win: win || had, pts: Math.max(sc.res[m].pts, old ? old.pts || 0 : 0) }; if (win && !had) st.dailyWins++; dres = { win, streak: dailyStreak(st) }; }
+  const now = achSet(st); const freshA = Object.keys(now).filter((k) => !before.a[k]); freshA.forEach((k) => { st.ach[k] = Date.now(); });
+  const nowT = titlesOf(st); const freshT = nowT.filter((k) => before.t.indexOf(k) < 0);
+  save('nl_stats', JSON.stringify(st));
+  if (freshT.length && !myTitle) { const best = TITLES.filter((x) => freshT.includes(x.id) && x.id !== 'rookie').pop(); if (best) { myTitle = best.id; save('nl_title', myTitle); } }
+  queueReport({ gid: G.gid, win, packs, swat, chase, trade, turns: G.turns, daily: G.daily || '' });
+  return { fresh: freshA, freshT, dres };
 }
 /* ===== add-to-home-screen hint ===== */
 let installEv = null;
@@ -2316,7 +2442,7 @@ function langBtn() { return musicBtn() + '<button class="btn sm" data-act="lang"
 const avName = (id) => { const a = avById(id); return a ? (lang === 'zh' ? a.zh : a.en) : ''; };
 function renderStart() {
   screen = 'start';
-  if (ui.step === 'name') renderNameStep(); else renderModeStep();
+  if (ui.step === 'name') renderNameStep(); else if (ui.step === 'rooms' && siteOn) renderRoomsStep(); else renderModeStep();
 }
 function renderNameStep() {
   const grid = AV_IDS.map((id) => '<button class="avopt' + (id === myAv ? ' on' : '') + '" data-act="pickav" data-id="' + id + '" aria-label="' + esc(avName(id)) + '">' + avatarHTML(id, 54) + '</button>').join('');
@@ -2336,6 +2462,34 @@ function refreshAvPick() {
   const pv = $('#avprev'); if (pv) pv.innerHTML = avatarHTML(myAv, 108, 'pop') + '<div class="avname" id="avname">' + esc(avName(myAv)) + '</div>';
   $$('.avopt').forEach((b) => b.classList.toggle('on', b.dataset.id === myAv));
 }
+
+function acctChip() {
+  if (!siteOn || !acctSrv) return '';
+  if (tok && acct) { const tg = titleTag(myTitleId()); return '<button class="acchip on" data-act="stats" data-t="ac">☁ ' + esc(acct.name) + ' ' + tg + '</button>'; }
+  return '<button class="acchip" data-act="stats" data-t="ac">' + esc(t('acctChip')) + '</button>';
+}
+let roomsT = null;
+function renderRoomsStep() {
+  $('#app').innerHTML = '<div class="screen"><div class="sheet startsheet"><div class="lhead"><h1>🌐 ' + esc(t('lobbyTitle')) + '</h1><div class="sbtns">' + langBtn() + '<button class="btn sm" data-act="roomsback">' + esc(t('lobbyBack')) + '</button></div></div>' +
+    '<div class="row grow"><button class="btn primary big" data-act="create">+ ' + esc(t('createT')) + '</button><button class="btn" data-act="roomsrefresh" aria-label="refresh">⟳</button></div>' +
+    (ui.msg ? '<div class="err">' + esc(ui.msg) + '</div>' : '') + (ui.specCode ? '<button class="btn big" data-act="spectate" style="width:100%">👀 ' + esc(t('spectate')) + '</button>' : '') +
+    '<div id="roomlist" class="roomlist"><div class="note">' + esc(t('lobbyLoading')) + '</div></div></div></div>';
+  if (ui.rooms) paintRooms();
+  fetchRooms();
+  if (roomsT) clearInterval(roomsT);
+  roomsT = setInterval(() => { if (screen === 'start' && ui.step === 'rooms') fetchRooms(); else { clearInterval(roomsT); roomsT = null; } }, 4000);
+}
+async function fetchRooms() {
+  try { const r = await fetch('/api/lobby'); const j = await r.json(); ui.rooms = j.rooms || []; ui.roomsErr = false; } catch (e) { ui.roomsErr = true; }
+  if (screen === 'start' && ui.step === 'rooms') paintRooms();
+}
+function paintRooms() {
+  const box = $('#roomlist'); if (!box) return;
+  if (ui.roomsErr && !ui.rooms) { box.innerHTML = '<div class="note">' + esc(t('lobbyFail')) + '</div>'; return; }
+  const rs = ui.rooms || [];
+  box.innerHTML = rs.length ? rs.map((r) => '<button class="rcard" data-act="roomjoin" data-code="' + esc(r.code) + '"><div class="rn"><b>' + esc(r.name || t('roomDef', r.host || '?')) + '</b><span class="rbadge ' + r.phase + '">' + esc(r.phase === 'playing' ? t('lobbyPlay') : t('lobbyWait')) + '</span></div><div class="rs">' + esc(t('lobbyHost', r.host || '?')) + ' · ' + esc(t('lobbyN', r.n)) + (r.bots ? ' ' + esc(t('lobbyBots', r.bots)) : '') + '</div></button>').join('') : '<div class="note emptyr">' + esc(t('lobbyEmpty')) + '</div>';
+}
+
 function renderModeStep() {
   const fan = ['egg', 'rice', 'sambal'].map((ty, i) => cardHTML(ty, '', 'style="--r:' + ((i - 1) * 9) + 'deg"')).join('');
   const crowd = ['av07', 'av04', 'av06'].map((id, i) => '<span style="margin-left:' + (i ? -14 : 0) + 'px">' + avatarHTML(id, 46) + '</span>').join('');
@@ -2349,7 +2503,7 @@ function renderModeStep() {
     '<button class="mode room" data-act="create"' + (ui.busy ? ' disabled' : '') + '><div class="mi"><span class="crowd">' + crowd + '</span></div><b>' + esc(t('modeRoom')) + '</b><small>' + esc(t('modeRoomSub')) + '</small></button>' +
     '<button class="mode tut" data-act="tutorial"' + (ui.busy ? ' disabled' : '') + '><div class="mi"><span class="cap">🎓</span><span class="mini">' + ['officer', 'fly', 'swatter'].map((ty, i) => cardHTML(ty, '', 'style="--r:' + ((i - 1) * 10) + 'deg"')).join('') + '</span></div><b>' + esc(t('modeTut')) + '</b><small>' + esc(t('modeTutSub')) + '</small></button>' +
     '</div>' +
-    a2hsHTML() + '<div class="minirow"><button class="btn" data-act="daily"' + (ui.busy ? ' disabled' : '') + '>🗓 ' + esc(t('daily')) + (statsDailyDone() ? ' ✔' : '') + '</button><button class="btn" data-act="stats">📊 ' + esc(t('stats')) + '</button><button class="btn" data-act="more">⚙</button></div><div class="joinbox"><div class="note">' + esc(t('joinHint')) + '</div><div class="row grow"><input type="text" id="jc" maxlength="4" value="' + esc(qroom) + '" placeholder="' + esc(t('roomCode')) + '" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center"><button class="btn primary" data-act="join"' + (ui.busy ? ' disabled' : '') + '>' + esc(t('joinGo')) + '</button></div></div>' +
+    a2hsHTML() + '<div class="minirow">' + (siteOn ? '<button class="btn" data-act="rooms">🌐 ' + esc(t('lobbyBtn')) + '</button>' : '') + '<button class="btn" data-act="daily"' + (ui.busy ? ' disabled' : '') + '>🗓 ' + esc(t('daily')) + (statsDailyDone() ? ' ✔' : '') + '</button><button class="btn" data-act="stats">📊 ' + esc(t('stats')) + '</button><button class="btn" data-act="more">⚙</button></div>' + acctChip() + '<div class="joinbox"><div class="note">' + esc(t('joinHint')) + '</div><div class="row grow"><input type="text" id="jc" maxlength="4" value="' + esc(qroom) + '" placeholder="' + esc(t('roomCode')) + '" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center"><button class="btn primary" data-act="join"' + (ui.busy ? ' disabled' : '') + '>' + esc(t('joinGo')) + '</button></div></div>' +
     (ui.msg ? '<div class="err">' + esc(ui.msg) + '</div>' : '') + (ui.specCode ? '<button class="btn big" data-act="spectate" style="width:100%;margin:6px 0">👀 ' + esc(t('spectate')) + '</button>' : '') +
     (hosted ? '' : '<div class="note">' + esc(t('inviteNote')) + '</div>') +
     '<div class="note" style="font-size:11px;text-align:center">' + esc(t('musicCredit')) + '</div>' +
@@ -2381,7 +2535,7 @@ function renderLobby() {
   };
   const rows2 = plist.map((p) => {
     const on = activeP(p); const rd = isReady(p); const nmx = (p.name || 'Player').replace(/^🤖\s*/, '');
-    return '<div class="pitem' + (rd ? ' rdy' : '') + '"><span class="avw">' + avatarHTML(p.av || avDefault(p.id), 44) + '<i class="dot ' + (on ? 'on' : '') + '"></i></span><b>' + esc(nmx) + '</b>' + (p.id === room.host ? '<span class="tag">' + esc(t('host')) + '</span>' : '') + (p.id === uid ? '<span class="tag me">' + esc(t('you')) + '</span>' : '') +
+    return '<div class="pitem' + (rd ? ' rdy' : '') + '"><span class="avw">' + avatarHTML(p.av || avDefault(p.id), 44) + '<i class="dot ' + (on ? 'on' : '') + '"></i></span><b>' + esc(nmx) + '</b>' + (p.tt ? titleTag(p.tt) : '') + (p.id === room.host ? '<span class="tag">' + esc(t('host')) + '</span>' : '') + (p.id === uid ? '<span class="tag me">' + esc(t('you')) + '</span>' : '') +
       (p.bot && isHost ? '<button class="btn sm" data-act="rmbot" data-id="' + esc(p.id) + '">' + esc(t('removeBot')) + '</button>' : '') +
       '<span class="rchk' + (rd ? ' on' : '') + '" title="' + esc(rd ? t('readyOk') : t('notReady')) + '">' + (rd ? '✔' : '') + '</span></div>';
   }).join('');
@@ -2390,11 +2544,12 @@ function renderLobby() {
   const hint = counting ? t('startingNow') : isHost ? (plist.length < 2 ? t('needTwo') : ready ? t('allReadyHint') : t('waitN', nr)) : (iAm ? t('waitHostStart') : t('waitN', nr));
   $('#app').innerHTML = '<div class="screen"><div class="sheet lobbysheet">' +
     '<div class="lhead"><h1>' + esc(t('lobby')) + '</h1><div class="sbtns">' + langBtn() + '<button class="btn sm" data-act="leave">' + esc(t('leave')) + '</button></div></div>' +
-    (soloMode ? '' : '<div class="card2"><div class="codebox">' + esc(code) + '</div><div class="row grow"><button class="btn" data-act="copycode">' + esc(t('copyCode')) + '</button><button class="btn" data-act="copylink">' + esc(t('copyLink')) + '</button></div>' + (hosted ? '' : '<div class="note">' + esc(t('inviteNote')) + '</div>') + '</div>') +
+    (soloMode ? '' : (room.name ? '<div class="roomtitle">' + (room.pub ? '🌐 ' : '🔒 ') + esc(room.name) + '</div>' : '') + '<div class="card2"><div class="codebox">' + esc(code) + '</div><div class="row grow"><button class="btn" data-act="copycode">' + esc(t('copyCode')) + '</button><button class="btn" data-act="copylink">' + esc(t('copyLink')) + '</button></div>' + (hosted ? '' : '<div class="note">' + esc(t('inviteNote')) + '</div>') + '</div>') +
     '<div class="card2"><h3>' + esc(t('players')) + ' <span class="cntb">' + plist.length + '</span></h3><div class="plist">' + rows2 + '</div>' +
     (plist.length > 7 ? '<div class="note">' + esc(t('decksA') + Math.ceil(plist.length / 7) + t('decksB')) + '</div>' : '') +
     '<div class="rhint' + (ready || iAm && !isHost ? ' ok' : '') + '">' + esc(hint) + '</div></div>' +
     '<div class="card2"><h3>' + esc(t('settings')) + (isHost ? '' : ' <span class="lock">🔒 ' + esc(t('hostOnly')) + '</span>') + '</h3>' +
+    (siteOn && !soloMode ? '<div class="setrow"><div class="lab">' + esc(t('roomVis')) + '<small>' + esc(room.pub ? t('roomPubHint') : t('roomPrivHint')) + '</small></div><span class="seg"><button data-act="setpub" data-v="1" class="' + (room.pub ? 'on' : '') + '"' + (isHost ? '' : ' disabled') + '>' + esc(t('roomPub')) + '</button><button data-act="setpub" data-v="0" class="' + (!room.pub ? 'on' : '') + '"' + (isHost ? '' : ' disabled') + '>' + esc(t('roomPriv')) + '</button></span></div>' : '') +
     setrow('turnSecs', 'turnSecs', [30, 45, 60, 90, 120], (v) => v + t('secs')) +
     setrow('botSpeed', 'botSpeed', ['slow', 'normal', 'fast'], (v) => t(v)) +
     setrow('botLevel', 'botLevel', ['easy', 'normal', 'hard'], (v) => t(v)) +
@@ -2540,7 +2695,7 @@ function renderOpps() {
     const p = (m + k) % n; const P = G.players[p]; const turn = G.phase === 'play' && G.turn === p;
     if (P.left) { h += '<div class="pl opp gone" data-p="' + p + '"><div class="pn">' + avatarHTML(P.av || avDefault(P.id), 24) + '<b>' + esc(P.name.replace(/^🤖\s*/, '')) + '</b></div><div class="lefttag">' + esc(t('leftTag')) + '</div></div>'; continue; }
     const cnt = Math.min(P.hand.length, 9); let backs = ''; for (let i = 0; i < cnt; i++) backs += cardHTML('back');
-    h += '<div class="pl opp' + (turn ? ' turn' : '') + '" data-p="' + p + '"><div class="pn">' + avatarHTML(P.av || avDefault(P.id), 24) + (P.bot ? '' : '<span class="dot ' + (isOnline(P) ? 'on' : '') + '"></span>') + '<b>' + esc(P.name.replace(/^🤖\s*/, '')) + '</b><span class="cnt" title="' + esc(t('handCount')) + '">🂠 ' + P.hand.length + '</span></div>' +
+    h += '<div class="pl opp' + (turn ? ' turn' : '') + '" data-p="' + p + '"><div class="pn">' + avatarHTML(P.av || avDefault(P.id), 24) + (P.bot ? '' : '<span class="dot ' + (isOnline(P) ? 'on' : '') + '"></span>') + '<b>' + esc(P.name.replace(/^🤖\s*/, '')) + '</b><span class="cnt" title="' + esc(t('handCount')) + '">🂠 ' + P.hand.length + '</span></div>' + (P.tt ? '<div class="ttl2">' + titleTag(P.tt) + '</div>' : '') +
       '<div class="hz" data-p="' + p + '">' + backs + '</div><div class="nlrow">' + nlRowHTML(p, false) + '</div>' + crowHTML(p) + '<div class="tbar"><i></i></div></div>';
   }
   setHTML($('#opps'), h); $('#opps').classList.toggle('hide', n < 2);
@@ -2581,7 +2736,7 @@ function guardAct() {
 function renderMe() {
   const m = me(); const el = $('#me'); if (m < 0) { el.innerHTML = ''; return; }
   const P = G.players[m]; const play = G.phase === 'play'; const myTurn = play && G.turn === m; const reveal = G.phase === 'reveal' || G.phase === 'over';
-  let h = '<div class="st">' + avatarHTML(P.av || avDefault(P.id), 26) + '<b>' + esc(P.name) + '</b>';
+  let h = '<div class="st">' + avatarHTML(P.av || avDefault(P.id), 26) + '<b>' + esc(P.name) + '</b>' + (P.tt ? titleTag(P.tt) : '');
   if (myTurn) {
     h += '<span class="pips" title="' + esc(t('moves')) + '">';
     for (let i = 0; i < E.MAX_MOVES; i++) h += '<i class="' + (i < E.MAX_MOVES - G.moves ? 'on' : '') + '"></i>';
@@ -2708,7 +2863,7 @@ function showResults() {
     return '<tr class="' + (win ? 'win' : '') + '"><td><span class="rn">' + (win ? '🏆' : '') + avatarHTML(P.av || avDefault(P.id), 30) + '<span>' + esc(P.name) + '</span></span></td><td>' + r.pts + ' ' + esc(t('pts')) + '</td><td>' + P.nl.length + ' ' + esc(t('packs')) + (flies ? ' <span class="note">(' + flies + ' ' + esc(t('flyInvalid')) + ')</span>' : '') + '</td></tr>';
   }).join('');
   const names = sc.winners.map((p) => G.players[p].name).join(' & ');
-  let extra = ''; if (G.gid !== ui.statGid) { ui.statGid = G.gid; try { const rg = recordGame(sc); if (rg) { if (rg.dres) extra += '<div class="note"><b>' + esc(t('dailyRes', (rg.dres.win ? t('dailyWin') : t('dailyLose')) + (rg.dres.streak ? ' · ' + t('dailyStreak', rg.dres.streak) : ''))) + '</b></div>'; rg.fresh.forEach((k) => { extra += '<div class="note"><b>' + esc(t('achNew', t('ach_' + k))) + '</b></div>'; }); } } catch (e) { logErr(e.message); } }
+  let extra = ''; if (G.gid !== ui.statGid) { ui.statGid = G.gid; try { const rg = recordGame(sc); if (rg) { if (rg.dres) extra += '<div class="note"><b>' + esc(t('dailyRes', (rg.dres.win ? t('dailyWin') : t('dailyLose')) + (rg.dres.streak ? ' · ' + t('dailyStreak', rg.dres.streak) : ''))) + '</b></div>'; rg.fresh.forEach((k) => { extra += '<div class="note"><b>' + esc(t('achNew', t('ach_' + k))) + '</b></div>'; }); rg.freshT.forEach((k) => { const x = TITLES.find((y) => y.id === k); if (x && k !== 'rookie') extra += '<div class="note"><b>' + esc(t('titleNew', tName(x))) + '</b></div>'; }); } } catch (e) { logErr(e.message); } }
   openModal('results', '<h2>' + esc(t('results')) + '</h2><div style="font-size:20px;font-weight:800">' + esc(sc.winners.length > 1 ? t('tie') + ': ' : t('winner') + ': ') + esc(names) + '</div>' + extra + '<table class="res">' + rows + '</table>' +
     '<div class="rematch"><div class="rmtitle">' + esc(t('rematchTitle')) + '</div><div class="rmlist" id="rmlist"></div><div class="rhint" id="rmhint"></div></div>' +
     '<div class="row"><button class="btn" data-act="tomain">' + esc(t('toMain')) + '</button><span style="flex:1"></span>' + (spec ? '' : '<button class="btn primary big" id="rmbtn" data-act="again">' + esc(t('rematch')) + '</button>') + '</div>');
@@ -2929,7 +3084,7 @@ const acts = {
   spectate: () => { if (ui.specCode) spectateRoom(ui.specCode); },
   specnext: () => { if (!G) return; ui.specSeat = (me() + 1) % G.players.length; renderGame(); },
   daily: () => { readName(); startDaily(); },
-  stats: () => openStatsModal(),
+  stats: (b) => openStatsModal(b && b.dataset && b.dataset.t ? b.dataset.t : 'me'),
   more: () => openMoreModal(),
   tgbig: () => { a11y.big = !a11y.big; save('nl_big', a11y.big ? '1' : '0'); applyA11y(); openMoreModal(); },
   tghc: () => { a11y.hc = !a11y.hc; save('nl_hc', a11y.hc ? '1' : '0'); applyA11y(); openMoreModal(); },
@@ -2989,7 +3144,29 @@ const acts = {
   tutend: () => { closeModal(); leave(); },
   tutagain: () => { closeModal(); startTutorial(); },
   tutai: () => { closeModal(); startSolo(); },
-  create: () => { readName(); createRoom(); },
+  create: () => { readName(); openCreateDlg(); },
+  rpub: (b) => { ui.cpub = b.dataset.v === '1'; $$('#rvis button').forEach((x) => x.classList.toggle('on', x === b)); const h = $('#rvhint'); if (h) h.textContent = ui.cpub ? t('roomPubHint') : t('roomPrivHint'); },
+  creatego: () => { const v = (($('#rname') || {}).value || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 16) || t('roomDef', myName || 'Player').slice(0, 16); const pub = siteOn && ui.cpub !== false; closeModal(); createRoom({ name: v, pub }); },
+  setpub: (b) => { if (isHost && room) db.doc(roomPath()).update({ pub: b.dataset.v === '1' }); },
+  rooms: () => { ui.step = 'rooms'; ui.msg = ''; ui.specCode = null; renderStart(); },
+  roomsback: () => { ui.step = 'mode'; ui.msg = ''; ui.specCode = null; if (roomsT) { clearInterval(roomsT); roomsT = null; } renderStart(); },
+  roomsrefresh: () => fetchRooms(),
+  roomjoin: (b) => joinRoom(b.dataset.code),
+  sttab: (b) => { ui.delArm = false; openStatsModal(b.dataset.t); },
+  lbkind: (b) => { ui.lbKind = b.dataset.k; openStatsModal('lb'); },
+  settitle: (b) => { myTitle = b.dataset.id || ''; save('nl_title', myTitle); if (tok) api('/api/acct/equip', { token: tok, eq: myTitle }).then((r) => { if (r.acct) setAcct(r.acct); }).catch(() => { }); openStatsModal('ti'); },
+  acreg: async () => {
+    const m = $('#acmsg'); try { const r = await api('/api/acct/register', { name: myName || 'Player', imp: loadStats() }); if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : 'acctNet'); return; } setAcct(r.acct, r.token); ui.newCode = r.code; if (myTitle) api('/api/acct/equip', { token: tok, eq: myTitle }).catch(() => { }); openStatsModal('ac'); } catch (e) { if (m) m.textContent = t('acctNet'); }
+  },
+  aclogin: async () => {
+    const m = $('#acmsg'); const code = ($('#accode') || {}).value || '';
+    try { const r = await api('/api/acct/login', { code }); if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : 'acctBad'); return; } setAcct(r.acct, r.token); if (r.acct.eq) { myTitle = r.acct.eq; save('nl_title', myTitle); } toast(t('acctHi', r.acct.name)); flushReports(); openStatsModal('ac'); } catch (e) { if (m) m.textContent = t('acctNet'); }
+  },
+  aclogout: async () => { try { await api('/api/acct/logout', { token: tok }); } catch (e) { /* ignore */ } setAcct(null, ''); save('nl_pend', '[]'); openStatsModal('ac'); if (screen === 'start') renderStart(); },
+  acdel: async () => { if (!ui.delArm) { ui.delArm = true; openStatsModal('ac'); return; } ui.delArm = false; try { await api('/api/acct/delete', { token: tok }); } catch (e) { /* ignore */ } setAcct(null, ''); save('nl_pend', '[]'); openStatsModal('ac'); if (screen === 'start') renderStart(); },
+  acrenamego: async () => { const v = ($('#acname') || {}).value || ''; try { const r = await api('/api/acct/rename', { token: tok, name: v }); if (r.acct) { setAcct(r.acct); toast(t('acctHi', r.acct.name)); } } catch (e) { /* ignore */ } openStatsModal('ac'); },
+  acdone: () => { ui.newCode = null; openStatsModal('ac'); },
+  cpcode: () => { if (ui.newCode) copyText(ui.newCode); },
   join: () => { readName(); joinRoom(($('#jc') || {}).value); },
   solo: () => { readName(); startSolo(); },
   leave: () => {
@@ -3036,14 +3213,49 @@ function hitFx(p, good) {
     if (!good && p === m && !spec) { hap('boom'); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 450); } else hap(good ? 'ding' : 'play');
   } catch (e) { /* ignore */ }
 }
-function openStatsModal() {
-  const s = loadStats(); const rate = s.played ? Math.round(s.wins / s.played * 100) + '%' : '—';
+function statsBody() {
+  const s = curStats(); const rate = s.played ? Math.round(s.wins / s.played * 100) + '%' : '—'; const aset = achSet(s);
   const cells = [[t('stPlayed'), s.played], [t('stWins'), s.wins], [t('stRate'), rate], [t('stBest'), s.best ? s.best + ' ' + t('stBestU') : '—'], [t('stPacks'), s.packs], [t('stSwat'), s.swat], [t('stChase'), s.chase], [t('stTrade'), s.trade]];
-  const dk = dayKey(); const dd = s.daily[dk]; const ds = dailyStreak(s);
-  openModal('stats', '<h2>📊 ' + esc(t('statsTitle')) + '</h2><div class="statgrid">' + cells.map((c) => '<div><b>' + esc(String(c[1])) + '</b><small>' + esc(c[0]) + '</small></div>').join('') + '</div>' +
+  const dd = s.daily[dayKey()]; const ds = dailyStreak(s);
+  return (tok && acct ? '<div class="note">' + esc(t('acctSynced')) + '</div>' : '') + '<div class="statgrid">' + cells.map((c) => '<div><b>' + esc(String(c[1])) + '</b><small>' + esc(c[0]) + '</small></div>').join('') + '</div>' +
     '<div class="note">🗓 ' + esc(t('daily')) + ': ' + esc(dd && dd.win ? t('dailyDone') : t('dailyTodo')) + (ds ? ' · ' + esc(t('dailyStreak', ds)) : '') + '</div>' +
-    '<h3>' + esc(t('achTitle')) + '</h3><div class="achlist">' + ACH.map((k) => '<div class="ach' + (s.ach[k] ? ' on' : '') + '"><span>' + (s.ach[k] ? '🏅' : '🔒') + '</span><div><b>' + esc(t('ach_' + k)) + '</b><small>' + esc(t('ach_' + k + '_d')) + '</small></div></div>').join('') + '</div>' +
-    '<div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
+    '<h3>' + esc(t('achTitle')) + '</h3><div class="achlist">' + ACH.map((k) => '<div class="ach' + (aset[k] ? ' on' : '') + '"><span>' + (aset[k] ? '🏅' : '🔒') + '</span><div><b>' + esc(t('ach_' + k)) + '</b><small>' + esc(t('ach_' + k + '_d')) + '</small></div></div>').join('') + '</div>';
+}
+function titlesBody() {
+  const s = curStats(); const have = titlesOf(s); const cur = myTitleId();
+  return '<div class="note">' + esc(t('titleHint')) + '</div><div class="titlelist">' + TITLES.map((x) => {
+    const ok = have.includes(x.id);
+    return '<div class="trow' + (ok ? '' : ' lock') + '"><div class="tl">' + (ok ? titleTag(x.id) : '<span class="ttag r-lock">🔒 ' + esc(tName(x)) + '</span>') + '<small>' + esc(t('rar_' + x.rar)) + ' · ' + esc(lang === 'zh' ? x.dz : x.de) + '</small></div>' +
+      (ok ? '<button class="btn sm' + (cur === x.id ? ' primary' : '') + '" data-act="settitle" data-id="' + x.id + '">' + esc(cur === x.id ? t('titleOn') : t('titleUse')) + '</button>' : '') + '</div>';
+  }).join('') + '</div><button class="btn sm" data-act="settitle" data-id="" style="margin-top:8px">' + esc(t('titleNone')) + '</button>';
+}
+function acctBody() {
+  if (ui.newCode) return '<div class="codebox2"><b>' + esc(t('acctSaveT')) + '</b><div class="rcode">' + esc(ui.newCode) + '</div><small>' + esc(t('acctSaveW')) + '</small><div class="row"><button class="btn" data-act="cpcode">' + esc(t('acctCopy')) + '</button><span style="flex:1"></span><button class="btn primary" data-act="acdone">' + esc(t('acctDone')) + '</button></div></div>';
+  if (tok && acct) return '<div class="note"><b>' + esc(t('acctHi', acct.name)) + '</b> ' + titleTag(myTitleId()) + '</div><div class="row grow"><input id="acname" maxlength="14" value="' + esc(acct.name) + '"><button class="btn sm" data-act="acrenamego">' + esc(t('acctRename')) + '</button></div>' +
+    '<div class="morelist"><button class="btn" data-act="aclogout">' + esc(t('acctLogout')) + '</button><button class="btn" data-act="acdel" style="color:var(--danger)">' + esc(ui.delArm ? t('acctDelSure') : t('acctDelete')) + '</button></div><div class="err" id="acmsg"></div>';
+  return '<div class="note">' + esc(t('acctIntro')) + '</div><button class="btn primary big" data-act="acreg" style="width:100%;margin:8px 0">' + esc(t('acctCreate')) + '</button><div class="note">' + esc(t('acctCode')) + '</div><div class="row grow"><input id="accode" placeholder="' + esc(t('acctCodePh')) + '" autocomplete="off" style="text-transform:uppercase"><button class="btn" data-act="aclogin">' + esc(t('acctLogin')) + '</button></div><div class="err" id="acmsg"></div>';
+}
+function openStatsModal(tab) {
+  tab = tab || ui.stTab || 'me'; ui.stTab = tab; const cloud = siteOn && acctSrv;
+  if ((tab === 'lb' || tab === 'ac') && !cloud) tab = 'me';
+  const tabs = [['me', t('tabStats')], ['ti', t('tabTitles')]].concat(cloud ? [['lb', t('tabBoard')], ['ac', t('tabAcct')]] : []);
+  const head = '<h2>📊 ' + esc(t('statsTitle')) + '</h2><div class="sttabs">' + tabs.map((x) => '<button class="' + (x[0] === tab ? 'on' : '') + '" data-act="sttab" data-t="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>';
+  const body = tab === 'me' ? statsBody() : tab === 'ti' ? titlesBody() : tab === 'lb' ? '<div class="sttabs sub">' + [['wins', t('boardWins')], ['streak', t('boardStreak')], ['daily', t('boardDaily')]].map((x) => '<button class="' + (x[0] === (ui.lbKind || 'wins') ? 'on' : '') + '" data-act="lbkind" data-k="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div><div id="lbbox"><div class="note">…</div></div><div class="note" style="font-size:11px">' + esc(t('boardNote')) + '</div>' : acctBody();
+  openModal('stats', head + '<div id="stbody">' + body + '</div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
+  if (tab === 'lb') loadBoard();
+}
+async function loadBoard() {
+  const kind = ui.lbKind || 'wins';
+  try {
+    const j = await (await fetch('/api/leaderboard?kind=' + kind)).json(); const box = $('#lbbox'); if (!box || ui.modal !== 'stats') return;
+    box.innerHTML = j.rows.length ? '<div class="lbl">' + j.rows.map((r, i) => '<div class="lbr' + (acct && r.name === acct.name ? ' me' : '') + '"><span class="rk">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</span><span class="nm">' + esc(r.name) + ' ' + titleTag(r.eq) + '</span><b>' + r.score + (kind === 'daily' ? '' : ' ' + esc(t('ptsU'))) + '</b></div>').join('') + '</div>' : '<div class="note">' + esc(t('boardEmpty')) + '</div>';
+  } catch (e) { const box = $('#lbbox'); if (box) box.innerHTML = '<div class="note">' + esc(t('lobbyFail')) + '</div>'; }
+}
+function openCreateDlg() {
+  ui.cpub = siteOn; const def = t('roomDef', myName || 'Player');
+  openModal('create', '<h2>🏠 ' + esc(t('createT')) + '</h2><label class="f">' + esc(t('roomName')) + '<input type="text" id="rname" maxlength="16" value="' + esc(def.slice(0, 16)) + '" placeholder="' + esc(t('roomNamePh')) + '" autocomplete="off"></label>' +
+    (siteOn ? '<div class="note" style="margin-top:8px">' + esc(t('roomVis')) + '</div><div class="seg wide" id="rvis"><button data-act="rpub" data-v="1" class="on">' + esc(t('roomPub')) + '</button><button data-act="rpub" data-v="0">' + esc(t('roomPriv')) + '</button></div><div class="note" id="rvhint">' + esc(t('roomPubHint')) + '</div>' : '') +
+    '<div class="row"><button class="btn" data-act="closemodal">' + esc(t('cancel')) + '</button><span style="flex:1"></span><button class="btn primary big" data-act="creatego">' + esc(t('createGo')) + '</button></div>');
 }
 function openMoreModal() {
   const st = (v) => ' · ' + t(v ? 'on' : 'off'); const nperm = window.Notification ? Notification.permission : 'denied';
@@ -3468,6 +3680,7 @@ function syncOrbits() {
   $$('.orb').forEach((el) => { if (!want.has(el.id)) el.remove(); });
 }
 window.addEventListener('resize', () => { try { syncOrbits(); } catch (e) { /* ignore */ } });
+probeSite();
 /* ===== interactive tutorial: a scripted solo game with a fixed deck, coach bubbles and gated actions ===== */
 var Tut = {
   on: false, step: 0, ids: {}, plan: { 1: [], 2: [] }, raf: 0, mark: 0, lastKey: '', box: null, hl: null,
