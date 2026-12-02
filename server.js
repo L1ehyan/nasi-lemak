@@ -224,6 +224,7 @@ async function handleAcct(req, res, p, ip) {
       const dd = dn(b.day), td = Math.floor(Date.now() / 86400000); if (dd !== null && Math.abs(dd - td) <= 1) { a.fl = flameStep(a.fl, b.day); st.fb = Math.max(st.fb || 0, a.fl.best); } st.xp = Math.min(60000, (st.xp || 0) + num(b.xp, 400)); st.qd = Math.min(800, (st.qd || 0) + num(b.qd, 10));
       if (win) { st.wins = Math.min(st.wins + 1, st.played); st.streak++; st.maxStreak = Math.max(st.maxStreak, st.streak); if (turns && (!st.best || turns < st.best)) st.best = turns; } else st.streak = 0;
       st.packs += packs; st.swat += swat; st.chase += num(b.chase, 30); st.trade += num(b.trade, 30); st.maxPacks = Math.max(st.maxPacks, packs); st.maxSwat = Math.max(st.maxSwat, swat);
+      if (win) { const tw = twDay(); if (!a.dw || a.dw.d !== tw) a.dw = { d: tw, n: 0 }; a.dw.n++; await kv.zadd('lb:dw:' + tw, a.dw.n, a.id); }
       const today = new Date().toISOString().slice(0, 10);
       if (win && b.daily === today && !(a.daily[today] && a.daily[today].win)) { a.daily[today] = { win: true }; st.dailyWins++; const ks = Object.keys(a.daily).sort(); while (ks.length > 90) delete a.daily[ks.shift()]; }
       await saveAcct(a); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily;
@@ -250,10 +251,11 @@ function mergeQuest(a, b) { return Object.assign({}, mergeQPart(a, b, 'd', 'dq',
 
 /* ================= Discord: join notices + live leaderboard (webhooks, optional) ================= */
 const hookOk = (u) => (/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(u || '') ? u : '');
-const DC_JOIN = hookOk(process.env.DISCORD_JOIN_WEBHOOK_URL), DC_LB = hookOk(process.env.DISCORD_LB_WEBHOOK_URL);
+const DC_JOIN = hookOk(process.env.DISCORD_JOIN_WEBHOOK_URL), DC_LB = hookOk(process.env.DISCORD_LB_WEBHOOK_URL), DC_ANN = hookOk(process.env.DISCORD_ANN_WEBHOOK_URL);
 const SITE_URL = (process.env.SITE_URL || 'https://nasilemak-webgame.online').replace(/\/$/, '');
 const dcSafe = (x) => String(x == null ? '' : x).replace(/[\u0000-\u001f]/g, '').replace(/[@`*_~|>\\[\]()#]/g, (c) => '​' + c).slice(0, 40);
 const joinSeen = new Map();
+const twDay = (t) => new Date((t || Date.now()) + 8 * 3600000).toISOString().slice(0, 10); /* day boundary = 00:00 Taiwan time */
 async function dcPost(url, body) { try { const r = await fetch(url + '?wait=true', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ allowed_mentions: { parse: [] } }, body)) }); return r.ok ? r.json() : null; } catch (e) { return null; } }
 async function handleJoin(req, res, ip) {
   if (req.method !== 'POST') return jsonRes(res, 405, { err: 'method' });
@@ -267,30 +269,60 @@ async function handleJoin(req, res, ip) {
     const kind = a ? (a.gs ? 'Google 帳號' : '登入碼帳號') : '訪客';
     const fields = [{ name: '登入方式', value: kind, inline: true }]; if (a) { fields.push({ name: '等級', value: 'Lv.' + lvOfXp(a.st && a.st.xp), inline: true }); fields.push({ name: '勝場', value: String((a.st && a.st.wins) || 0), inline: true }); }
     const online = [...pres.values()].filter((x) => now - x.t < ONLINE_MS).length; fields.push({ name: '目前在線(帳號)', value: String(online), inline: true });
-    dcPost(DC_JOIN, { embeds: [{ title: '🍚 ' + dcSafe(name) + ' 進站了', color: a ? 0x4caf50 : 0xf0a43a, thumbnail: av ? { url: SITE_URL + '/c/av/' + av + '.webp' } : undefined, fields, timestamp: new Date(now).toISOString() }] });
+    dcPost(DC_JOIN, { embeds: [{ author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png' }, title: '🍚  ' + dcSafe(name), description: '剛剛進入遊戲 · just joined', color: a ? 0x4caf50 : 0xf0a43a, thumbnail: av ? { url: SITE_URL + '/c/av/' + av + '.webp' } : undefined, fields, timestamp: new Date(now).toISOString() }] });
   });
 }
 let lbDirty = true, lbLast = '', lbBusy = false;
 const MEDAL = ['🥇', '🥈', '🥉'];
-async function lbBoard(kind, n, fmt) {
-  const top = (await kv.ztop('lb:' + kind, n)).filter((x) => x.score > 0); const lines = [];
-  for (let i = 0; i < top.length; i++) { const a = await loadAcct(top[i].m); if (a) lines.push((MEDAL[i] || (i + 1) + '.') + ' ' + dcSafe(a.name) + ' · ' + fmt(top[i].score, a)); }
-  return lines.length ? lines.join('\n') : '還沒有人上榜';
+async function lbBoard(kind, n, unit) {
+  const top = (await kv.ztop('lb:' + kind, n)).filter((x) => x.score > 0); const lines = []; let av = '';
+  for (let i = 0; i < top.length; i++) {
+    const a = await loadAcct(top[i].m); if (!a || a.ban) continue; if (!lines.length) av = a.av || '';
+    const rank = MEDAL[i] || '`#' + (i + 1) + '`'; const lv = 'Lv.' + lvOfXp(a.st && a.st.xp);
+    lines.push(rank + ' **' + dcSafe(a.name) + '**' + (i < 3 ? '\n┗ **' + top[i].score + '** ' + unit + ' · ' + lv : '  ·  **' + top[i].score + '** ' + unit + ' · ' + lv));
+  }
+  return { text: lines.length ? lines.join('\n') : '還沒有人上榜 · No one yet', av };
 }
 async function lbBackfill() { if (await kv.get('lb:xpfill')) return; const ids = await kv.ztop('lb:wins', 2000); for (const x of ids) { const a = await loadAcct(x.m); if (a && a.st) await kv.zadd('lb:xp', a.st.xp || 0, a.id); } await kv.set('lb:xpfill', '1'); }
 async function lbUpdate(force) {
   if (!DC_LB || !ACCT_ON || lbBusy || (!lbDirty && !force)) return; lbBusy = true; lbDirty = false;
   try {
     await lbBackfill();
-    const [xp, wins, streak] = await Promise.all([lbBoard('xp', 10, (s) => 'Lv.' + lvOfXp(s) + ' · ' + s + ' XP'), lbBoard('wins', 10, (s) => s + ' 勝'), lbBoard('streak', 10, (s) => s + ' 連勝')]);
-    const key = xp + '|' + wins + '|' + streak; if (key === lbLast && !force) { lbBusy = false; return; } lbLast = key;
-    const body = { embeds: [{ title: '🏆 Nasi Lemak 即時排行榜', color: 0xd9822b, fields: [{ name: '⭐ 經驗值 XP', value: xp }, { name: '🥇 勝場數', value: wins }, { name: '🔥 最高連勝', value: streak }], footer: { text: '約每 30 秒自動更新 · 只計入登入帳號' }, timestamp: new Date().toISOString() }], allowed_mentions: { parse: [] } };
+    const [w, d, k] = await Promise.all([lbBoard('wins', 10, '勝'), lbBoard('dw:' + twDay(), 10, '勝'), lbBoard('streak', 10, '連勝')]);
+    const ts = Math.floor(Date.now() / 1000); const th = (b) => (b.av ? { url: SITE_URL + '/c/av/' + b.av + '.webp' } : undefined);
+    const body = { embeds: [
+      { color: 0xd9822b, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🏆  排行榜  ·  Leaderboard', description: '🔄 每 30 秒自動更新 · Auto-updates every 30s\n🕒 最後更新 Last update：<t:' + ts + ':T>（<t:' + ts + ':R>）' },
+      { color: 0xf5b83d, title: '🥇  總勝場  ·  Total Wins', description: w.text, thumbnail: th(w) },
+      { color: 0x3fae6a, title: '📅  今日勝場  ·  Wins Today', description: '-# 每天 00:00（台灣時間）重新計算 · Resets daily at 00:00 (UTC+8)\n' + d.text, thumbnail: th(d) },
+      { color: 0xe0622d, title: '🔥  最高連勝紀錄  ·  Best Win Streak', description: '-# 紀錄只會上升，輸了也不會歸零 · Your record never goes down\n' + k.text, thumbnail: th(k), footer: { text: '只計入登入帳號 · Logged-in players only' } }], allowed_mentions: { parse: [] } };
     const mid = await kv.get('dc:lbmsg'); let ok = false;
     if (mid) { const r = await fetch(DC_LB + '/messages/' + mid, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null); ok = !!(r && r.ok); }
     if (!ok) { const m = await dcPost(DC_LB, body); if (m && m.id) await kv.set('dc:lbmsg', String(m.id)); }
   } catch (e) { lbDirty = true; } lbBusy = false;
 }
-if (DC_LB) { setTimeout(() => lbUpdate(true), 8000); setInterval(() => lbUpdate(false), 30000); }
+if (DC_LB) { setTimeout(() => lbUpdate(true), 8000); setInterval(() => lbUpdate(true), 30000); }
+
+/* ---- changelog -> Discord: when a new version shows up in public/index.html (i.e. after a deploy), post its notes once ---- */
+const DC_LOG = hookOk(process.env.DISCORD_LOG_WEBHOOK_URL) || DC_ANN;
+function readChangelog() {
+  try {
+    const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); const a = html.indexOf('const CHANGELOG = ['); if (a < 0) return [];
+    const b = html.indexOf('\n];', a); if (b < 0) return []; const arr = require('vm').runInNewContext('(' + html.slice(a + 'const CHANGELOG = '.length, b + 2) + ')', {}, { timeout: 500 });
+    return Array.isArray(arr) ? arr.filter((x) => x && typeof x.v === 'string' && Array.isArray(x.zh) && Array.isArray(x.en)) : [];
+  } catch (e) { return []; }
+}
+async function postChangelog() {
+  if (!DC_LOG || !PERSIST) return; /* without permanent storage every restart would look like a new version */
+  const log = readChangelog(); if (!log.length) return; const seen = await kv.get('dc:logver');
+  if (seen === log[0].v) return;
+  let fresh = seen ? log.slice(0, Math.max(0, log.findIndex((x) => x.v === seen))) : [log[0]]; if (seen && !log.some((x) => x.v === seen)) fresh = [log[0]];
+  for (const e of fresh.slice(0, 3).reverse()) {
+    const li = (arr) => arr.map((x) => '• ' + clip(x, 300)).join('\n').slice(0, 1800);
+    await dcPost(DC_LOG, { embeds: [{ color: 0xd9822b, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '📝  更新日誌  ·  Changelog ' + dcSafe(e.v), description: li(e.zh) + '\n\n' + li(e.en), footer: { text: String(e.d || '') }, timestamp: new Date().toISOString() }] });
+  }
+  await kv.set('dc:logver', log[0].v);
+}
+setTimeout(() => postChangelog().catch(() => { }), 12000);
 
 
 /* ================= Discord admin bot: slash commands through the Interactions endpoint (optional, zh/en) ================= */
@@ -400,7 +432,7 @@ async function dcComponent(it, cid) {
     const id = /^[A-Za-z0-9]{10}$/.test(a || '') ? a.toUpperCase() : ''; const o = id ? await loadAcct(id) : null; if (!o) return { content: Z(lg, '找不到這位玩家（可能已刪除）', 'Player not found (maybe deleted)'), embeds: [], components: [] };
     let note = '';
     if (act === 'rn') { o.name = Z(lg, '玩家', 'Player') + o.id.slice(0, 4); await kv.set('a:' + o.id, JSON.stringify(o)); note = Z(lg, '🧹 已把名字重設為「' + o.name + '」', '🧹 Name reset to "' + o.name + '"'); }
-    if (act === 'ban') { o.ban = 1; await kv.set('a:' + o.id, JSON.stringify(o)); await Promise.all(['wins', 'streak', 'daily', 'xp'].map((k) => kv.zrem('lb:' + k, o.id))); pres.delete(o.id); note = Z(lg, '🚫 已停權：已從排行榜移除，且無法再登入帳號', '🚫 Banned: removed from leaderboards and can no longer log in'); }
+    if (act === 'ban') { o.ban = 1; await kv.set('a:' + o.id, JSON.stringify(o)); await Promise.all(['wins', 'streak', 'daily', 'xp', 'dw:' + twDay()].map((k) => kv.zrem('lb:' + k, o.id))); pres.delete(o.id); note = Z(lg, '🚫 已停權：已從排行榜移除，且無法再登入帳號', '🚫 Banned: removed from leaderboards and can no longer log in'); }
     if (act === 'unban') { o.ban = 0; await saveAcct(o); note = Z(lg, '✅ 已解除停權', '✅ Unbanned'); }
     dcBoardsClear(); return dcPlayer(lg, [o], note);
   }
@@ -415,7 +447,7 @@ async function dcCommand(it) {
   if (d.name === 'announce') {
     const sub = (d.options && d.options[0]) || {}; const so = sub.options || [];
     const show = (a) => Z(lg, a.text, a.en || a.text).replace(/\n/g, ' ');
-    if (sub.name === 'post') { const text = clip(opt('text', so), 200).trim(); const en = clip(opt('text_en', so), 200).trim(); if (!text) return { content: Z(lg, '公告內容不能是空的', 'The announcement cannot be empty') }; annCache = { id: Date.now().toString(36), text, en, t: Date.now() }; await kv.set('ann', JSON.stringify(annCache)); return { content: Z(lg, '📢 已發布公告（玩家下次連線時會看到）：\n> ', '📢 Announcement published (players see it on their next ping):\n> ') + show(annCache) + (en ? '' : Z(lg, '\n（沒填英文，英文玩家會看到中文）', '\n(No English text given; English players will see the Chinese text)')), allowed_mentions: { parse: [] } }; }
+    if (sub.name === 'post') { const text = clip(opt('text', so), 200).trim(); const en = clip(opt('text_en', so), 200).trim(); if (!text) return { content: Z(lg, '公告內容不能是空的', 'The announcement cannot be empty') }; annCache = { id: Date.now().toString(36), text, en, t: Date.now() }; await kv.set('ann', JSON.stringify(annCache)); if (DC_ANN) dcPost(DC_ANN, { embeds: [{ color: 0xd9822b, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '📢  公告  ·  Announcement', description: text + (en ? '\n\n' + en : ''), timestamp: new Date().toISOString() }] }); return { content: Z(lg, '📢 已發布公告（遊戲內玩家下次連線時會看到' + (DC_ANN ? '，也已發到公告頻道' : '；尚未設定公告頻道 DISCORD_ANN_WEBHOOK_URL') + '）：\n> ', '📢 Announcement published (in-game players see it on their next ping' + (DC_ANN ? ', and it was posted to the announcement channel' : '; announcement channel DISCORD_ANN_WEBHOOK_URL is not set') + '):\n> ') + show(annCache) + (en ? '' : Z(lg, '\n（沒填英文，英文玩家會看到中文）', '\n(No English text given; English players will see the Chinese text)')), allowed_mentions: { parse: [] } }; }
     if (sub.name === 'clear') { annCache = null; await kv.del('ann'); return { content: Z(lg, '📢 已撤下公告', '📢 Announcement removed') }; }
     const a = await getAnn(); return { content: a ? Z(lg, '📢 目前公告：\n> ', '📢 Current announcement:\n> ') + show(a) : Z(lg, '目前沒有公告', 'No announcement right now'), allowed_mentions: { parse: [] } };
   }
