@@ -361,6 +361,15 @@ const DC_CMDS = [
     { type: 1, name: 'clear', description: 'Take the announcement down', description_localizations: zl('撤下目前公告') },
     { type: 1, name: 'show', description: 'Show the current announcement', description_localizations: zl('查看目前公告') }] },
   { name: 'leaderboard', name_localizations: zl('排行榜'), description: 'Refresh the live leaderboard message now', description_localizations: zl('立即更新 Discord 的即時排行榜'), dm_permission: false },
+  { name: 'share', name_localizations: zl('分享'), description: 'Share a new Instagram / Threads post or story in a Discord channel', description_localizations: zl('把 IG／Threads 的新貼文或限動發到 Discord 頻道'), dm_permission: false, options: [
+    { type: 1, name: 'post', name_localizations: zl('發布'), description: 'Post it now', description_localizations: zl('立即發布'), options: [
+      { type: 3, name: 'type', name_localizations: zl('類型'), description: 'What kind of update', description_localizations: zl('這是什麼類型的更新'), required: true, choices: [
+        { name: '📸 Instagram post', name_localizations: zl('📸 Instagram 貼文'), value: 'ig' }, { name: '⭕ Instagram story', name_localizations: zl('⭕ Instagram 限時動態'), value: 'story' }, { name: '🧵 Threads post', name_localizations: zl('🧵 Threads 貼文'), value: 'threads' }, { name: '📢 Other news', name_localizations: zl('📢 其他消息'), value: 'news' }] },
+      { type: 3, name: 'link', name_localizations: zl('連結'), description: 'Link to the post or story', description_localizations: zl('貼文或限動的連結'), max_length: 300 },
+      { type: 3, name: 'text', name_localizations: zl('文字'), description: 'A few words to go with it', description_localizations: zl('想附上的一小段話'), max_length: 600 },
+      { type: 5, name: 'ping', name_localizations: zl('提及全體'), description: 'Also @everyone (default no)', description_localizations: zl('同時 @everyone（預設不要）') }] },
+    { type: 1, name: 'channel', name_localizations: zl('頻道'), description: 'Pick the channel for these posts', description_localizations: zl('選擇要發到哪個頻道'), options: [
+      { type: 7, name: 'channel', name_localizations: zl('頻道'), description: 'A text channel', description_localizations: zl('選一個文字頻道'), required: true, channel_types: [0, 5] }] }] },
   { name: 'ticket', name_localizations: zl('客服'), description: 'Support tickets: post the panel, set the category, check status', description_localizations: zl('客服票口：貼出面板、設定分類、檢查狀態'), dm_permission: false, options: [
     { type: 1, name: 'panel', name_localizations: zl('面板'), description: 'Post the "open a ticket" panel in this channel', description_localizations: zl('在這個頻道貼出「開票」面板') },
     { type: 1, name: 'category', name_localizations: zl('分類'), description: 'Pick the category where new tickets are created', description_localizations: zl('選擇新票要建立在哪個分類底下'), options: [
@@ -654,6 +663,35 @@ async function dcTkAct(it, lg, act) {
   if (act === 'delok') { const d = await dcBot('DELETE', '/channels/' + chId, null, 'Ticket deleted'); return { content: d.ok ? '🗑 OK' : Z(lg, '⚠ 刪除失敗（' + d.status + '）', '⚠ Could not delete it (' + d.status + ')'), embeds: [], components: [] }; }
   return { content: '?', embeds: [], components: [] };
 }
+/* ================= /share: share a new Instagram / Threads / story link as a nice embed in a Discord channel ================= */
+const SH_P = {
+  ig: { e: '📸', zh: 'Instagram 新貼文', en: 'New Instagram post', col: 0xe1306c, hosts: ['instagram.com', 'instagr.am'] },
+  story: { e: '⭕', zh: 'Instagram 新限時動態', en: 'New Instagram story', col: 0xf9a03c, hosts: ['instagram.com', 'instagr.am'] },
+  threads: { e: '🧵', zh: 'Threads 新貼文', en: 'New Threads post', col: 0x101010, hosts: ['threads.net', 'threads.com'] },
+  news: { e: '📢', zh: '最新消息', en: 'Announcement', col: 0xd9822b, hosts: [] }
+};
+let shCache;
+async function getSh() { if (shCache === undefined) { try { const r = await kv.get('dc:share'); shCache = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : {}; } catch (e) { shCache = {}; } } return { ch: dcId(shCache.ch) || dcId(process.env.DISCORD_SHARE_CHANNEL_ID) }; }
+async function setSh(ch) { shCache = { ch }; await kv.set('dc:share', JSON.stringify(shCache)); }
+const shUrl = (x, kind) => { let u; try { u = new URL(String(x || '').trim()); } catch (e) { return ''; } if (u.protocol !== 'https:') return ''; const h = u.hostname.replace(/^www\./, '').toLowerCase(); const P = SH_P[kind]; if (P.hosts.length && !P.hosts.some((d) => h === d || h.endsWith('.' + d))) return ''; if (P.hosts.length) { u.search = ''; u.hash = ''; } return u.href; };
+async function dcShare(it, lg) {
+  const d = it.data || {}; const sub = (d.options && d.options[0]) || {}; const so = sub.options || []; const opt = (n) => { const x = so.find((o) => o.name === n); return x ? x.value : undefined; };
+  const out = (t) => ({ content: t, allowed_mentions: { parse: [] } });
+  if (sub.name === 'channel') { const id = dcId(opt('channel')); if (!id) return out(Z(lg, '請選一個頻道', 'Please pick a channel')); await setSh(id); return out(Z(lg, '✅ 公告會發到 <#' + id + '>' + (!PERSIST ? '\n⚠ 沒有接 Upstash，重啟後會消失。可以填進 Render 環境變數 `DISCORD_SHARE_CHANNEL_ID`：`' + id + '`' : ''), '✅ Announcements will go to <#' + id + '>' + (!PERSIST ? '\n⚠ No Upstash, so this is lost on restart. You can set the Render variable `DISCORD_SHARE_CHANNEL_ID`: `' + id + '`' : '')));
+  }
+  const kind = String(opt('type') || 'news'); const P = SH_P[kind] || SH_P.news; const raw = opt('link'); const text = clip(opt('text'), 600).trim(); const ping = opt('ping') === true;
+  let url = ''; if (raw) { url = shUrl(raw, kind); if (!url) return out(Z(lg, '⚠ 連結不對。這個類型要用 ' + (P.hosts[0] || 'https') + ' 的 https 連結', '⚠ That link does not fit. This type needs an https link from ' + (P.hosts[0] || 'https'))); }
+  else if (P.hosts.length) return out(Z(lg, '⚠ 這個類型要貼上連結', '⚠ This type needs a link'));
+  if (!url && !text) return out(Z(lg, '⚠ 連結和文字至少要填一個', '⚠ Fill in a link or some text'));
+  const cfg = await getSh(); const ch = cfg.ch || dcId(it.channel_id); if (!ch) return out(Z(lg, '⚠ 找不到要發的頻道，請先用 `/share channel` 設定', '⚠ No channel yet, use `/share channel` first'));
+  const embed = { color: P.col, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: P.e + ' ' + P.zh + ' · ' + P.en, timestamp: new Date().toISOString() };
+  if (url) embed.url = url; embed.description = (text ? text.replace(/@(everyone|here)/g, '@​$1') + '\n\n' : '') + (url ? '👉 ' + url : '');
+  const body = { content: ping ? '@everyone' : '', embeds: [embed], allowed_mentions: ping ? { parse: ['everyone'] } : { parse: [] } };
+  if (url) body.components = [{ type: 1, components: [{ type: 2, style: 5, label: Z(lg, '前往查看 Open', 'Open'), url }] }];
+  const r = await dcBot('POST', '/channels/' + ch + '/messages', body);
+  return out(r.ok ? Z(lg, '✅ 已發到 <#' + ch + '>', '✅ Posted in <#' + ch + '>') : Z(lg, '⚠ 發不出去（' + r.status + '）。機器人需要那個頻道的「檢視頻道、發送訊息、嵌入連結」' + (ping ? '和「提及 @everyone」' : '') + '權限。', '⚠ Could not post (' + r.status + '). The bot needs View Channel, Send Messages and Embed Links' + (ping ? ' and Mention Everyone' : '') + ' there.'));
+}
+
 async function dcTicketCmd(it, lg) {
   const d = it.data || {}; const sub = (d.options && d.options[0]) || {}; const so = sub.options || []; const opt = (n) => { const x = so.find((o) => o.name === n); return x ? x.value : undefined; };
   const gid = String(it.guild_id || ''); const out = (t) => ({ content: t, allowed_mentions: { parse: [] } });
@@ -758,6 +796,7 @@ async function dcCommand(it) {
   if (d.name === 'leaderboard') { if (!DC_LB_ANY) return { content: Z(lg, '⚠ 還沒設定排行榜的 webhook（DISCORD_LB_WINS_WEBHOOK_URL 等）', '⚠ No leaderboard webhook is set (DISCORD_LB_WINS_WEBHOOK_URL etc.)') }; lbLast = ''; await lbUpdate(true); return { content: Z(lg, '🏆 排行榜已更新', '🏆 Leaderboard refreshed') }; }
   if (d.name === 'welcome') return dcWelcome(it, lg);
   if (d.name === 'ticket') return dcTicketCmd(it, lg);
+  if (d.name === 'share') return dcShare(it, lg);
   if (d.name === 'announce') {
     const sub = (d.options && d.options[0]) || {}; const so = sub.options || [];
     const show = (a) => Z(lg, a.text, a.en || a.text).replace(/\n/g, ' ');
