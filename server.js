@@ -266,6 +266,12 @@ async function handleAdmin(req, res, p, ip) {
       raws.forEach((r) => { if (r) { try { items.push(JSON.parse(typeof r === 'string' ? r : JSON.stringify(r))); } catch (e) { /* skip */ } } });
       return jsonRes(res, 200, { items, persist: PERSIST, accts: ACCT_ON ? undefined : 0 });
     }
+    if (p === '/api/admin/stats') {
+      const now = Date.now(); const online = []; for (const [, v] of vis) if (now - v.t < 100000) online.push({ nm: v.nm, lg: v.lg, mb: v.mb, ref: v.ref, sc: v.sc, age: Math.round((now - v.f) / 1000) });
+      online.sort((a, c) => a.age - c.age); const days = [];
+      for (let i = 13; i >= 0; i--) { const d = new Date(now - i * 86400000).toISOString().slice(0, 10); const st = await dayStat(d); days.push({ d, u: st.u, nv: st.nv, mb: st.mb, lg: st.lg, ref: st.ref }); }
+      return jsonRes(res, 200, { online: online.slice(0, 200), days, persist: PERSIST });
+    }
     const id = /^[a-z0-9]{3,20}$/.test(String(b.id || '')) ? b.id : ''; if (!id) return jsonRes(res, 200, { err: 'bad' });
     if (p === '/api/admin/mark') { const r = await kv.get('fb:' + id); if (!r) return jsonRes(res, 200, { err: 'nf' }); const it = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); it.done = !!b.done; await kv.set('fb:' + id, JSON.stringify(it)); return jsonRes(res, 200, { ok: 1 }); }
     if (p === '/api/admin/del') { await kv.del('fb:' + id); await kv.zrem('fb:idx', id); return jsonRes(res, 200, { ok: 1 }); }
@@ -279,10 +285,10 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-appl
 button,input{font:inherit;border-radius:10px;border:1px solid var(--line);padding:8px 12px;background:var(--card);color:var(--fg)}button{cursor:pointer}button.on,button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
 .c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}.c.done{opacity:.6}.m{font-size:12px;opacity:.75;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .t{white-space:pre-wrap;word-break:break-word}.tag{font-weight:700}pre{white-space:pre-wrap;word-break:break-all;font-size:11px;background:rgba(0,0,0,.08);padding:8px;border-radius:8px;max-height:220px;overflow:auto}
-.act{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.err{color:#c33}.note{font-size:12px;opacity:.7}</style></head><body><div class="w"><h1>📬 Nasi Lemak 玩家回報</h1><div id="app"></div></div>
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:8px 0}.k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.k b{display:block;font-size:24px}.k span{font-size:12px;opacity:.75}.chart{display:flex;gap:4px;align-items:flex-end;height:110px;margin-top:8px}.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:0}.col small{font-size:9px;opacity:.7}.bv{width:100%;background:var(--acc);border-radius:4px 4px 0 0}.rw{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13px}.rw span{min-width:0;word-break:break-all}.act{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.err{color:#c33}.note{font-size:12px;opacity:.7}</style></head><body><div class="w"><h1>🛠 Nasi Lemak 後台</h1><div id="app"></div></div>
 <script>
 var KEY=''; try{KEY=sessionStorage.getItem('nlk')||''}catch(e){}
-var FILTER='open', ITEMS=[], PERSIST=true, TL={bug:'🐞 問題回報',idea:'💡 功能建議',other:'💬 其他'};
+var TAB='fb', ST=null, STT=null, FILTER='open', ITEMS=[], PERSIST=true, TL={bug:'🐞 問題回報',idea:'💡 功能建議',other:'💬 其他'};
 var app=document.getElementById('app');
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function post(p,b){b=b||{};b.key=KEY;return fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
@@ -291,7 +297,21 @@ function login(msg){app.innerHTML='';var i=el('input');i.type='password';i.place
 function load(fromLogin){post('/api/admin/list').then(function(r){if(r.err==='auth'){try{sessionStorage.removeItem('nlk')}catch(e){}return login(fromLogin?'密碼不正確':'')}
  if(r.err){return login('伺服器沒有開啟後台（請在 Render 設定 ADMIN_KEY）')}
  try{sessionStorage.setItem('nlk',KEY)}catch(e){}ITEMS=r.items||[];PERSIST=r.persist;draw()}).catch(function(){login('連線失敗')})}
-function draw(){app.innerHTML='';var bar=el('div','bar');var open=ITEMS.filter(function(x){return !x.done}).length;
+function tabs(){var t=el('div','bar');[['fb','📬 玩家回報'],['stats','📊 監控']].forEach(function(f){var b=el('button',TAB===f[0]?'on':'',f[1]);b.onclick=function(){TAB=f[0];if(STT){clearInterval(STT);STT=null}if(TAB==='stats'){loadStats();STT=setInterval(loadStats,20000)}else draw()};t.append(b)});return t}
+function loadStats(){post('/api/admin/stats').then(function(r){if(r.err)return login('');ST=r;if(TAB==='stats')drawStats()}).catch(function(){})}
+function bar2(v,max){var d=el('div','bv');d.style.height=(max?Math.max(2,Math.round(v/max*70)):2)+'px';return d}
+function drawStats(){app.innerHTML='';app.append(tabs());if(!ST){app.append(el('div','note','載入中…'));return}
+  var days=ST.days,today=days[days.length-1],w7=0,w14=0,nv7=0,mb7=0,i,refs={};
+  for(i=0;i<days.length;i++){w14+=days[i].u;if(i>=days.length-7){w7+=days[i].u;nv7+=days[i].nv;mb7+=days[i].mb}for(var k in days[i].ref)refs[k]=(refs[k]||0)+days[i].ref[k]}
+  var cards=el('div','kp');[['🟢 線上',ST.online.length],['今日訪客',today.u],['7 天訪客',w7],['14 天訪客',w14],['7 天新訪客',nv7],['7 天手機占比',w7?Math.round(mb7/w7*100)+'%':'—']].forEach(function(x){var c=el('div','k');c.append(el('b','',String(x[1])),el('span','',x[0]));cards.append(c)});app.append(cards);
+  if(!ST.persist)app.append(el('div','note','⚠ 沒有設定 Upstash：訪客統計只存在記憶體，重新部署會歸零。'));
+  var mx=0;days.forEach(function(d){if(d.u>mx)mx=d.u});var ch=el('div','chart');days.forEach(function(d){var col=el('div','col');col.append(el('small','',String(d.u)),bar2(d.u,mx),el('small','',d.d.slice(5)));ch.append(col)});
+  var c1=el('div','c');c1.append(el('b','','每日訪客（14 天）'),ch);app.append(c1);
+  var c2=el('div','c');c2.append(el('b','','訪客從哪裡來（14 天）'));var ks=Object.keys(refs).sort(function(a,b){return refs[b]-refs[a]});var known=0;ks.forEach(function(k){known+=refs[k];var r=el('div','rw');r.append(el('span','',k),el('b','',String(refs[k])));c2.append(r)});
+  var direct=w14-known;if(direct>0){var r0=el('div','rw');r0.append(el('span','','直接開啟／未知（沒有來源）'),el('b','',String(direct)));c2.append(r0)}c2.append(el('div','note','想知道哪個分享連結有效？在連結後面加 ?src=名稱，例如 '+location.origin+'/?src=discord'));app.append(c2);
+  var c3=el('div','c');c3.append(el('b','','🟢 目前在線（'+ST.online.length+'）'));if(!ST.online.length)c3.append(el('div','note','現在沒有人在線。'));
+  var SC={menu:'選單',lobby:'房間大廳',game:'遊戲中',solo:'單人'};ST.online.forEach(function(o){var r=el('div','rw');var m=Math.floor(o.age/60);r.append(el('span','',(o.lg?'☁ ':'')+(o.nm||'訪客')+'　'+(o.mb?'📱':'💻')+'　'+(SC[o.sc]||'')+(o.ref?'　來自 '+o.ref:'')),el('b','',m<1?'剛進來':m+' 分鐘'));c3.append(r)});app.append(c3)}
+function draw(){if(TAB==='stats')return drawStats();app.innerHTML='';app.append(tabs());var bar=el('div','bar');var open=ITEMS.filter(function(x){return !x.done}).length;
  [['open','未處理 ('+open+')'],['all','全部 ('+ITEMS.length+')']].forEach(function(f){var b=el('button',FILTER===f[0]?'on':'',f[1]);b.onclick=function(){FILTER=f[0];draw()};bar.append(b)});
  var rf=el('button','','重新整理');rf.onclick=function(){load()};bar.append(rf);app.append(bar);
  if(!PERSIST)app.append(el('div','note','⚠ 伺服器沒有設定 Upstash，回報只存在記憶體，重新部署後會消失（Discord 通知不受影響）。'));
@@ -306,6 +326,31 @@ function draw(){app.innerHTML='';var bar=el('div','bar');var open=ITEMS.filter(f
 if(KEY)load();else login('');
 </script></body></html>`;
 
+
+/* ---- anonymous visit stats + who is online (no IP stored) ---- */
+const vis = new Map(), dstat = new Map(); const todayS = () => new Date().toISOString().slice(0, 10);
+async function dayStat(d) {
+  if (dstat.has(d)) return dstat.get(d); let o = { u: 0, nv: 0, mb: 0, lg: 0, ref: {} };
+  try { const r = await kv.get('vs:' + d); if (r) o = Object.assign(o, JSON.parse(typeof r === 'string' ? r : JSON.stringify(r))); } catch (e) { /* ignore */ }
+  if (dstat.size > 30) dstat.delete(dstat.keys().next().value); dstat.set(d, o); return o;
+}
+const cleanRef = (x) => { x = String(x || '').toLowerCase().replace(/^https?:\/\//, '').split(/[\/?#]/)[0].replace(/^www\./, ''); return /^[a-z0-9._\-]{1,40}$/.test(x) ? x : ''; };
+function handleHit(req, res, ip) {
+  if (!allow(ip, 'hit', 40, 60000)) return jsonRes(res, 429, {});
+  readJson(req, res, async (b) => {
+    const cid = /^[a-z0-9]{8,24}$/.test(String(b.cid || '')) ? b.cid : ''; if (!cid) return jsonRes(res, 200, {});
+    const now = Date.now(); let v = vis.get(cid); const ref = cleanRef(b.ref);
+    if (!v) { v = { f: now, ref, mb: !!b.mb }; }
+    v.t = now; v.nm = String(b.nm || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 14); v.lg = !!b.lg; v.sc = ['menu', 'lobby', 'game', 'solo'].includes(b.sc) ? b.sc : 'menu'; vis.set(cid, v);
+    if (vis.size > 20000) { const cut = now - 600000; for (const [k, x] of vis) if (x.t < cut) vis.delete(k); }
+    if (b.nd) {
+      const d = todayS(); const st = await dayStat(d); st.u++; if (b.nv) st.nv++; if (v.mb) st.mb++; if (b.lg) st.lg++;
+      if (ref && (st.ref[ref] || Object.keys(st.ref).length < 40)) st.ref[ref] = (st.ref[ref] || 0) + 1;
+      kv.set('vs:' + d, JSON.stringify(st), 5184000).catch(() => { });
+    }
+    jsonRes(res, 200, { ok: 1 });
+  });
+}
 let lobbyCache = { t: 0, v: [] };
 function lobbyList() {
   if (Date.now() - lobbyCache.t < 2000) return lobbyCache.v;
@@ -318,8 +363,8 @@ function lobbyList() {
   }
   for (const [code, r] of byRoom) {
     const d = docs.get('rooms/' + code); if (!d || !r.humans) continue; let o; try { o = JSON.parse(d.v); } catch (e) { continue; }
-    if (o.pub !== true || code === 'SOLO') continue;
-    out.push({ code, name: String(o.name || '').replace(/[<>\u0000-\u001f]/g, '').slice(0, 20), host: r.names[o.host] || '', n: r.humans, bots: r.bots, phase: o.phase === 'playing' ? 'playing' : 'lobby', t: o.created || 0 });
+    if ((o.pub !== true && !o.pw) || code === 'SOLO') continue;
+    out.push({ code, name: String(o.name || '').replace(/[<>\u0000-\u001f]/g, '').slice(0, 20), host: r.names[o.host] || '', n: r.humans, bots: r.bots, phase: o.phase === 'playing' ? 'playing' : 'lobby', lock: !!o.pw, t: o.created || 0 });
   }
   out.sort((a, b) => (a.phase === b.phase ? b.t - a.t : a.phase === 'lobby' ? -1 : 1));
   lobbyCache = { t: now, v: out.slice(0, 60) }; return lobbyCache.v;
@@ -333,6 +378,7 @@ http.createServer((req, res) => {
   if (p.startsWith('/api/admin/')) { handleAdmin(req, res, p, ipOf(req)).catch(() => jsonRes(res, 500, {})); return; }
   if (p === '/api/leaderboard') { if (!allow(ipOf(req), 'lb', 60, 60000)) { jsonRes(res, 429, {}); return; } handleLeaderboard(res, u).catch(() => jsonRes(res, 500, {})); return; }
   if (p === '/api/lobby') { if (!allow(ipOf(req), 'lobby', 60, 60000)) { jsonRes(res, 429, {}); return; } jsonRes(res, 200, { rooms: lobbyList() }); return; }
+  if (p === '/api/hit' && req.method === 'POST') { handleHit(req, res, ipOf(req)); return; }
   if (p === '/api/ping') { res.writeHead(200, { 'content-type': 'text/plain' }); res.end('ok'); return; }
   if (p === '/api/get') {
     const k = u.searchParams.get('path'); if (!okPath(k)) { res.writeHead(400); res.end(); return; }
