@@ -1039,6 +1039,12 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 .pitem .pnm small.stars{color:#e0a020;letter-spacing:1px;font-size:12px;white-space:nowrap}body.bigtext .pitem .pnm small.stars{font-size:14.2px}
 #dealov .dseat.sm b{font-size:10.5px}body.bigtext #dealov .dseat.sm b{font-size:12.4px}
 .sbub{width:max-content}
+
+/* Discord-admin announcement banner */
+.annbar{position:fixed;top:0;left:0;right:0;z-index:2300;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));background:#3a2a1c;color:#fff4dd;font-weight:600;font-size:14px;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:annin .35s ease-out}body.bigtext /* Discord-admin announcement banner */
+.annbar{font-size:16.5px}
+.annbar span{min-width:0;overflow-wrap:anywhere}.annbar button{flex:none;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:99px;width:30px;height:30px;font-size:15px;cursor:pointer}body.bigtext .annbar button{font-size:17.7px}
+@keyframes annin{from{transform:translateY(-100%)}to{transform:none}}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -1845,6 +1851,7 @@ const I18N = {
   }
 };
 Object.assign(I18N.zh, {
+  acctBan:'這個帳號已被停權，無法登入。',annClose:'關閉',
   ph0:'嘿嘿，謝啦！',ph1:'喂！那是我的！',ph2:'哎呦～我的食材！',ph3:'喂！不要偷啦！',ph4:'哎呀，今天真衰…',ph5:'哈哈哈報應！',ph6:'好棒喔！',ph7:'喔喔，好牌！',ph8:'下一局我贏！',ph9:'這才叫高手！',ph10:'等等，什麼？！',ph11:'欸？為什麼是我？',
   dealT0:'準備發牌',dealC0:'整副牌蓋在桌上',dealT1:'挑出特殊牌堆',dealC1:'先挑出椰漿飯牌 {0} 張',dealC1b:'再挑出烏鴉牌 {0} 張',dealNL:'椰漿飯牌 {0}',dealCrow:'烏鴉牌 {0}',dealT2:'洗牌',dealC2:'花式洗牌中⋯',dealT3:'發牌',dealC3:'每人 {0} 張，只有你看得到自己的牌',dealC4:'幫你整理好手牌',
   modeDailySub: '每天一副固定牌，只能挑戰一次',
@@ -1865,6 +1872,7 @@ Object.assign(I18N.zh, {
   flameT: '每日遊玩火花', flameDays: '天', flameLit: '今天已點亮，明天繼續！', flameTodo: '今天玩完 1 場遊戲，就能延續火花', flameSaved: '昨天沒玩，今天玩完 1 場會自動使用補簽保護', flameOut: '火花熄滅了，玩 1 場遊戲重新點亮', flameStart: '玩完 1 場遊戲，點亮你的第一朵火花', flameShield: '補簽保護（每週 1 次）', flameShOk: '本週可用', flameShUsed: '本週已用', flameBest: '最長紀錄', flameNext: '下個稱號', flameLeft: '還差 {0} 天', flameRule: '每天玩完（打到結算畫面）至少 1 場遊戲，火花就會亮起，連續天數 +1。每週有 1 次補簽保護：漏掉一天時，下一次玩遊戲會自動使用，連續天數不會中斷。每天 08:00（UTC+8）換日。', flameGuest: '登入帳號後，火花會存在雲端，換手機也不會消失。', flameGot: '🔥 火花點亮！連續 {0} 天', flameShUsedNow: '（已使用補簽保護）',
 });
 Object.assign(I18N.en, {
+  acctBan:'This account has been suspended and cannot log in.',annClose:'Close',
   ph0:'Hehe, thanks!',ph1:'Oi! That\'s mine!',ph2:'AYOOO my ingredients!',ph3:'Oi! Don\'t steal lah!',ph4:'Aiyo, not my day…',ph5:'HAHAHA karma!',ph6:'That\'s great!',ph7:'Oho, useful card!',ph8:'Next round I win!',ph9:'That\'s how it\'s done!',ph10:'WAIT, WHAT?!',ph11:'EH? WHY ME?',
   dealT0:'Getting ready',dealC0:'The whole set, face down',dealT1:'Setting aside special piles',dealC1:'Picking out {0} Nasi Lemak cards',dealC1b:'Now {0} crow cards',dealNL:'Nasi Lemak {0}',dealCrow:'Crows {0}',dealT2:'Shuffling',dealC2:'Fancy shuffle…',dealT3:'Dealing',dealC3:'{0} cards each. Only you can see your own cards',dealC4:'Sorting your hand',
   modeDailySub: 'One fixed deck a day, one attempt',
@@ -2774,8 +2782,19 @@ function sendHit() {
     const nv = !load('nl_seen1'); if (nv) save('nl_seen1', '1');
     let ref = ''; try { ref = new URLSearchParams(location.search).get('src') || (document.referrer ? new URL(document.referrer).host : ''); if (ref === location.host) ref = ''; } catch (e) { ref = ''; }
     const sc = screen === 'game' ? 'game' : screen === 'lobby' ? (soloMode ? 'solo' : 'lobby') : 'menu';
-    fetch('/api/hit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cid, nd, nv: nd && nv, ref: ref.slice(0, 40), nm: myName || '', lg: !!(tok && acct), mb: matchMedia('(pointer:coarse)').matches, sc }), keepalive: true }).catch(() => { });
+    fetch('/api/hit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cid, nd, nv: nd && nv, ref: ref.slice(0, 40), nm: myName || '', lg: !!(tok && acct), mb: matchMedia('(pointer:coarse)').matches, sc }), keepalive: true }).then((r) => r.json()).then((j) => { showAnn(j && j.ann); }).catch(() => { });
   } catch (e) { /* ignore */ }
+}
+/* announcement from the Discord admin bot: a dismissible banner, shown once per announcement, never during a game */
+function showAnn(a) {
+  const old = document.getElementById('annbar');
+  if (!a || !a.id || !a.text) { if (old) old.remove(); return; }
+  if (screen === 'game' || old) return; if (load('nl_ann') === a.id) return;
+  const bar = document.createElement('div'); bar.id = 'annbar'; bar.className = 'annbar';
+  const sp = document.createElement('span'); sp.textContent = '📢 ' + (lang === 'zh' ? a.text : (a.en || a.text));
+  const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = '✕'; bt.setAttribute('aria-label', t('annClose'));
+  bt.onclick = () => { save('nl_ann', a.id); bar.remove(); };
+  bar.append(sp, bt); document.body.appendChild(bar);
 }
 function startHit() { if (hitT) return; sendHit(); hitT = setInterval(() => { if (!document.hidden) sendHit(); }, 45000); }
 function adoptAcct(a) {
@@ -3732,7 +3751,7 @@ const acts = {
   },
   aclogin: async () => {
     const m = $('#acmsg'); const code = ($('#accode') || {}).value || '';
-    try { const r = await api('/api/acct/login', { code }); if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : 'acctBad'); return; } setAcct(r.acct, r.token); adoptAcct(r.acct); toast(t('acctHi', r.acct.name)); flushReports(); afterAuth(); } catch (e) { if (m) m.textContent = t('acctNet'); }
+    try { const r = await api('/api/acct/login', { code }); if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : r.err === 'ban' ? 'acctBan' : 'acctBad'); return; } setAcct(r.acct, r.token); adoptAcct(r.acct); toast(t('acctHi', r.acct.name)); flushReports(); afterAuth(); } catch (e) { if (m) m.textContent = t('acctNet'); }
   },
   aclogout: async () => { try { await api('/api/acct/logout', { token: tok }); } catch (e) { /* ignore */ } setAcct(null, ''); save('nl_pend', '[]'); ui.editProf = false; afterAuth(); },
   acdel: async () => { if (!ui.delArm) { ui.delArm = true; openStatsModal('ac'); return; } ui.delArm = false; try { await api('/api/acct/delete', { token: tok }); } catch (e) { /* ignore */ } setAcct(null, ''); save('nl_pend', '[]'); ui.editProf = false; afterAuth(); },
@@ -3860,7 +3879,7 @@ async function onGoogle(resp) {
   const m = $('#acmsg');
   try {
     const r = await api('/api/acct/google', { credential: resp.credential, name: (($('#nm') || {}).value || '').trim(), av: myAv, imp: loadStats(), fl: flLocal() });
-    if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : r.err === 'net' ? 'acctNet' : 'acctGBad'); return; }
+    if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : r.err === 'net' ? 'acctNet' : r.err === 'ban' ? 'acctBan' : 'acctGBad'); return; }
     setAcct(r.acct, r.token);
     if (r.fresh) { if (r.acct.name) { myName = r.acct.name; save('nl_name', myName); } ui.editProf = true; ui.newAcctNote = true; if (myTitle) syncProfile(); } else adoptAcct(r.acct);
     toast(t('acctHi', r.acct.name)); flushReports(); afterAuth();
