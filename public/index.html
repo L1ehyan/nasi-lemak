@@ -2332,7 +2332,7 @@ class Host {
         for (const P of S.players) {
           if (!P.bot) continue;
           const x = P.nl.find((y) => !S.revealed[y.c]);
-          if (x) { await sleep(2300 * this.mul()); if (S.phase !== 'reveal' || this.stopped) return; this.handle({ pid: P.id, type: 'flip', c: x.c }); any = true; }
+          if (x) { await sleep(900); if (S.phase !== 'reveal' || this.stopped) return; this.handle({ pid: P.id, type: 'flip', c: x.c }); any = true; }
         }
         if (!any) await sleep(800);
       }
@@ -2834,6 +2834,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
+  { v: 'v33', d: '2026-12-02', zh: ['發牌前新增洗牌動畫：先挑出椰漿飯牌和烏鴉牌，再花式洗牌（8 種隨機），最後一張一張發給每位玩家，只有自己看得到自己的牌', '新手教學大改版：先教整局怎麼玩，再用 10 個互動關卡逐一學會每張特殊卡', '電腦玩家有各自個性、名字和頭像（Uncle Muthu、Pak Din、Auntie Lim、Mak Timah、Ah Hock），會依情況說話，但不會太吵，也不再全部針對玩家', '無法出的牌會變灰；主畫面按鈕有點擊音效；結算時電腦翻牌速度加快', '任務進度改存雲端（登入後換裝置也在）；新增遊戲內公告橫幅', '新增專屬頭像（限特定帳號）'], en: ['New pre-game deal show: the Nasi Lemak and Crow piles are set aside, a random fancy shuffle (8 styles) follows, then cards are dealt one by one, and only you can see your own hand', 'Tutorial rebuilt: learn a whole game first, then master every special card in 10 hands-on levels', 'Bots now have their own personalities, names and portraits (Uncle Muthu, Pak Din, Auntie Lim, Mak Timah, Ah Hock) and chat by situation, but much less often, and they no longer all target you', 'Unplayable cards are greyed out; menu buttons have click sounds; bots flip cards faster at the end', 'Quest progress is saved to your account (works across devices when logged in); new in-game announcement banner', 'Added exclusive avatars (specific accounts only)'] },
   { v: 'v32', d: '2026-12-02', zh: ['私人房間改成設定密碼：仍會顯示在大廳（有 🔒），進入時要輸入密碼', '稱號頁依稀有度分組並標示：普通／稀有／史詩／傳說', '好友介面重新設計，更圓潤好看', '移除重複的「回報問題」按鈕（請用「問題回報／建議」）'], en: ['Private rooms now use a password: still listed in the lobby with a 🔒, password required to enter', 'Titles are grouped and labelled by rarity: Common / Rare / Epic / Legend', 'Redesigned friends screen', 'Removed the duplicate report button (use Feedback instead)'] },
   { v: 'v31', d: '2026-12-02', zh: ['新增「每日遊玩火花」：每天玩完 1 場遊戲就點亮火花，連續天數越長越旺；每週有 1 次補簽保護，漏一天也不會中斷', '新增 6 個火花稱號、5 個火花成就', '稱號改成圓形徽章，圖案在上、名字在下；遊戲中名字旁顯示小徽章，點一下就能看名稱', '音樂更新：大廳 2 首、遊戲內 3 首，每次都隨機播放'], en: ['New daily play flame: finish 1 game a day to light it; the longer the streak the brighter it burns. One shield per week covers a missed day', '6 new flame titles and 5 new flame achievements', 'Titles are now round badges with the name underneath; small badges show next to names in game, tap one to see its name', 'New music: 2 lobby songs and 3 in-game songs, shuffled every time'] },
   { v: 'v30', d: '2026-12-02', zh: ['新增好友系統：用好友代碼或連結加好友，可看到好友是否在線，並在房間裡直接邀請好友（登入後可用）', '新增「問題回報／建議」，直接把想法傳給作者', '新增更新日誌', '每日挑戰結束後不再出現「再來一局」，只能回大廳', '新手教學的 ✕ 改成「離開教學」按鈕，離開前會先確認'], en: ['Friends: add friends with a friend code or link, see who is online and invite them straight from your room (log in required)', 'New feedback form to send bugs and ideas to the author', 'New changelog', 'No more "play again" after the daily challenge, only back to the lobby', 'The tutorial ✕ is now an "Exit tutorial" button with a confirmation'] },
@@ -2926,7 +2927,7 @@ function showEmote(pid, n) {
   document.body.appendChild(b); setTimeout(() => b.remove(), 2600); hap('tap');
 }
 /* ===== error log + report ===== */
-const APP_VER = 'v32'; const errLog = [];
+const APP_VER = 'v33'; const errLog = [];
 function logErr(msg) { errLog.push(new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300)); if (errLog.length > 20) errLog.shift(); }
 window.addEventListener('error', (e) => logErr((e.message || 'error') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
 window.addEventListener('unhandledrejection', (e) => logErr('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
@@ -4593,9 +4594,12 @@ const Chat = {
   key(p) { const P = G && G.players[p]; return P ? P.name.replace(/^🤖\s*/, '') : ''; },
   say(p, kind, prob, delay) {
     if (!G || screen !== 'game' || G.tut) return; const P = G.players[p]; if (!P || !P.bot || P.left) return;
-    const B = BOTP[this.key(p)]; if (!B || !B.L[kind]) return; if (Math.random() > (prob === undefined ? 0.75 : prob)) return;
+    const B = BOTP[this.key(p)]; if (!B || !B.L[kind]) return;
+    /* keep the table quiet: end-of-game lines always count, everything else is rare, spaced out and capped per game */
+    const big = kind === 'win' || kind === 'lose'; if (G.gid !== this.gid) { this.gid = G.gid; this.n = 0; this.per = {}; this.last = 0; }
+    if (!big && this.n >= 5) return; if (Math.random() > (prob === undefined ? 0.75 : prob) * (big ? 1 : 0.5)) return;
     setTimeout(() => {
-      const now = Date.now(); if (screen !== 'game' || !G) return; if (now - this.last < 1400 || now - (this.per[p] || 0) < 5000) return; this.last = now; this.per[p] = now;
+      const now = Date.now(); if (screen !== 'game' || !G) return; if (!big && (now - this.last < 15000 || now - (this.per[p] || 0) < 40000)) return; if (big && now - this.last < 1400) return; this.last = now; this.per[p] = now; this.n = (this.n || 0) + 1;
       const el = document.querySelector('.pl.opp[data-p="' + p + '"]'); if (!el) return;
       const r = el.getBoundingClientRect(); const b = document.createElement('div'); b.className = 'sbub'; b.textContent = B.L[kind][lang === 'zh' ? 1 : 0];
       b.style.left = Math.max(8, Math.min(innerWidth - 8, r.left + r.width / 2)) + 'px'; b.style.top = Math.max(54, r.bottom - 4) + 'px';
