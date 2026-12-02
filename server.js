@@ -66,6 +66,7 @@ const kv = {
   async get(k) { if (PERSIST) return up(['GET', k]); const e = mem.get(k); return e && (!e.x || e.x > Date.now()) ? e.v : null; },
   async set(k, v, ex) { if (PERSIST) return up(ex ? ['SET', k, v, 'EX', ex] : ['SET', k, v]); mem.set(k, { v, x: ex ? Date.now() + ex * 1000 : 0 }); },
   async setnx(k, v, ex) { if (PERSIST) return (await up(['SET', k, v, 'NX', 'EX', ex || 604800])) === 'OK'; const e = mem.get(k); if (e && (!e.x || e.x > Date.now())) return false; mem.set(k, { v, x: Date.now() + (ex || 604800) * 1000 }); return true; },
+  async mget(keys) { if (!keys.length) return []; if (PERSIST) return up(['MGET'].concat(keys)); return keys.map((k) => { const e = mem.get(k); return e && (!e.x || e.x > Date.now()) ? e.v : null; }); },
   async del(k) { if (PERSIST) return up(['DEL', k]); mem.delete(k); },
   async zadd(k, score, m) { if (PERSIST) return up(['ZADD', k, score, m]); if (!memZ.has(k)) memZ.set(k, new Map()); memZ.get(k).set(m, score); },
   async zrem(k, m) { if (PERSIST) return up(['ZREM', k, m]); if (memZ.has(k)) memZ.get(k).delete(m); },
@@ -76,34 +77,70 @@ const kv = {
 };
 const cleanAv = (x) => (typeof x === 'string' && /^[a-z0-9_]{1,12}$/.test(x) ? x : '');
 const cleanName = (x) => String(x || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 14) || 'Player';
-const ST0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0, xp: 0, qd: 0 };
+const ST0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0, xp: 0, qd: 0, fb: 0 };
 const num = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0)));
-function pubAcct(a) { return { id: a.id, name: a.name, av: a.av || '', eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created }; }
+function pubAcct(a) { return { id: a.id, name: a.name, av: a.av || '', fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created }; }
 async function loadAcct(id) { const r = await kv.get('a:' + id); return r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; }
 async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); await Promise.all([kv.zadd('lb:wins', a.st.wins, a.id), kv.zadd('lb:streak', a.st.maxStreak, a.id), kv.zadd('lb:daily', a.st.dailyWins, a.id)]); }
 async function authed(b) { if (!b || typeof b.token !== 'string' || b.token.length < 20 || b.token.length > 80) return null; const id = await kv.get('t:' + sha(b.token)); return id ? loadAcct(id) : null; }
 function sanitizeImport(im) {
   const st = Object.assign({}, ST0); if (!im || typeof im !== 'object') return { st, daily: {}, ach: {} };
-  const lim = { played: 5000, wins: 5000, best: 999, packs: 20000, swat: 10000, chase: 10000, trade: 10000, streak: 200, maxStreak: 200, maxPacks: 12, maxSwat: 10, dailyWins: 400, xp: 60000, qd: 800 };
+  const lim = { played: 5000, wins: 5000, best: 999, packs: 20000, swat: 10000, chase: 10000, trade: 10000, streak: 200, maxStreak: 200, maxPacks: 12, maxSwat: 10, dailyWins: 400, xp: 60000, qd: 800, fb: 400 };
   Object.keys(lim).forEach((k) => { st[k] = num(im[k], lim[k]); }); if (st.wins > st.played) st.wins = st.played;
   const daily = {}; if (im.daily && typeof im.daily === 'object') Object.keys(im.daily).slice(-90).forEach((d) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && im.daily[d] && im.daily[d].win) daily[d] = { win: true }; });
   const ach = {}; if (im.ach && typeof im.ach === 'object') Object.keys(im.ach).slice(0, 40).forEach((k) => { if (/^[a-z0-9_]{1,20}$/.test(k)) ach[k] = Date.now(); });
   return { st, daily, ach };
 }
+
+/* ---- daily play flame (streak of days with at least one finished game, 1 shield per week) ---- */
+const dn = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : null; };
+const dstr = (n) => new Date(n * 86400000).toISOString().slice(0, 10);
+const wkOf = (s) => { const n = dn(s); return n === null ? '' : String(n - ((n + 3) % 7)); };
+function flameStep(f, day) {
+  f = { last: (f && f.last) || '', n: (f && f.n) || 0, best: (f && f.best) || 0, fz: (f && f.fz) || '', days: ((f && f.days) || []).slice(), shd: ((f && f.shd) || []).slice() };
+  if (f.last === day) return f; const g = f.last ? dn(day) - dn(f.last) : 99; if (g < 0) return f;
+  if (g === 1) f.n++; else if (g === 2 && f.fz !== wkOf(day)) { f.n++; f.fz = wkOf(day); f.shd.push(dstr(dn(day) - 1)); } else f.n = 1;
+  f.last = day; f.best = Math.max(f.best, f.n); f.days.push(day); f.days = f.days.slice(-21); f.shd = f.shd.slice(-21); return f;
+}
+function sanitizeFlame(f) {
+  const o = { last: '', n: 0, best: 0, fz: '', days: [], shd: [] }; if (!f || typeof f !== 'object') return o;
+  if (dn(f.last) !== null) o.last = f.last; o.n = num(f.n, 400); o.best = Math.max(o.n, num(f.best, 400)); if (/^\d{1,6}$/.test(String(f.fz || ''))) o.fz = String(f.fz);
+  const dl = (x) => (Array.isArray(x) ? x.filter((d) => dn(d) !== null).slice(-21) : []); o.days = dl(f.days); o.shd = dl(f.shd); return o;
+}
 const jsonRes = (res, code, o) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
 function readJson(req, res, cb) { readBody(req, (txt) => { let b; try { b = JSON.parse(txt); } catch (e) { return jsonRes(res, 400, { err: 'bad' }); } Promise.resolve(cb(b)).catch((e) => { console.error(e); jsonRes(res, 500, { err: 'server' }); }); }); }
 const lbCache = {};
+const pres = new Map(), invites = new Map(), tokCache = new Map(), rqN = new Map();
+async function tokId(token) {
+  if (typeof token !== 'string' || token.length < 20 || token.length > 80) return null; const h = sha(token); const c = tokCache.get(h); if (c && c.x > Date.now()) return c.id;
+  const id = await kv.get('t:' + h); if (id) { if (tokCache.size > 5000) tokCache.clear(); tokCache.set(h, { id, x: Date.now() + 300000 }); } return id || null;
+}
+const lvOfXp = (xp) => { xp = Math.max(0, xp || 0); let L = 1; const cum = (n) => (n - 1) * (60 + 10 * n); while (L < 50 && cum(L + 1) <= xp) L++; return L; };
+const liteSave = (a) => kv.set('a:' + a.id, JSON.stringify(a));
+const ONLINE_MS = 70000;
+function friendView(o) { const p = pres.get(o.id); const on = !!(p && Date.now() - p.t < ONLINE_MS); return { id: o.id, name: o.name, av: o.av || '', eq: o.eq || null, lv: lvOfXp(o.st && o.st.xp), on, room: on ? p.room : '', ph: on ? p.ph : '' }; }
+function linkFriends(a, o) { a.fr = a.fr || []; o.fr = o.fr || []; if (!a.fr.includes(o.id)) a.fr.push(o.id); if (!o.fr.includes(a.id)) o.fr.push(a.id); a.rq = (a.rq || []).filter((x) => x !== o.id); o.rq = (o.rq || []).filter((x) => x !== a.id); rqN.set(a.id, a.rq.length); rqN.set(o.id, o.rq.length); }
+const normCode = (x) => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 async function handleAcct(req, res, p, ip) {
   if (p === '/api/acct/info') return jsonRes(res, 200, { on: ACCT_ON, persist: PERSIST, gid: GOOGLE_CID });
   if (!ACCT_ON) return jsonRes(res, 503, { err: 'off' });
   if (req.method !== 'POST') return jsonRes(res, 405, { err: 'method' });
-  if (!allow(ip, 'acct', 120, 600000)) return jsonRes(res, 429, { err: 'rate' });
+  if (!allow(ip, p === '/api/acct/ping' ? 'ping' : 'acct', p === '/api/acct/ping' ? 600 : 120, 600000)) return jsonRes(res, 429, { err: 'rate' });
   readJson(req, res, async (b) => {
+    if (p === '/api/acct/ping') {
+      const id = await tokId(b.token); if (!id) return jsonRes(res, 200, { err: 'auth' });
+      const room = /^[A-Za-z0-9]{4}$/.test(String(b.room || '')) ? String(b.room).toUpperCase() : '';
+      pres.set(id, { t: Date.now(), room, ph: room ? (b.ph === 'game' ? 'game' : 'lobby') : '' }); if (pres.size > 20000) { const cut = Date.now() - 600000; for (const [k, v] of pres) if (v.t < cut) pres.delete(k); }
+      if (!rqN.has(id)) { const a0 = await loadAcct(id); rqN.set(id, a0 ? (a0.rq || []).length : 0); }
+      const iv = (invites.get(id) || []).filter((x) => Date.now() - x.ts < 180000); invites.delete(id);
+      return jsonRes(res, 200, { iv, rq: rqN.get(id) || 0 });
+    }
     if (p === '/api/acct/register') {
       if (!allow(ip, 'reg', 8, 3600000)) return jsonRes(res, 429, { err: 'rate' });
       const id = rndStr(10, CODE_ALPHA); const code = rndStr(16, CODE_ALPHA); const token = crypto.randomBytes(24).toString('hex');
       const im = sanitizeImport(b.imp);
-      const a = { id, name: cleanName(b.name), av: cleanAv(b.av), created: Date.now(), eq: null, ch: sha(code), st: im.st, daily: im.daily, ach: im.ach, lastRep: 0 };
+      const a = { id, name: cleanName(b.name), av: cleanAv(b.av), created: Date.now(), eq: null, ch: sha(code), st: im.st, daily: im.daily, ach: im.ach, lastRep: 0, fl: sanitizeFlame(b.fl) };
+      a.st.fb = Math.max(a.st.fb || 0, a.fl.best);
       await saveAcct(a); await kv.set('c:' + a.ch, id); await kv.set('t:' + sha(token), id, 15552000);
       return jsonRes(res, 200, { token, code: code.replace(/(.{4})/g, '$1-').slice(0, 19), acct: pubAcct(a) });
     }
@@ -123,7 +160,8 @@ async function handleAcct(req, res, p, ip) {
       if (!a) {
         if (!allow(ip, 'reg', 8, 3600000)) return jsonRes(res, 429, { err: 'rate' });
         id = rndStr(10, CODE_ALPHA); const im = sanitizeImport(b.imp); fresh = true;
-        a = { id, name: cleanName(b.name || info.given_name || info.name), av: cleanAv(b.av), created: Date.now(), eq: null, ch: null, gs: sha(info.sub), st: im.st, daily: im.daily, ach: im.ach, lastRep: 0 };
+        a = { id, name: cleanName(b.name || info.given_name || info.name), av: cleanAv(b.av), created: Date.now(), eq: null, ch: null, gs: sha(info.sub), st: im.st, daily: im.daily, ach: im.ach, lastRep: 0, fl: sanitizeFlame(b.fl) };
+        a.st.fb = Math.max(a.st.fb || 0, a.fl.best);
         await saveAcct(a); await kv.set('gs:' + sha(info.sub), id);
       }
       await kv.set('t:' + sha(token), a.id, 15552000);
@@ -131,17 +169,53 @@ async function handleAcct(req, res, p, ip) {
     }
     const a = await authed(b); if (!a) return jsonRes(res, 200, { err: 'auth' });
     if (p === '/api/acct/me') return jsonRes(res, 200, { acct: pubAcct(a) });
-    if (p === '/api/acct/logout') { await kv.del('t:' + sha(b.token)); return jsonRes(res, 200, {}); }
+    if (p === '/api/acct/friends') {
+      const ids = (a.fr || []).concat(a.rq || []); const raws = await kv.mget(ids.map((i) => 'a:' + i)); const objs = {};
+      raws.forEach((r, i) => { if (r) { try { objs[ids[i]] = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); } catch (e) { /* skip */ } } });
+      const fr0 = (a.fr || []).length, rq0 = (a.rq || []).length; a.fr = (a.fr || []).filter((i) => objs[i]); a.rq = (a.rq || []).filter((i) => objs[i]); if (a.fr.length !== fr0 || a.rq.length !== rq0) await liteSave(a);
+      rqN.set(a.id, a.rq.length);
+      const friends = a.fr.map((i) => friendView(objs[i])).sort((x, y) => (y.on - x.on) || x.name.localeCompare(y.name));
+      return jsonRes(res, 200, { code: a.id, friends, reqs: a.rq.map((i) => ({ id: i, name: objs[i].name, av: objs[i].av || '', lv: lvOfXp(objs[i].st && objs[i].st.xp) })) });
+    }
+    if (p === '/api/acct/fadd') {
+      if (!allow(ip, 'fadd', 40, 3600000)) return jsonRes(res, 429, { err: 'rate' });
+      const code = normCode(b.code); if (code.length !== 10) return jsonRes(res, 200, { err: 'notfound' }); if (code === a.id) return jsonRes(res, 200, { err: 'self' });
+      const o = await loadAcct(code); if (!o) return jsonRes(res, 200, { err: 'notfound' });
+      a.fr = a.fr || []; o.fr = o.fr || []; if (a.fr.includes(o.id)) return jsonRes(res, 200, { err: 'already' });
+      if ((a.rq || []).includes(o.id) || o.fr.includes(a.id)) { if (a.fr.length >= 50 || o.fr.length >= 50) return jsonRes(res, 200, { err: 'maxfr' }); linkFriends(a, o); await Promise.all([liteSave(a), liteSave(o)]); return jsonRes(res, 200, { ok: 'friends', name: o.name }); }
+      o.rq = o.rq || []; if (!o.rq.includes(a.id)) { if (o.rq.length >= 30) return jsonRes(res, 200, { err: 'full' }); o.rq.push(a.id); rqN.set(o.id, o.rq.length); await liteSave(o); }
+      return jsonRes(res, 200, { ok: 'sent', name: o.name });
+    }
+    if (p === '/api/acct/faccept' || p === '/api/acct/fdecline') {
+      const id = normCode(b.id); a.rq = a.rq || []; if (!a.rq.includes(id)) return jsonRes(res, 200, { ok: 1 });
+      if (p === '/api/acct/fdecline') { a.rq = a.rq.filter((x) => x !== id); rqN.set(a.id, a.rq.length); await liteSave(a); return jsonRes(res, 200, { ok: 1 }); }
+      const o = await loadAcct(id); if (!o) { a.rq = a.rq.filter((x) => x !== id); await liteSave(a); return jsonRes(res, 200, { ok: 1 }); }
+      if ((a.fr || []).length >= 50 || (o.fr || []).length >= 50) return jsonRes(res, 200, { err: 'maxfr' });
+      linkFriends(a, o); await Promise.all([liteSave(a), liteSave(o)]); return jsonRes(res, 200, { ok: 1 });
+    }
+    if (p === '/api/acct/fremove') {
+      const id = normCode(b.id); a.fr = (a.fr || []).filter((x) => x !== id); await liteSave(a);
+      const o = await loadAcct(id); if (o) { o.fr = (o.fr || []).filter((x) => x !== a.id); await liteSave(o); }
+      return jsonRes(res, 200, { ok: 1 });
+    }
+    if (p === '/api/acct/invite') {
+      const to = normCode(b.to); const code = String(b.code || '').toUpperCase(); if (!(a.fr || []).includes(to) || !/^[A-Z0-9]{4}$/.test(code)) return jsonRes(res, 200, { err: 'bad' });
+      if (!allow('acc:' + a.id, 'inv', 20, 60000)) return jsonRes(res, 429, { err: 'rate' });
+      const list = (invites.get(to) || []).filter((x) => !(x.from === a.id && x.code === code)).concat({ from: a.id, name: a.name, code, ts: Date.now() }).slice(-5); invites.set(to, list);
+      const pp = pres.get(to); return jsonRes(res, 200, { ok: 1, on: !!(pp && Date.now() - pp.t < ONLINE_MS) });
+    }
+    if (p === '/api/acct/logout') { tokCache.delete(sha(b.token)); pres.delete(a.id); await kv.del('t:' + sha(b.token)); return jsonRes(res, 200, {}); }
     if (p === '/api/acct/profile') { if (typeof b.name === 'string' && b.name.trim()) a.name = cleanName(b.name); if (typeof b.av === 'string') a.av = cleanAv(b.av); if ('eq' in b) a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/rename') { a.name = cleanName(b.name); await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/equip') { a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
-    if (p === '/api/acct/delete') { delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id)]); return jsonRes(res, 200, {}); }
+    if (p === '/api/acct/delete') { tokCache.delete(sha(b.token)); pres.delete(a.id); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id)]); return jsonRes(res, 200, {}); }
     if (p === '/api/acct/report') {
       const gid = String(b.gid || '').slice(0, 40); if (!gid) return jsonRes(res, 200, { err: 'bad' });
       if (Date.now() - (a.lastRep || 0) < 8000) return jsonRes(res, 200, { err: 'fast', acct: pubAcct(a) });
       if (!(await kv.setnx('g:' + a.id + ':' + gid, '1', 604800))) return jsonRes(res, 200, { acct: pubAcct(a), dup: true });
       const st = a.st, win = !!b.win; const packs = num(b.packs, 12), swat = num(b.swat, 10), turns = num(b.turns, 999);
-      st.played++; a.lastRep = Date.now(); st.xp = Math.min(60000, (st.xp || 0) + num(b.xp, 400)); st.qd = Math.min(800, (st.qd || 0) + num(b.qd, 10));
+      st.played++; a.lastRep = Date.now();
+      const dd = dn(b.day), td = Math.floor(Date.now() / 86400000); if (dd !== null && Math.abs(dd - td) <= 1) { a.fl = flameStep(a.fl, b.day); st.fb = Math.max(st.fb || 0, a.fl.best); } st.xp = Math.min(60000, (st.xp || 0) + num(b.xp, 400)); st.qd = Math.min(800, (st.qd || 0) + num(b.qd, 10));
       if (win) { st.wins = Math.min(st.wins + 1, st.played); st.streak++; st.maxStreak = Math.max(st.maxStreak, st.streak); if (turns && (!st.best || turns < st.best)) st.best = turns; } else st.streak = 0;
       st.packs += packs; st.swat += swat; st.chase += num(b.chase, 30); st.trade += num(b.trade, 30); st.maxPacks = Math.max(st.maxPacks, packs); st.maxSwat = Math.max(st.maxSwat, swat);
       const today = new Date().toISOString().slice(0, 10);
@@ -159,6 +233,79 @@ async function handleLeaderboard(res, u) {
   for (const x of top) { const a = await loadAcct(x.m); if (a) rows.push({ name: a.name, eq: a.eq || null, score: x.score }); }
   lbCache[kind] = { t: Date.now(), rows }; return jsonRes(res, 200, { rows });
 }
+
+/* ================= player feedback (+ admin page) ================= */
+const ADMIN_KEY = process.env.ADMIN_KEY || '';
+const DISCORD = /^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(process.env.DISCORD_WEBHOOK_URL || '') ? process.env.DISCORD_WEBHOOK_URL : '';
+const FB_TYPES = { bug: '🐞 問題回報', idea: '💡 功能建議', other: '💬 其他' };
+const clip = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, n);
+async function handleFeedback(req, res, ip) {
+  if (req.method !== 'POST') return jsonRes(res, 405, { err: 'method' });
+  if (!allow(ip, 'fb', 6, 3600000)) return jsonRes(res, 429, { err: 'rate' });
+  readJson(req, res, async (b) => {
+    const text = clip(b.text, 800).trim(); if (text.length < 5) return jsonRes(res, 200, { err: 'short' });
+    const type = FB_TYPES[b.type] ? b.type : 'other'; const aid = await tokId(b.token).catch(() => null);
+    const id = Date.now().toString(36) + rndStr(4, CODE_ALPHA).toLowerCase();
+    const it = { id, t: Date.now(), type, text, contact: clip(b.contact, 60).trim(), name: clip(b.name, 20), ver: clip(b.ver, 12), ua: clip(b.ua, 220), log: clip(b.log, 3000), acct: aid || '', done: false };
+    await kv.set('fb:' + id, JSON.stringify(it)); await kv.zadd('fb:idx', it.t, id);
+    if (DISCORD) {
+      const fields = []; if (it.name) fields.push({ name: '玩家', value: it.name, inline: true }); if (it.contact) fields.push({ name: '聯絡方式', value: it.contact, inline: true }); if (it.ver) fields.push({ name: '版本', value: it.ver, inline: true }); if (aid) fields.push({ name: '帳號', value: '已登入', inline: true });
+      fetch(DISCORD, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ embeds: [{ title: FB_TYPES[type] + ' · Nasi Lemak', description: text.slice(0, 1800), color: type === 'bug' ? 0xe0622d : type === 'idea' ? 0xf0a43a : 0x7a8a99, fields, timestamp: new Date(it.t).toISOString() }] }) }).catch(() => { });
+    }
+    return jsonRes(res, 200, { ok: 1 });
+  });
+}
+function adminOk(k) { if (!ADMIN_KEY || typeof k !== 'string') return false; return crypto.timingSafeEqual(Buffer.from(sha(k)), Buffer.from(sha(ADMIN_KEY))); }
+async function handleAdmin(req, res, p, ip) {
+  if (!ADMIN_KEY) return jsonRes(res, 403, { err: 'disabled' });
+  if (req.method !== 'POST') return jsonRes(res, 405, {});
+  readJson(req, res, async (b) => {
+    if (!adminOk(b.key)) { if (!allow(ip, 'admfail', 10, 600000)) return jsonRes(res, 429, { err: 'rate' }); return jsonRes(res, 200, { err: 'auth' }); }
+    if (p === '/api/admin/list') {
+      const top = await kv.ztop('fb:idx', 200); const raws = await kv.mget(top.map((x) => 'fb:' + x.m)); const items = [];
+      raws.forEach((r) => { if (r) { try { items.push(JSON.parse(typeof r === 'string' ? r : JSON.stringify(r))); } catch (e) { /* skip */ } } });
+      return jsonRes(res, 200, { items, persist: PERSIST, accts: ACCT_ON ? undefined : 0 });
+    }
+    const id = /^[a-z0-9]{3,20}$/.test(String(b.id || '')) ? b.id : ''; if (!id) return jsonRes(res, 200, { err: 'bad' });
+    if (p === '/api/admin/mark') { const r = await kv.get('fb:' + id); if (!r) return jsonRes(res, 200, { err: 'nf' }); const it = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); it.done = !!b.done; await kv.set('fb:' + id, JSON.stringify(it)); return jsonRes(res, 200, { ok: 1 }); }
+    if (p === '/api/admin/del') { await kv.del('fb:' + id); await kv.zrem('fb:idx', id); return jsonRes(res, 200, { ok: 1 }); }
+    return jsonRes(res, 404, {});
+  });
+}
+const ADMIN_HTML = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Nasi Lemak 後台</title>
+<style>:root{--bg:#f6f0e2;--fg:#2b2418;--card:#fffaf0;--line:#d9ceb4;--acc:#d9582b}@media(prefers-color-scheme:dark){:root{--bg:#1c1812;--fg:#f2e9d6;--card:#2a241a;--line:#4a4130;--acc:#f08a5a}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Noto Sans TC",sans-serif;padding:16px max(16px,env(safe-area-inset-left))}
+.w{max-width:760px;margin:0 auto}h1{font-size:20px;margin:0 0 12px}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+button,input{font:inherit;border-radius:10px;border:1px solid var(--line);padding:8px 12px;background:var(--card);color:var(--fg)}button{cursor:pointer}button.on,button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}.c.done{opacity:.6}.m{font-size:12px;opacity:.75;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.t{white-space:pre-wrap;word-break:break-word}.tag{font-weight:700}pre{white-space:pre-wrap;word-break:break-all;font-size:11px;background:rgba(0,0,0,.08);padding:8px;border-radius:8px;max-height:220px;overflow:auto}
+.act{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.err{color:#c33}.note{font-size:12px;opacity:.7}</style></head><body><div class="w"><h1>📬 Nasi Lemak 玩家回報</h1><div id="app"></div></div>
+<script>
+var KEY=''; try{KEY=sessionStorage.getItem('nlk')||''}catch(e){}
+var FILTER='open', ITEMS=[], PERSIST=true, TL={bug:'🐞 問題回報',idea:'💡 功能建議',other:'💬 其他'};
+var app=document.getElementById('app');
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function post(p,b){b=b||{};b.key=KEY;return fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+function login(msg){app.innerHTML='';var i=el('input');i.type='password';i.placeholder='管理密碼 (ADMIN_KEY)';i.style.width='70%';var b=el('button','p','進入');var er=el('div','err',msg||'');
+ b.onclick=function(){KEY=i.value;load(true)};i.onkeydown=function(e){if(e.key==='Enter')b.onclick()};app.append(i,document.createTextNode(' '),b,er)}
+function load(fromLogin){post('/api/admin/list').then(function(r){if(r.err==='auth'){try{sessionStorage.removeItem('nlk')}catch(e){}return login(fromLogin?'密碼不正確':'')}
+ if(r.err){return login('伺服器沒有開啟後台（請在 Render 設定 ADMIN_KEY）')}
+ try{sessionStorage.setItem('nlk',KEY)}catch(e){}ITEMS=r.items||[];PERSIST=r.persist;draw()}).catch(function(){login('連線失敗')})}
+function draw(){app.innerHTML='';var bar=el('div','bar');var open=ITEMS.filter(function(x){return !x.done}).length;
+ [['open','未處理 ('+open+')'],['all','全部 ('+ITEMS.length+')']].forEach(function(f){var b=el('button',FILTER===f[0]?'on':'',f[1]);b.onclick=function(){FILTER=f[0];draw()};bar.append(b)});
+ var rf=el('button','','重新整理');rf.onclick=function(){load()};bar.append(rf);app.append(bar);
+ if(!PERSIST)app.append(el('div','note','⚠ 伺服器沒有設定 Upstash，回報只存在記憶體，重新部署後會消失（Discord 通知不受影響）。'));
+ var list=ITEMS.filter(function(x){return FILTER==='all'||!x.done});if(!list.length)app.append(el('div','note','目前沒有回報。'));
+ list.forEach(function(it){var c=el('div','c'+(it.done?' done':''));var m=el('div','m');m.append(el('span','tag',TL[it.type]||it.type),el('span','',new Date(it.t).toLocaleString()));
+  if(it.name)m.append(el('span','','玩家：'+it.name));if(it.contact)m.append(el('span','','聯絡：'+it.contact));if(it.ver)m.append(el('span','',it.ver));if(it.acct)m.append(el('span','','已登入'));
+  c.append(m,el('div','t',it.text));
+  if(it.ua||it.log){var d=document.createElement('details');d.append(el('summary','note','裝置與錯誤紀錄'));d.append(el('pre','',(it.ua||'')+'\\n'+(it.log||'')));c.append(d)}
+  var a=el('div','act');var mk=el('button','',it.done?'標回未處理':'標記已處理');mk.onclick=function(){post('/api/admin/mark',{id:it.id,done:!it.done}).then(function(){it.done=!it.done;draw()})};
+  var dl=el('button','','刪除');var arm=false;dl.onclick=function(){if(!arm){arm=true;dl.textContent='再按一次確認刪除';return}post('/api/admin/del',{id:it.id}).then(function(){ITEMS=ITEMS.filter(function(x){return x.id!==it.id});draw()})};
+  a.append(mk,dl);c.append(a);app.append(c)})}
+if(KEY)load();else login('');
+</script></body></html>`;
+
 let lobbyCache = { t: 0, v: [] };
 function lobbyList() {
   if (Date.now() - lobbyCache.t < 2000) return lobbyCache.v;
@@ -181,6 +328,9 @@ function lobbyList() {
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x'); const p = u.pathname;
   if (p.startsWith('/api/acct/')) { handleAcct(req, res, p, ipOf(req)); return; }
+  if (p === '/api/feedback') { handleFeedback(req, res, ipOf(req)).catch(() => jsonRes(res, 500, {})); return; }
+  if (p === '/admin') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); res.end(ADMIN_HTML); return; }
+  if (p.startsWith('/api/admin/')) { handleAdmin(req, res, p, ipOf(req)).catch(() => jsonRes(res, 500, {})); return; }
   if (p === '/api/leaderboard') { if (!allow(ipOf(req), 'lb', 60, 60000)) { jsonRes(res, 429, {}); return; } handleLeaderboard(res, u).catch(() => jsonRes(res, 500, {})); return; }
   if (p === '/api/lobby') { if (!allow(ipOf(req), 'lobby', 60, 60000)) { jsonRes(res, 429, {}); return; } jsonRes(res, 200, { rooms: lobbyList() }); return; }
   if (p === '/api/ping') { res.writeHead(200, { 'content-type': 'text/plain' }); res.end('ok'); return; }
