@@ -931,6 +931,30 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 .flstrip .fd.on{background:#ffe9c4}.flstrip .fd.on span{filter:none;opacity:1}.flstrip .fd.sh{background:#dcecff}.flstrip .fd.sh span{filter:none;opacity:1}.flstrip .fd.today{outline:2px solid var(--accent)}
 .flrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid var(--line);font-size:13px}body.bigtext .flrow{font-size:15.3px}.flrow b{text-align:right;min-width:0}
 .pitem>b,.pitem .nm{min-width:3.2em}
+
+/* ---- rarity sections, room lock, friends redesign ---- */
+.rsec{display:flex;align-items:center;justify-content:space-between;margin:16px 0 4px;padding:6px 14px;border-radius:99px;font-weight:900;font-size:13px;letter-spacing:.08em;background:#ece7da;color:#5b5444}body.bigtext /* ---- rarity sections,body.bigtext room lock,body.bigtext friends redesign ---- */
+.rsec{font-size:15.3px}
+.rsec em{font-style:normal;font-size:11px;opacity:.8}body.bigtext .rsec em{font-size:13.0px}
+.rsec.r-rare{background:#dcecff;color:#1b4f9c}.rsec.r-epic{background:linear-gradient(90deg,#efe0ff,#ffd9f1);color:#7a2aa8}.rsec.r-legend{background:linear-gradient(100deg,#ffe58a,#ffb347);color:#6a3b00}
+.rtag{font-size:10px;font-weight:900;padding:0 8px;border-radius:99px;background:#ece7da;color:#5b5444}body.bigtext .rtag{font-size:11.8px}.rtag.r-rare{background:#dcecff;color:#1b4f9c}.rtag.r-epic{background:#efe0ff;color:#7a2aa8}.rtag.r-legend{background:#ffe58a;color:#6a3b00}
+.tcell.lock .rtag{opacity:.6}
+.rlock{margin-left:auto;margin-right:6px}.rcard .rn{display:flex;align-items:center}
+#rpw.bad{border-color:#c33;outline:2px solid rgba(204,51,51,.3)}.note.err{color:#c33;font-weight:700}
+.frme2{text-align:center;padding:14px 12px;border-radius:24px;background:linear-gradient(145deg,#fff4e0,#ffe2c4);border:1px solid rgba(217,88,43,.25);box-shadow:0 4px 14px rgba(217,88,43,.12)}
+.frme2 small{display:block;opacity:.7;font-weight:700;margin-bottom:6px}
+.frme2 .rcode{display:inline-block;font-size:26px;font-weight:900;letter-spacing:.1em;background:#fff;border-radius:99px;padding:6px 22px;user-select:all;box-shadow:inset 0 0 0 2px rgba(217,88,43,.18)}
+.frbtns{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.pill{border:0;border-radius:99px;padding:8px 16px;font:inherit;font-size:13px;font-weight:800;background:#fff;color:#2b2418;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}body.bigtext .pill{font-size:15.3px}.pill:active{transform:scale(.96)}
+.fradd{display:flex;align-items:center;margin:14px 0 4px;background:#fff;border-radius:99px;padding:4px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.1)}
+.fradd input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;padding:8px 14px;border-radius:99px}
+.fradd button{border:0;border-radius:99px;padding:10px 20px;font:inherit;font-weight:900;color:#fff;background:var(--accent);cursor:pointer;flex:none}
+#modal h3{margin:14px 0 4px}
+.frow{border-radius:22px;padding:10px 12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.07);border:0;gap:12px}
+.frow.on{box-shadow:0 2px 8px rgba(60,170,90,.25),inset 0 0 0 2px rgba(60,170,90,.45)}
+.frow .avw{border-radius:50%}.frow .fi small{display:block;font-size:12px;margin-top:1px}body.bigtext .frow .fi small{font-size:14.2px}
+.frow.on .fi small{color:#2e8a4a;font-weight:700}
+.frow .fa .btn{border-radius:99px}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -1727,6 +1751,7 @@ const I18N = {
   }
 };
 Object.assign(I18N.zh, {
+  roomPw: '房間密碼', roomPwPh: '設定 3–12 個字的密碼', roomPwShort: '密碼至少 3 個字', roomPwT: '這是私人房間', roomPwAsk: '請輸入房主設定的密碼才能進入', roomPwWrong: '密碼不正確，請再試一次', roomPwGo: '進入房間',
   welcomeBack: '歡迎回來，', welcomeCloud: '已登入雲端存檔', editProf: '修改名字／頭像', acctLogoutS: '登出', guestNote: '不登入也能完整遊玩，戰績只存在這支手機。', haveAcct: '已有帳號？登入後戰績、稱號、等級都會跟著你',
   codeLoginSum: '用恢復碼登入／建立雲端存檔', acctCreateS: '建立雲端存檔（取得恢復碼）', acctCreateNote: '會使用上方的名字和頭像，並保留這支手機上的戰績。', newAcctNote: '雲端帳號已建立！請確認你的名字和頭像，之後登入都會沿用。', editProfNote: '修改後按「進入遊戲」就會同步到雲端。', enterGuest: '以訪客進入遊戲',
   questShort: '今日 {0}/3 · 本週 {1}/3', xpQuestPart: '對局 {0} + 任務 {1}', lvUp: '升級了！現在是 Lv.{0}', questDone: '任務完成：{0}（+{1} XP）', questAllDay: '今日任務全數完成，額外 +50 XP！', questAllWeek: '本週任務全數完成，額外 +150 XP！',
@@ -1742,6 +1767,7 @@ Object.assign(I18N.zh, {
   flameT: '每日遊玩火花', flameDays: '天', flameLit: '今天已點亮，明天繼續！', flameTodo: '今天玩完 1 場遊戲，就能延續火花', flameSaved: '昨天沒玩，今天玩完 1 場會自動使用補簽保護', flameOut: '火花熄滅了，玩 1 場遊戲重新點亮', flameStart: '玩完 1 場遊戲，點亮你的第一朵火花', flameShield: '補簽保護（每週 1 次）', flameShOk: '本週可用', flameShUsed: '本週已用', flameBest: '最長紀錄', flameNext: '下個稱號', flameLeft: '還差 {0} 天', flameRule: '每天玩完（打到結算畫面）至少 1 場遊戲，火花就會亮起，連續天數 +1。每週有 1 次補簽保護：漏掉一天時，下一次玩遊戲會自動使用，連續天數不會中斷。每天 08:00（UTC+8）換日。', flameGuest: '登入帳號後，火花會存在雲端，換手機也不會消失。', flameGot: '🔥 火花點亮！連續 {0} 天', flameShUsedNow: '（已使用補簽保護）',
 });
 Object.assign(I18N.en, {
+  roomPw: 'Room password', roomPwPh: 'Set a 3–12 character password', roomPwShort: 'Password needs at least 3 characters', roomPwT: 'Private room', roomPwAsk: 'Enter the password set by the host to join', roomPwWrong: 'Wrong password, try again', roomPwGo: 'Join room',
   welcomeBack: 'Welcome back, ', welcomeCloud: 'Signed in to your cloud save', editProf: 'Edit name / avatar', acctLogoutS: 'Log out', guestNote: 'You can play fully without an account; stats stay on this phone.', haveAcct: 'Have an account? Stats, titles and level follow you',
   codeLoginSum: 'Log in with recovery code / create a cloud save', acctCreateS: 'Create cloud save (get a recovery code)', acctCreateNote: 'Uses the name and avatar above and keeps this phone\'s stats.', newAcctNote: 'Cloud account created! Confirm your name and avatar, we will reuse them next time.', editProfNote: 'Tap "Enter game" to sync changes to the cloud.', enterGuest: 'Play as guest',
   questShort: 'Today {0}/3 · Week {1}/3', xpQuestPart: 'game {0} + quests {1}', lvUp: 'Level up! You are now Lv.{0}', questDone: 'Quest complete: {0} (+{1} XP)', questAllDay: 'All daily quests done, bonus +50 XP!', questAllWeek: 'All weekly quests done, bonus +150 XP!',
@@ -2206,12 +2232,14 @@ async function createRoom(o) {
   try {
     await connect();
     let c; for (let i = 0; i < 8; i++) { c = genCode(); const s = await db.doc('rooms/' + c).get(); if (!s.exists) break; }
-    await db.doc('rooms/' + c).set({ host: uid, phase: 'lobby', gen: 1, settings: E.defaultSettings(), created: Date.now(), name: (o.name || '').slice(0, 16), pub: !!o.pub });
+    await db.doc('rooms/' + c).set({ host: uid, phase: 'lobby', gen: 1, settings: E.defaultSettings(), created: Date.now(), name: (o.name || '').slice(0, 16), pub: !!o.pub, pw: o.pw ? rpwHash(c, o.pw) : '' });
+    if (o.pw) save('nl_rpw', c + '|' + o.pw);
     await enterRoom(c, true);
   } catch (e) { ui.msg = errText(e); }
   ui.busy = false; if (screen === 'start') renderStart();
 }
-async function joinRoom(c) {
+function rpwHash(c, pw) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; const s = c + ':' + pw; for (let i = 0; i < s.length; i++) { const ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+async function joinRoom(c, pw) {
   c = (c || '').toUpperCase().replace(/[^A-Z]/g, '');
   ui.busy = true; ui.msg = ''; ui.specCode = null; renderStart();
   try {
@@ -2220,6 +2248,12 @@ async function joinRoom(c) {
     if (!s.exists) { ui.msg = t('roomNotFound'); }
     else {
       const r = s.data();
+      if (r.pw && r.host !== uid) {
+        let ok = false; try { const me0 = await db.doc('rooms/' + c + '/players/' + uid).get(); ok = me0.exists; } catch (e) { ok = false; }
+        let given = pw; if (given === undefined || given === null) { const sv = (load('nl_rpw') || '').split('|'); given = sv[0] === c ? sv.slice(1).join('|') : null; }
+        if (!ok && !(given !== null && given !== undefined && rpwHash(c, given) === r.pw)) { ui.busy = false; renderStart(); openPwDlg(c, pw !== undefined && pw !== null); return; }
+        if (given !== null && given !== undefined) save('nl_rpw', c + '|' + given);
+      }
       if (r.phase === 'playing') {
         const st = await db.doc('rooms/' + c + '/game/state').get();
         const S = st.exists ? JSON.parse(st.data().s) : null;
@@ -2590,13 +2624,26 @@ function setAcct(a, t2) { acct = a; if (t2 !== undefined) { tok = t2; save('nl_t
 async function probeSite() {
   try {
     if (!/^https?:$/.test(location.protocol) || window.claude) return;
-    const r = await fetch('/api/ping'); if (!r.ok) return; siteOn = true;
+    const r = await fetch('/api/ping'); if (!r.ok) return; siteOn = true; startHit();
     const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || '';
     if (tok && acctSrv) { const m = await api('/api/acct/me', { token: tok }); if (m.acct) { setAcct(m.acct); adoptAcct(m.acct); startPing(); processPendingAdd(); } else if (m.err === 'auth') { setAcct(null, ''); } flushReports(); }
     else if (qadd && acctSrv) { save('nl_padd', qadd); }
     if (screen === 'start' && !ui.busy && (ui.step === 'mode' || (ui.step === 'name' && !(document.activeElement && document.activeElement.id === 'nm')))) renderStart();
   } catch (e) { /* offline: keep local data */ }
 }
+/* anonymous visit beacon: random id, no IP; powers the admin monitor */
+let hitT = null;
+function sendHit() {
+  try {
+    let cid = load('nl_cid'); if (!cid || !/^[a-z0-9]{8,24}$/.test(cid)) { cid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-6); save('nl_cid', cid); }
+    const dk = new Date().toISOString().slice(0, 10); const nd = load('nl_hitd') !== dk; if (nd) save('nl_hitd', dk);
+    const nv = !load('nl_seen1'); if (nv) save('nl_seen1', '1');
+    let ref = ''; try { ref = new URLSearchParams(location.search).get('src') || (document.referrer ? new URL(document.referrer).host : ''); if (ref === location.host) ref = ''; } catch (e) { ref = ''; }
+    const sc = screen === 'game' ? 'game' : screen === 'lobby' ? (soloMode ? 'solo' : 'lobby') : 'menu';
+    fetch('/api/hit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cid, nd, nv: nd && nv, ref: ref.slice(0, 40), nm: myName || '', lg: !!(tok && acct), mb: matchMedia('(pointer:coarse)').matches, sc }), keepalive: true }).catch(() => { });
+  } catch (e) { /* ignore */ }
+}
+function startHit() { if (hitT) return; sendHit(); hitT = setInterval(() => { if (!document.hidden) sendHit(); }, 45000); }
 function adoptAcct(a) {
   if (!a) return;
   if (a.name) { myName = a.name; save('nl_name', myName); }
@@ -2633,6 +2680,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
+  { v: 'v32', d: '2026-12-02', zh: ['私人房間改成設定密碼：仍會顯示在大廳（有 🔒），進入時要輸入密碼', '稱號頁依稀有度分組並標示：普通／稀有／史詩／傳說', '好友介面重新設計，更圓潤好看', '移除重複的「回報問題」按鈕（請用「問題回報／建議」）'], en: ['Private rooms now use a password: still listed in the lobby with a 🔒, password required to enter', 'Titles are grouped and labelled by rarity: Common / Rare / Epic / Legend', 'Redesigned friends screen', 'Removed the duplicate report button (use Feedback instead)'] },
   { v: 'v31', d: '2026-12-02', zh: ['新增「每日遊玩火花」：每天玩完 1 場遊戲就點亮火花，連續天數越長越旺；每週有 1 次補簽保護，漏一天也不會中斷', '新增 6 個火花稱號、5 個火花成就', '稱號改成圓形徽章，圖案在上、名字在下；遊戲中名字旁顯示小徽章，點一下就能看名稱', '音樂更新：大廳 2 首、遊戲內 3 首，每次都隨機播放'], en: ['New daily play flame: finish 1 game a day to light it; the longer the streak the brighter it burns. One shield per week covers a missed day', '6 new flame titles and 5 new flame achievements', 'Titles are now round badges with the name underneath; small badges show next to names in game, tap one to see its name', 'New music: 2 lobby songs and 3 in-game songs, shuffled every time'] },
   { v: 'v30', d: '2026-12-02', zh: ['新增好友系統：用好友代碼或連結加好友，可看到好友是否在線，並在房間裡直接邀請好友（登入後可用）', '新增「問題回報／建議」，直接把想法傳給作者', '新增更新日誌', '每日挑戰結束後不再出現「再來一局」，只能回大廳', '新手教學的 ✕ 改成「離開教學」按鈕，離開前會先確認'], en: ['Friends: add friends with a friend code or link, see who is online and invite them straight from your room (log in required)', 'New feedback form to send bugs and ideas to the author', 'New changelog', 'No more "play again" after the daily challenge, only back to the lobby', 'The tutorial ✕ is now an "Exit tutorial" button with a confirmation'] },
   { v: 'v29', d: '2026-12-02', zh: ['新增經驗值與等級（最高 Lv.50），等級徽章顯示在名字旁', '新增每日 3 個、每週 3 個任務', '稱號增加到 30 個，成就增加到 27 個', 'Google 登入；登入與選頭像移到進站第一個畫面', '每日挑戰開始前會先說明規則，每天只能挑戰 1 次', '修正稱號換裝置後又變回新手的問題'], en: ['XP and levels (max Lv.50) with a level badge next to your name', '3 daily and 3 weekly quests', '30 titles and 27 achievements', 'Google sign-in; login and avatar picking moved to the first screen', 'The daily challenge now explains the rules first, one attempt per day', 'Fixed titles reverting to the newbie title on another device'] },
@@ -2724,7 +2772,7 @@ function showEmote(pid, n) {
   document.body.appendChild(b); setTimeout(() => b.remove(), 2600); hap('tap');
 }
 /* ===== error log + report ===== */
-const APP_VER = 'v31'; const errLog = [];
+const APP_VER = 'v32'; const errLog = [];
 function logErr(msg) { errLog.push(new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300)); if (errLog.length > 20) errLog.shift(); }
 window.addEventListener('error', (e) => logErr((e.message || 'error') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
 window.addEventListener('unhandledrejection', (e) => logErr('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
@@ -2818,7 +2866,7 @@ function paintRooms() {
   const box = $('#roomlist'); if (!box) return;
   if (ui.roomsErr && !ui.rooms) { box.innerHTML = '<div class="note">' + esc(t('lobbyFail')) + '</div>'; return; }
   const rs = ui.rooms || [];
-  box.innerHTML = rs.length ? rs.map((r) => '<button class="rcard" data-act="roomjoin" data-code="' + esc(r.code) + '"><div class="rn"><b>' + esc(r.name || t('roomDef', r.host || '?')) + '</b><span class="rbadge ' + r.phase + '">' + esc(r.phase === 'playing' ? t('lobbyPlay') : t('lobbyWait')) + '</span></div><div class="rs">' + esc(t('lobbyHost', r.host || '?')) + ' · ' + esc(t('lobbyN', r.n)) + (r.bots ? ' ' + esc(t('lobbyBots', r.bots)) : '') + '</div></button>').join('') : '<div class="note emptyr">' + esc(t('lobbyEmpty')) + '</div>';
+  box.innerHTML = rs.length ? rs.map((r) => '<button class="rcard" data-act="roomjoin" data-code="' + esc(r.code) + '"><div class="rn"><b>' + esc(r.name || t('roomDef', r.host || '?')) + '</b>' + (r.lock ? '<span class="rlock">🔒</span>' : '') + '<span class="rbadge ' + r.phase + '">' + esc(r.phase === 'playing' ? t('lobbyPlay') : t('lobbyWait')) + '</span></div><div class="rs">' + esc(t('lobbyHost', r.host || '?')) + ' · ' + esc(t('lobbyN', r.n)) + (r.bots ? ' ' + esc(t('lobbyBots', r.bots)) : '') + '</div></button>').join('') : '<div class="note emptyr">' + esc(t('lobbyEmpty')) + '</div>';
 }
 
 function renderModeStep() {
@@ -2875,12 +2923,12 @@ function renderLobby() {
   const hint = counting ? t('startingNow') : isHost ? (plist.length < 2 ? t('needTwo') : ready ? t('allReadyHint') : t('waitN', nr)) : (iAm ? t('waitHostStart') : t('waitN', nr));
   $('#app').innerHTML = '<div class="screen"><div class="sheet lobbysheet">' +
     '<div class="lhead"><h1>' + esc(t('lobby')) + '</h1><div class="sbtns">' + langBtn() + '<button class="btn sm" data-act="leave">' + esc(t('leave')) + '</button></div></div>' +
-    (soloMode ? '' : (room.name ? '<div class="roomtitle">' + (room.pub ? '🌐 ' : '🔒 ') + esc(room.name) + '</div>' : '') + '<div class="card2"><div class="codebox">' + esc(code) + '</div><div class="row grow"><button class="btn" data-act="copycode">' + esc(t('copyCode')) + '</button><button class="btn" data-act="copylink">' + esc(t('copyLink')) + '</button>' + (tok && acct && siteOn && acctSrv ? '<button class="btn" data-act="invfriends">👥 ' + esc(t('invFriends')) + '</button>' : '') + '</div>' + (hosted ? '' : '<div class="note">' + esc(t('inviteNote')) + '</div>') + '</div>') +
+    (soloMode ? '' : (room.name ? '<div class="roomtitle">' + (room.pw ? '🔒 ' : '🌐 ') + esc(room.name) + '</div>' : '') + '<div class="card2"><div class="codebox">' + esc(code) + '</div><div class="row grow"><button class="btn" data-act="copycode">' + esc(t('copyCode')) + '</button><button class="btn" data-act="copylink">' + esc(t('copyLink')) + '</button>' + (tok && acct && siteOn && acctSrv ? '<button class="btn" data-act="invfriends">👥 ' + esc(t('invFriends')) + '</button>' : '') + '</div>' + (hosted ? '' : '<div class="note">' + esc(t('inviteNote')) + '</div>') + '</div>') +
     '<div class="card2"><h3>' + esc(t('players')) + ' <span class="cntb">' + plist.length + '</span></h3><div class="plist">' + rows2 + '</div>' +
     (plist.length > 7 ? '<div class="note">' + esc(t('decksA') + Math.ceil(plist.length / 7) + t('decksB')) + '</div>' : '') +
     '<div class="rhint' + (ready || iAm && !isHost ? ' ok' : '') + '">' + esc(hint) + '</div></div>' +
     '<div class="card2"><h3>' + esc(t('settings')) + (isHost ? '' : ' <span class="lock">🔒 ' + esc(t('hostOnly')) + '</span>') + '</h3>' +
-    (siteOn && !soloMode ? '<div class="setrow"><div class="lab">' + esc(t('roomVis')) + '<small>' + esc(room.pub ? t('roomPubHint') : t('roomPrivHint')) + '</small></div><span class="seg"><button data-act="setpub" data-v="1" class="' + (room.pub ? 'on' : '') + '"' + (isHost ? '' : ' disabled') + '>' + esc(t('roomPub')) + '</button><button data-act="setpub" data-v="0" class="' + (!room.pub ? 'on' : '') + '"' + (isHost ? '' : ' disabled') + '>' + esc(t('roomPriv')) + '</button></span></div>' : '') +
+    (siteOn && !soloMode ? '<div class="setrow"><div class="lab">' + esc(t('roomVis')) + '<small>' + esc(room.pw ? t('roomPrivHint') : t('roomPubHint')) + '</small></div><b>' + esc(room.pw ? t('roomPriv') : t('roomPub')) + '</b></div>' : '') +
     setrow('turnSecs', 'turnSecs', [30, 45, 60, 90, 120], (v) => v + t('secs')) +
     setrow('botSpeed', 'botSpeed', ['slow', 'normal', 'fast'], (v) => t(v)) +
     setrow('botLevel', 'botLevel', ['easy', 'normal', 'hard'], (v) => t(v)) +
@@ -3511,8 +3559,9 @@ const acts = {
   tutagain: () => { closeModal(); startTutorial(); },
   tutai: () => { closeModal(); startSolo(); },
   create: () => { readName(); openCreateDlg(); },
-  rpub: (b) => { ui.cpub = b.dataset.v === '1'; $$('#rvis button').forEach((x) => x.classList.toggle('on', x === b)); const h = $('#rvhint'); if (h) h.textContent = ui.cpub ? t('roomPubHint') : t('roomPrivHint'); },
-  creatego: () => { const v = (($('#rname') || {}).value || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 16) || t('roomDef', myName || 'Player').slice(0, 16); const pub = siteOn && ui.cpub !== false; closeModal(); createRoom({ name: v, pub }); },
+  rpub: (b) => { ui.cpub = b.dataset.v === '1'; $$('#rvis button').forEach((x) => x.classList.toggle('on', x === b)); const h = $('#rvhint'); if (h) h.textContent = ui.cpub ? t('roomPubHint') : t('roomPrivHint'); const pb = $('#rpwbox'); if (pb) pb.classList.toggle('hide', ui.cpub); if (!ui.cpub) { const i = $('#rpw'); if (i) i.focus(); } },
+  creatego: () => { const v = (($('#rname') || {}).value || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 16) || t('roomDef', myName || 'Player').slice(0, 16); const pub = siteOn && ui.cpub !== false; const pw = siteOn && !pub ? ((($('#rpw') || {}).value || '').trim()) : ''; if (siteOn && !pub && pw.length < 3) { const i = $('#rpw'); if (i) { i.classList.add('bad'); i.focus(); } toast(t('roomPwShort')); return; } closeModal(); createRoom({ name: v, pub: pub || !!pw, pw }); },
+  pwgo: (b) => { const v = (($('#rpwin') || {}).value || '').trim(); const c = b.dataset.code; if (!v) return; closeModal(); joinRoom(c, v); },
   setpub: (b) => { if (isHost && room) db.doc(roomPath()).update({ pub: b.dataset.v === '1' }); },
   rooms: () => { ui.step = 'rooms'; ui.msg = ''; ui.specCode = null; renderStart(); },
   roomsback: () => { ui.step = 'mode'; ui.msg = ''; ui.specCode = null; if (roomsT) { clearInterval(roomsT); roomsT = null; } renderStart(); },
@@ -3613,11 +3662,16 @@ function statsBody() {
 }
 function titlesBody() {
   const s = curStats(); const have = titlesOf(s); const cur = myTitleId();
-  return '<div class="note">' + esc(t('titleHint')) + '</div><div class="tgrid">' + TITLES.map((x) => {
+  const cell = (x) => {
     const ok = have.includes(x.id); const on = cur === x.id;
-    const inner = '<span class="tbadge big r-' + x.rar + (ok ? '' : ' lock') + '"><i>' + (ok ? x.ic : '🔒') + '</i></span><b>' + esc(tName(x)) + '</b><small>' + esc(lang === 'zh' ? x.dz : x.de) + '</small>' + (on ? '<u>✓ ' + esc(t('titleOn')) + '</u>' : '');
-    return ok ? '<button class="tcell' + (on ? ' cur' : '') + '" data-act="settitle" data-id="' + x.id + '" title="' + esc(t('rar_' + x.rar)) + '">' + inner + '</button>' : '<div class="tcell lock">' + inner + '</div>';
-  }).join('') + '</div><button class="btn sm" data-act="settitle" data-id="" style="margin-top:8px">' + esc(t('titleNone')) + '</button>';
+    const inner = '<span class="tbadge big r-' + x.rar + (ok ? '' : ' lock') + '"><i>' + (ok ? x.ic : '🔒') + '</i></span><b>' + esc(tName(x)) + '</b><span class="rtag r-' + x.rar + '">' + esc(t('rar_' + x.rar)) + '</span><small>' + esc(lang === 'zh' ? x.dz : x.de) + '</small>' + (on ? '<u>✓ ' + esc(t('titleOn')) + '</u>' : '');
+    return ok ? '<button class="tcell' + (on ? ' cur' : '') + '" data-act="settitle" data-id="' + x.id + '">' + inner + '</button>' : '<div class="tcell lock">' + inner + '</div>';
+  };
+  const sec = ['legend', 'epic', 'rare', 'common'].map((r) => {
+    const l = TITLES.filter((x) => x.rar === r); const n = l.filter((x) => have.includes(x.id)).length;
+    return '<div class="rsec r-' + r + '"><span>' + esc(t('rar_' + r)) + '</span><em>' + n + ' / ' + l.length + '</em></div><div class="tgrid">' + l.map(cell).join('') + '</div>';
+  }).join('');
+  return '<div class="note">' + esc(t('titleHint')) + '</div>' + sec + '<button class="btn sm" data-act="settitle" data-id="" style="margin-top:8px">' + esc(t('titleNone')) + '</button>';
 }
 /* ===== daily play flame ===== */
 function openFlameModal() {
@@ -3678,10 +3732,14 @@ async function loadBoard() {
     box.innerHTML = j.rows.length ? '<div class="lbl">' + j.rows.map((r, i) => '<div class="lbr' + (acct && r.name === acct.name ? ' me' : '') + '"><span class="rk">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</span><span class="nm">' + esc(r.name) + ' ' + titleTag(r.eq) + '</span><b>' + r.score + (kind === 'daily' ? '' : ' ' + esc(t('ptsU'))) + '</b></div>').join('') + '</div>' : '<div class="note">' + esc(t('boardEmpty')) + '</div>';
   } catch (e) { const box = $('#lbbox'); if (box) box.innerHTML = '<div class="note">' + esc(t('lobbyFail')) + '</div>'; }
 }
+function openPwDlg(c, wrong) {
+  openModal('pw', '<h2>🔒 ' + esc(t('roomPwT')) + '</h2><div class="note">' + esc(t('roomPwAsk')) + '</div>' + (wrong ? '<div class="note err">' + esc(t('roomPwWrong')) + '</div>' : '') + '<input type="text" id="rpwin" maxlength="12" autocomplete="off" placeholder="' + esc(t('roomPwPh')) + '" style="width:100%;box-sizing:border-box;margin:8px 0"><div class="row"><button class="btn" data-act="closemodal">' + esc(t('cancel')) + '</button><span style="flex:1"></span><button class="btn primary big" data-act="pwgo" data-code="' + esc(c) + '">' + esc(t('roomPwGo')) + '</button></div>');
+  setTimeout(() => { const i = $('#rpwin'); if (i) { i.focus(); i.onkeydown = (e) => { if (e.key === 'Enter') { const g = document.querySelector('[data-act=pwgo]'); if (g) g.click(); } }; } }, 60);
+}
 function openCreateDlg() {
   ui.cpub = siteOn; const def = t('roomDef', myName || 'Player');
   openModal('create', '<h2>🏠 ' + esc(t('createT')) + '</h2><label class="f">' + esc(t('roomName')) + '<input type="text" id="rname" maxlength="16" value="' + esc(def.slice(0, 16)) + '" placeholder="' + esc(t('roomNamePh')) + '" autocomplete="off"></label>' +
-    (siteOn ? '<div class="note" style="margin-top:8px">' + esc(t('roomVis')) + '</div><div class="seg wide" id="rvis"><button data-act="rpub" data-v="1" class="on">' + esc(t('roomPub')) + '</button><button data-act="rpub" data-v="0">' + esc(t('roomPriv')) + '</button></div><div class="note" id="rvhint">' + esc(t('roomPubHint')) + '</div>' : '') +
+    (siteOn ? '<div class="note" style="margin-top:8px">' + esc(t('roomVis')) + '</div><div class="seg wide" id="rvis"><button data-act="rpub" data-v="1" class="on">' + esc(t('roomPub')) + '</button><button data-act="rpub" data-v="0">' + esc(t('roomPriv')) + '</button></div><div class="note" id="rvhint">' + esc(t('roomPubHint')) + '</div><label class="f hide" id="rpwbox">' + esc(t('roomPw')) + '<input type="text" id="rpw" maxlength="12" placeholder="' + esc(t('roomPwPh')) + '" autocomplete="off"></label>' : '') +
     '<div class="row"><button class="btn" data-act="closemodal">' + esc(t('cancel')) + '</button><span style="flex:1"></span><button class="btn primary big" data-act="creatego">' + esc(t('createGo')) + '</button></div>');
 }
 function openLogModal() {
@@ -3719,8 +3777,8 @@ async function refreshFriends() {
 function openFriendsModal() {
   if (!tok || !acct) { openModal('friends', '<h2>👥 ' + esc(t('frTitle')) + '</h2><div class="note">' + esc(t('frNeedLogin')) + '</div><div class="row"><button class="btn" data-act="closemodal">' + esc(t('close')) + '</button><span style="flex:1"></span><button class="btn primary" data-act="frlogin">' + esc(t('frGoLogin')) + '</button></div>'); return; }
   ui.rmArm = null; const fc = acct.id.slice(0, 5) + '-' + acct.id.slice(5);
-  openModal('friends', '<h2>👥 ' + esc(t('frTitle')) + '</h2><div class="codebox2 frme"><small>' + esc(t('frMyCode')) + '</small><div class="rcode">' + esc(fc) + '</div><div class="row"><button class="btn sm" data-act="frcopy">' + esc(t('frCopy')) + '</button><button class="btn sm" data-act="frlink">' + esc(t('frCopyLink')) + '</button></div></div>' +
-    '<div class="row grow"><input id="frcode" placeholder="' + esc(t('frAddPh')) + '" autocomplete="off" style="text-transform:uppercase"><button class="btn primary" data-act="fradd">' + esc(t('frAdd')) + '</button></div><div class="note" id="frmsg"></div>' +
+  openModal('friends', '<h2>👥 ' + esc(t('frTitle')) + '</h2><div class="frme2"><small>' + esc(t('frMyCode')) + '</small><div class="rcode">' + esc(fc) + '</div><div class="frbtns"><button class="pill" data-act="frcopy">📋 ' + esc(t('frCopy')) + '</button><button class="pill" data-act="frlink">🔗 ' + esc(t('frCopyLink')) + '</button></div></div>' +
+    '<div class="fradd"><input id="frcode" placeholder="' + esc(t('frAddPh')) + '" autocomplete="off" style="text-transform:uppercase"><button data-act="fradd">' + esc(t('frAdd')) + '</button></div><div class="note" id="frmsg"></div>' +
     '<div id="frlist"><div class="note">…</div></div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
   if (ui.fr) paintFriends(); refreshFriends();
   if (frT) clearInterval(frT); frT = setInterval(() => { if (ui.modal !== 'friends' && ui.modal !== 'invite') { clearInterval(frT); frT = null; return; } refreshFriends(); }, 15000);
@@ -3744,7 +3802,7 @@ function openMoreModal() {
     (window.Notification ? '<button class="btn" data-act="notifreq">🔔 ' + esc(t('notif')) + esc(st(nperm === 'granted')) + '</button>' : '') +
     '<button class="btn" data-act="logs">📢 ' + esc(t('logTitle')) + (logUnseen() ? ' <i class="rdot inl"></i>' : '') + '</button>' +
     (siteOn ? '<button class="btn" data-act="feedback">💬 ' + esc(t('fbTitle')) + '</button>' : '') +
-    '<button class="btn" data-act="report">🐞 ' + esc(t('report')) + '</button></div>' +
+    '</div>' +
     '<div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
 }
 function readName() { const v = ($('#nm') || {}).value; myName = (v || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 14) || myName || (lang === 'zh' ? '玩家' : 'Player'); save('nl_name', myName); }
