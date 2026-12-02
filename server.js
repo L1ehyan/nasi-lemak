@@ -361,6 +361,18 @@ const DC_CMDS = [
     { type: 1, name: 'clear', description: 'Take the announcement down', description_localizations: zl('撤下目前公告') },
     { type: 1, name: 'show', description: 'Show the current announcement', description_localizations: zl('查看目前公告') }] },
   { name: 'leaderboard', name_localizations: zl('排行榜'), description: 'Refresh the live leaderboard message now', description_localizations: zl('立即更新 Discord 的即時排行榜'), dm_permission: false },
+  { name: 'welcome', name_localizations: zl('歡迎'), description: 'Welcome new members and give them a role automatically', description_localizations: zl('歡迎新成員，並自動給身分組'), dm_permission: false, options: [
+    { type: 1, name: 'channel', name_localizations: zl('頻道'), description: 'Set the channel for welcome messages', description_localizations: zl('設定發歡迎訊息的頻道'), options: [
+      { type: 7, name: 'channel', name_localizations: zl('頻道'), description: 'Pick a text channel', description_localizations: zl('選一個文字頻道'), required: true, channel_types: [0, 5] }] },
+    { type: 1, name: 'role', name_localizations: zl('身分組'), description: 'Set the role every newcomer gets automatically', description_localizations: zl('設定新成員自動拿到的身分組'), options: [
+      { type: 8, name: 'role', name_localizations: zl('身分組'), description: 'Pick a role', description_localizations: zl('選一個身分組'), required: true }] },
+    { type: 1, name: 'message', name_localizations: zl('訊息'), description: 'Change the welcome text ({user} = mention, {name} = name)', description_localizations: zl('更換歡迎文字（{user} = @新成員、{name} = 名字）'), options: [
+      { type: 3, name: 'text', description: 'Chinese text (max 300 chars)', description_localizations: zl('中文內容（最多 300 字）'), required: true, max_length: 300 },
+      { type: 3, name: 'text_en', description: 'English text (optional)', description_localizations: zl('英文內容（選填）'), max_length: 300 }] },
+    { type: 1, name: 'status', name_localizations: zl('狀態'), description: 'Check that everything is ready', description_localizations: zl('檢查是否一切就緒') },
+    { type: 1, name: 'test', name_localizations: zl('測試'), description: 'Post a preview of the welcome message', description_localizations: zl('在歡迎頻道發一則預覽') },
+    { type: 1, name: 'off', name_localizations: zl('關閉'), description: 'Turn welcome / auto role off', description_localizations: zl('關閉歡迎或自動身分組'), options: [
+      { type: 3, name: 'target', description: 'What to turn off (default: everything)', description_localizations: zl('要關閉什麼（預設全部）'), choices: [{ name: 'Everything', name_localizations: zl('全部'), value: 'all' }, { name: 'Welcome channel', name_localizations: zl('歡迎頻道'), value: 'channel' }, { name: 'Auto role', name_localizations: zl('自動身分組'), value: 'role' }, { name: 'Custom text', name_localizations: zl('自訂文字'), value: 'message' }] }] }] },
 ];
 async function dcRegister() {
   if (!DC_BOT || !DCA.bot) return;
@@ -374,6 +386,190 @@ async function dcRegister() {
   }
 }
 if (DC_BOT) setTimeout(dcRegister, 3000);
+
+/* ================= welcome new members + auto role (needs the Discord Gateway: a small built-in WebSocket client, zero dependencies) ================= */
+const GW_URL = process.env.DISCORD_GATEWAY_URL || 'wss://gateway.discord.gg';
+const BOT_PERMS = '268454912'; // View Channel + Send Messages + Embed Links + Manage Roles
+let wCache;
+async function wRaw() { if (wCache === undefined) { try { const r = await kv.get('dc:wcfg'); wCache = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : {}; } catch (e) { wCache = {}; } } return wCache; }
+const dcId = (x) => (/^\d{5,25}$/.test(String(x || '')) ? String(x) : '');
+async function getW() { const c = await wRaw(); return { ch: dcId(c.ch) || dcId(process.env.DISCORD_WELCOME_CHANNEL_ID), role: dcId(c.role) || dcId(process.env.DISCORD_AUTOROLE_ID), msg: String(c.msg || ''), en: String(c.en || ''), g: dcId(c.g) }; }
+async function setW(patch) { const c = Object.assign({}, await wRaw(), patch); Object.keys(c).forEach((k) => { if (c[k] === '' || c[k] == null) delete c[k]; }); wCache = c; await kv.set('dc:wcfg', JSON.stringify(c)); }
+async function dcBot(method, p, body, reason, retried) {
+  try {
+    const h = { authorization: 'Bot ' + DCA.bot }; if (body) h['content-type'] = 'application/json'; if (reason) h['x-audit-log-reason'] = encodeURIComponent(reason);
+    const r = await fetch(DCA.api + p, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 429 && !retried) { const j = await r.json().catch(() => ({})); await new Promise((ok) => setTimeout(ok, Math.min(5000, (+j.retry_after || 1) * 1000 + 100))); return dcBot(method, p, body, reason, true); }
+    const text = await r.text().catch(() => ''); let json = null; try { json = JSON.parse(text); } catch (e) { /* not json */ }
+    return { ok: r.ok, status: r.status, text, json };
+  } catch (e) { return { ok: false, status: 0, text: String((e && e.message) || e), json: null }; }
+}
+function welcomeMsg(w, u) {
+  const mention = '<@' + u.id + '>'; const nm = dcSafe(u.global_name || u.username || '');
+  const fill = (s) => String(s).replace(/\{user\}/g, mention).replace(/\{name\}/g, nm);
+  const zh = w.msg ? fill(w.msg) : mention + ' 歡迎加入！🍚\n來玩一局 Nasi Lemak 吧：' + SITE_URL;
+  const en = w.en ? fill(w.en) : (w.msg ? '' : 'Welcome ' + mention + '! Come and play a round of Nasi Lemak: ' + SITE_URL);
+  const emb = { color: 0xd9822b, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🍚  歡迎 · Welcome', description: (zh + (en ? '\n\n' + en : '')).slice(0, 2000) };
+  if (u.avatar && /^[a-z0-9_]+$/i.test(String(u.avatar))) emb.thumbnail = { url: 'https://cdn.discordapp.com/avatars/' + u.id + '/' + u.avatar + '.png?size=128' };
+  return { content: mention, embeds: [emb], allowed_mentions: { users: [String(u.id)] } };
+}
+/* minimal WebSocket client (RFC 6455): enough for the Discord gateway (text frames, ping/pong, close) */
+function wsOpen(u, h) {
+  let url; try { url = new URL(u); } catch (e) { setImmediate(() => h.close(1006, 'bad url')); return { send() { }, close() { } }; }
+  const secure = url.protocol === 'wss:'; const mod = secure ? require('https') : http;
+  let sock = null, buf = Buffer.alloc(0), parts = [], done = false;
+  const finish = (code, why) => { if (done) return; done = true; clearTimeout(ct); try { if (sock) sock.destroy(); } catch (e) { /* ignore */ } h.close(code, why); };
+  const frame = (op, payload) => {
+    const len = payload.length; const hd = Buffer.alloc(len < 126 ? 2 : len < 65536 ? 4 : 10); hd[0] = 0x80 | op;
+    if (len < 126) hd[1] = 0x80 | len; else if (len < 65536) { hd[1] = 0x80 | 126; hd.writeUInt16BE(len, 2); } else { hd[1] = 0x80 | 127; hd.writeUInt32BE(0, 2); hd.writeUInt32BE(len, 6); }
+    const mask = crypto.randomBytes(4); const body = Buffer.alloc(len); for (let i = 0; i < len; i++) body[i] = payload[i] ^ mask[i & 3]; return Buffer.concat([hd, mask, body]);
+  };
+  const write = (op, payload) => { try { if (sock && !sock.destroyed) sock.write(frame(op, payload)); } catch (e) { /* ignore */ } };
+  const parse = () => {
+    for (; ;) {
+      if (done || buf.length < 2) return;
+      const fin = !!(buf[0] & 0x80), op = buf[0] & 15, masked = !!(buf[1] & 0x80); let len = buf[1] & 127, off = 2;
+      if (len === 126) { if (buf.length < 4) return; len = buf.readUInt16BE(2); off = 4; } else if (len === 127) { if (buf.length < 10) return; len = buf.readUInt32BE(2) * 4294967296 + buf.readUInt32BE(6); off = 10; }
+      if (len > 16e6) return finish(1009, 'too big');
+      let mk = null; if (masked) { if (buf.length < off + 4) return; mk = buf.subarray(off, off + 4); off += 4; }
+      if (buf.length < off + len) return;
+      let p = Buffer.from(buf.subarray(off, off + len)); if (mk) for (let i = 0; i < p.length; i++) p[i] ^= mk[i & 3];
+      buf = buf.subarray(off + len);
+      if (op === 1 || op === 2 || op === 0) { if (op !== 0) parts = []; parts.push(p); if (fin) { const t = Buffer.concat(parts).toString('utf8'); parts = []; if (op !== 2) h.msg(t); } }
+      else if (op === 8) { const code = p.length >= 2 ? p.readUInt16BE(0) : 1005; write(8, p.subarray(0, 2)); return finish(code, p.subarray(2).toString('utf8')); }
+      else if (op === 9) write(10, p);
+    }
+  };
+  const key = crypto.randomBytes(16).toString('base64');
+  const req = mod.request({ hostname: url.hostname, port: url.port || (secure ? 443 : 80), path: (url.pathname || '/') + url.search, headers: { Connection: 'Upgrade', Upgrade: 'websocket', 'Sec-WebSocket-Key': key, 'Sec-WebSocket-Version': '13' } });
+  const ct = setTimeout(() => { if (!sock) { try { req.destroy(); } catch (e) { /* ignore */ } finish(1006, 'timeout'); } }, 15000);
+  req.on('upgrade', (res, s) => {
+    if (res.headers['sec-websocket-accept'] !== crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')) { s.destroy(); return finish(1006, 'bad handshake'); }
+    sock = s; clearTimeout(ct); s.setNoDelay(true); s.on('data', (c) => { buf = Buffer.concat([buf, c]); parse(); }); s.on('close', () => finish(1006, 'closed')); s.on('error', () => finish(1006, 'error')); h.open();
+  });
+  req.on('response', (r) => { r.resume(); finish(1006, 'http ' + r.statusCode); });
+  req.on('error', (e) => finish(1006, String((e && e.message) || e)));
+  req.end();
+  return { send(t) { write(1, Buffer.from(String(t))); }, close(code) { const b = Buffer.alloc(2); b.writeUInt16BE(code || 1000); write(8, b); setTimeout(() => finish(code || 1000, 'local'), 300); } };
+}
+const GW = { st: 'off', err: '', joins: 0, guilds: new Set(), roleErr: '', chErr: '', last: 0 };
+let gwSeq = null, gwSess = '', gwUrl = '', gwHbT = null, gwHbI = null, gwAck = true, gwTry = 0, gwOn = false, gwRetry = null, gwWs = null;
+const gwHbClear = () => { clearTimeout(gwHbT); clearInterval(gwHbI); gwHbT = gwHbI = null; };
+function gwStart() { if (gwOn || !DCA.bot) return; gwOn = true; gwTry = 0; gwConnect(); }
+function gwConnect() {
+  if (!gwOn) return; clearTimeout(gwRetry); gwRetry = null; GW.st = 'connecting';
+  const base = (gwSess && gwUrl) || GW_URL; const target = base.replace(/\/+$/, '') + '/?v=10&encoding=json'; let ws = null;
+  const hb = () => { if (!ws) return; if (!gwAck) { ws.close(4000); return; } gwAck = false; ws.send(JSON.stringify({ op: 1, d: gwSeq })); };
+  ws = wsOpen(target, {
+    open() { gwAck = true; },
+    msg(t) {
+      let p; try { p = JSON.parse(t); } catch (e) { return; } if (p.s != null) gwSeq = p.s;
+      if (p.op === 10) {
+        const iv = Math.max(5000, +(p.d && p.d.heartbeat_interval) || 41250); gwHbClear(); gwHbT = setTimeout(() => { hb(); gwHbI = setInterval(hb, iv); }, Math.floor(iv * Math.random()));
+        if (gwSess && gwSeq != null) ws.send(JSON.stringify({ op: 6, d: { token: DCA.bot, session_id: gwSess, seq: gwSeq } }));
+        else ws.send(JSON.stringify({ op: 2, d: { token: DCA.bot, intents: 3, properties: { os: 'linux', browser: 'nasi-lemak', device: 'nasi-lemak' }, presence: { status: 'online', activities: [{ name: 'Nasi Lemak-webgame', type: 0 }] } } }));
+      } else if (p.op === 11) gwAck = true;
+      else if (p.op === 1) hb();
+      else if (p.op === 7) ws.close(4000);
+      else if (p.op === 9) { if (!p.d) { gwSess = ''; gwSeq = null; } gwTry = Math.max(gwTry, 1); ws.close(4000); }
+      else if (p.op === 0) {
+        const d = p.d || {};
+        if (p.t === 'READY') { gwSess = d.session_id || ''; gwUrl = d.resume_gateway_url || ''; GW.st = 'on'; GW.err = ''; gwTry = 0; GW.guilds = new Set((d.guilds || []).map((g) => g.id)); console.log('Discord gateway ready'); }
+        else if (p.t === 'RESUMED') { GW.st = 'on'; GW.err = ''; gwTry = 0; }
+        else if (p.t === 'GUILD_CREATE') GW.guilds.add(d.id);
+        else if (p.t === 'GUILD_DELETE') { if (!d.unavailable) GW.guilds.delete(d.id); }
+        else if (p.t === 'GUILD_MEMBER_ADD') gwJoin(d).catch((e) => console.log('welcome error', e && e.message));
+        else if (p.t === 'GUILD_MEMBER_UPDATE') { const k = String(d.guild_id) + ':' + (d.user && d.user.id); if (d.pending === false && gwPend.has(k)) { gwPend.delete(k); gwJoin(Object.assign({}, d, { pending: false })).catch(() => { }); } }
+      }
+    },
+    close(code, why) {
+      gwHbClear(); if (gwWs === ws) gwWs = null; if (!gwOn) return;
+      if (code === 4004) { GW.st = 'auth'; GW.err = 'token'; gwOn = false; console.log('Discord gateway: invalid bot token'); return; }
+      if (code === 4014 || code === 4013) { GW.st = 'intent'; GW.err = 'intent'; gwOn = false; console.log('Discord gateway: Server Members Intent is not enabled'); return; }
+      if (code === 4010 || code === 4011 || code === 4012) { GW.st = 'error'; GW.err = 'code ' + code; gwOn = false; return; }
+      if (code === 4007 || code === 4009) { gwSess = ''; gwSeq = null; }
+      GW.st = 'connecting'; GW.err = String(why || code || ''); gwTry++; gwRetry = setTimeout(gwConnect, Math.min(60000, 1000 * Math.pow(2, Math.min(gwTry, 6))));
+    },
+  });
+  gwWs = ws;
+}
+const gwPend = new Map(), wJoinSeen = new Map();
+async function gwJoin(m) {
+  const u = m && m.user; if (!u || !u.id || u.bot) return; const w = await getW(); if (!w.ch && !w.role) return;
+  const gid = String(m.guild_id || ''); if (DCA.guild ? gid !== DCA.guild : (w.g && gid !== w.g)) return;
+  const k = gid + ':' + u.id; const nw = Date.now();
+  if (m.pending) { gwPend.set(k, nw); if (gwPend.size > 300) for (const [kk, t] of gwPend) if (t < nw - 86400000) gwPend.delete(kk); return; }
+  if (wJoinSeen.get(k) > nw - 600000) return; wJoinSeen.set(k, nw); if (wJoinSeen.size > 500) for (const [kk, t] of wJoinSeen) if (t < nw - 600000) wJoinSeen.delete(kk);
+  GW.joins++; GW.last = nw;
+  if (w.role && !(m.roles || []).includes(w.role)) { const r = await dcBot('PUT', '/guilds/' + gid + '/members/' + u.id + '/roles/' + w.role, null, 'Nasi Lemak auto role'); GW.roleErr = r.ok ? '' : r.status + ' ' + r.text.slice(0, 140); if (!r.ok) console.log('auto role failed', GW.roleErr); }
+  if (w.ch) { const r = await dcBot('POST', '/channels/' + w.ch + '/messages', welcomeMsg(w, u)); GW.chErr = r.ok ? '' : r.status + ' ' + r.text.slice(0, 140); if (!r.ok) console.log('welcome post failed', GW.chErr); }
+}
+async function dcCheck(gid, roleId) {
+  const out = { inGuild: false, manage: false, below: null, exists: null, name: '' };
+  if (!gid) return out; const rr = await dcBot('GET', '/guilds/' + gid + '/roles'); if (!rr.ok || !Array.isArray(rr.json)) return out;
+  const mr = await dcBot('GET', '/guilds/' + gid + '/members/' + DCA.app); if (!mr.ok || !mr.json) return out;
+  out.inGuild = true; const roles = rr.json, mine = mr.json.roles || []; const ev = roles.find((r) => r.id === gid);
+  let perm = BigInt((ev && ev.permissions) || 0), top = 0; roles.forEach((r) => { if (mine.includes(r.id)) { perm |= BigInt(r.permissions || 0); top = Math.max(top, r.position); } });
+  out.manage = !!(perm & (0x8n | 0x10000000n));
+  if (roleId) { const tr = roles.find((r) => r.id === roleId); out.exists = !!tr; out.name = tr ? tr.name : ''; out.below = tr ? top > tr.position : null; }
+  return out;
+}
+const dcInvite = (gid) => 'https://discord.com/oauth2/authorize?client_id=' + DCA.app + '&scope=bot%20applications.commands&permissions=' + BOT_PERMS + (gid ? '&guild_id=' + gid : '');
+const RISKY = 0x8n | 0x2n | 0x4n | 0x10n | 0x20n | 0x2000n | 0x10000000n | 0x20000000n; // admin, kick, ban, channels, server, messages, roles, webhooks
+function roleHints(lg, c) {
+  const L = [];
+  if (!c.inGuild) L.push(Z(lg, '⚠ 機器人還不在這個伺服器（或沒有 bot 權限）。請用這個連結重新邀請：\n' + dcInvite(String(DCA.guild || '')), '⚠ The bot is not in this server yet (or lacks the bot scope). Invite it with this link:\n' + dcInvite(String(DCA.guild || ''))));
+  else { if (!c.manage) L.push(Z(lg, '⚠ 機器人沒有「管理身分組」權限，無法給身分組。', '⚠ The bot lacks the "Manage Roles" permission, so it cannot give roles.')); if (c.exists === false) L.push(Z(lg, '⚠ 找不到這個身分組（可能已被刪除）。', '⚠ That role no longer exists.')); else if (c.below === false) L.push(Z(lg, '⚠ 機器人的身分組位置比「' + c.name + '」低：請到 伺服器設定 → 身分組，把機器人的身分組拖到「' + c.name + '」上面。', '⚠ The bot\'s role sits below "' + c.name + '". Go to Server Settings → Roles and drag the bot\'s role above it.')); }
+  return L;
+}
+async function dcWelcome(it, lg) {
+  const d = it.data || {}; const sub = (d.options && d.options[0]) || {}; const so = sub.options || []; const opt = (n) => { const x = so.find((o) => o.name === n); return x ? x.value : undefined; };
+  const gid = String(it.guild_id || ''); const rs = d.resolved || {}; const out = (t, extra) => Object.assign({ content: t, allowed_mentions: { parse: [] } }, extra || {});
+  const envWarn = !PERSIST ? '\n' + Z(lg, '⚠ 目前沒有接 Upstash，設定重新啟動後會消失。請把下面兩行填到 Render 的環境變數，就永遠記得：', '⚠ No Upstash is connected, so these settings are lost when the server restarts. Put these two lines in your Render environment variables to keep them:') + '\n```\nDISCORD_WELCOME_CHANNEL_ID=<channel id>\nDISCORD_AUTOROLE_ID=<role id>\n```' : '';
+  if (sub.name === 'channel') {
+    const id = dcId(opt('channel')); if (!id) return out(Z(lg, '請選一個文字頻道', 'Please pick a text channel'));
+    await setW({ ch: id, g: gid }); gwStart();
+    return out(Z(lg, '✅ 歡迎訊息會發到 <#' + id + '>\n頻道代碼：`' + id + '`\n接著用 `/welcome status` 檢查一切是否就緒，或用 `/welcome test` 預覽。', '✅ Welcome messages will go to <#' + id + '>\nChannel ID: `' + id + '`\nNext: `/welcome status` to check everything, or `/welcome test` for a preview.') + envWarn);
+  }
+  if (sub.name === 'role') {
+    const id = dcId(opt('role')); const r = (rs.roles || {})[id]; if (!id || !r) return out(Z(lg, '找不到這個身分組', 'Role not found'));
+    if (id === gid) return out(Z(lg, '⛔ 不能用 @everyone', '⛔ @everyone cannot be used'));
+    if (r.managed) return out(Z(lg, '⛔ 這是機器人或整合服務的專用身分組，無法自動給人', '⛔ This role belongs to a bot or integration and cannot be given'));
+    let risky = false; try { risky = (BigInt(r.permissions || 0) & RISKY) !== 0n; } catch (e) { risky = false; }
+    if (risky) return out(Z(lg, '⛔ 這個身分組有管理員／踢人／封鎖／管理頻道／管理伺服器／管理訊息／管理身分組等權限。為了安全，新成員自動給的身分組不能有這些權限，請另建一個普通身分組。', '⛔ This role has powerful permissions (admin, kick, ban, manage channels/server/messages/roles). For safety, the role given to every newcomer cannot have these. Please create a plain role instead.'));
+    await setW({ role: id, g: gid }); gwStart(); const hints = roleHints(lg, await dcCheck(gid, id));
+    return out(Z(lg, '✅ 新成員加入時會自動給 <@&' + id + '>\n身分組代碼：`' + id + '`', '✅ Newcomers will automatically get <@&' + id + '>\nRole ID: `' + id + '`') + (hints.length ? '\n' + hints.join('\n') : '\n' + Z(lg, '檢查通過 ✔（機器人有權限，且位置夠高）', 'Checks passed ✔ (the bot has permission and sits high enough)')) + envWarn);
+  }
+  if (sub.name === 'message') {
+    const zh = clip(opt('text'), 300).trim(); const en = clip(opt('text_en'), 300).trim(); if (!zh) return out(Z(lg, '內容不能是空的', 'The text cannot be empty'));
+    await setW({ msg: zh, en }); return out(Z(lg, '✅ 已更換歡迎文字（{user} 會變成 @新成員，{name} 是名字）。用 `/welcome test` 預覽。', '✅ Welcome text updated ({user} becomes the @mention, {name} is the display name). Use `/welcome test` to preview.'));
+  }
+  if (sub.name === 'off') {
+    const t = opt('target') || 'all'; const patch = {}; if (t === 'channel' || t === 'all') patch.ch = ''; if (t === 'role' || t === 'all') patch.role = ''; if (t === 'message' || t === 'all') { patch.msg = ''; patch.en = ''; }
+    await setW(patch); const w = await getW(); const still = (patch.ch === '' && w.ch) || (patch.role === '' && w.role);
+    return out(Z(lg, '✅ 已關閉', '✅ Turned off') + (still ? '\n' + Z(lg, '⚠ Render 的環境變數裡還有設定，要到 Render 刪掉才會完全關閉。', '⚠ A Render environment variable is still set; remove it there to turn it off completely.') : ''));
+  }
+  if (sub.name === 'test') {
+    const w = await getW(); if (!w.ch) return out(Z(lg, '還沒設定歡迎頻道，先用 `/welcome channel`', 'No welcome channel yet. Use `/welcome channel` first'));
+    const u = (it.member && it.member.user) || it.user || {}; const r = await dcBot('POST', '/channels/' + w.ch + '/messages', welcomeMsg(w, u));
+    if (r.ok) return out(Z(lg, '✅ 已在 <#' + w.ch + '> 發出預覽（這只是測試，沒有給身分組）', '✅ Preview posted in <#' + w.ch + '> (test only, no role was given)'));
+    return out(Z(lg, '⚠ 發不出去（' + r.status + '）。通常是機器人不在這個伺服器，或沒有該頻道的「發送訊息／嵌入連結」權限。用 `/welcome status` 看邀請連結。', '⚠ Could not post (' + r.status + '). Usually the bot is not in this server or lacks Send Messages / Embed Links in that channel. See `/welcome status` for the invite link.'));
+  }
+  /* status */
+  const w = await getW(); if ((w.ch || w.role) && !gwOn) { GW.err = ''; gwStart(); }
+  const c = await dcCheck(gid, w.role); const L = [];
+  const gwTxt = { off: Z(lg, '⚪ 尚未啟動（先設定頻道或身分組）', '⚪ Not started (set a channel or role first)'), connecting: Z(lg, '🟡 連線中…（幾秒後再看一次）', '🟡 Connecting… (check again in a few seconds)'), on: Z(lg, '🟢 已連線，正在看新成員', '🟢 Connected and watching for newcomers'), intent: Z(lg, '🔴 還沒開啟成員權限。到 Discord Developer Portal → 你的應用程式 → Bot → Privileged Gateway Intents，打開「Server Members Intent」並儲存，然後再輸入一次 `/welcome status`', '🔴 The members intent is off. Discord Developer Portal → your app → Bot → Privileged Gateway Intents → turn on "Server Members Intent", save, then run `/welcome status` again'), auth: Z(lg, '🔴 DISCORD_BOT_TOKEN 不正確', '🔴 DISCORD_BOT_TOKEN is invalid'), error: Z(lg, '🔴 連線錯誤 ', '🔴 Connection error ') + GW.err }[GW.st] || GW.st;
+  L.push(Z(lg, '**連線**　', '**Gateway**　') + gwTxt);
+  L.push(Z(lg, '**歡迎頻道**　', '**Welcome channel**　') + (w.ch ? '<#' + w.ch + '>' + (GW.chErr ? '　⚠ ' + GW.chErr : '') : Z(lg, '未設定', 'not set')));
+  L.push(Z(lg, '**自動身分組**　', '**Auto role**　') + (w.role ? '<@&' + w.role + '>' + (GW.roleErr ? '　⚠ ' + GW.roleErr : '') : Z(lg, '未設定', 'not set')));
+  L.push(Z(lg, '**歡迎文字**　', '**Welcome text**　') + (w.msg ? Z(lg, '自訂', 'custom') : Z(lg, '預設（中英雙語）', 'default (bilingual)')));
+  L.push(Z(lg, '**已處理新成員**　', '**Newcomers handled**　') + GW.joins + (GW.last ? ' · ' + Z(lg, '最近 ', 'last ') + '<t:' + Math.floor(GW.last / 1000) + ':R>' : ''));
+  const hints = roleHints(lg, c); if (!c.inGuild || w.role) L.push(...hints);
+  if (!PERSIST) L.push(Z(lg, '⚠ 沒有接 Upstash：設定重啟後會消失。環境變數可填：`DISCORD_WELCOME_CHANNEL_ID=' + (w.ch || '…') + '`、`DISCORD_AUTOROLE_ID=' + (w.role || '…') + '`', '⚠ No Upstash: settings vanish on restart. You can set the env vars `DISCORD_WELCOME_CHANNEL_ID=' + (w.ch || '…') + '` and `DISCORD_AUTOROLE_ID=' + (w.role || '…') + '`'));
+  L.push(Z(lg, '💡 免費版 Render 會睡著；睡著時進來的人不會被處理。想 24 小時都生效，要用 UptimeRobot 每 5 分鐘 ping 一次 /api/ping。', '💡 Render\'s free plan sleeps; people who join while it sleeps are missed. Use UptimeRobot to ping /api/ping every 5 minutes for 24/7 coverage.'));
+  return out(L.join('\n'));
+}
+if (DCA.bot) setTimeout(async () => { try { const w = await getW(); if (w.ch || w.role) gwStart(); } catch (e) { /* ignore */ } }, 4000);
 
 let annCache;
 async function getAnn() { if (annCache === undefined) { try { const r = await kv.get('ann'); annCache = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; } catch (e) { annCache = null; } } return annCache; }
@@ -457,6 +653,7 @@ async function dcCommand(it) {
   if (d.name === 'stats') return dcStats(lg);
   if (d.name === 'player') return dcPlayer(lg, await acctSearch(String(opt('query') || '').trim().slice(0, 40)));
   if (d.name === 'leaderboard') { if (!DC_LB_ANY) return { content: Z(lg, '⚠ 還沒設定排行榜的 webhook（DISCORD_LB_WINS_WEBHOOK_URL 等）', '⚠ No leaderboard webhook is set (DISCORD_LB_WINS_WEBHOOK_URL etc.)') }; lbLast = ''; await lbUpdate(true); return { content: Z(lg, '🏆 排行榜已更新', '🏆 Leaderboard refreshed') }; }
+  if (d.name === 'welcome') return dcWelcome(it, lg);
   if (d.name === 'announce') {
     const sub = (d.options && d.options[0]) || {}; const so = sub.options || [];
     const show = (a) => Z(lg, a.text, a.en || a.text).replace(/\n/g, ' ');
