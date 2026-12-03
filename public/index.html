@@ -1126,6 +1126,24 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 .mode.daily.win{background:linear-gradient(160deg,#d4f0d4,#9fd8a6)}
 .mode.daily.used{background:linear-gradient(160deg,#e9e4d6,#cfc8b4)}
 @media (max-width:560px){.mode .dicon{width:72px;height:70px}}
+
+/* ===== v35: season chip, season board, announcements, cheat sheet, rating, friend record ===== */
+.seasonchip{display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 2px;padding:8px 12px;border-radius:14px;border:1px solid rgba(0,0,0,.12);background:linear-gradient(90deg,rgba(255,214,120,.55),rgba(255,255,255,.55));font:inherit;color:inherit;cursor:pointer;text-align:left;min-height:38px}
+.seasonchip.pre{background:rgba(255,255,255,.55)}
+.seasonchip .sci{font-size:18px}body.bigtext .seasonchip .sci{font-size:21.2px}.seasonchip .sct{flex:1;min-width:0;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.bigtext .seasonchip .sct{font-size:15.9px}.seasonchip .scg{opacity:.5;font-size:18px}body.bigtext .seasonchip .scg{font-size:21.2px}
+.annbtn{position:relative}.annbtn .rdot{position:absolute;top:-3px;right:-3px}
+.shead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:4px 0 6px}.shead>b{font-size:17px}body.bigtext .shead>b{font-size:20.1px}.shead .sleft{margin-left:auto;font-weight:700;color:#c0662b;font-size:13px}body.bigtext .shead .sleft{font-size:15.3px}.shead .note{flex-basis:100%;margin:0}
+.smine{margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid rgba(0,0,0,.1)}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;text-align:center}.sgrid b{display:block;font-size:19px}body.bigtext .sgrid b{font-size:22.4px}.sgrid small{opacity:.7;font-size:11.5px}body.bigtext .sgrid small{font-size:13.6px}
+.srule,.srew,.shist{margin:10px 0;font-size:13px}body.bigtext .srule,body.bigtext .srew,body.bigtext .shist{font-size:15.3px}.srule>b,.srew>b,.shist>b{display:block;margin-bottom:4px}
+.srew .rw,.shist .rw{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(0,0,0,.1)}.srew small,.shist small{opacity:.75;text-align:right}
+.annitem{margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid rgba(0,0,0,.1)}.annitem.now{background:rgba(255,226,160,.6);border-color:rgba(200,120,30,.4)}
+.annitem .ah{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.annitem small{opacity:.65}.annitem .at{white-space:pre-wrap;word-break:break-word;line-height:1.5}.annh{margin:14px 0 4px;font-size:14px;opacity:.8}body.bigtext .annh{font-size:16.5px}
+.chsum{font-size:13px;line-height:1.5;display:grid;gap:5px;margin:6px 0 10px}body.bigtext .chsum{font-size:15.3px}.chsum>div{padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.55)}
+.chlist{display:grid;gap:8px}.chrow{display:flex;gap:10px;align-items:center;padding:6px;border-radius:12px;background:rgba(255,255,255,.5)}
+.chrow .card.chc{flex:0 0 46px;width:46px;height:64px;position:static;transform:none;margin:0}.chrow .cht{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.4}body.bigtext .chrow .cht{font-size:15.3px}.chfull{margin:10px 0}.chfull summary{cursor:pointer;font-size:13px;opacity:.8}body.bigtext .chfull summary{font-size:15.3px}
+.ratebox{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 2px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.55);font-size:13.5px}body.bigtext .ratebox{font-size:15.9px}.ratebox>span{flex:1 1 100%;font-weight:700}.ratebox .btn{flex:1}
+.frow .vsl{display:block;opacity:.8;font-size:11.5px}body.bigtext .frow .vsl{font-size:13.6px}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>
@@ -1139,7 +1157,14 @@ body.hc .tbadge{border-width:3px;border-color:#000}
   function note(msg, file, line, col, stack) {
     if (file && file.indexOf(location.origin) !== 0) return;
     if (/ResizeObserver|Script error/.test(msg || '')) return;
-    errs.push((msg || 'error') + (line ? ' (line ' + line + ':' + col + ')' : '') + (stack ? '\n' + String(stack).split('\n').slice(0, 4).join('\n') : ''));
+    if (/^promise: .*(Failed to fetch|NetworkError|Load failed|AbortError|network|timeout)/i.test(msg || '')) return;
+    var full = (msg || 'error') + (line ? ' (line ' + line + ':' + col + ')' : '') + (stack ? '\n' + String(stack).split('\n').slice(0, 4).join('\n') : '');
+    errs.push(full); report(full);
+  }
+  var sent = 0;
+  function report(m) {
+    if (sent >= 3 || !/^https?:$/.test(location.protocol) || window.claude) return; sent++;
+    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v35', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
   }
   window.addEventListener('error', function (e) { note(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; note('promise: ' + (r && r.message ? r.message : String(r)), '', 0, 0, r && r.stack); });
@@ -1166,7 +1191,7 @@ body.hc .tbadge{border-width:3px;border-color:#000}
     }
   }
   setTimeout(check, 3800);
-  window.__nlGuard = { errs: errs, show: show };
+  window.__nlGuard = { errs: errs, show: show, ver: 'v35' };
 })();
 </script>
 <script>(function(){
@@ -2914,7 +2939,7 @@ function titleTag(id, full) {
 /* optional cloud account (nickname + recovery code). Everything works without it. */
 let tok = load('nl_tok') || ''; let acct = null; try { acct = JSON.parse(load('nl_acct') || 'null'); } catch (e) { acct = null; }
 let siteOn = false, acctSrv = false, gid = '', probeDone = false;
-function curStats() { if (tok && acct) return Object.assign({}, STAT0, acct.st, { ach: acct.ach || {}, daily: acct.daily || {} }); return loadStats(); }
+function curStats() { if (tok && acct) return Object.assign({}, STAT0, acct.st, { ach: acct.ach || {}, daily: acct.daily || {}, sa: acct.sa || [] }); return loadStats(); }
 async function api(path, body) { const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }); if (r.status === 429) return { err: 'rate' }; return r.json(); }
 function vipGuard() { if ((/^vip_/.test(myAv) && !(acct && acct.vip === myAv)) || /^bot_/.test(myAv)) { myAv = AV_IDS[Math.floor(Math.random() * AV_IDS.length)]; save('nl_av', myAv); } }
 function setAcct(a, t2) { acct = a; if (t2 !== undefined) { tok = t2; save('nl_tok', tok); if (!tok) stopPing(); else startPing(); } if (a) save('nl_acct', JSON.stringify(a)); else { save('nl_acct', 'null'); } vipGuard(); }
@@ -2923,7 +2948,7 @@ async function probeSite() {
   try {
     if (!/^https?:$/.test(location.protocol) || window.claude) { probeDone = true; return; }
     const r = await fetch('/api/ping'); if (!r.ok) return; siteOn = true; startHit();
-    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || '';
+    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || ''; if (j.s1) seasonEnable(j.s1);
     if (tok && acctSrv) { const m = await api('/api/acct/me', { token: tok }); if (m.acct) { setAcct(m.acct); adoptAcct(m.acct); startPing(); processPendingAdd(); } else if (m.err === 'auth') { setAcct(null, ''); } flushReports(); }
     else if (qadd && acctSrv) { save('nl_padd', qadd); }
     if (screen === 'start' && !ui.busy && (ui.step === 'mode' || (ui.step === 'name' && !(document.activeElement && document.activeElement.id === 'nm')))) renderStart();
@@ -2937,13 +2962,17 @@ function sendHit() {
     let cid = load('nl_cid'); if (!cid || !/^[a-z0-9]{8,24}$/.test(cid)) { cid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-6); save('nl_cid', cid); }
     const dk = new Date().toISOString().slice(0, 10); const nd = load('nl_hitd') !== dk; if (nd) save('nl_hitd', dk);
     const nv = !load('nl_seen1'); if (nv) save('nl_seen1', '1');
+    let rfPage = '', srTag = ''; try { const q0 = new URLSearchParams(location.search); srTag = (q0.get('src') || q0.get('utm_source') || '').slice(0, 20); if (document.referrer) { const u0 = new URL(document.referrer); if (u0.host !== location.host) rfPage = (u0.host + u0.pathname).slice(0, 60); } } catch (e) { /* ignore */ }
     let ref = ''; try { ref = new URLSearchParams(location.search).get('src') || (document.referrer ? new URL(document.referrer).host : ''); if (ref === location.host) ref = ''; } catch (e) { ref = ''; }
     const sc = screen === 'game' ? 'game' : screen === 'lobby' ? (soloMode ? 'solo' : 'lobby') : 'menu';
-    fetch('/api/hit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cid, nd, nv: nd && nv, ref: ref.slice(0, 40), nm: myName || '', lg: !!(tok && acct), mb: matchMedia('(pointer:coarse)').matches, sc }), keepalive: true }).then((r) => r.json()).then((j) => { showAnn(j && j.ann); }).catch(() => { });
+    fetch('/api/hit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cid, nd, nv: nd && nv, ref: ref.slice(0, 40), rf: rfPage, sr: srTag, ln: (navigator.language || '').slice(0, 8), nm: myName || '', lg: !!(tok && acct), mb: matchMedia('(pointer:coarse)').matches, sc }), keepalive: true }).then((r) => r.json()).then((j) => { showAnn(j && j.ann); }).catch(() => { });
   } catch (e) { /* ignore */ }
 }
 /* announcement from the Discord admin bot: a dismissible banner, shown once per announcement, never during a game */
+let annCur = null;
+function annUnseen() { return !!(annCur && load('nl_annseen') !== annCur.id); }
 function showAnn(a) {
+  annCur = a && a.id && a.text ? a : null; { const d = $('#annbtn'); if (d) { const r = d.querySelector('.rdot'); if (annUnseen() && !r) d.insertAdjacentHTML('beforeend', '<i class="rdot"></i>'); else if (!annUnseen() && r) r.remove(); } }
   const old = document.getElementById('annbar');
   if (!a || !a.id || !a.text) { if (old) old.remove(); return; }
   if (screen === 'game' || old) return; if (load('nl_ann') === a.id) return;
@@ -2991,6 +3020,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
+  { v: 'v35', d: '2026-12-03', zh: ['朋友戰績比較：同一場遊戲裡名次比較高的人算贏，好友清單會顯示你和每位好友的勝負', '新增「📢 公告」按鈕，可以重看目前公告和過去的公告；更新日誌改成 🆕 圖示', '規則速查表：遊戲中隨時點 📖，每張特殊牌的功能和限制一次看清楚', '遊戲結束後可以一鍵評價「好玩／普通／不好玩」，幫助作者了解大家的感受', '版本號顯示在 ⚙ 選單；遊戲當機時會自動清理舊資料重試，並把錯誤回報給作者'], en: ['Friend head-to-head: whoever places higher in a shared game wins; your friend list shows your record against each friend', 'New 📢 Announcements button to re-read the current and past announcements; the changelog now uses 🆕', 'Rules cheat sheet: tap 📖 any time in a game to see what every special card does and its limits', 'Rate a game with one tap (Fun / OK / Not fun) after it ends', 'Version shown in the ⚙ menu; if the game crashes it clears stale data and retries, and reports the error to the author'] },
   { v: 'v34', d: '2026-12-03', zh: ['成就與稱號改為即時計算：遊戲中一達成就會立刻跳出「恭喜達成」的大獎章提示', '成就與稱號全新獎章圖示（銅、銀、金、傳說四種等級），名稱與說明也重新潤飾', '第一次進來的新玩家會有大廳導覽，介紹戰績排行榜、改頭像、Google 登入、新手教學在哪裡，最後問你會不會玩，不會就直接帶你去新手教學', '設定選單新增「大廳導覽」，可以隨時再看一次', '前 5 場遊戲會依情境跳出小提示（輪到你、能做椰漿飯、手上的特殊卡怎麼用），可按 ✕ 關閉或選「不再顯示」，也能在 ⚙ 選單開關', '第一次進網站會先請你用 Google 登入並說明好處，登入後再選名字和頭像；也可以選擇先不登入', '每日挑戰改成台灣時間 00:00 更新，對手改為隨機的機器人角色，人數也隨機（2 到 5 個）', '大廳導覽會推送給所有玩家看一遍，包含排行榜、戰績、新手教學的位置', '任務進度改為遊戲中即時累計（做椰漿飯、趕烏鴉、交易、拍蒼蠅），中途離開也不會漏算；每個任務旁新增完成方式說明', '每日挑戰的圖示改成日曆，顯示今天日期，並用星星（未挑戰）、打勾（贏了）、叉叉（挑戰過但沒贏）標示今天的狀態', '房間加電腦時，電腦角色改為隨機挑選，不再每次都是同樣的順序', '修正已登入且有稱號的玩家開啟遊戲會出現空白畫面的問題', '修正「加電腦」連點太快會多出電腦或出現重複角色的問題'], en: ['Achievements and titles now update live: a big medal pops up the moment you earn one mid-game', 'Brand-new medal icons (bronze, silver, gold and legend tiers) and polished names and descriptions', 'New players get a lobby tour: stats and leaderboard, changing avatar, Google sign-in, where the tutorial is, and a final question that takes you straight to the tutorial if you do not know the game yet', 'Settings now has a "Lobby tour" button to watch it again', 'The first 5 games show contextual tips (your turn, when you can make Nasi Lemak, how each special card works). Close with ✕, choose "Hide tips", or toggle in ⚙', 'First-time visitors are invited to sign in with Google first, with the benefits explained, then pick a name and avatar; guests can skip it', 'Daily challenge now resets at 00:00 Taiwan time (UTC+8) and uses random bot characters and a random number of them (2 to 5)', 'The lobby tour is shown once to everyone, covering where the leaderboard, stats and tutorial are', 'Quest progress now counts live during a game (making Nasi Lemak, chasing crows, trading, swatting), so leaving early no longer loses it; each quest now explains how to complete it', 'The daily challenge tile now shows a calendar with today\'s date and a clear status badge: star (not tried), check (won), cross (tried, no win)', 'Adding bots to a room now picks random characters instead of the same order every time', 'Fixed a blank screen on launch for signed-in players with an equipped title', 'Fixed tapping "Add bot" very fast adding extra bots or duplicate characters'] },
   { v: 'v33', d: '2026-12-02', zh: ['發牌前新增洗牌動畫：先挑出椰漿飯牌和烏鴉牌，再花式洗牌（8 種隨機），最後一張一張發給每位玩家，只有自己看得到自己的牌', '新手教學大改版：先教整局怎麼玩，再用 10 個互動關卡逐一學會每張特殊卡', '電腦玩家有各自個性、名字和頭像（Uncle Muthu、Pak Din、Auntie Lim、Mak Timah、Ah Hock），會依情況說話，但不會太吵，也不再全部針對玩家', '無法出的牌會變灰；主畫面按鈕有點擊音效；結算時電腦翻牌速度加快', '任務進度改存雲端（登入後換裝置也在）；新增遊戲內公告橫幅', '新增專屬頭像（限特定帳號）'], en: ['New pre-game deal show: the Nasi Lemak and Crow piles are set aside, a random fancy shuffle (8 styles) follows, then cards are dealt one by one, and only you can see your own hand', 'Tutorial rebuilt: learn a whole game first, then master every special card in 10 hands-on levels', 'Bots now have their own personalities, names and portraits (Uncle Muthu, Pak Din, Auntie Lim, Mak Timah, Ah Hock) and chat by situation, but much less often, and they no longer all target you', 'Unplayable cards are greyed out; menu buttons have click sounds; bots flip cards faster at the end', 'Quest progress is saved to your account (works across devices when logged in); new in-game announcement banner', 'Added exclusive avatars (specific accounts only)'] },
   { v: 'v32', d: '2026-12-02', zh: ['私人房間改成設定密碼：仍會顯示在大廳（有 🔒），進入時要輸入密碼', '稱號頁依稀有度分組並標示：普通／稀有／史詩／傳說', '好友介面重新設計，更圓潤好看', '移除重複的「回報問題」按鈕（請用「問題回報／建議」）'], en: ['Private rooms now use a password: still listed in the lobby with a 🔒, password required to enter', 'Titles are grouped and labelled by rarity: Common / Rare / Epic / Legend', 'Redesigned friends screen', 'Removed the duplicate report button (use Feedback instead)'] },
@@ -3029,7 +3059,8 @@ function applyGame(st, d) {
 function recordGame(sc) {
   if (spec || !G || me() < 0) return null; const m = me(); const P = G.players[m]; if (P.left) return null;
   const mine = (ty) => G.ev.filter((e) => e.t === ty && (e.p === m || (ty === 'trade' && e.to === m))).length;
-  const d = { win: sc.winners.indexOf(m) >= 0, packs: P.nl.length, swat: mine('swat'), chase: mine('chase'), trade: mine('trade'), turns: G.turns, daily: G.daily || '', dpts: sc.res[m].pts, human: G.players.filter((p) => !p.bot && !p.left).length >= 2 };
+  const plN = G.players.filter((p) => !p.left).length; const plPts = sc.res[m].pts; const plPl = 1 + G.players.filter((p, i) => !p.left && i !== m && sc.res[i] && sc.res[i].pts > plPts).length;
+  const d = { pl: plPl, np: plN, win: sc.winners.indexOf(m) >= 0, packs: P.nl.length, swat: mine('swat'), chase: mine('chase'), trade: mine('trade'), turns: G.turns, daily: G.daily || '', dpts: sc.res[m].pts, human: G.players.filter((p) => !p.bot && !p.left).length >= 2 };
   const gx = gameXp(d); const qr = questProgress(d); d.xp = gx + qr.xp; d.qd = qr.done.length;
   const st = loadStats(); const cs = (tok && acct) ? curStats() : null; const base = cs || st;
   const before = { a: achSet(base), t: titlesOf(base), lv: lvOf(base.xp).lv };
@@ -3041,7 +3072,7 @@ function recordGame(sc) {
   save('nl_stats', JSON.stringify(st));
   if (cs) { STAT_KEYS.forEach((k) => { acct.st[k] = cs[k]; }); acct.daily = cs.daily; acct.ach = cs.ach; setAcct(acct); }
   if (freshT.length && !myTitle) { const best = TITLES.filter((x) => freshT.includes(x.id) && x.id !== 'rookie').pop(); if (best) { myTitle = best.id; save('nl_title', myTitle); syncProfile(); } }
-  queueReport({ day, gid: G.gid, win: d.win, packs: d.packs, swat: d.swat, chase: d.chase, trade: d.trade, turns: G.turns, daily: G.daily || '', xp: d.xp, qd: d.qd });
+  queueReport({ day, gid: G.gid, pl: d.pl, np: d.np, win: d.win, packs: d.packs, swat: d.swat, chase: d.chase, trade: d.trade, turns: G.turns, daily: G.daily || '', xp: d.xp, qd: d.qd });
   return { fresh: freshA, freshT, dres: G.daily ? { win: d.win, streak: dailyStreak(fin) } : null, xp: { g: gx, q: qr.xp, total: d.xp }, lv0: before.lv, lv1: lvOf(fin.xp).lv, qdone: qr.done, bonus: qr.bonus, prog: lvOf(fin.xp), fl: { first: !fl0.lit, n: flView(fF).n, saved: fl0.saved && !fl0.lit, was: fl0.n } };
 }
 /* ===== add-to-home-screen hint ===== */
@@ -3085,7 +3116,7 @@ function showEmote(pid, n) {
   document.body.appendChild(b); setTimeout(() => b.remove(), 2600); hap('tap');
 }
 /* ===== error log + report ===== */
-const APP_VER = 'v34'; const errLog = [];
+const APP_VER = 'v35'; const errLog = [];
 function logErr(msg) { errLog.push(new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300)); if (errLog.length > 20) errLog.shift(); }
 window.addEventListener('error', (e) => logErr((e.message || 'error') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
 window.addEventListener('unhandledrejection', (e) => logErr('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
@@ -3219,10 +3250,10 @@ function renderModeStep() {
   const fan = ['egg', 'rice', 'sambal'].map((ty, i) => cardHTML(ty, '', 'style="--r:' + ((i - 1) * 9) + 'deg"')).join('');
   const crowd = ['av07', 'av04', 'av06'].map((id, i) => '<span style="margin-left:' + (i ? -14 : 0) + 'px">' + avatarHTML(id, 46) + '</span>').join('');
   $('#app').innerHTML = '<div class="screen"><div class="sheet startsheet">' +
-    '<div class="starthead"><img class="logoimg sm" src="c/logo.webp" alt="Nasi Lemak-webgame"><div class="sbtns">' + dcBtn() + igBtn() + langBtn() + '</div></div>' +
+    '<div class="starthead"><img class="logoimg sm" src="c/logo.webp" alt="Nasi Lemak-webgame"><div class="sbtns">' + annBtn() + dcBtn() + igBtn() + langBtn() + '</div></div>' +
     '<div class="creator">' + esc(t('creator')) + '</div>' +
     '<div class="mechip">' + avatarHTML(myAv, 46) + '<b>' + esc(t('hello') + myName) + '</b><button class="btn sm ico" data-act="stats" aria-label="' + esc(t('stats')) + '">📊</button><button class="btn sm" data-act="changeme">' + esc(t('changeMe')) + '</button></div>' +
-    progChip() + '<h1 class="h1s">' + esc(t('modeTitle')) + '</h1>' +
+    progChip() + seasonChip() + '<h1 class="h1s">' + esc(t('modeTitle')) + '</h1>' +
     (siteOn && acctSrv ? '<button class="fab fr" data-act="friends" aria-label="' + esc(t('frTitle')) + '">👥' + (frReq ? '<i class="rdot"></i>' : '') + '</button>' : '') +
     '<button class="fab" data-act="more" aria-label="' + esc(t('more')) + '">⚙' + (logUnseen() ? '<i class="rdot"></i>' : '') + '</button>' +
     '<div class="modes n4' + (siteOn ? ' n5' : '') + '">' +
@@ -3615,7 +3646,7 @@ function showResults() {
   }).join('');
   const names = sc.winners.map((p) => G.players[p].name).join(' & ');
   let extra = ''; if (G.gid !== ui.statGid) { ui.statGid = G.gid; try { const rg = recordGame(sc); lastRg = rg; if (rg) { if (rg.dres) extra += '<div class="note"><b>' + esc(t('dailyRes', (rg.dres.win ? t('dailyWin') : t('dailyLose')) + (rg.dres.streak ? ' · ' + t('dailyStreak', rg.dres.streak) : ''))) + '</b></div>'; if (rg.fl && rg.fl.first) extra += '<div class="note"><b>' + esc(t('flameGot', rg.fl.n)) + '</b>' + (rg.fl.saved ? ' ' + esc(t('flameShUsedNow')) : '') + '</div>'; extra += resXpHTML(rg); rg.fresh.forEach((k) => { extra += '<div class="note"><b>' + esc(t('achNew', achN(k))) + '</b></div>'; }); rg.freshT.forEach((k) => { const x = TITLES.find((y) => y.id === k); if (x && k !== 'rookie') extra += '<div class="note"><b>' + esc(t('titleNew', tName(x))) + '</b></div>'; }); } } catch (e) { logErr(e.message); } }
-  openModal('results', '<h2>' + esc(t('results')) + '</h2><div style="font-size:20px;font-weight:800">' + esc(sc.winners.length > 1 ? t('tie') + ': ' : t('winner') + ': ') + esc(names) + '</div>' + extra + '<table class="res">' + rows + '</table>' +
+  openModal('results', '<h2>' + esc(t('results')) + '</h2><div style="font-size:20px;font-weight:800">' + esc(sc.winners.length > 1 ? t('tie') + ': ' : t('winner') + ': ') + esc(names) + '</div>' + extra + '<table class="res">' + rows + '</table>' + rateHTML() +
     (G.daily ? '<div class="dstat used">🗓 ' + esc(t('dailyOnce')) + '</div>' : '<div class="rematch"><div class="rmtitle">' + esc(t('rematchTitle')) + '</div><div class="rmlist" id="rmlist"></div><div class="rhint" id="rmhint"></div></div>') +
     '<div class="row"><button class="btn' + (G.daily ? ' primary big' : '') + '" data-act="tomain">' + esc(t('toMain')) + '</button><span style="flex:1"></span>' + (spec || G.daily ? '' : '<button class="btn primary big" id="rmbtn" data-act="again">' + esc(t('rematch')) + '</button>') + '</div>');
   if (!spec && !G.daily) refreshRematch();
@@ -4100,12 +4131,12 @@ function openStatsModal(tab) {
   if ((tab === 'lb' || tab === 'ac') && !cloud) tab = 'me';
   const tabs = [['me', t('tabStats')], ['ti', t('tabTitles')]].concat(cloud ? [['lb', t('tabBoard')], ['ac', t('tabAcct')]] : []);
   const head = '<h2>📊 ' + esc(t('statsTitle')) + '</h2><div class="sttabs">' + tabs.map((x) => '<button class="' + (x[0] === tab ? 'on' : '') + '" data-act="sttab" data-t="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>';
-  const body = tab === 'me' ? statsBody() : tab === 'ti' ? titlesBody() : tab === 'lb' ? '<div class="sttabs sub">' + [['wins', t('boardWins')], ['streak', t('boardStreak')], ['today', t('boardDaily')]].map((x) => '<button class="' + (x[0] === (ui.lbKind || 'wins') ? 'on' : '') + '" data-act="lbkind" data-k="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div><div id="lbbox"><div class="note">…</div></div><div class="note" style="font-size:11px">' + esc(t('boardNote')) + '</div>' : acctBody();
+  const body = tab === 'me' ? statsBody() : tab === 'ti' ? titlesBody() : tab === 'lb' ? '<div class="sttabs sub">' + [['wins', t('boardWins')], ['streak', t('boardStreak')], ['today', t('boardDaily')]].concat(SEASON1 ? [['season', t('boardSeason')]] : []).map((x) => '<button class="' + (x[0] === (ui.lbKind || 'wins') ? 'on' : '') + '" data-act="lbkind" data-k="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div><div id="lbbox"><div class="note">…</div></div><div class="note" style="font-size:11px">' + esc(t('boardNote')) + '</div>' : acctBody();
   openModal('stats', head + '<div id="stbody">' + body + '</div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
   if (tab === 'lb') loadBoard();
 }
 async function loadBoard() {
-  const kind = ui.lbKind || 'wins';
+  const kind = ui.lbKind || 'wins'; if (kind === 'season') return loadSeasonBoard();
   try {
     const j = await (await fetch('/api/leaderboard?kind=' + kind)).json(); const box = $('#lbbox'); if (!box || ui.modal !== 'stats') return;
     box.innerHTML = j.rows.length ? '<div class="lbl">' + j.rows.map((r, i) => '<div class="lbr' + (acct && r.name === acct.name ? ' me' : '') + '"><span class="rk">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</span><span class="nm">' + esc(r.name) + ' ' + titleTag(r.eq) + '</span><b>' + r.score + ' ' + esc(t('ptsU')) + '</b></div>').join('') + '</div>' : '<div class="note">' + esc(t('boardEmpty')) + '</div>';
@@ -4123,7 +4154,7 @@ function openCreateDlg() {
 }
 function openLogModal() {
   save('nl_seenlog', LOG_VER); if (screen === 'start' && ui.step === 'mode' && !ui.busy) { const mb = $('.minirow'); if (mb) $$('.minirow .rdot').forEach((x) => x.remove()); }
-  openModal('logs', '<h2>📢 ' + esc(t('logTitle')) + '</h2><div class="loglist">' + CHANGELOG.map((e) => '<div class="logitem"><div class="lh"><b>' + esc(e.v) + '</b><small>' + esc(e.d) + '</small></div><ul>' + (lang === 'zh' ? e.zh : e.en).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>').join('') + '</div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
+  openModal('logs', '<h2>🆕 ' + esc(t('logTitle')) + '</h2><div class="loglist">' + CHANGELOG.map((e) => '<div class="logitem"><div class="lh"><b>' + esc(e.v) + '</b><small>' + esc(e.d) + '</small></div><ul>' + (lang === 'zh' ? e.zh : e.en).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>').join('') + '</div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
 }
 function openFeedbackModal() {
   ui.fbType = ui.fbType || 'bug';
@@ -4140,7 +4171,7 @@ function friendRow(f, mode) {
   let act = '';
   if (mode === 'inv') act = f.on ? '<button class="btn sm primary" data-act="invsend" data-id="' + f.id + '">' + esc(t('frInviteBtn')) + '</button>' : '';
   else { if (f.on && f.room && f.ph === 'lobby') act += '<button class="btn sm primary" data-act="frjoin" data-code="' + esc(f.room) + '">' + esc(t('frJoin')) + '</button>'; act += '<button class="btn sm" data-act="frrm" data-id="' + f.id + '">' + esc(ui.rmArm === f.id ? t('frRemoveSure') : '✕') + '</button>'; }
-  return '<div class="frow' + (f.on ? ' on' : '') + '"><span class="avw">' + avatarHTML(f.av && avById(f.av) ? f.av : avDefault(f.id), 40) + '<i class="dot ' + (f.on ? 'on' : '') + '"></i></span><div class="fi"><div class="fn"><b>' + esc(f.name) + '</b>' + lvTag(f.lv) + (f.eq ? titleTag(f.eq) : '') + '</div><small>' + esc(st) + '</small></div><div class="fa">' + act + '</div></div>';
+  return '<div class="frow' + (f.on ? ' on' : '') + '"><span class="avw">' + avatarHTML(f.av && avById(f.av) ? f.av : avDefault(f.id), 40) + '<i class="dot ' + (f.on ? 'on' : '') + '"></i></span><div class="fi"><div class="fn"><b>' + esc(f.name) + '</b>' + lvTag(f.lv) + (f.eq ? titleTag(f.eq) : '') + '</div><small>' + esc(st) + '</small>' + vsLine(f) + '</div><div class="fa">' + act + '</div></div>';
 }
 function paintFriends() {
   const box = $('#frlist'); if (!box || !ui.fr) return; const r = ui.fr;
@@ -4183,7 +4214,8 @@ function openMoreModal() {
     (screen === 'start' && ui.step === 'mode' ? '<button class="btn" data-act="tourreplay">🧭 ' + esc(lang === 'zh' ? '大廳導覽' : 'Lobby tour') + '</button>' : '') +
     '<a class="btn dcrow" href="' + DC_URL + '" target="_blank" rel="noopener noreferrer">' + DC_ICON + ' ' + esc(t('joinDc')) + '</a>' +
     '<a class="btn igrow" href="' + IG_URL + '" target="_blank" rel="noopener noreferrer">' + IG_ICON + ' ' + esc(t('followIg')) + '</a>' +
-    '<button class="btn" data-act="logs">📢 ' + esc(t('logTitle')) + (logUnseen() ? ' <i class="rdot inl"></i>' : '') + '</button>' +
+    '<button class="btn" data-act="ann">📢 ' + esc(t('annBtn')) + (annUnseen() ? ' <i class="rdot inl"></i>' : '') + '</button>' +
+    '<button class="btn" data-act="logs">🆕 ' + esc(t('logTitle')) + (logUnseen() ? ' <i class="rdot inl"></i>' : '') + '</button>' +
     (siteOn ? '<button class="btn" data-act="feedback">💬 ' + esc(t('fbTitle')) + '</button>' : '') +
     '</div>' +
     '<div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
@@ -5322,6 +5354,132 @@ function tipCheck() {
     if (pick) tipShow(pick, key);
   } catch (e) { /* tips must never break the game */ }
 }
+/* ===== v35: seasons, announcements button, friend head-to-head line, rules cheat sheet, one-tap rating ===== */
+Object.assign(I18N.zh, {
+  annBtn: '公告', annTitle: '公告', annNone: '目前沒有公告', annOld: '過去的公告', annNow: '最新公告',
+  boardSeason: '賽季', seasonName: '第 {0} 賽季', seasonPre: '第 1 賽季 {0} 開跑', seasonLeftD: '剩 {0} 天', seasonLeftH: '剩 {0} 小時', seasonEnded: '結算中',
+  seasonPts: '{0} 分', seasonMine: '我的賽季', seasonRank: '排名', seasonGames: '場次', seasonWins: '勝場', seasonNoRank: '還沒有積分，玩一場就會上榜',
+  seasonLogin: '登入帳號才能累積賽季積分，下面是目前的排行榜。', seasonRuleT: '計分規則',
+  seasonRule: '贏一場 +{0} 分，玩一場 +{1} 分；每天最多計 {2} 場（00:00 UTC+8 重置）。每月 5 號 00:00 結算換季。',
+  seasonRewT: '賽季獎勵（永久保留）', seasonHistT: '我的賽季紀錄', seasonTierchamp: '賽季冠軍', seasonTiertop3: '賽季前三', seasonTiertop10: '賽季前十', seasonTierfin: '賽季達標（{0} 分以上）',
+  seasonPreInfo: '第一賽季將在 {0} 00:00（UTC+8）開跑，到時候回來衝榜吧！', seasonPeriod: '{0} ～ {1}（UTC+8）', seasonFail: '載入失敗，請稍後再試',
+  frVs: '⚔ 對戰 {0} 勝 {1} 負 {2} 平',
+  rulesT: '規則速查表', cheatFlow: '每回合：抽 2 張 → 最多 3 個動作（做椰漿飯／交易／出牌／趕烏鴉）→ 結束。人物牌（管理員、小偷、批發商、供應商）每回合只能用 1 張，椰漿飯阿姨例外。',
+  cheatMake: '做椰漿飯：蛋、黃瓜、椰漿飯、花生、參巴醬各 1 張；炸雞可代替椰漿飯以外的任何食材。', cheatEnd: '抽牌堆抽完後每人再輪一回合，然後一起翻牌；被蒼蠅蓋住的不算分，份數最多的人獲勝。',
+  cheatCrow: '烏鴉：停在你身上會擋住你做椰漿飯，給牠 1 個食材才會飛到下一位。', cheatMore: '完整規則',
+  rateQ: '這場好玩嗎？', rateGood: '好玩', rateOk: '普通', rateBad: '不好玩', rateThanks: '謝謝你的回饋！',
+  verLine: '版本 {0}'
+});
+Object.assign(I18N.en, {
+  annBtn: 'News', annTitle: 'Announcements', annNone: 'No announcements right now', annOld: 'Past announcements', annNow: 'Latest',
+  boardSeason: 'Season', seasonName: 'Season {0}', seasonPre: 'Season 1 starts {0}', seasonLeftD: '{0} d left', seasonLeftH: '{0} h left', seasonEnded: 'Wrapping up',
+  seasonPts: '{0} pts', seasonMine: 'My season', seasonRank: 'Rank', seasonGames: 'Games', seasonWins: 'Wins', seasonNoRank: 'No points yet. Play a game to get on the board.',
+  seasonLogin: 'Log in to collect season points. Here is the current board.', seasonRuleT: 'Scoring',
+  seasonRule: '+{0} points for a win, +{1} for playing; up to {2} games a day count (resets 00:00 UTC+8). The season changes on the 5th of every month at 00:00.',
+  seasonRewT: 'Season rewards (kept forever)', seasonHistT: 'My season history', seasonTierchamp: 'Season Champion', seasonTiertop3: 'Season Top 3', seasonTiertop10: 'Season Top 10', seasonTierfin: 'Season Finisher ({0}+ points)',
+  seasonPreInfo: 'Season 1 starts on {0} at 00:00 (UTC+8). Come back and climb the board!', seasonPeriod: '{0} – {1} (UTC+8)', seasonFail: 'Could not load, please try again later',
+  frVs: '⚔ Head-to-head {0}W {1}L {2}D',
+  rulesT: 'Rules cheat sheet', cheatFlow: 'Each turn: draw 2 → up to 3 moves (make Nasi Lemak / trade / play a card / chase a crow) → end. Only one character card (Officer, Thief, Wholesaler, Supplier) per turn; Mak Cik is exempt.',
+  cheatMake: 'Make Nasi Lemak: 1 each of egg, cucumber, rice, peanut and sambal; fried chicken replaces anything except rice.', cheatEnd: 'When the draw pile is empty everyone plays one more turn, then all flip. Covered packs score nothing; most packs wins.',
+  cheatCrow: 'Crow: it sits on you and blocks Nasi Lemak until you give it 1 ingredient, then it moves to the next player.', cheatMore: 'Full rules',
+  rateQ: 'Was this game fun?', rateGood: 'Fun', rateOk: 'OK', rateBad: 'Not fun', rateThanks: 'Thanks for the feedback!',
+  verLine: 'Version {0}'
+});
+
+/* ---------- season (same maths as the server: season 1 starts 2026-12-05 00:00 UTC+8, later ones on the 5th) ---------- */
+let SEASON1 = ''; const SEASON_WIN = 10, SEASON_PLAY = 2, SEASON_DAYCAP = 30, SEASON_FIN = 100; /* seasons are OFF until the server says when season 1 starts (Render env NL_SEASON1) */
+const msTW = (y, m, d) => Date.UTC(y, m - 1, d) - 8 * 3600000;
+function seasonNow() {
+  if (!SEASON1) return { n: 0, off: true };
+  const a = SEASON1.split('-').map(Number), b = dayKey().split('-').map(Number);
+  const i = (b[0] - a[0]) * 12 + (b[1] - a[1]) - (b[2] < a[2] ? 1 : 0);
+  if (i < 0) return { n: 0, start: msTW(a[0], a[1], a[2]) };
+  return { n: i + 1, key: 's' + (i + 1), start: msTW(a[0], a[1] + i, a[2]), end: msTW(a[0], a[1] + i + 1, a[2]) };
+}
+const seasonDate = (ms) => { const d = new Date(ms + 8 * 3600000); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); };
+function seasonLeft(sn) { const ms = sn.end - Date.now(); if (ms <= 0) return t('seasonEnded'); return ms >= 86400000 ? t('seasonLeftD', Math.ceil(ms / 86400000)) : t('seasonLeftH', Math.max(1, Math.ceil(ms / 3600000))); }
+function seasonMy() { const sn = seasonNow(); return (sn.n && acct && acct.se && acct.se.k === sn.key) ? acct.se : null; }
+function seasonChip() {
+  const sn = seasonNow(); if (!siteOn || !SEASON1) return '';
+  const my = seasonMy();
+  const txt = !sn.n ? t('seasonPre', seasonDate(sn.start)) : t('seasonName', sn.n) + ' · ' + seasonLeft(sn) + (my ? ' · ' + t('seasonPts', my.pts) : '');
+  return '<button class="seasonchip' + (sn.n ? '' : ' pre') + '" data-act="seasonopen"><span class="sci">🏆</span><span class="sct">' + esc(txt) + '</span><span class="scg">›</span></button>';
+}
+const tierName = (k) => t('seasonTier' + k, SEASON_FIN);
+async function loadSeasonBoard() {
+  const sn = seasonNow();
+  const rew = '<div class="srew"><b>' + esc(t('seasonRewT')) + '</b>' + ['champ', 'top3', 'top10', 'fin'].map((k) => '<div class="rw"><span>' + titleTag('s_' + k, true) + '</span><small>' + esc(tierName(k)) + '</small></div>').join('') + '</div>';
+  const rule = '<div class="srule"><b>' + esc(t('seasonRuleT')) + '</b><div>' + esc(t('seasonRule', SEASON_WIN, SEASON_PLAY, SEASON_DAYCAP)) + '</div></div>';
+  const box0 = $('#lbbox'); if (!box0) return;
+  if (!sn.n) { box0.innerHTML = '<div class="shead"><b>🏆 ' + esc(t('seasonPre', seasonDate(sn.start))) + '</b><div class="note">' + esc(t('seasonPreInfo', seasonDate(sn.start))) + '</div></div>' + rule + rew; return; }
+  box0.innerHTML = '<div class="note">…</div>';
+  try {
+    const [j, me] = await Promise.all([fetch('/api/leaderboard?kind=season').then((r) => r.json()), (tok && acct) ? api('/api/acct/season', { token: tok }).catch(() => null) : Promise.resolve(null)]);
+    const box = $('#lbbox'); if (!box || ui.modal !== 'stats' || (ui.lbKind || 'wins') !== 'season') return;
+    if (me && me.acct) setAcct(me.acct);
+    const my = me && me.acct && me.acct.se && me.sn && me.acct.se.k === me.sn.key ? me.acct.se : null;
+    let h = '<div class="shead"><b>🏆 ' + esc(t('seasonName', sn.n)) + '</b><span class="sleft">' + esc(seasonLeft(sn)) + '</span><div class="note">' + esc(t('seasonPeriod', seasonDate(sn.start), seasonDate(sn.end))) + '</div></div>';
+    if (tok && acct) h += '<div class="smine"><b>' + esc(t('seasonMine')) + '</b>' + (my ? '<div class="sgrid"><div><b>' + my.pts + '</b><small>' + esc(t('seasonPts', '').trim() || 'pts') + '</small></div><div><b>' + (me.rank ? '#' + me.rank : '—') + '</b><small>' + esc(t('seasonRank')) + '</small></div><div><b>' + my.p + '</b><small>' + esc(t('seasonGames')) + '</small></div><div><b>' + my.w + '</b><small>' + esc(t('seasonWins')) + '</small></div></div>' : '<div class="note">' + esc(t('seasonNoRank')) + '</div>') + '</div>';
+    else h += '<div class="note">' + esc(t('seasonLogin')) + '</div>';
+    h += j.rows && j.rows.length ? '<div class="lbl">' + j.rows.map((r, i) => '<div class="lbr' + (acct && r.name === acct.name ? ' me' : '') + '"><span class="rk">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</span><span class="nm">' + esc(r.name) + ' ' + titleTag(r.eq) + '</span><b>' + r.score + ' ' + esc(t('ptsU')) + '</b></div>').join('') + '</div>' : '<div class="note">' + esc(t('boardEmpty')) + '</div>';
+    h += rule + rew;
+    const hist = (me && me.acct && me.acct.sh) || (acct && acct.sh) || [];
+    if (hist.length) h += '<div class="shist"><b>' + esc(t('seasonHistT')) + '</b>' + hist.slice().reverse().map((x) => '<div class="rw"><span>' + esc(t('seasonName', String(x.k).slice(1))) + '</span><small>' + (x.rank ? '#' + x.rank + ' · ' : '') + esc(t('seasonPts', x.pts)) + (x.tier ? ' · ' + esc(tierName(x.tier)) : '') + '</small></div>').join('') + '</div>';
+    box.innerHTML = h;
+  } catch (e) { const box = $('#lbbox'); if (box) box.innerHTML = '<div class="note">' + esc(t('seasonFail')) + '</div>'; }
+}
+/* season titles (kept forever, handed out by the server when a season ends) */
+function seasonEnable(s1) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s1 || '')) || SEASON1) return; SEASON1 = s1;
+  TITLES.push(
+  { id: 's_fin', rar: 'rare', zh: '賽季達標', en: 'Season Finisher', dz: '賽季積分達 ' + SEASON_FIN + ' 分', de: 'Reach ' + SEASON_FIN + ' points in a season', ok: (s) => (s.sa || []).some((x) => x.tier === 'fin' || x.tier === 'top10' || x.tier === 'top3' || x.tier === 'champ') },
+  { id: 's_top10', rar: 'epic', zh: '賽季前十', en: 'Season Top 10', dz: '賽季結算進入前 10 名', de: 'Finish a season in the top 10', ok: (s) => (s.sa || []).some((x) => x.tier === 'top10' || x.tier === 'top3' || x.tier === 'champ') },
+  { id: 's_top3', rar: 'legend', zh: '賽季前三', en: 'Season Top 3', dz: '賽季結算進入前 3 名', de: 'Finish a season in the top 3', ok: (s) => (s.sa || []).some((x) => x.tier === 'top3' || x.tier === 'champ') },
+  { id: 's_champ', rar: 'legend', zh: '賽季冠軍', en: 'Season Champion', dz: '賽季結算第 1 名', de: 'Finish a season in 1st place', ok: (s) => (s.sa || []).some((x) => x.tier === 'champ') }
+  );
+}
+
+/* ---------- announcements button ---------- */
+function annBtn() { return siteOn ? '<button class="btn sm ico annbtn" id="annbtn" data-act="ann" aria-label="' + esc(t('annTitle')) + '" title="' + esc(t('annTitle')) + '">📢' + (annUnseen() ? '<i class="rdot"></i>' : '') + '</button>' : ''; }
+const annTime = (ms) => { const d = new Date((ms || 0) + 8 * 3600000).toISOString(); return d.slice(0, 10) + ' ' + d.slice(11, 16) + ' (UTC+8)'; };
+const annText = (a) => (lang === 'zh' ? a.text : (a.en || a.text));
+async function openAnnModal() {
+  openModal('ann', '<h2>📢 ' + esc(t('annTitle')) + '</h2><div id="annbody"><div class="note">…</div></div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
+  try {
+    const j = await (await fetch('/api/ann')).json(); const box = $('#annbody'); if (!box || ui.modal !== 'ann') return;
+    const cur = j.cur && j.cur.id ? j.cur : null; if (cur) { save('nl_annseen', cur.id); annCur = annCur || cur; const r = document.querySelector('#annbtn .rdot'); if (r) r.remove(); $$('.rdot.inl').forEach((x) => { if (x.parentElement && x.parentElement.dataset.act === 'ann') x.remove(); }); }
+    const old = (j.hist || []).filter((x) => !cur || x.id !== cur.id);
+    box.innerHTML = (cur ? '<div class="annitem now"><div class="ah"><b>' + esc(t('annNow')) + '</b><small>' + esc(annTime(cur.t)) + '</small></div><div class="at">' + esc(annText(cur)) + '</div></div>' : '<div class="note">' + esc(t('annNone')) + '</div>') +
+      (old.length ? '<h3 class="annh">' + esc(t('annOld')) + '</h3>' + old.map((x) => '<div class="annitem"><div class="ah"><small>' + esc(annTime(x.t)) + '</small></div><div class="at">' + esc(annText(x)) + '</div></div>').join('') : '');
+  } catch (e) { const box = $('#annbody'); if (box) box.innerHTML = '<div class="note">' + esc(t('seasonFail')) + '</div>'; }
+}
+acts.ann = () => openAnnModal();
+acts.seasonopen = () => { ui.lbKind = 'season'; ui.stTab = 'lb'; if (siteOn && acctSrv) openStatsModal('lb'); else openStatsModal('me'); };
+
+/* ---------- friend head-to-head ---------- */
+function vsLine(f) { const v = f && f.vs; if (!v || !((v.w || 0) + (v.l || 0) + (v.d || 0))) return ''; return '<small class="vsl">' + esc(t('frVs', v.w || 0, v.l || 0, v.d || 0)) + '</small>'; }
+
+/* ---------- rules cheat sheet (opened by the 📖 button in a game) ---------- */
+function openCheat() {
+  const z = lang === 'zh';
+  const item = (ty, id) => '<div class="chrow">' + cardHTML(ty, 'chc') + '<div class="cht"><b>' + esc(cname(ty)) + '</b><span>' + esc(z ? TIPS[id].z : TIPS[id].e) + '</span></div></div>';
+  const list = [['officer', 'officer'], ['thief', 'thief'], ['wholesaler', 'wholesaler'], ['supplier', 'supplier'], ['mak', 'mak'], ['fly', 'fly'], ['swatter', 'swatter'], ['fan', 'fan'], ['oyen', 'oyen']].map((x) => item(x[0], x[1])).join('');
+  openModal('rules', '<h2>📖 ' + esc(t('rulesT')) + '</h2><div class="chsum"><div>' + esc(t('cheatFlow')) + '</div><div>' + esc(t('cheatMake')) + '</div><div>' + esc(t('cheatCrow')) + '</div><div>' + esc(t('cheatEnd')) + '</div></div><div class="chlist">' + list + '</div>' +
+    '<details class="chfull"><summary>' + esc(t('cheatMore')) + '</summary><ol class="rules small">' + t('rulesBody').split('|').map((x) => '<li>' + esc(x.replace(/^\d+\.\s*/, '')) + '</li>').join('') + '</ol></details>' +
+    '<div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
+}
+acts.rules = () => openCheat();
+
+/* ---------- one-tap rating after a game ---------- */
+function rateHTML() {
+  if (!siteOn || spec || !G || ui.rated === G.gid) return '';
+  return '<div class="ratebox" id="ratebox"><span>' + esc(t('rateQ')) + '</span>' + [[3, '👍', t('rateGood')], [2, '😐', t('rateOk')], [1, '👎', t('rateBad')]].map((x) => '<button class="btn sm" data-act="rate" data-v="' + x[0] + '">' + x[1] + ' ' + esc(x[2]) + '</button>').join('') + '</div>';
+}
+acts.rate = (b) => {
+  const v = +b.dataset.v; if (G) ui.rated = G.gid;
+  try { fetch('/api/rate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ r: v }) }).catch(() => { }); } catch (e) { /* ignore */ }
+  const box = $('#ratebox'); if (box) box.innerHTML = '<b>' + esc(t('rateThanks')) + '</b>';
+};
 /* ===== boot: runs last, after every module above is defined (the first render may already use badges, tour and tips) ===== */
 renderStart();
 connect().then(() => { if (hosted) { $$('.sheet .note').forEach((n) => { if (n.textContent === t('inviteNote')) n.remove(); }); } if (!online) { const n = document.createElement('div'); n.className = 'note'; n.id = 'offnote'; n.textContent = t('offlineNote'); const s = $('.sheet'); if (s && screen === 'start') s.insertBefore(n, s.children[4]); } });
