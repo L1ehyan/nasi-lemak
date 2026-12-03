@@ -1230,6 +1230,8 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 .pcode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.06)}
 .pcode small{opacity:.7;font-size:12px}body.bigtext .pcode small{font-size:14.2px}.pcode b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;letter-spacing:.06em;flex:1;min-width:0;word-break:break-all}body.bigtext .pcode b{font-size:18.9px}
 .pcode .pill{padding:6px 12px}.pcnote{font-size:11px;margin:2px 2px 6px}body.bigtext .pcnote{font-size:13.0px}
+/* v37c: link Google box in the account tab */
+.linkbox{margin:10px 0;padding:10px 12px;border-radius:14px;background:rgba(66,133,244,.1);border:1px solid rgba(66,133,244,.3)}.linkbox .gbtn{margin:8px 0 2px;min-height:44px}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>
@@ -3124,7 +3126,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
-  { v: 'v37', d: '2026-12-03', zh: ['🗓 新增每週挑戰：每週一換新主題（贏下對戰、做出椰漿飯、拍蒼蠅、趕烏鴉、成功交易），有自己的週榜；每週結算後，第 1 名、前 3 名、完成 5 場以上的玩家可以獲得永久稱號（登入帳號才能參加）', '新增語言：簡體中文和 Bahasa Melayu（馬來文），點右上角 🌐 選擇；馬來文的更新日誌暫時維持英文', '大廳導覽加入每週挑戰', '每位玩家（訪客也有）都有「玩家代碼」，在個人頁面可以複製；回報問題時會自動附上，方便開發者幫你查問題', '馬來文介面現在有專屬的馬來文卡片圖', '公告可以寫到 1500 字，也可以換行'], en: ['🗓 New weekly challenge: a new theme every Monday (win games, make packs, swat flies, chase crows, complete trades) with its own weekly board. When the week ends, 1st place, the top 3 and everyone who plays 5+ games get permanent titles (sign in to take part)', 'New languages: Simplified Chinese and Bahasa Melayu. Tap 🌐 at the top right to choose; the changelog stays in English for Malay for now', 'The lobby tour now covers the weekly challenge', 'Every player (guests too) has a player code, shown in your profile with a copy button; it is attached to your reports so the developer can look into your problem', 'Bahasa Melayu now has its own Malay card faces', 'Announcements can be up to 1500 characters, with line breaks'] },
+  { v: 'v37', d: '2026-12-03', zh: ['🗓 新增每週挑戰：每週一換新主題（贏下對戰、做出椰漿飯、拍蒼蠅、趕烏鴉、成功交易），有自己的週榜；每週結算後，第 1 名、前 3 名、完成 5 場以上的玩家可以獲得永久稱號（登入帳號才能參加）', '新增語言：簡體中文和 Bahasa Melayu（馬來文），點右上角 🌐 選擇；馬來文的更新日誌暫時維持英文', '大廳導覽加入每週挑戰', '每位玩家（訪客也有）都有「玩家代碼」，在個人頁面可以複製；回報問題時會自動附上，方便開發者幫你查問題', '馬來文介面現在有專屬的馬來文卡片圖', '公告可以寫到 1500 字，也可以換行', '用復原碼登入的帳號，可以在個人頁面「帳號」分頁綁定 Google，之後兩種方式都能進同一個帳號'], en: ['🗓 New weekly challenge: a new theme every Monday (win games, make packs, swat flies, chase crows, complete trades) with its own weekly board. When the week ends, 1st place, the top 3 and everyone who plays 5+ games get permanent titles (sign in to take part)', 'New languages: Simplified Chinese and Bahasa Melayu. Tap 🌐 at the top right to choose; the changelog stays in English for Malay for now', 'The lobby tour now covers the weekly challenge', 'Every player (guests too) has a player code, shown in your profile with a copy button; it is attached to your reports so the developer can look into your problem', 'Bahasa Melayu now has its own Malay card faces', 'Announcements can be up to 1500 characters, with line breaks', 'Accounts made with a recovery code can now link Google in the Account tab, so either way opens the same account'] },
   { v: 'v36', d: '2026-12-03', zh: ['首頁上方的個人資料整合成一條：顯示頭像、等級和稱號，整條點下去就是「個人資料」（創建日期、戰績、成就、稱號、帳號、改名字／頭像）', '🏆 排行榜獨立成自己的按鈕，放在火花和任務旁邊', '輸入房間代碼搬進「遊戲大廳」裡', '首頁最上面重新排版：左邊公告、Discord、Instagram，中間 Logo，右邊音樂和語言，手機上不再擠成一團', '修正 ⚙ 選單的「遊戲小提示」：之前顯示為開啟，但玩超過 5 場就不會出現；現在顯示的狀態和實際一致，要看就按一下開啟', '大廳導覽配合新版面更新', '防止刷排行榜：訪客戰績每台裝置只能匯入帳號一次；登入帳號期間戰績只記在帳號裡，登出後這台裝置會變回全新訪客，連每日挑戰的「已挑戰」狀態也會重置（戰績保存在帳號，重新登入就回來）。登入頁、帳號頁都有說明'], en: ['The profile bar at the top is now one bar with your avatar, level and title. Tap anywhere on it to open your profile (creation date, stats, achievements, titles, account, change name / avatar)', 'The 🏆 Leaderboard has its own button next to the flame and quests', 'Entering a room code now lives inside the Game Lobby', 'New header: announcements, Discord and Instagram on the left, logo in the middle, music and language on the right, less cramped on phones', 'Fixed the in-game tips switch in ⚙: it said On but tips never showed after 5 games. It now shows the real state, tap it to turn tips on', 'Lobby tour updated for the new layout', 'Anti-farming: guest stats can be moved into an account only once per device; while signed in, progress is recorded in the account only, and after signing out this device is a brand-new guest (your stats stay in the account and return when you sign in again). Explained on the sign-in and account screens'] },
   { v: 'v35', d: '2026-12-03', zh: ['朋友戰績比較：同一場遊戲裡名次比較高的人算贏，好友清單會顯示你和每位好友的勝負', '新增「📢 公告」按鈕，可以重看目前公告和過去的公告；更新日誌改成 🆕 圖示', '規則速查表：遊戲中隨時點 📖，每張特殊牌的功能和限制一次看清楚', '遊戲結束後可以一鍵評價「好玩／普通／不好玩」，幫助作者了解大家的感受', '版本號顯示在 ⚙ 選單；遊戲當機時會自動清理舊資料重試，並把錯誤回報給作者'], en: ['Friend head-to-head: whoever places higher in a shared game wins; your friend list shows your record against each friend', 'New 📢 Announcements button to re-read the current and past announcements; the changelog now uses 🆕', 'Rules cheat sheet: tap 📖 any time in a game to see what every special card does and its limits', 'Rate a game with one tap (Fun / OK / Not fun) after it ends', 'Version shown in the ⚙ menu; if the game crashes it clears stale data and retries, and reports the error to the author'] },
   { v: 'v34', d: '2026-12-03', zh: ['成就與稱號改為即時計算：遊戲中一達成就會立刻跳出「恭喜達成」的大獎章提示', '成就與稱號全新獎章圖示（銅、銀、金、傳說四種等級），名稱與說明也重新潤飾', '第一次進來的新玩家會有大廳導覽，介紹戰績排行榜、改頭像、Google 登入、新手教學在哪裡，最後問你會不會玩，不會就直接帶你去新手教學', '設定選單新增「大廳導覽」，可以隨時再看一次', '前 5 場遊戲會依情境跳出小提示（輪到你、能做椰漿飯、手上的特殊卡怎麼用），可按 ✕ 關閉或選「不再顯示」，也能在 ⚙ 選單開關', '第一次進網站會先請你用 Google 登入並說明好處，登入後再選名字和頭像；也可以選擇先不登入', '每日挑戰改成台灣時間 00:00 更新，對手改為隨機的機器人角色，人數也隨機（2 到 5 個）', '大廳導覽會推送給所有玩家看一遍，包含排行榜、戰績、新手教學的位置', '任務進度改為遊戲中即時累計（做椰漿飯、趕烏鴉、交易、拍蒼蠅），中途離開也不會漏算；每個任務旁新增完成方式說明', '每日挑戰的圖示改成日曆，顯示今天日期，並用星星（未挑戰）、打勾（贏了）、叉叉（挑戰過但沒贏）標示今天的狀態', '房間加電腦時，電腦角色改為隨機挑選，不再每次都是同樣的順序', '修正已登入且有稱號的玩家開啟遊戲會出現空白畫面的問題', '修正「加電腦」連點太快會多出電腦或出現重複角色的問題'], en: ['Achievements and titles now update live: a big medal pops up the moment you earn one mid-game', 'Brand-new medal icons (bronze, silver, gold and legend tiers) and polished names and descriptions', 'New players get a lobby tour: stats and leaderboard, changing avatar, Google sign-in, where the tutorial is, and a final question that takes you straight to the tutorial if you do not know the game yet', 'Settings now has a "Lobby tour" button to watch it again', 'The first 5 games show contextual tips (your turn, when you can make Nasi Lemak, how each special card works). Close with ✕, choose "Hide tips", or toggle in ⚙', 'First-time visitors are invited to sign in with Google first, with the benefits explained, then pick a name and avatar; guests can skip it', 'Daily challenge now resets at 00:00 Taiwan time (UTC+8) and uses random bot characters and a random number of them (2 to 5)', 'The lobby tour is shown once to everyone, covering where the leaderboard, stats and tutorial are', 'Quest progress now counts live during a game (making Nasi Lemak, chasing crows, trading, swatting), so leaving early no longer loses it; each quest now explains how to complete it', 'The daily challenge tile now shows a calendar with today\'s date and a clear status badge: star (not tried), check (won), cross (tried, no win)', 'Adding bots to a room now picks random characters instead of the same order every time', 'Fixed a blank screen on launch for signed-in players with an equipped title', 'Fixed tapping "Add bot" very fast adding extra bots or duplicate characters'] },
@@ -4223,25 +4225,37 @@ function initGoogle() {
     try {
       window.google.accounts.id.initialize({ client_id: gid, callback: onGoogle, ux_mode: 'popup', auto_select: false });
       box.innerHTML = ''; window.google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: lang === 'zh' ? (hans ? 'zh-CN' : 'zh-TW') : lang === 'ms' ? 'ms' : 'en', width: Math.min(300, Math.max(200, box.clientWidth || 260)) });
-    } catch (e) { box.textContent = ''; gWarn(true); }
+    } catch (e) { box.textContent = ''; gWarn(true); loginFail('gsi:render'); }
   };
   if (window.google && window.google.accounts && window.google.accounts.id) return draw();
-  if (!gScript) { gScript = 1; const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => { gScript = 2; initGoogle(); }; s.onerror = () => { gScript = 0; gWarn(true); }; document.head.appendChild(s); }
+  if (!gScript) { gScript = 1; const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => { gScript = 2; initGoogle(); }; s.onerror = () => { gScript = 0; gWarn(true); loginFail('gsi:script'); }; document.head.appendChild(s); }
+}
+async function onLink(resp) {
+  const m = $('#acmsg');
+  try {
+    const r = await api('/api/acct/link', { token: tok, credential: resp.credential });
+    if (r.ok || r.err === 'already') { if (r.acct) setAcct(r.acct); toast(t('linkOk')); afterAuth(); return; }
+    if (m) m.textContent = t(r.err === 'taken' ? 'linkTaken' : r.err === 'rate' ? 'acctRate' : r.err === 'net' ? 'acctNet' : r.err === 'auth' ? 'acctBad' : 'acctGBad');
+    if (r.err === 'taken' || r.err === 'bad' || r.err === 'net') loginFail('link:' + r.err);
+  } catch (e) { if (m) m.textContent = t('acctNet'); loginFail('link:net'); }
 }
 async function onGoogle(resp) {
+  if (tok && acct) return onLink(resp);
   const m = $('#acmsg'); const hadGuest = !!load('nl_name');
   try {
     const r = await api('/api/acct/google', { credential: resp.credential, name: (($('#nm') || {}).value || '').trim() || (hadGuest ? myName : ''), av: myAv, imp: impStats(), fl: impFlame() });
-    if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : r.err === 'net' ? 'acctNet' : r.err === 'ban' ? 'acctBan' : 'acctGBad'); return; }
+    if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : r.err === 'net' ? 'acctNet' : r.err === 'ban' ? 'acctBan' : 'acctGBad'); if (r.err === 'bad' || r.err === 'net' || r.err === 'rate') loginFail('g:' + r.err); return; }
     setAcct(r.acct, r.token);
     if (r.fresh) { importDone(); if (r.acct.name) { myName = r.acct.name; save('nl_name', myName); } if (!hadGuest) { ui.editProf = true; ui.newAcctNote = true; } if (myTitle) syncProfile(); } else adoptAcct(r.acct);
     save('nl_av', myAv); if (hadGuest && screen === 'start' && ui.step === 'name') { ui.step = 'mode'; ui.editProf = false; ui.newAcctNote = false; try { api('/api/join', { token: tok || '', name: myName, av: myAv }).catch(() => { }); } catch (e2) { /* ignore */ } }
     toast(t('acctHi', r.acct.name)); flushReports(); afterAuth();
-  } catch (e) { if (m) m.textContent = t('acctNet'); }
+  } catch (e) { if (m) m.textContent = t('acctNet'); loginFail('g:net'); }
 }
 function acctBody() {
   if (ui.newCode) return '<div class="codebox2"><b>' + esc(t('acctSaveT')) + '</b><div class="rcode">' + esc(ui.newCode) + '</div><small>' + esc(t('acctSaveW')) + '</small><div class="row"><button class="btn" data-act="cpcode">' + esc(t('acctCopy')) + '</button><span style="flex:1"></span><button class="btn primary" data-act="acdone">' + esc(t('acctDone')) + '</button></div></div>';
-  if (tok && acct) return '<div class="note"><b>' + esc(t('acctHi', acct.name)) + '</b> ' + titleTag(myTitleId()) + '</div><div class="row grow"><input id="acname" maxlength="14" value="' + esc(acct.name) + '"><button class="btn sm" data-act="acrenamego">' + esc(t('acctRename')) + '</button></div>' +
+  if (tok && acct && !acct.g && gid) setTimeout(initGoogle, 60);
+  if (tok && acct) return '<div class="note"><b>' + esc(t('acctHi', acct.name)) + '</b> ' + titleTag(myTitleId()) + '</div>' + (acct.g ? '<div class="note">✔ ' + esc(t('linkDone')) + '</div>' : gid ? '<div class="linkbox"><b>🔗 ' + esc(t('linkTitle')) + '</b><div class="note">' + esc(t('linkHint')) + '</div><div id="gbtn" class="gbtn"></div><div class="note gwarn" id="gwarn"></div></div>' : '') +
+    '<div class="row grow"><input id="acname" maxlength="14" value="' + esc(acct.name) + '"><button class="btn sm" data-act="acrenamego">' + esc(t('acctRename')) + '</button></div>' +
     '<div class="note rulenote">ℹ️ ' + esc(t('logoutNote')) + '</div><div class="morelist"><button class="btn" data-act="aclogout">' + esc(t('acctLogout')) + '</button><button class="btn" data-act="acdel" style="color:var(--danger)">' + esc(ui.delArm ? t('acctDelSure') : t('acctDelete')) + '</button></div><div class="err" id="acmsg"></div>';
   setTimeout(initGoogle, 60);
   return '<div class="note">' + esc(t('acctIntro')) + '</div><div class="note rulenote">ℹ️ ' + esc(t('ruleNote')) + '</div>' + (gid ? '<div id="gbtn" class="gbtn"></div><div class="note" style="text-align:center;margin:2px 0 6px">' + esc(t('acctOr')) + '</div>' : '') + '<button class="btn primary big" data-act="acreg" style="width:100%;margin:8px 0">' + esc(t('acctCreate')) + '</button><div class="note">' + esc(t('acctCode')) + '</div><div class="row grow"><input id="accode" placeholder="' + esc(t('acctCodePh')) + '" autocomplete="off" style="text-transform:uppercase"><button class="btn" data-act="aclogin">' + esc(t('acctLogin')) + '</button></div><div class="err" id="acmsg"></div>';
@@ -5551,6 +5565,14 @@ function playerCode() {
   let c = ''; try { c = load('nl_cid') || ''; } catch (e) { c = ''; } if (!/^[a-z0-9]{8,24}$/.test(c)) return '';
   return 'G-' + c.slice(0, 4).toUpperCase() + '-' + c.slice(4, 8).toUpperCase();
 }
+/* quietly tell the developer when Google login fails (with the player code and whether it is an in-app browser), so a stuck player can be helped */
+const lfSent = {};
+function loginFail(k) {
+  if (lfSent[k]) return; lfSent[k] = 1;
+  try { fetch('/api/lf', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k, pc: playerCode(), ua: (navigator.userAgent || '').slice(0, 160), iab: inAppBrowser() ? 1 : 0, v: APP_VER }), keepalive: true }).catch(() => { }); } catch (e) { /* ignore */ }
+}
+Object.assign(I18N.zh, { linkTitle: '綁定 Google', linkHint: '你現在是用復原碼登入。綁定 Google 之後，以後用 Google 或復原碼都能進同一個帳號，戰績不會分開。', linkOk: '已綁定 Google', linkDone: '已綁定 Google，下次可以直接用 Google 登入', linkTaken: '這個 Google 帳號已經有另一個遊戲帳號了，沒辦法綁定。請換一個 Google 帳號。' });
+Object.assign(I18N.en, { linkTitle: 'Link Google', linkHint: 'You are signed in with a recovery code. Link Google and either one opens the same account, so your stats stay together.', linkOk: 'Google linked', linkDone: 'Google is linked: you can sign in with it next time', linkTaken: 'That Google account already has another game account, so it can not be linked. Try a different Google account.' });
 acts.pcopy = () => { const c = playerCode(); if (c) copyText(c); };
 Object.assign(I18N.zh, { pcode: '玩家代碼', pcodeHint: '回報問題時會自動附上這組代碼，方便開發者幫你查問題。代碼只是編號，別人拿它不能登入你的帳號。' });
 Object.assign(I18N.en, { pcode: 'Player code', pcodeHint: 'This code is attached to your reports so the developer can look into your problem. It is only an ID: nobody can log in with it.' });
@@ -5773,6 +5795,7 @@ TITLES.push(
 acts.weekopen = () => { ui.lbKind = 'week'; openBoardModal(); };
 /* ===== v37: Bahasa Melayu (UI strings; anything missing falls back to English) ===== */
 I18N.ms = {
+  linkTitle: 'Pautkan Google', linkHint: 'Sekarang awak login guna kod pemulihan. Lepas pautkan Google, nanti boleh masuk akaun sama guna Google atau kod, rekod takkan terpisah.', linkOk: 'Google dah dipautkan', linkDone: 'Google dah dipautkan, lain kali boleh terus login guna Google', linkTaken: 'Akaun Google ni dah ada akaun game lain, tak boleh dipautkan. Cuba akaun Google lain.',
   pcode: 'Kod pemain', pcodeHint: 'Kod ni dihantar sekali bila awak buat laporan, senang pembangun semak masalah awak. Ni nombor ID je, orang lain tak boleh login guna kod ni.',
 "creator": "Pencipta: Yang Yi",
 "title": "Nasi Lemak-webgame",
