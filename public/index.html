@@ -1,4 +1,3 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ece3cf"><meta name="description" content="免費線上多人卡牌遊戲，免下載，開房間和朋友或機器人一起玩！ Free online multiplayer Nasi Lemak card game."><meta property="og:type" content="website"><meta property="og:site_name" content="Nasi Lemak-webgame"><meta property="og:title" content="Nasi Lemak-webgame｜線上多人卡牌遊戲"><meta property="og:description" content="免費、免下載，開房間和朋友一起玩！ Free online multiplayer card game: play with friends or bots."><meta property="og:url" content="https://nasilemak-webgame.online/"><meta property="og:image" content="https://nasilemak-webgame.online/c/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Nasi Lemak-webgame"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Nasi Lemak-webgame｜線上多人卡牌遊戲"><meta name="twitter:image" content="https://nasilemak-webgame.online/c/og.jpg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nasi Lemak"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" type="image/png" href="c/icon-180.png"><link rel="apple-touch-icon" href="c/icon-180.png"><link rel="apple-touch-icon" sizes="180x180" href="c/icon-180.png"></head><body style="margin:0">
 <title>Nasi Lemak-webgame</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -1203,6 +1202,33 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 }
 
 .rulenote{font-size:12px;line-height:1.5;background:rgba(255,255,255,.65);border:1px dashed var(--line);border-radius:12px;padding:8px 10px;text-align:left;color:var(--ink)}body.bigtext .rulenote{font-size:14.2px}
+
+.sharegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.sharegrid .btn{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:46px;color:inherit;text-align:center}
+.sharegrid .btn.primary{grid-column:1/-1;color:#fff}
+.shareurl{width:100%;font:inherit;font-size:12.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);margin-bottom:8px;text-align:center}body.bigtext .shareurl{font-size:14.8px}
+
+/* v37 weekly challenge */
+.sgrid.g3{grid-template-columns:repeat(3,1fr)}
+.seasonchip.wkchip{background:linear-gradient(90deg,rgba(150,225,180,.6),rgba(255,255,255,.55))}
+/* v37 language picker */
+.langlist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.langopt{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;font-size:16px;padding:12px 14px}body.bigtext .langopt{font-size:18.9px}
+.langopt.on{outline:2px solid #2f8f5b;background:rgba(150,225,180,.35)}
+.langopt i{font-style:normal;font-weight:700;color:#2f8f5b}
+.langbtn{white-space:nowrap}
+
+/* v37b: opponent panels on desktop never grow tall: hand on top, Nasi Lemak in one row below (no overlap; they shrink to fit, --nlk set by renderOpps) */
+@media (min-width:641px){
+  .pl .nlrow{flex:0 0 100%;flex-wrap:wrap;gap:calc(var(--cw)*.04);min-height:calc(var(--cw)*.55);padding-right:0}
+  .pl .nlc{--parentw:calc(var(--cw)*.34*var(--nlk,1))}
+  .pl .nlrow:empty{display:none}
+}
+/* v37b: login rescue notes */
+.gwarn{display:none;text-align:center;font-size:12px;line-height:1.5;background:#fff3d6;border:1px solid #e4b02a;border-radius:12px;padding:8px 10px;margin:6px 0}body.bigtext /* v37b: login rescue notes */
+.gwarn{font-size:14.2px}
+.gwarn.on{display:block}.gwarn .btn{margin-top:6px}
+.netnote{text-align:center;background:#ffe9e0;border:1px solid #e0794f;border-radius:12px;padding:8px 10px;margin:6px 0}.netnote .btn{margin-left:6px}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>
@@ -1225,7 +1251,7 @@ body.hc .tbadge{border-width:3px;border-color:#000}
   var sent = 0;
   function report(m) {
     if (sent >= 3 || !/^https?:$/.test(location.protocol) || window.claude) return; sent++;
-    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v36', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v37', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
   }
   window.addEventListener('error', function (e) { note(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; note('promise: ' + (r && r.message ? r.message : String(r)), '', 0, 0, r && r.stack); });
@@ -1252,7 +1278,7 @@ body.hc .tbadge{border-width:3px;border-color:#000}
     }
   }
   setTimeout(check, 3800);
-  window.__nlGuard = { errs: errs, show: show, ver: 'v36' };
+  window.__nlGuard = { errs: errs, show: show, ver: 'v37' };
 })();
 </script>
 <script>(function(){
@@ -2100,6 +2126,8 @@ Object.assign(I18N.en, {
   tutQuitT: 'Exit the tutorial?', tutQuitBody: 'You will return to the main screen and your tutorial progress will not be saved.', tutKeep: 'Keep learning', tutLeave: 'Exit tutorial', dailyOnce: 'You can only play the daily challenge once a day. See you tomorrow!',
   flameT: 'Daily play flame', flameDays: 'days', flameLit: 'Lit for today, see you tomorrow!', flameTodo: 'Finish 1 game today to keep your flame', flameSaved: 'You missed yesterday: finishing 1 game today uses your weekly shield', flameOut: 'Your flame went out. Finish 1 game to light it again', flameStart: 'Finish 1 game to light your first flame', flameShield: 'Shield (1 per week)', flameShOk: 'Available this week', flameShUsed: 'Used this week', flameBest: 'Best streak', flameNext: 'Next title', flameLeft: '{0} more days', flameRule: 'Finish at least 1 game a day (reach the results screen) to light your flame and add 1 to your streak. You get 1 shield per week: if you miss one day, your next game uses it automatically and the streak stays. The day changes at 08:00 (UTC+8).', flameGuest: 'Log in and your flame is saved in the cloud, even if you switch phones.', flameGot: '🔥 Flame lit! {0} days in a row', flameShUsedNow: '(shield used)',
 });
+
+I18N.ms = I18N.ms || {}; /* filled in by i18n_ms.js; exists early so t() works before that module runs */
 /* In-memory db with the same subset of the claude `db` API (used for practice mode / when db is unavailable). */
 class MemDb {
   constructor() { this.d = new Map(); this.subs = new Set(); }
@@ -2202,7 +2230,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const load = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let lang = load('nl_lang') || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
+let lang = load('nl_lang') || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : (navigator.language || '').toLowerCase().indexOf('ms') === 0 ? 'ms' : 'en');
 const t = (k, ...a) => { let s = (I18N[lang][k] !== undefined ? I18N[lang][k] : (I18N.en[k] !== undefined ? I18N.en[k] : k)); a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; };
 const cname = (ty) => t('n_' + ty);
 
@@ -2777,7 +2805,7 @@ function setSetting(k, v) {
 }
 function sendAction(a) {
   if (spec) { toast(t('specNoAct')); return { ok: false, err: 'spec' }; }
-  if (typeof Tut !== 'undefined' && Tut.on) { const g = Tut.gate(a); if (g !== true) { toast(g[lang]); snd('buzz'); return { ok: false, err: 'tut' }; } }
+  if (typeof Tut !== 'undefined' && Tut.on) { const g = Tut.gate(a); if (g !== true) { toast(g[lang] || g.en); snd('buzz'); return { ok: false, err: 'tut' }; } }
   if (isHost && host) return host.handle(Object.assign({ pid: uid }, a));
   actN++;
   return db.collection(roomPath() + '/actions').doc(uid + '_' + actN + '_' + Date.now().toString(36)).set({ pid: uid, a: JSON.stringify(a), ts: Date.now() }).catch((e) => toast(errText(e)));
@@ -3008,21 +3036,26 @@ function wipeIfMirrored(a) {
   const l = loadStats(); const s = (a && a.st) || {};
   if ((l.played || 0) > 0 && l.played <= (s.played || 0) && (l.wins || 0) <= (s.wins || 0) && (l.xp || 0) <= (s.xp || 0)) { save('nl_stats', '{}'); save('nl_fl', 'null'); save('nl_imp', '1'); }
 }
-function curStats() { if (tok && acct) return Object.assign({}, STAT0, acct.st, { ach: acct.ach || {}, daily: acct.daily || {}, sa: acct.sa || [] }); return loadStats(); }
+function curStats() { if (tok && acct) return Object.assign({}, STAT0, acct.st, { ach: acct.ach || {}, daily: acct.daily || {}, sa: acct.sa || [], wa: acct.wa || [] }); return loadStats(); }
 async function api(path, body) { const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }); if (r.status === 429) return { err: 'rate' }; return r.json(); }
 function vipGuard() { if ((/^vip_/.test(myAv) && !(acct && acct.vip === myAv)) || /^bot_/.test(myAv)) { myAv = AV_IDS[Math.floor(Math.random() * AV_IDS.length)]; save('nl_av', myAv); } }
 function setAcct(a, t2) { acct = a; if (t2 !== undefined) { tok = t2; save('nl_tok', tok); if (!tok) stopPing(); else startPing(); } if (a) save('nl_acct', JSON.stringify(a)); else { save('nl_acct', 'null'); } vipGuard(); }
 vipGuard();
+let probeTry = 0;
 async function probeSite() {
+  probeTry++; let ok = false;
   try {
     if (!/^https?:$/.test(location.protocol) || window.claude) { probeDone = true; return; }
     const r = await fetch('/api/ping'); if (!r.ok) return; siteOn = true; startHit();
-    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || ''; if (j.s1) seasonEnable(j.s1);
+    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || ''; if (j.s1) seasonEnable(j.s1); ok = true;
     if (tok && acctSrv) { const m = await api('/api/acct/me', { token: tok }); if (m.acct) { setAcct(m.acct); adoptAcct(m.acct); startPing(); processPendingAdd(); } else if (m.err === 'auth') { setAcct(null, ''); } flushReports(); }
     else if (qadd && acctSrv) { save('nl_padd', qadd); }
     if (screen === 'start' && !ui.busy && (ui.step === 'mode' || (ui.step === 'name' && !(document.activeElement && document.activeElement.id === 'nm')))) renderStart();
   } catch (e) { /* offline: keep local data */ }
-  finally { if (!probeDone) { probeDone = true; if (screen === 'start' && ui.step === 'name' && !ui.skipLogin) renderStart(); } }
+  finally {
+    if (!ok && !probeDone && probeTry < 3) setTimeout(probeSite, 1500 * probeTry); /* the server may still be waking up: try again before giving up */
+    else if (!probeDone) { probeDone = true; if (screen === 'start' && ui.step === 'name' && !ui.skipLogin) renderStart(); }
+  }
 }
 /* anonymous visit beacon: random id, no IP; powers the admin monitor */
 let hitT = null;
@@ -3090,7 +3123,8 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
-  { v: 'v36', d: '2026-12-03', zh: ['首頁上方的個人資料整合成一條：顯示頭像、等級和稱號，整條點下去就是「個人資料」（創建日期、戰績、成就、稱號、帳號、改名字／頭像）', '🏆 排行榜獨立成自己的按鈕，放在火花和任務旁邊', '輸入房間代碼搬進「遊戲大廳」裡', '首頁最上面重新排版：左邊公告、Discord、Instagram，中間 Logo，右邊音樂和語言，手機上不再擠成一團', '修正 ⚙ 選單的「遊戲小提示」：之前顯示為開啟，但玩超過 5 場就不會出現；現在顯示的狀態和實際一致，要看就按一下開啟', '大廳導覽配合新版面更新', '防止刷排行榜：訪客戰績每台裝置只能匯入帳號一次；登入帳號期間戰績只記在帳號裡，登出後這台裝置會變回全新訪客（戰績保存在帳號，重新登入就回來）。登入頁、帳號頁都有說明'], en: ['The profile bar at the top is now one bar with your avatar, level and title. Tap anywhere on it to open your profile (creation date, stats, achievements, titles, account, change name / avatar)', 'The 🏆 Leaderboard has its own button next to the flame and quests', 'Entering a room code now lives inside the Game Lobby', 'New header: announcements, Discord and Instagram on the left, logo in the middle, music and language on the right, less cramped on phones', 'Fixed the in-game tips switch in ⚙: it said On but tips never showed after 5 games. It now shows the real state, tap it to turn tips on', 'Lobby tour updated for the new layout', 'Anti-farming: guest stats can be moved into an account only once per device; while signed in, progress is recorded in the account only, and after signing out this device is a brand-new guest (your stats stay in the account and return when you sign in again). Explained on the sign-in and account screens'] },
+  { v: 'v37', d: '2026-12-03', zh: ['房間內新增「📤 分享邀請」：一鍵用 WhatsApp、LINE、Telegram、Messenger 分享，或複製連結，朋友點連結就直接進到你的房間，不用輸入代碼', '🗓 新增每週挑戰：每週一換新主題（贏下對戰、做出椰漿飯、拍蒼蠅、趕烏鴉、成功交易），有自己的週榜；每週結算後，第 1 名、前 3 名、完成 5 場以上的玩家可以獲得永久稱號（登入帳號才能參加）', '新增語言：簡體中文和 Bahasa Melayu（馬來文），點右上角 🌐 選擇；馬來文的更新日誌暫時維持英文', '大廳導覽加入每週挑戰'], en: ['New 📤 Share invite button inside a room: share via WhatsApp, LINE, Telegram, Messenger or copy the link. Friends who tap it go straight into your room, no code to type', '🗓 New weekly challenge: a new theme every Monday (win games, make packs, swat flies, chase crows, complete trades) with its own weekly board. When the week ends, 1st place, the top 3 and everyone who plays 5+ games get permanent titles (sign in to take part)', 'New languages: Simplified Chinese and Bahasa Melayu. Tap 🌐 at the top right to choose; the changelog stays in English for Malay for now', 'The lobby tour now covers the weekly challenge'] },
+  { v: 'v36', d: '2026-12-03', zh: ['首頁上方的個人資料整合成一條：顯示頭像、等級和稱號，整條點下去就是「個人資料」（創建日期、戰績、成就、稱號、帳號、改名字／頭像）', '🏆 排行榜獨立成自己的按鈕，放在火花和任務旁邊', '輸入房間代碼搬進「遊戲大廳」裡', '首頁最上面重新排版：左邊公告、Discord、Instagram，中間 Logo，右邊音樂和語言，手機上不再擠成一團', '修正 ⚙ 選單的「遊戲小提示」：之前顯示為開啟，但玩超過 5 場就不會出現；現在顯示的狀態和實際一致，要看就按一下開啟', '大廳導覽配合新版面更新', '防止刷排行榜：訪客戰績每台裝置只能匯入帳號一次；登入帳號期間戰績只記在帳號裡，登出後這台裝置會變回全新訪客，連每日挑戰的「已挑戰」狀態也會重置（戰績保存在帳號，重新登入就回來）。登入頁、帳號頁都有說明'], en: ['The profile bar at the top is now one bar with your avatar, level and title. Tap anywhere on it to open your profile (creation date, stats, achievements, titles, account, change name / avatar)', 'The 🏆 Leaderboard has its own button next to the flame and quests', 'Entering a room code now lives inside the Game Lobby', 'New header: announcements, Discord and Instagram on the left, logo in the middle, music and language on the right, less cramped on phones', 'Fixed the in-game tips switch in ⚙: it said On but tips never showed after 5 games. It now shows the real state, tap it to turn tips on', 'Lobby tour updated for the new layout', 'Anti-farming: guest stats can be moved into an account only once per device; while signed in, progress is recorded in the account only, and after signing out this device is a brand-new guest (your stats stay in the account and return when you sign in again). Explained on the sign-in and account screens'] },
   { v: 'v35', d: '2026-12-03', zh: ['朋友戰績比較：同一場遊戲裡名次比較高的人算贏，好友清單會顯示你和每位好友的勝負', '新增「📢 公告」按鈕，可以重看目前公告和過去的公告；更新日誌改成 🆕 圖示', '規則速查表：遊戲中隨時點 📖，每張特殊牌的功能和限制一次看清楚', '遊戲結束後可以一鍵評價「好玩／普通／不好玩」，幫助作者了解大家的感受', '版本號顯示在 ⚙ 選單；遊戲當機時會自動清理舊資料重試，並把錯誤回報給作者'], en: ['Friend head-to-head: whoever places higher in a shared game wins; your friend list shows your record against each friend', 'New 📢 Announcements button to re-read the current and past announcements; the changelog now uses 🆕', 'Rules cheat sheet: tap 📖 any time in a game to see what every special card does and its limits', 'Rate a game with one tap (Fun / OK / Not fun) after it ends', 'Version shown in the ⚙ menu; if the game crashes it clears stale data and retries, and reports the error to the author'] },
   { v: 'v34', d: '2026-12-03', zh: ['成就與稱號改為即時計算：遊戲中一達成就會立刻跳出「恭喜達成」的大獎章提示', '成就與稱號全新獎章圖示（銅、銀、金、傳說四種等級），名稱與說明也重新潤飾', '第一次進來的新玩家會有大廳導覽，介紹戰績排行榜、改頭像、Google 登入、新手教學在哪裡，最後問你會不會玩，不會就直接帶你去新手教學', '設定選單新增「大廳導覽」，可以隨時再看一次', '前 5 場遊戲會依情境跳出小提示（輪到你、能做椰漿飯、手上的特殊卡怎麼用），可按 ✕ 關閉或選「不再顯示」，也能在 ⚙ 選單開關', '第一次進網站會先請你用 Google 登入並說明好處，登入後再選名字和頭像；也可以選擇先不登入', '每日挑戰改成台灣時間 00:00 更新，對手改為隨機的機器人角色，人數也隨機（2 到 5 個）', '大廳導覽會推送給所有玩家看一遍，包含排行榜、戰績、新手教學的位置', '任務進度改為遊戲中即時累計（做椰漿飯、趕烏鴉、交易、拍蒼蠅），中途離開也不會漏算；每個任務旁新增完成方式說明', '每日挑戰的圖示改成日曆，顯示今天日期，並用星星（未挑戰）、打勾（贏了）、叉叉（挑戰過但沒贏）標示今天的狀態', '房間加電腦時，電腦角色改為隨機挑選，不再每次都是同樣的順序', '修正已登入且有稱號的玩家開啟遊戲會出現空白畫面的問題', '修正「加電腦」連點太快會多出電腦或出現重複角色的問題'], en: ['Achievements and titles now update live: a big medal pops up the moment you earn one mid-game', 'Brand-new medal icons (bronze, silver, gold and legend tiers) and polished names and descriptions', 'New players get a lobby tour: stats and leaderboard, changing avatar, Google sign-in, where the tutorial is, and a final question that takes you straight to the tutorial if you do not know the game yet', 'Settings now has a "Lobby tour" button to watch it again', 'The first 5 games show contextual tips (your turn, when you can make Nasi Lemak, how each special card works). Close with ✕, choose "Hide tips", or toggle in ⚙', 'First-time visitors are invited to sign in with Google first, with the benefits explained, then pick a name and avatar; guests can skip it', 'Daily challenge now resets at 00:00 Taiwan time (UTC+8) and uses random bot characters and a random number of them (2 to 5)', 'The lobby tour is shown once to everyone, covering where the leaderboard, stats and tutorial are', 'Quest progress now counts live during a game (making Nasi Lemak, chasing crows, trading, swatting), so leaving early no longer loses it; each quest now explains how to complete it', 'The daily challenge tile now shows a calendar with today\'s date and a clear status badge: star (not tried), check (won), cross (tried, no win)', 'Adding bots to a room now picks random characters instead of the same order every time', 'Fixed a blank screen on launch for signed-in players with an equipped title', 'Fixed tapping "Add bot" very fast adding extra bots or duplicate characters'] },
   { v: 'v33', d: '2026-12-02', zh: ['發牌前新增洗牌動畫：先挑出椰漿飯牌和烏鴉牌，再花式洗牌（8 種隨機），最後一張一張發給每位玩家，只有自己看得到自己的牌', '新手教學大改版：先教整局怎麼玩，再用 10 個互動關卡逐一學會每張特殊卡', '電腦玩家有各自個性、名字和頭像（Uncle Muthu、Pak Din、Auntie Lim、Mak Timah、Ah Hock），會依情況說話，但不會太吵，也不再全部針對玩家', '無法出的牌會變灰；主畫面按鈕有點擊音效；結算時電腦翻牌速度加快', '任務進度改存雲端（登入後換裝置也在）；新增遊戲內公告橫幅', '新增專屬頭像（限特定帳號）'], en: ['New pre-game deal show: the Nasi Lemak and Crow piles are set aside, a random fancy shuffle (8 styles) follows, then cards are dealt one by one, and only you can see your own hand', 'Tutorial rebuilt: learn a whole game first, then master every special card in 10 hands-on levels', 'Bots now have their own personalities, names and portraits (Uncle Muthu, Pak Din, Auntie Lim, Mak Timah, Ah Hock) and chat by situation, but much less often, and they no longer all target you', 'Unplayable cards are greyed out; menu buttons have click sounds; bots flip cards faster at the end', 'Quest progress is saved to your account (works across devices when logged in); new in-game announcement banner', 'Added exclusive avatars (specific accounts only)'] },
@@ -3187,7 +3221,7 @@ function showEmote(pid, n) {
   document.body.appendChild(b); setTimeout(() => b.remove(), 2600); hap('tap');
 }
 /* ===== error log + report ===== */
-const APP_VER = 'v36'; const errLog = [];
+const APP_VER = 'v37'; const errLog = [];
 function logErr(msg) { errLog.push(new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300)); if (errLog.length > 20) errLog.shift(); }
 window.addEventListener('error', (e) => logErr((e.message || 'error') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
 window.addEventListener('unhandledrejection', (e) => logErr('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
@@ -3211,14 +3245,14 @@ function toast(msg) {
 }
 
 /* ---- start & lobby screens ---- */
-function setLang(l) { lang = l; save('nl_lang', l); document.body.className = l; document.title = t('title'); if (screen === 'start') renderStart(); else if (screen === 'lobby') renderLobby(); else if (screen === 'game') { buildGame(); renderGame(); rebuildLog(); } }
+function setLang(l) { lang = l; save('nl_lang', l); document.body.className = l; document.title = t('title'); if (screen === 'start') renderStart(); else if (screen === 'lobby') renderLobby(); else if (screen === 'game') { buildGame(); renderGame(); rebuildLog(); } langAttrs(); }
 const DC_URL = 'https://discord.gg/CQRKHscHPe';
 const DC_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H12l-5 3.5V17.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><circle cx="8" cy="11.5" r=".6" fill="currentColor"/><circle cx="12" cy="11.5" r=".6" fill="currentColor"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/></svg>';
 const IG_URL = 'https://www.instagram.com/nasilemak.webgame';
 const IG_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>';
 function igBtn() { return '<a class="btn sm igbtn" href="' + IG_URL + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(t('followIg')) + '" title="' + esc(t('followIg')) + '">' + IG_ICON + '</a>'; }
 function dcBtn() { return '<a class="btn sm dcbtn" href="' + DC_URL + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(t('joinDc')) + '" title="' + esc(t('joinDc')) + '">' + DC_ICON + '<span>Discord</span></a>'; }
-function langBtn() { return musicBtn() + '<button class="btn sm" data-act="lang">' + esc(t('lang')) + '</button>'; }
+function langBtn() { return musicBtn() + '<button class="btn sm langbtn" data-act="lang" aria-label="' + esc(t('langTitle')) + '" title="' + esc(t('langTitle')) + '">🌐 ' + esc(curLangRow()[3]) + '</button>'; }
 const avName = (id) => { const a = avById(id); return a ? (lang === 'zh' ? a.zh : a.en) : ''; };
 function joinBoxHTML() {
   return '<div class="joinbox"><div class="note">' + esc(t('joinHint')) + '</div><div class="row grow"><input type="text" id="jc" maxlength="4" value="' + esc(qroom) + '" placeholder="' + esc(t('roomCode')) + '" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center"><button class="btn primary" data-act="join"' + (ui.busy ? ' disabled' : '') + '>' + esc(t('joinGo')) + '</button></div></div>';
@@ -3238,7 +3272,7 @@ function renderNameStep() {
     $('#app').innerHTML = '<div class="screen"><div class="sheet startsheet gate">' + head +
       '<div class="gatecard"><h2>' + esc(t('gateT')) + '</h2><div class="note" style="text-align:center">' + esc(t('gateSub')) + '</div><ul class="gatewhy">' + why + '</ul>' +
       '<div class="note rulenote">ℹ️ ' + esc(t('ruleNote')) + '</div>' +
-      '<div id="gbtn" class="gbtn"></div><div class="err" id="acmsg"></div></div>' +
+      '<div id="gbtn" class="gbtn"></div><div class="note gwarn" id="gwarn"></div><div class="note" style="text-align:center">' + esc(t('gateCode')) + '</div><div class="row grow"><input id="accode" placeholder="' + esc(t('acctCodePh')) + '" autocomplete="off" style="text-transform:uppercase"><button class="btn" data-act="aclogin">' + esc(t('acctLogin')) + '</button></div><div class="err" id="acmsg"></div></div>' +
       '<button class="btn gateskip" data-act="skiplogin">' + esc(t('gateSkip')) + '</button><div class="note" style="text-align:center;font-size:11.5px">' + esc(t('gateSkipNote')) + '</div>' + credit + '</div></div>';
     setTimeout(initGoogle, 60); return;
   }
@@ -3253,8 +3287,8 @@ function renderNameStep() {
   }
   const vipId = acct && acct.vip && avById(acct.vip) ? acct.vip : '';
   const grid = (vipId ? [vipId] : []).concat(AV_IDS).map((id) => '<button class="avopt' + (id === myAv ? ' on' : '') + '" data-act="pickav" data-id="' + id + '" aria-label="' + esc(avName(id)) + '">' + avatarHTML(id, 54) + '</button>').join('');
-  const guestNote = cloud && !inAcc ? '<div class="note" style="text-align:center">' + esc(t('guestNote')) + '</div>' : '';
-  const login = cloud && !inAcc ? '<div class="loginblk"><div class="lbh">☁ ' + esc(t('haveAcct')) + '</div>' + (gid ? '<div id="gbtn" class="gbtn"></div>' : '') +
+  const guestNote = (cloud && !inAcc ? '<div class="note" style="text-align:center">' + esc(t('guestNote')) + '</div>' : '') + netNote();
+  const login = cloud && !inAcc ? '<div class="loginblk"><div class="lbh">☁ ' + esc(t('haveAcct')) + '</div>' + (gid ? '<div id="gbtn" class="gbtn"></div><div class="note gwarn" id="gwarn"></div>' : '') +
     '<details class="ldet"' + (ui.ldOpen ? ' open' : '') + '><summary>' + esc(t('codeLoginSum')) + '</summary><div class="row grow"><input id="accode" placeholder="' + esc(t('acctCodePh')) + '" autocomplete="off" style="text-transform:uppercase"><button class="btn" data-act="aclogin">' + esc(t('acctLogin')) + '</button></div>' +
     '<button class="btn sm" data-act="acreg" style="margin-top:8px;width:100%">☁ ' + esc(t('acctCreateS')) + '</button><div class="note" style="font-size:11px">' + esc(t('acctCreateNote')) + '</div></details><div class="note rulenote">ℹ️ ' + esc(t('ruleNote')) + '</div><div class="err" id="acmsg"></div></div>' : '';
   const okChip = inAcc ? '<div class="gok">✅ ' + esc(t('loggedChip', acct.name)) + '</div>' : '';
@@ -3330,8 +3364,8 @@ function renderModeStep() {
   $('#app').innerHTML = '<div class="screen"><div class="sheet startsheet">' +
     headBar(annBtn() + dcBtn() + igBtn(), langBtn()) +
     '<div class="creator">' + esc(t('creator')) + '</div>' +
-    meBar() +
-    progChip() + seasonChip() + '<h1 class="h1s">' + esc(t('modeTitle')) + '</h1>' +
+    netNote() + meBar() +
+    progChip() + seasonChip() + weekChip() + '<h1 class="h1s">' + esc(t('modeTitle')) + '</h1>' +
     (siteOn && acctSrv ? '<button class="fab fr" data-act="friends" aria-label="' + esc(t('frTitle')) + '">👥' + (frReq ? '<i class="rdot"></i>' : '') + '</button>' : '') +
     '<button class="fab" data-act="more" aria-label="' + esc(t('more')) + '">⚙' + (logUnseen() ? '<i class="rdot"></i>' : '') + '</button>' +
     '<div class="modes n4' + (siteOn ? ' n5' : '') + '">' +
@@ -3383,7 +3417,7 @@ function renderLobby() {
   const keepA = ($('#app .screen') || {}).scrollTop || 0, keepB = ($('#app .lobbysheet') || {}).scrollTop || 0; /* keep scroll position when the lobby re-renders */
   $('#app').innerHTML = '<div class="screen"><div class="sheet lobbysheet">' +
     '<div class="lhead"><h1>' + esc(t('lobby')) + '</h1><div class="sbtns">' + langBtn() + '<button class="btn sm" data-act="leave">' + esc(t('leave')) + '</button></div></div>' +
-    (soloMode ? '' : (room.name ? '<div class="roomtitle">' + (room.pw ? '🔒 ' : '🌐 ') + esc(room.name) + '</div>' : '') + '<div class="card2"><div class="codebox">' + esc(code) + '</div><div class="row grow"><button class="btn" data-act="copycode">' + esc(t('copyCode')) + '</button><button class="btn" data-act="copylink">' + esc(t('copyLink')) + '</button>' + (tok && acct && siteOn && acctSrv ? '<button class="btn" data-act="invfriends">👥 ' + esc(t('invFriends')) + '</button>' : '') + '</div>' + (hosted ? '' : '<div class="note">' + esc(t('inviteNote')) + '</div>') + '</div>') +
+    (soloMode ? '' : (room.name ? '<div class="roomtitle">' + (room.pw ? '🔒 ' : '🌐 ') + esc(room.name) + '</div>' : '') + '<div class="card2"><div class="codebox">' + esc(code) + '</div><div class="row grow"><button class="btn primary" data-act="share">📤 ' + esc(t('shareBtn')) + '</button><button class="btn" data-act="copycode">' + esc(t('copyCode')) + '</button><button class="btn" data-act="copylink">' + esc(t('copyLink')) + '</button>' + (tok && acct && siteOn && acctSrv ? '<button class="btn" data-act="invfriends">👥 ' + esc(t('invFriends')) + '</button>' : '') + '</div>' + (hosted ? '' : '<div class="note">' + esc(t('inviteNote')) + '</div>') + '</div>') +
     '<div class="card2"><h3>' + esc(t('players')) + ' <span class="cntb">' + plist.length + '</span></h3><div class="plist">' + rows2 + '</div>' +
     (plist.length > 7 ? '<div class="note">' + esc(t('decksA') + Math.ceil(plist.length / 7) + t('decksB')) + '</div>' : '') +
     '<div class="rhint' + (ready || iAm && !isHost ? ' ok' : '') + '">' + esc(hint) + '</div></div>' +
@@ -3539,7 +3573,7 @@ function renderOpps() {
     if (P.left) { h += '<div class="pl opp gone" data-p="' + p + '"><div class="pn">' + avatarHTML(P.av || avDefault(P.id), 24) + '<b>' + esc(P.name.replace(/^🤖\s*/, '')) + '</b></div><div class="lefttag">' + esc(t('leftTag')) + '</div></div>'; continue; }
     const cnt = Math.min(P.hand.length, 9); let backs = ''; for (let i = 0; i < cnt; i++) backs += cardHTML('back');
     h += '<div class="pl opp' + (turn ? ' turn' : '') + '" data-p="' + p + '"><div class="pn">' + avatarHTML(P.av || avDefault(P.id), 24) + (P.bot ? '' : '<span class="dot ' + (isOnline(P) ? 'on' : '') + '"></span>') + '<b>' + esc(P.name.replace(/^🤖\s*/, '')) + '</b><span class="cnt" title="' + esc(t('handCount')) + '">🂠 ' + P.hand.length + '</span></div>' + ((P.tt || P.lv > 1) ? '<div class="ttl2">' + lvTag(P.lv) + (P.tt ? titleTag(P.tt) : '') + '</div>' : '') +
-      '<div class="hz" data-p="' + p + '">' + backs + '</div><div class="nlrow">' + nlRowHTML(p, false) + '</div>' + crowHTML(p) + '<div class="tbar"><i></i></div></div>';
+      '<div class="hz" data-p="' + p + '">' + backs + '</div><div class="nlrow"' + (P.nl.length > 5 ? ' style="--nlk:' + (5.2 / P.nl.length).toFixed(3) + '"' : '') + '>' + nlRowHTML(p, false) + '</div>' + crowHTML(p) + '<div class="tbar"><i></i></div></div>';
   }
   setHTML($('#opps'), h); $('#opps').classList.toggle('hide', n < 2);
 }
@@ -4117,7 +4151,7 @@ function hitFx(p, good) {
 }
 /* signing out (or deleting) takes this device back to the very first screen as a brand-new visitor, so another account can be used and nothing of the old one is carried over */
 function afterLogout() {
-  setAcct(null, ''); ['nl_pend'].forEach((k) => save(k, '[]')); ['nl_q', 'nl_qlive', 'nl_title', 'nl_name'].forEach((k) => save(k, ''));
+  setAcct(null, ''); ['nl_pend'].forEach((k) => save(k, '[]')); ['nl_q', 'nl_qlive', 'nl_title', 'nl_name', 'nl_dtry'].forEach((k) => save(k, '')); /* nl_dtry = "already tried today's daily challenge" */
   myTitle = ''; myName = ''; Object.assign(ui, { editProf: false, skipLogin: false, newCode: null, newAcctNote: false, delArm: false, step: 'name', msg: '' });
   try { window.google.accounts.id.disableAutoSelect(); } catch (e) { /* ignore */ }
   closeModal(); if (screen === 'start') renderStart();
@@ -4183,15 +4217,15 @@ function openFlameModal() {
 }
 let gScript = 0;
 function initGoogle() {
-  const box = $('#gbtn'); if (!box || !gid) return;
+  const box = $('#gbtn'); if (!box || !gid) return; gWarn(false);
   const draw = () => {
     try {
       window.google.accounts.id.initialize({ client_id: gid, callback: onGoogle, ux_mode: 'popup', auto_select: false });
-      box.innerHTML = ''; window.google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: lang === 'zh' ? 'zh-TW' : 'en', width: Math.min(300, Math.max(200, box.clientWidth || 260)) });
-    } catch (e) { box.textContent = ''; }
+      box.innerHTML = ''; window.google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: lang === 'zh' ? (hans ? 'zh-CN' : 'zh-TW') : lang === 'ms' ? 'ms' : 'en', width: Math.min(300, Math.max(200, box.clientWidth || 260)) });
+    } catch (e) { box.textContent = ''; gWarn(true); }
   };
   if (window.google && window.google.accounts && window.google.accounts.id) return draw();
-  if (!gScript) { gScript = 1; const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => { gScript = 2; initGoogle(); }; s.onerror = () => { gScript = 0; }; document.head.appendChild(s); }
+  if (!gScript) { gScript = 1; const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => { gScript = 2; initGoogle(); }; s.onerror = () => { gScript = 0; gWarn(true); }; document.head.appendChild(s); }
 }
 async function onGoogle(resp) {
   const m = $('#acmsg'); const hadGuest = !!load('nl_name');
@@ -4221,7 +4255,7 @@ function openStatsModal(tab) {
   openModal('stats', head + '<div id="stbody">' + body + '</div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
 }
 async function loadBoard() {
-  const kind = ui.lbKind || 'wins'; if (kind === 'season') return loadSeasonBoard();
+  const kind = ui.lbKind || 'wins'; if (kind === 'season') return loadSeasonBoard(); if (kind === 'week') return loadWeekBoard();
   try {
     const j = await (await fetch('/api/leaderboard?kind=' + kind)).json(); const box = $('#lbbox'); if (!box || ui.modal !== 'board') return;
     box.innerHTML = j.rows.length ? '<div class="lbl">' + j.rows.map((r, i) => '<div class="lbr' + (acct && r.name === acct.name ? ' me' : '') + '"><span class="rk">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</span><span class="nm">' + esc(r.name) + ' ' + titleTag(r.eq) + '</span><b>' + r.score + ' ' + esc(t('ptsU')) + '</b></div>').join('') + '</div>' : '<div class="note">' + esc(t('boardEmpty')) + '</div>';
@@ -5125,7 +5159,7 @@ var Tut = {
     const total = this.steps.length;
     const lab = s.lv !== undefined; const ttl = lab ? (s.lv === 0 ? '🧪 ' + (lang === 'zh' ? '特殊卡實驗室' : 'Special Card Lab') : s.lv > 10 ? '🎓 ' + (lang === 'zh' ? '畢業' : 'Graduation') : '🧪 ' + (lang === 'zh' ? '實驗室 第 ' + s.lv + ' 關 / 10' : 'Lab level ' + s.lv + ' / 10')) : '📖 ' + (lang === 'zh' ? '認識遊戲 ' : 'How to play ') + (this.step + 1) + '/' + this.steps.findIndex((x) => x.k === 'lab0');
     this.box.innerHTML = '<div class="cs"><span class="ct">' + esc(ttl) + '</span><button class="cx txt" data-act="tutquit">' + esc(lang === 'zh' ? '離開教學' : 'Exit tutorial') + '</button></div>' +
-      '<div class="cb"><span class="cmas' + (s.cheer ? ' cheer' : '') + '">' + (s.cheer ? '🥳' : '🧑‍🍳') + '</span>' + (s.card ? '<span class="ccard">' + cardHTML(s.card, '', 'style="--w:54px"') + '</span>' : '') + esc(this.tx(s[lang])) + '</div>' + (s.info ? '<div class="cn"><button class="btn primary sm" data-act="tutnext">' + esc(s.cheer ? (lang === 'zh' ? '下一關 ▶' : 'Next level ▶') : (lang === 'zh' ? '下一步 ▶' : 'Next ▶')) + '</button></div>' : '');
+      '<div class="cb"><span class="cmas' + (s.cheer ? ' cheer' : '') + '">' + (s.cheer ? '🥳' : '🧑‍🍳') + '</span>' + (s.card ? '<span class="ccard">' + cardHTML(s.card, '', 'style="--w:54px"') + '</span>' : '') + esc(this.tx(tutText(s))) + '</div>' + (s.info ? '<div class="cn"><button class="btn primary sm" data-act="tutnext">' + esc(s.cheer ? (lang === 'zh' ? '下一關 ▶' : 'Next level ▶') : (lang === 'zh' ? '下一步 ▶' : 'Next ▶')) + '</button></div>' : '');
     this.box.classList.toggle('wait', !!s.wait);
     snd('ding');
   },
@@ -5332,10 +5366,11 @@ function tourSteps() {
   const inAcc = !!(tok && acct);
   S.push({ c: 1, t: z ? '👋 歡迎來到 Nasi Lemak！' : '👋 Welcome to Nasi Lemak!', x: z ? (curStats().played > 0 ? '大廳有幾個地方很多人還沒發現，像是個人資料、排行榜、新手教學。我帶你快速逛一圈，不用 1 分鐘。' : '第一次來嗎？我帶你逛一圈大廳，不用 1 分鐘。') : (curStats().played > 0 ? 'A few spots in the lobby are easy to miss: your profile, the leaderboard and the tutorial. A quick tour, under a minute.' : 'First time here? Let me show you around the lobby. It takes under a minute.'), go: z ? '開始導覽' : 'Show me' });
   S.push({ s: '.starthead .hl', t: z ? '📢 公告與社群' : '📢 News & community', x: z ? '左邊是最新公告、Discord 和 Instagram。有新公告時 📢 會亮紅點，加入 Discord 可以跟其他玩家聊天、回報問題。' : 'On the left: the latest announcements, our Discord and Instagram. A red dot on 📢 means something new. Join Discord to chat and report problems.' });
-  S.push({ s: '.starthead .hr', t: z ? '🎵 音樂與語言' : '🎵 Music & language', x: z ? '右邊可以開關背景音樂，也能切換中文／English。' : 'On the right: switch the background music on or off, and change between 中文 and English.' });
-  S.push({ s: '.mechip', t: z ? '👤 這一條就是你的個人資料' : '👤 This bar is your profile', x: z ? ('整條都可以點。裡面有：個人資料（' + (inAcc ? '創建日期、' : '') + '戰績與成就）、稱號、' + (inAcc ? '帳號設定' : '登入帳號') + '，想換名字或頭像也在裡面。這條會顯示你的等級和目前配戴的稱號。' + (inAcc ? '' : '登入後戰績會雲端保存，換手機也不會消失，可以用 Google 一鍵登入。')) : ('Tap anywhere on it. Inside: your profile (' + (inAcc ? 'creation date, ' : '') + 'stats and achievements), titles, ' + (inAcc ? 'account settings' : 'sign-in') + ', and where to change your name or avatar. It shows your level and equipped title.' + (inAcc ? '' : ' Sign in and your stats follow you to any phone. Google works in one tap.')) });
+  S.push({ s: '.starthead .hr', t: z ? '🎵 音樂與語言' : '🎵 Music & language', x: z ? '右邊可以開關背景音樂，也能選擇語言（繁體中文、简体中文、English、Bahasa Melayu）。' : 'On the right: switch the background music on or off, and choose your language (繁體中文, 简体中文, English or Bahasa Melayu).' });
+  S.push({ s: '.mechip', t: z ? '👤 這一條就是你的個人資料' : '👤 This bar is your profile', x: z ? ('整條都可以點。裡面有：個人資料（' + (inAcc ? '創建日期、' : '') + '戰績與成就）、稱號、' + (inAcc ? '帳號設定' : '登入帳號') + '，想換名字或頭像也在裡面。這條會顯示你的等級和目前配戴的稱號。' + (inAcc ? '' : '登入後戰績會雲端保存，換手機也不會消失，可以用 Google 一鍵登入。')) : lang === 'ms' ? ('Tekan di mana-mana pada bar ni. Di dalam: profil awak (' + (inAcc ? 'tarikh dibuat, ' : '') + 'statistik dan pencapaian), gelaran, ' + (inAcc ? 'tetapan akaun' : 'login') + ', serta tempat menukar nama atau avatar. Ia memaparkan tahap dan gelaran yang awak pakai.' + (inAcc ? '' : ' Login dan statistik awak mengikut awak ke mana-mana telefon. Google berfungsi dengan satu tekanan.')) : ('Tap anywhere on it. Inside: your profile (' + (inAcc ? 'creation date, ' : '') + 'stats and achievements), titles, ' + (inAcc ? 'account settings' : 'sign-in') + ', and where to change your name or avatar. It shows your level and equipped title.' + (inAcc ? '' : ' Sign in and your stats follow you to any phone. Google works in one tap.')) });
   S.push({ s: '.progrow', t: z ? '🔥 火花、等級與任務' : '🔥 Flame, level & quests', x: z ? '每天玩 1 場就會點亮火花。Lv 是你的等級，旁邊是每日任務，完成可以拿經驗值。' : 'Play 1 game a day to light your flame. Lv is your level, and quests give you XP.' });
   S.push({ s: '.rankchip', t: z ? '🏆 排行榜' : '🏆 Leaderboard', x: z ? '全服總勝場、每日勝場、最高連勝都在這裡。要登入帳號才會上榜。' : 'Total wins, daily wins and best streak for everyone. You need to be signed in to be ranked.' });
+  S.push({ s: '.wkchip', t: z ? '🗓 每週挑戰' : '🗓 Weekly challenge', x: z ? '每週一換新主題，例如贏下對戰、做出椰漿飯、拍蒼蠅。點進去看週榜和獎勵，結算時前幾名和完成的人會拿到永久稱號。登入帳號才能參加。' : 'A new theme every Monday, like winning games, making packs or swatting flies. Tap to see the weekly board and rewards. Top players and finishers get permanent titles. Sign in to take part.' });
   S.push({ s: '[data-act=solo]', t: z ? '🤖 跟 AI 對戰' : '🤖 Play vs AI', x: z ? '一個人也能玩，電腦會陪你練習。' : 'No friends online? Practice against computer players.' });
   S.push({ s: '[data-act=create]', t: z ? '👥 創建房間' : '👥 Create a room', x: z ? '開一個房間，把 4 碼房間代碼傳給朋友，大家一起玩。' : 'Open a room and send the 4-letter room code to your friends.' });
   S.push({ s: '[data-act=rooms]', t: z ? '🌐 遊戲大廳' : '🌐 Game lobby', x: z ? '看別人公開的房間，點一下就能加入。朋友給你 4 碼房間代碼的話，也是進到這裡輸入。' : 'Browse public rooms and join with one tap. If a friend gave you a 4-letter room code, you type it in here too.' });
@@ -5409,12 +5444,28 @@ const TIPS = {
   fan: { z: '你的椰漿飯被蒼蠅蓋住了！用「風扇」把牠吹到別人的椰漿飯上，一石二鳥。', e: 'A fly covers your Nasi Lemak! Use the Fan to blow it onto a rival\'s. Two birds, one stone.' },
   oyen: { z: '手上有「小黃貓」：抓走你自己面前的烏鴉；場上沒有烏鴉時，可以免費重抽 1 張牌。', e: 'You hold Si Oyen: catches the crow in front of you. With no crows around, redraw 1 card for free.' }
 };
+const TIPS_MS = {
+  turn: 'Giliran awak! Tekan "Tarik 2 kad" dulu, lepas tu letak dalam tangan awak.',
+  crow: 'Ada gagak kat awak dan dia halang Nasi Lemak. Tekan "Halau gagak" dan beri 1 bahan untuk halau dia.',
+  make: 'Bahan awak dah cukup! Tekan "Buat Nasi Lemak": 1 setiap satu telur, timun, nasi, kacang dan sambal. Ayam goreng boleh ganti apa-apa kecuali nasi.',
+  trade: 'Kurang bahan? Tekan "Dagang" untuk tukar dengan orang lain. Bahan je, sampai 2 tawaran setiap giliran.',
+  last: 'Longgokan tarik dah kosong! Semua orang dapat satu giliran terakhir, lepas tu kita dedah dan kira markah.',
+  officer: 'Awak ada Pegawai: pilih lawan, tengok tangan dia dan ambil 2 kad. Lepas tengok, awak kena ambil.',
+  thief: 'Awak ada Pencuri: pilih sampai 3 pemain dan curi 1 kad buta dari setiap orang.',
+  wholesaler: 'Awak ada Pemborong: dedah kad dari longgokan tarik. Bahan je boleh simpan, yang lain masuk balik.',
+  supplier: 'Awak ada Pembekal: umumkan satu bahan dan setiap lawan kena serah semuanya pada awak. Guna bila lawan pegang banyak!',
+  mak: 'Awak ada Mak Cik: buat 1 Nasi Lemak dari 3 bahan berbeza (kena ada nasi atau ayam). Dia tak dikira dalam had 1 kad watak setiap giliran.',
+  fly: 'Awak ada Lalat: letak kat Nasi Lemak lawan. Yang kena lalat tak dapat markah.',
+  swatter: 'Lalat tutup Nasi Lemak awak! Guna Pemukul Lalat untuk buang dia supaya boleh dapat markah balik.',
+  fan: 'Lalat tutup Nasi Lemak awak! Guna Kipas untuk tiup dia ke Nasi Lemak lawan. Sekali jalan, dua-dua kena.',
+  oyen: 'Awak ada Si Oyen: tangkap gagak depan awak. Kalau takde gagak, tarik semula 1 kad percuma.'
+};
 function tipHide() { if (tipTm) { clearTimeout(tipTm); tipTm = null; } if (tipEl) { const e = tipEl; tipEl = null; e.classList.add('out'); setTimeout(() => e.remove(), 260); } }
 function tipShow(id, key) {
   tipSeen[id] = 1; save('nl_tipseen', JSON.stringify(tipSeen)); tipKey = key; tipHide();
   const z = lang === 'zh'; const T = TIPS[id];
   const el = document.createElement('div'); el.id = 'tip'; el.setAttribute('role', 'status');
-  el.innerHTML = '<span class="tbulb">💡</span><div class="tbody"><b>' + (z ? '小提示' : 'Tip') + '</b><span>' + esc(z ? T.z : T.e) + '</span></div><div class="tbtn"><button data-tip="x" aria-label="' + (z ? '關閉' : 'Close') + '">✕</button><button data-tip="off">' + (z ? '不再顯示' : 'Hide tips') + '</button></div>';
+  el.innerHTML = '<span class="tbulb">💡</span><div class="tbody"><b>' + (z ? '小提示' : 'Tip') + '</b><span>' + esc(z ? T.z : (lang === 'ms' && TIPS_MS[id]) || T.e) + '</span></div><div class="tbtn"><button data-tip="x" aria-label="' + (z ? '關閉' : 'Close') + '">✕</button><button data-tip="off">' + (z ? '不再顯示' : 'Hide tips') + '</button></div>';
   el.addEventListener('click', (e) => { const b = e.target.closest('[data-tip]'); if (!b) return; e.stopPropagation(); if (b.dataset.tip === 'off') { save('nl_tips', 'off'); toast(z ? '已關閉小提示，可以在 ⚙ 選單重新開啟' : 'Tips off. You can turn them back on in ⚙'); } tipHide(); });
   document.body.appendChild(el); tipEl = el; tipTm = setTimeout(tipHide, 11000);
 }
@@ -5487,7 +5538,7 @@ function profHero() {
 }
 function openBoardModal() {
   if (!hasCloud()) return openStatsModal('me');
-  const kinds = [['wins', t('boardWins')], ['streak', t('boardStreak')], ['today', t('boardDaily')]].concat(SEASON1 ? [['season', t('boardSeason')]] : []);
+  const kinds = [['wins', t('boardWins')], ['streak', t('boardStreak')], ['today', t('boardDaily')], ['week', t('boardWeek')]].concat(SEASON1 ? [['season', t('boardSeason')]] : []);
   if (!kinds.some((k) => k[0] === ui.lbKind)) ui.lbKind = 'wins';
   openModal('board', '<h2>🏆 ' + esc(t('boardTitle')) + '</h2><div class="sttabs sub">' + kinds.map((x) => '<button class="' + (x[0] === ui.lbKind ? 'on' : '') + '" data-act="lbkind" data-k="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div><div id="lbbox"><div class="note">…</div></div><div class="note" style="font-size:11px">' + esc(t('boardNote')) + '</div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
   loadBoard();
@@ -5495,6 +5546,50 @@ function openBoardModal() {
 acts.profile = () => openStatsModal('me');
 acts.board = () => openBoardModal();
 acts.editme = () => { closeModal(); ui.editProf = !!(tok && acct); ui.step = 'name'; ui.msg = ''; renderStart(); };
+
+/* ===== v37: one-tap invite sharing ===== */
+Object.assign(I18N.zh, {
+  shareBtn: '分享邀請', shareTitle: '分享邀請給朋友', shareHint: '朋友點連結就會直接進入房間 {0}，不用自己輸入代碼。', shareText: '來玩 Nasi Lemak！我開了房間，代碼 {0}，點連結就能加入：',
+  shareNative: '📱 用手機分享', shareCopy: '📋 複製連結', shareFileNote: '目前不是在正式網站上，連結只能分享遊戲網址，請再把房間代碼一起告訴朋友。'
+});
+Object.assign(I18N.en, {
+  shareBtn: 'Share invite', shareTitle: 'Invite your friends', shareHint: 'Friends who tap the link go straight into room {0}, no code to type.', shareText: 'Come play Nasi Lemak! I opened a room, code {0}. Tap to join: ',
+  shareNative: '📱 Share from phone', shareCopy: '📋 Copy link', shareFileNote: 'This is not the live website, so the link only opens the game. Please also tell your friends the room code.'
+});
+function inviteURL() { return hosted ? location.origin + '/?room=' + code : SHARE_URL; }
+function openShareModal() {
+  const url = inviteURL(); const text = t('shareText', code); const both = text + url; const eu = encodeURIComponent;
+  const links = [['WhatsApp', 'https://wa.me/?text=' + eu(both)], ['LINE', 'https://line.me/R/msg/text/?' + eu(both)], ['Telegram', 'https://t.me/share/url?url=' + eu(url) + '&text=' + eu(text)], ['Messenger', 'https://www.facebook.com/sharer/sharer.php?u=' + eu(url)]];
+  openModal('share', '<h2>📤 ' + esc(t('shareTitle')) + '</h2><div class="note">' + esc(t('shareHint', code)) + '</div>' + (hosted ? '' : '<div class="note">' + esc(t('shareFileNote')) + '</div>') +
+    '<div class="sharegrid">' + (navigator.share ? '<button class="btn primary" data-act="sharenative">' + esc(t('shareNative')) + '</button>' : '') +
+    links.map((l) => '<a class="btn" target="_blank" rel="noopener noreferrer" href="' + esc(l[1]) + '">' + esc(l[0]) + '</a>').join('') +
+    '<button class="btn" data-act="copylink">' + esc(t('shareCopy')) + '</button></div>' +
+    '<input type="text" class="shareurl" readonly value="' + esc(url) + '" onclick="this.select()"><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
+}
+acts.share = () => openShareModal();
+acts.sharenative = () => { try { navigator.share({ title: 'Nasi Lemak', text: t('shareText', code), url: inviteURL() }).catch(() => { }); } catch (e) { /* ignore */ } };
+
+/* ===== v37b: login rescue (recovery code on the first-visit gate, in-app browser / blocked Google hint, server-down note) ===== */
+Object.assign(I18N.zh, {
+  gateCode: '已經有復原碼？直接用復原碼登入', gglBlocked: 'Google 登入在 LINE、Instagram、Facebook、Discord 這類 App 內建的瀏覽器裡常常無法使用，被瀏覽器或廣告攔截擋住時也會一樣。請改用 Chrome／Safari 開啟，或用復原碼登入。', gglCopySite: '複製網址', siteCopied: '網址已複製，請貼到 Chrome／Safari 開啟',
+  netFail: '⚠ 暫時連不到伺服器，登入、排行榜和雲端存檔先不能用（還是可以玩）。', netRetry: '重試', netBack: '已重新連上伺服器'
+});
+Object.assign(I18N.en, {
+  gateCode: 'Already have a recovery code? Log in with it', gglBlocked: 'Google sign-in often fails inside the built-in browser of apps like LINE, Instagram, Facebook and Discord, or when a blocker stops it. Open the game in Chrome or Safari instead, or log in with your recovery code.', gglCopySite: 'Copy link', siteCopied: 'Link copied. Paste it into Chrome or Safari',
+  netFail: '⚠ Cannot reach the server right now, so login, leaderboards and cloud save are unavailable (you can still play).', netRetry: 'Retry', netBack: 'Reconnected to the server'
+});
+const inAppBrowser = () => /Line\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|TikTok|BytedanceWebview|Discord|KAKAOTALK|Snapchat|Twitter|; wv\)/i.test(navigator.userAgent || '');
+function gWarn(force) {
+  const el = $('#gwarn'); if (!el) return;
+  if (!force && !inAppBrowser()) return;
+  el.innerHTML = esc(t('gglBlocked')) + ' <button class="btn sm" data-act="cpsite">' + esc(t('gglCopySite')) + '</button>'; el.classList.add('on');
+}
+acts.cpsite = () => { copyText(location.origin + location.pathname); toast(t('siteCopied')); };
+function netNote() {
+  if (siteOn || !probeDone || !/^https?:$/.test(location.protocol) || window.claude) return '';
+  return '<div class="note netnote">' + esc(t('netFail')) + ' <button class="btn sm" data-act="retryprobe">' + esc(t('netRetry')) + '</button></div>';
+}
+acts.retryprobe = async () => { probeTry = 0; probeDone = false; await probeSite(); if (siteOn) toast(t('netBack')); if (screen === 'start') renderStart(); };
 /* ===== v35: seasons, announcements button, friend head-to-head line, rules cheat sheet, one-tap rating ===== */
 Object.assign(I18N.zh, {
   annBtn: '公告', annTitle: '公告', annNone: '目前沒有公告', annOld: '過去的公告', annNow: '最新公告',
@@ -5603,7 +5698,7 @@ function vsLine(f) { const v = f && f.vs; if (!v || !((v.w || 0) + (v.l || 0) + 
 /* ---------- rules cheat sheet (opened by the 📖 button in a game) ---------- */
 function openCheat() {
   const z = lang === 'zh';
-  const item = (ty, id) => '<div class="chrow">' + cardHTML(ty, 'chc') + '<div class="cht"><b>' + esc(cname(ty)) + '</b><span>' + esc(z ? TIPS[id].z : TIPS[id].e) + '</span></div></div>';
+  const item = (ty, id) => '<div class="chrow">' + cardHTML(ty, 'chc') + '<div class="cht"><b>' + esc(cname(ty)) + '</b><span>' + esc(z ? TIPS[id].z : (lang === 'ms' && TIPS_MS[id]) || TIPS[id].e) + '</span></div></div>';
   const list = [['officer', 'officer'], ['thief', 'thief'], ['wholesaler', 'wholesaler'], ['supplier', 'supplier'], ['mak', 'mak'], ['fly', 'fly'], ['swatter', 'swatter'], ['fan', 'fan'], ['oyen', 'oyen']].map((x) => item(x[0], x[1])).join('');
   openModal('rules', '<h2>📖 ' + esc(t('rulesT')) + '</h2><div class="chsum"><div>' + esc(t('cheatFlow')) + '</div><div>' + esc(t('cheatMake')) + '</div><div>' + esc(t('cheatCrow')) + '</div><div>' + esc(t('cheatEnd')) + '</div></div><div class="chlist">' + list + '</div>' +
     '<details class="chfull"><summary>' + esc(t('cheatMore')) + '</summary><ol class="rules small">' + t('rulesBody').split('|').map((x) => '<li>' + esc(x.replace(/^\d+\.\s*/, '')) + '</li>').join('') + '</ol></details>' +
@@ -5621,9 +5716,1103 @@ acts.rate = (b) => {
   try { fetch('/api/rate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ r: v }) }).catch(() => { }); } catch (e) { /* ignore */ }
   const box = $('#ratebox'); if (box) box.innerHTML = '<b>' + esc(t('rateThanks')) + '</b>';
 };
+/* ===== v37: weekly challenge (new theme every Monday 00:00 UTC+8) + weekly board ===== */
+const WK_THEMES = ['win', 'packs', 'swat', 'chase', 'trade'], WK_FIN = 5;
+Object.assign(I18N.zh, {
+  weekName: '本週挑戰', boardWeek: '本週挑戰', weekChipT: '本週挑戰：{0}', weekTitleT: '🗓 本週挑戰',
+  wkT_win: '贏下對戰', wkT_packs: '做出椰漿飯', wkT_swat: '拍掉蒼蠅', wkT_chase: '趕走烏鴉', wkT_trade: '成功交易',
+  wkU_win: '勝', wkU_packs: '包', wkU_swat: '隻', wkU_chase: '隻', wkU_trade: '次',
+  wkH_win: '每贏一場 +1 分', wkH_packs: '每做出一包椰漿飯 +1 分', wkH_swat: '每拍掉一隻蒼蠅 +1 分', wkH_chase: '每趕走一隻烏鴉 +1 分', wkH_trade: '每成功交易一次 +1 分',
+  weekMine: '我的本週成績', weekScore: '分數', weekRank: '排名', weekGames: '場次', weekNoRank: '這週還沒有成績，去打一場吧！', weekLogin: '登入帳號後才能參加每週挑戰、上週榜。',
+  weekRuleT: '怎麼算', weekRule: '每週一 00:00（UTC+8）換新主題，週榜同時重新計算。只有登入後、有計入排行榜的對戰才算分（匯入的舊戰績，和太快、太多場的對戰不算）。週結算後發放永久稱號，會留在你的稱號頁。',
+  weekRewT: '本週獎勵（每週結算）', weekTierchamp: '週榜第 1 名', weekTiertop3: '週榜前 3 名', weekTierfin: '本週完成 {0} 場以上',
+  weekHistT: '過去的挑戰', weekFail: '暫時讀不到本週挑戰，請稍後再試', weekOff: '每週挑戰暫時關閉', weekGameU: '場', weekPre: '週'
+});
+Object.assign(I18N.en, {
+  weekName: 'Weekly challenge', boardWeek: 'This week', weekChipT: 'This week: {0}', weekTitleT: '🗓 Weekly challenge',
+  wkT_win: 'Win games', wkT_packs: 'Make nasi lemak packs', wkT_swat: 'Swat flies', wkT_chase: 'Chase crows', wkT_trade: 'Complete trades',
+  wkU_win: 'wins', wkU_packs: 'packs', wkU_swat: 'flies', wkU_chase: 'crows', wkU_trade: 'trades',
+  wkH_win: '+1 point for every game you win', wkH_packs: '+1 point for every pack you make', wkH_swat: '+1 point for every fly you swat', wkH_chase: '+1 point for every crow you chase away', wkH_trade: '+1 point for every trade you complete',
+  weekMine: 'My week', weekScore: 'Score', weekRank: 'Rank', weekGames: 'Games', weekNoRank: 'No score yet this week. Go play a game!', weekLogin: 'Sign in to join the weekly challenge and the weekly board.',
+  weekRuleT: 'How it works', weekRule: 'A new theme starts every Monday 00:00 (UTC+8) and the weekly board resets. Only games played while signed in that count for the leaderboard score (imported old stats and games that are too fast or too many do not). When the week ends, permanent titles are handed out and kept on your titles page.',
+  weekRewT: 'Weekly rewards (given when the week ends)', weekTierchamp: '1st on the weekly board', weekTiertop3: 'Top 3 on the weekly board', weekTierfin: 'Play {0}+ games that week',
+  weekHistT: 'Past challenges', weekFail: 'Could not load this week\'s challenge. Please try again later.', weekOff: 'The weekly challenge is switched off for now', weekGameU: 'games', weekPre: 'Week'
+});
+const WK_ICON = { win: '🏆', packs: '🍚', swat: '🪰', chase: '🐦‍⬛', trade: '🤝' };
+/* same maths as the server (Monday of the current UTC+8 week decides the key and the theme) */
+function weekNow() {
+  const p = dayKey().split('-').map(Number); const dt = Date.UTC(p[0], p[1] - 1, p[2]); const mon = dt - ((new Date(dt).getUTCDay() + 6) % 7) * 86400000;
+  return { key: new Date(mon).toISOString().slice(0, 10), theme: WK_THEMES[Math.floor(mon / 604800000) % WK_THEMES.length], start: mon - 8 * 3600000, end: mon + 604800000 - 8 * 3600000 };
+}
+function weekMy() { const w = weekNow(); return (acct && tok && acct.wk && acct.wk.k === w.key) ? acct.wk : null; }
+const wkTheme = (th) => WK_ICON[th] + ' ' + t('wkT_' + th);
+function weekChip() {
+  if (!hasCloud()) return '';
+  const w = weekNow(); const my = weekMy();
+  const txt = t('weekChipT', t('wkT_' + w.theme)) + ' · ' + seasonLeft(w) + (my && my.sc ? ' · ' + my.sc + ' ' + t('wkU_' + w.theme) : '');
+  return '<button class="seasonchip wkchip" data-act="weekopen"><span class="sci">' + WK_ICON[w.theme] + '</span><span class="sct">' + esc(txt) + '</span><span class="scg">›</span></button>';
+}
+const wkTierName = (k) => t('weekTier' + k, WK_FIN);
+async function loadWeekBoard() {
+  const w = weekNow();
+  const rew = '<div class="srew"><b>' + esc(t('weekRewT')) + '</b>' + ['champ', 'top3', 'fin'].map((k) => '<div class="rw"><span>' + titleTag('wk_' + k, true) + '</span><small>' + esc(wkTierName(k)) + '</small></div>').join('') + '</div>';
+  const rule = '<div class="srule"><b>' + esc(t('weekRuleT')) + '</b><div>' + esc(t('weekRule')) + '</div></div>';
+  const head = '<div class="shead"><b>' + esc(wkTheme(w.theme)) + '</b><span class="sleft">' + esc(seasonLeft(w)) + '</span><div class="note">' + esc(t('wkH_' + w.theme)) + ' · ' + esc(t('seasonPeriod', seasonDate(w.start), seasonDate(w.end - 86400000))) + '</div></div>';
+  const box0 = $('#lbbox'); if (!box0) return; box0.innerHTML = '<div class="note">…</div>';
+  try {
+    const [j, me] = await Promise.all([fetch('/api/leaderboard?kind=week').then((r) => r.json()), (tok && acct) ? api('/api/acct/week', { token: tok }).catch(() => null) : Promise.resolve(null)]);
+    const box = $('#lbbox'); if (!box || ui.modal !== 'board' || (ui.lbKind || 'wins') !== 'week') return;
+    if (j.off) { box.innerHTML = '<div class="note">' + esc(t('weekOff')) + '</div>'; return; }
+    if (me && me.acct) setAcct(me.acct);
+    const my = weekMy(); const rank = me && me.rank ? me.rank : 0; const u = t('wkU_' + w.theme);
+    let h = head;
+    if (tok && acct) h += '<div class="smine"><b>' + esc(t('weekMine')) + '</b>' + (my && my.p ? '<div class="sgrid g3"><div><b>' + my.sc + '</b><small>' + esc(u) + '</small></div><div><b>' + (rank ? '#' + rank : '—') + '</b><small>' + esc(t('weekRank')) + '</small></div><div><b>' + my.p + '</b><small>' + esc(t('weekGames')) + '</small></div></div>' : '<div class="note">' + esc(t('weekNoRank')) + '</div>') + '</div>';
+    else h += '<div class="note">' + esc(t('weekLogin')) + '</div>';
+    h += j.rows && j.rows.length ? '<div class="lbl">' + j.rows.map((r, i) => '<div class="lbr' + (acct && r.name === acct.name ? ' me' : '') + '"><span class="rk">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</span><span class="nm">' + esc(r.name) + ' ' + titleTag(r.eq) + '</span><b>' + r.score + ' ' + esc(u) + '</b></div>').join('') + '</div>' : '<div class="note">' + esc(t('boardEmpty')) + '</div>';
+    h += rule + rew;
+    const hist = (me && me.acct && me.acct.wh) || (acct && acct.wh) || [];
+    if (hist.length) h += '<div class="shist"><b>' + esc(t('weekHistT')) + '</b>' + hist.slice().reverse().map((x) => '<div class="rw"><span>' + esc(seasonDate(Date.parse(x.k + 'T00:00:00Z') - 8 * 3600000)) + ' ' + esc(WK_ICON[x.th] || '') + ' ' + esc(t('wkT_' + x.th)) + '</span><small>' + (x.rank ? '#' + x.rank + ' · ' : '') + x.sc + ' ' + esc(t('wkU_' + x.th)) + (x.tier ? ' · ' + esc(wkTierName(x.tier)) : '') + '</small></div>').join('') + '</div>';
+    box.innerHTML = h;
+  } catch (e) { const box = $('#lbbox'); if (box) box.innerHTML = '<div class="note">' + esc(t('weekFail')) + '</div>'; }
+}
+/* permanent weekly titles, given by the server when a week ends */
+TITLES.push(
+  { id: 'wk_fin', rar: 'rare', zh: '每週達標', en: 'Weekly Finisher', dz: '單週完成 ' + WK_FIN + ' 場以上的每週挑戰', de: 'Play ' + WK_FIN + '+ weekly challenge games in one week', ok: (s) => (s.wa || []).some((x) => x.tier === 'fin' || x.tier === 'top3' || x.tier === 'champ') },
+  { id: 'wk_top3', rar: 'epic', zh: '每週前三', en: 'Weekly Top 3', dz: '週榜結算進入前 3 名', de: 'Finish a week in the top 3', ok: (s) => (s.wa || []).some((x) => x.tier === 'top3' || x.tier === 'champ') },
+  { id: 'wk_champ', rar: 'legend', zh: '每週冠軍', en: 'Weekly Champion', dz: '週榜結算第 1 名', de: 'Finish a week in 1st place', ok: (s) => (s.wa || []).some((x) => x.tier === 'champ') }
+);
+acts.weekopen = () => { ui.lbKind = 'week'; openBoardModal(); };
+/* ===== v37: Bahasa Melayu (UI strings; anything missing falls back to English) ===== */
+I18N.ms = {
+"creator": "Pencipta: Yang Yi",
+"title": "Nasi Lemak-webgame",
+"sub": "Permainan kad berbilang pemain online",
+"yourName": "Nama awak",
+"createRoom": "Buat bilik",
+"joinRoom": "Masuk bilik",
+"roomCode": "Kod bilik",
+"join": "Masuk",
+"solo": "Main dengan bot (offline)",
+"or": "atau",
+"lobby": "Lobi",
+"copyCode": "Salin kod",
+"copyLink": "Salin jemputan",
+"copied": "Disalin",
+"settings": "Tetapan bilik",
+"hostOnly": "Cuma host boleh menukar tetapan ni",
+"turnSecs": "Masa giliran",
+"botLevel": "Tahap bot (mudah agak cuai, sukar menyasarkan pendahulu)",
+"easy": "Mudah",
+"hard": "Sukar",
+"sfxVol": "Kesan bunyi",
+"rejoin": "Balik ke bilik {0}",
+"rejoinSub": "Awak tadi dalam permainan ni",
+"lobbyBtn": "Lobi",
+"lobbyTitle": "Lobi awam",
+"lobbyEmpty": "Takde bilik awam sekarang. Buatlah satu!",
+"lobbyWait": "Menunggu",
+"lobbyPlay": "Tengah main · tengok",
+"lobbyBack": "Balik",
+"lobbyHost": "Host: {0}",
+"lobbyN": "{0} pemain",
+"lobbyBots": "+{0} bot",
+"lobbyLoading": "Tengah muat…",
+"lobbyFail": "Tak boleh sambung ke lobi",
+"createT": "Buat bilik",
+"roomName": "Nama bilik",
+"roomNamePh": "cth. Pemula pun boleh masuk",
+"roomVis": "Jenis bilik",
+"roomPub": "🌐 Awam",
+"roomPriv": "🔒 Persendirian",
+"roomPubHint": "Disenaraikan di lobi, sesiapa boleh masuk",
+"roomPrivHint": "Disenaraikan di lobi dengan 🔒, perlu kata laluan untuk masuk",
+"roomDef": "Bilik {0}",
+"createGo": "Buat",
+"tabStats": "Statistik",
+"tabTitles": "Gelaran",
+"tabBoard": "Ranking",
+"tabAcct": "Akaun",
+"acctIntro": "Simpan di cloud tu pilihan je, tak simpan pun boleh main macam biasa. Kalau simpan, statistik dan gelaran awak tak hilang bila tukar telefon, dan awak boleh masuk ranking.",
+"acctCreate": "☁ Buat simpanan cloud",
+"acctCode": "Dah ada kod pemulihan?",
+"acctCodePh": "XXXX-XXXX-XXXX-XXXX",
+"acctLogin": "Login",
+"acctBad": "Kod pemulihan tu tak ditemui",
+"acctNet": "Tak dapat sambung, cuba lagi sekejap lagi",
+"acctRate": "Terlalu banyak cuba, tunggu sekejap lepas tu cuba lagi",
+"acctSaveT": "Screenshot atau tulis kod pemulihan ni",
+"acctSaveW": "Ni satu-satunya kunci untuk dapatkan akaun awak balik, dan tak akan ditunjuk lagi.",
+"acctCopy": "Salin kod",
+"acctDone": "Saya dah simpan",
+"acctHi": "☁ Login: {0}",
+"acctRename": "Simpan nama baharu",
+"acctLogout": "Logout (data kekal di cloud)",
+"acctDelete": "Padam akaun dan data cloud",
+"acctDelSure": "Tekan sekali lagi untuk sahkan (tak boleh undur balik)",
+"acctSynced": "☁ Disegerakkan dengan cloud",
+"acctOr": "atau",
+"acctGBad": "Login Google tak jadi, cuba lagi",
+"acctChip": "☁ Login / buat simpanan cloud (pilihan)",
+"boardWins": "Jumlah kemenangan",
+"boardStreak": "Kemenangan berturut terbaik",
+"boardDaily": "Kemenangan hari ni",
+"boardEmpty": "Belum ada sesiapa dalam ranking",
+"boardNote": "Cuma pemain yang dah login disenaraikan. Ranking cuma kira game lepas akaun dibuat; statistik tetamu yang dipindahkan masa daftar nampak kat profil tapi tak masuk ranking. Kemenangan hari ni ditetapkan semula pada 00:00 waktu Taiwan. Keputusan dihantar dari device pemain, jadi anggap je ni ranking santai.",
+"ptsU": "M",
+"titleUse": "Guna",
+"titleOn": "Tengah digunakan",
+"titleNone": "Jangan papar gelaran",
+"titleNew": "🎖 Gelaran baharu: {0}",
+"rar_common": "Biasa",
+"rar_rare": "Jarang",
+"rar_epic": "Epik",
+"rar_legend": "Lagenda",
+"titleHint": "Gelaran awak dipaparkan di sebelah nama awak dalam permainan.",
+"hostSwitch": "Host ditukar",
+"hostNow": "Awak host sekarang",
+"a2hsT": "Tambah ke Skrin Utama untuk permainan lebih baik",
+"a2hsIos": "Tekan Kongsi ⬆︎ dalam Safari, lepas tu \"Tambah ke Skrin Utama\". Main skrin penuh, dan statistik serta pencapaian awak kekal selamat di telefon.",
+"a2hsAnd": "Main skrin penuh, dan statistik serta pencapaian awak kekal selamat di telefon.",
+"a2hsAndMenu": "Tekan menu browser ⋮, lepas tu \"Tambah ke skrin utama\". Main skrin penuh, dan statistik serta pencapaian awak kekal selamat di telefon.",
+"a2hsGo": "Pasang",
+"emote": "Emotikon",
+"emHurry": "Cepatlah!",
+"emNice": "Kad bagus!",
+"emWait": "Tunggu saya",
+"emGG": "GG",
+"spectate": "Masuk sebagai penonton",
+"specBar": "👀 Menonton",
+"specView": "Paparan: {0}",
+"specNext": "Tempat duduk lepas ni",
+"specEnded": "Permainan ni dah tamat",
+"specNoAct": "Penonton tak boleh bertindak",
+"joinDc": "Masuk Discord kami",
+"followIg": "Ikuti kami di Instagram",
+"notif": "Beritahu saya pada giliran saya",
+"notifOn": "Hidupkan notifikasi giliran",
+"notifOff": "Notifikasi dimatikan atau disekat oleh browser",
+"turnTitle": "🔔 Giliran awak!",
+"turnBody": "Sekarang giliran awak main",
+"more": "Tetapan lain",
+"bigtext": "Teks besar",
+"hc": "Kontras tinggi (mesra buta warna)",
+"on": "Hidup",
+"off": "Mati",
+"stats": "Statistik",
+"statsTitle": "Statistik saya",
+"stPlayed": "Permainan",
+"stWins": "Menang",
+"stRate": "Kadar menang",
+"stBest": "Menang terpantas",
+"stBestU": "jumlah giliran",
+"stPacks": "Bungkus dibuat",
+"stSwat": "Lalat dipukul",
+"stChase": "Gagak dihalau",
+"stTrade": "Dagangan siap",
+"achTitle": "Pencapaian",
+"achNew": "🏅 Dibuka: {0}",
+"ach_first": "Kemenangan pertama",
+"ach_first_d": "Menang permainan pertama awak",
+"ach_chef": "Ketua chef",
+"ach_chef_d": "Buat 4+ bungkus dalam satu permainan",
+"ach_swat": "Pemukul lalat",
+"ach_swat_d": "Pukul 2 lalat dalam satu permainan",
+"ach_crow": "Penghalau gagak",
+"ach_crow_d": "Halau gagak 10 kali secara keseluruhan",
+"ach_trade": "Pembuat tawaran",
+"ach_trade_d": "Siapkan 5 dagangan secara keseluruhan",
+"ach_vet": "Pelanggan tetap",
+"ach_vet_d": "Main 10 permainan",
+"ach_streak": "Hat trick",
+"ach_streak_d": "Menang 3 permainan berturut-turut",
+"ach_daily": "Juara harian",
+"ach_daily_d": "Menang satu cabaran harian",
+"daily": "Cabaran harian",
+"dailySub": "Pembahagian kad sama untuk semua orang hari ni, lawan bot sukar",
+"dailyDone": "Menang hari ni ✔",
+"dailyTodo": "Belum menang hari ni",
+"dailyRes": "🗓 Cabaran harian: {0}",
+"dailyWin": "Kemenangan!",
+"dailyLose": "Cuba lagi",
+"dailyStreak": "Berturut {0} hari",
+"report": "Laporkan masalah",
+"reportHint": "Tekan Salin dan tampal pada developer. Ia cuma mengandungi ralat terkini, keadaan permainan dan model peranti, takde data peribadi.",
+"copyReport": "Salin",
+"rateLimit": "Terlalu banyak bilik dibuat, cuba lagi dalam beberapa minit",
+"close": "Tutup",
+"botSpeed": "Kelajuan bot",
+"slow": "Perlahan",
+"normal": "Biasa",
+"fast": "Pantas",
+"handSize": "Kad permulaan",
+"expansion": "Pengembangan Rendang (ayam, gagak, Si Oyen)",
+"secs": "s",
+"cards": "kad",
+"players": "Pemain",
+"decksA": "Menggunakan ",
+"decksB": " set kad (tambah satu set setiap 7 pemain)",
+"addBot": "+ Tambah bot",
+"removeBot": "Buang",
+"start": "Mula permainan",
+"needTwo": "Perlu paling kurang 2 pemain",
+"host": "Host",
+"you": "Awak",
+"leave": "Keluar",
+"rules": "Peraturan",
+"lang": "BM",
+"offlineNote": "Berbilang pemain tak tersedia di sini, jadi cuma mod latihan berfungsi.",
+"noWrite": "Awak tak boleh menulis di sini. Minta host menjemput awak sebagai Editor, atau masuk organisasi yang sama.",
+"roomNotFound": "Bilik tak ditemui",
+"roomStarted": "Bilik ni dah bermula",
+"connecting": "Menyambung…",
+"inviteNote": "Kawan kena dijemput sebagai Editor untuk main bersama.",
+"yourTurn": "Giliran awak",
+"turnOf": "Giliran {0}",
+"waitingFor": "Menunggu {0}…",
+"draw2": "Tarik 2 kad",
+"placeHand": "Letak dalam tangan",
+"addEnd": "Tambah di hujung",
+"dragHint": "Seret kad baharu ke dalam tangan awak di tempat yang awak nak",
+"make": "Buat Nasi Lemak",
+"trade": "Dagang",
+"chase": "Halau gagak",
+"endTurn": "Tamat giliran",
+"moves": "Langkah",
+"auto": "Auto",
+"manual": "Manual",
+"pass": "Langkau",
+"drawPile": "Longgokan tarik",
+"discard": "Buangan",
+"nlPile": "Longgokan Nasi Lemak",
+"crowPile": "Gagak",
+"play": "Main",
+"cancel": "Batal",
+"confirm": "Sahkan",
+"accept": "Terima",
+"decline": "Tolak",
+"send": "Hantar",
+"log": "Rekod",
+"handCount": "Tangan",
+"yourNL": "Nasi Lemak awak",
+"crowHere": "Gagak ada di sini",
+"under": "{0} bahan di bawah gagak",
+"pickFlyTarget": "Pilih Nasi Lemak untuk diletakkan lalat",
+"pickPlayer": "Pilih seorang pemain",
+"pickOwnFly": "Pilih salah satu Nasi Lemak awak yang ada lalat",
+"pickFanTarget": "Pilih ke mana nak kipas lalat",
+"pickCancel": "Batal",
+"officerMust": "(awak kena ambil lepas melihat)",
+"officerPick": "Lihat tangan {0} dan ambil {1}",
+"thiefPick": "Curi: sehingga 3 pemain, satu kad buta setiap seorang",
+"thiefRandom": "🎲 Rawak",
+"supplierPick": "Umumkan satu bahan (semua orang beri awak semuanya)",
+"makPick": "Pilih 3 bahan berbeza (termasuk nasi atau ayam)",
+"chasePick": "Beri 1 bahan pada gagak (ia terbang ke pemain lepas ni)",
+"tradeTitle": "Dagang",
+"tradeWith": "Dagang dengan",
+"tradeGive": "Saya beri (sehingga 3)",
+"tradeWant": "Saya nak (sehingga 3)",
+"tradeWait": "Menunggu {0} menjawab…",
+"tradeIn": "{0} nak berdagang",
+"tradeInGive": "Diorang beri awak",
+"tradeInWant": "Diorang nak",
+"tradeLeft": "{0}s lagi",
+"errChar": "Cuma satu kad watak setiap giliran (Pegawai, Pencuri, Pemborong, Pembekal)",
+"errTurn": "Belum giliran awak",
+"errDraw": "Tarik kad sebelum tamat giliran",
+"errPlace": "Letakkan kad yang ditarik ke dalam tangan dulu",
+"errMoves": "Awak dah guna semua 3 langkah",
+"errPending": "Menunggu jawapan dagangan",
+"errCrow": "Ada gagak depan awak, tak boleh buat Nasi Lemak",
+"errPlan": "Bahan tak cukup (ayam goreng tak boleh ganti nasi santan)",
+"errNoPile": "Longgokan Nasi Lemak dah kosong",
+"errNoCrow": "Takde gagak di hadapan awak",
+"errNoFly": "Takde lalat pada Nasi Lemak awak",
+"errNoTarget": "Takde sasaran sah",
+"errMak3": "Awak perlukan 3 bahan berbeza termasuk nasi santan atau ayam goreng",
+"errEmpty": "Pemain tu takde kad",
+"n_egg": "Telur",
+"n_chicken": "Ayam Goreng",
+"n_cucumber": "Timun",
+"n_rice": "Nasi Santan",
+"n_peanut": "Kacang",
+"n_sambal": "Sambal",
+"n_officer": "Pegawai",
+"n_thief": "Pencuri",
+"n_wholesaler": "Pemborong",
+"n_supplier": "Pembekal",
+"n_mak": "Mak Cik Nasi Lemak",
+"n_fly": "Lalat",
+"n_swatter": "Pemukul Lalat",
+"n_fan": "Kipas",
+"n_oyen": "Si Oyen",
+"n_crow": "Gagak",
+"n_nl1": "Nasi Lemak",
+"n_nl2": "Nasi Lemak",
+"e_turn": "Giliran {0}",
+"e_draw": "{0} menarik {1} kad",
+"e_make": "{0} membuat satu Nasi Lemak",
+"e_mak": "{0} memanggil Mak Cik dan membuat Nasi Lemak dengan 3 bahan",
+"e_trade": "{0} berdagang dengan {1}: {2} untuk {3}",
+"e_tradeReq": "{0} menawarkan {1} dagangan: {2} untuk {3}",
+"e_tradeNo": "{1} menolak dagangan dari {0}",
+"e_tradeCancel": "{0} membatalkan dagangan",
+"e_officer": "{0} guna Pegawai pada {1} dan ambil {2} kad",
+"e_thief": "{0} guna Pencuri dan mencuri dari {1}",
+"e_wholesaler": "{0} guna Pemborong, dedah {1}, simpan {2} bahan",
+"e_supplier": "{0} guna Pembekal dan umumkan {1}, dapat {2}",
+"e_fly": "{0} letak lalat pada satu Nasi Lemak {1}",
+"e_swat": "{0} memukul lalat dari Nasi Lemaknya",
+"e_fan": "{0} mengipas lalat ke Nasi Lemak {1}",
+"e_oyenDraw": "{0} main Si Oyen dan tarik semula 1 kad (takde langkah digunakan)",
+"e_oyen": "Si Oyen {0} menangkap gagak, dapat balik {1} bahan",
+"e_chase": "{0} beri gagak 1 bahan dan menghalaunya ke {1}",
+"e_crowAuto": "Gagak terbang ke {1}",
+"e_pass": "{0} kehabisan masa dan langkau",
+"e_end": "Longgokan tarik dah kosong. Masa untuk dedah!",
+"e_flip": "{0} membalik satu Nasi Lemak",
+"e_over": "Semua didedahkan",
+"drawn": "Kad yang awak tarik",
+"revealTitle": "Masa dedah!",
+"revealHint": "Balikkan Nasi Lemak awak satu demi satu dan lihat sama ada ada yang dihinggapi lalat",
+"flipMine": "Balik lepas ni",
+"flipAll": "Balik semua",
+"waitOthers": "Menunggu yang lain membalik…",
+"drawHint": "Tarik: tekan butang atau longgokan",
+"errDrawn": "Awak dah menarik giliran ni",
+"music": "Muzik",
+"musicCredit": "Muzik: A Short Walk With You oleh Purrple Cat, Cat Cafe oleh Snoozybeats (lobi); Dancing Needles oleh Ondrosik, Keep Speech Free oleh Tubebackr, Vacation oleh Sakura Girl (dalam permainan)",
+"errTradeEnd": "Longgokan tarik dah kosong - takde lagi dagangan",
+"errTradeLimit": "Awak dah berdagang dua kali giliran ni",
+"e_final": "Longgokan tarik dah kosong! Semua dapat satu giliran lagi",
+"finalBanner": "Pusingan akhir!",
+"finalLeft": "Pusingan akhir: {0} lagi",
+"tradesLeft": "{0} dagangan lagi",
+"revealGo": "Masa membalik!",
+"botsMax": "Sehingga 5 bot",
+"results": "Keputusan",
+"winner": "Pemenang",
+"tie": "Seri",
+"pts": "mata",
+"packs": "bungkus",
+"flyInvalid": "lalat, tak dikira",
+"playAgain": "Balik ke lobi",
+"rulesTitle": "Peraturan ringkas",
+"namePrompt": "Siapa nama awak?",
+"namePh": "Taip nama awak",
+"pickAvatar": "Pilih avatar",
+"randAv": "Rawak",
+"enterGame": "Masuk permainan",
+"hello": "Hai, ",
+"modeTitle": "Nak main macam mana?",
+"modeAI": "Main lawan AI",
+"modeAISub": "Main sorang-sorang dengan komputer",
+"modeRoom": "Buat bilik",
+"modeRoomSub": "Ajak kawan main sekali",
+"joinHint": "Dah ada kod bilik?",
+"joinGo": "Masuk",
+"changeMe": "‹ Sunting profil",
+"ready": "Sedia",
+"cancelReady": "Batal sedia",
+"readyOk": "Sedia",
+"notReady": "Belum sedia",
+"waitN": "{0} pemain belum sedia",
+"allReadyHint": "Semua dah sedia, boleh mula!",
+"waitHostStart": "Menunggu host mulakan",
+"cdTitle": "Permainan bermula!",
+"cdAgain": "Pusingan kedua!",
+"cdGo": "Jom makan!",
+"cdCancelled": "Ada orang batal, kira detik berhenti",
+"startingNow": "Mengira detik…",
+"rematch": "Main lagi",
+"rematchCancel": "Batal",
+"toMain": "Balik ke menu utama",
+"rematchHint": "Bila semua orang ditanda, kiraan detik 5 saat mulakan permainan lepas ni",
+"rematchNeed": "Pemain tak cukup untuk permainan lagi",
+"hostLeft": "Host dah meninggalkan bilik",
+"rematchTitle": "Main lagi?",
+"leaveQ": "Keluar dari permainan?",
+"leaveHostNote": "Awak host: keluar akan menutup bilik dan menghantar semua orang ke menu utama.",
+"leaveGuestNote": "Lepas keluar, awak tak boleh masuk balik game ni, dan kad awak dikembalikan ke longgokan.",
+"leaveSoloNote": "Permainan ni tak akan disimpan.",
+"stay": "Teruskan main",
+"leaveYes": "Keluar",
+"modeTut": "Tutorial",
+"modeTutSub": "Ada panduan, belajar step by step (~5 min)",
+"kickBtn": "Undi untuk buang",
+"kickTitle": "Siapa patut keluar?",
+"kickHint": "Kalau lebih separuh pemain setuju, pemain tu dibuang dan kadnya dikocok balik ke dalam longgokan.",
+"kickOffline": "mungkin AFK",
+"kickNone": "Takde sesiapa untuk diundi",
+"kickAsk": "Mulakan undi untuk buang \"{0}\"?",
+"kickStart": "Mulakan undi",
+"voteTitle": "Undi: buang \"{0}\"?",
+"voteFrom": "Dimulakan oleh host · diorang mungkin AFK",
+"voteYes": "Setuju",
+"voteNo": "Tak setuju",
+"voteTally": "Setuju {0} · Tak setuju {1} (perlu lebih separuh)",
+"voteLeft": "{0}s lagi",
+"voteTarget": "Host mulakan undi untuk membuang awak. Buat satu langkah!",
+"voteWait": "Undi dibuang, menunggu yang lain…",
+"voteHostWait": "Mengundi…",
+"votePassed": "Undi lulus: \"{0}\" dah dibuang",
+"voteFailed": "Undi tak lulus",
+"kickedMsg": "Awak dah diundi keluar dari permainan ni.",
+"youLeft": "Awak dah keluar dari permainan ni dan tak boleh masuk semula.",
+"leftTag": "Keluar",
+"kickCd": "Satu undi baru je tamat, cuba sebentar lagi",
+"errVoting": "Satu undi tengah berjalan",
+"errHost": "Cuma host boleh mulakan undi",
+"e_left": "{0} meninggalkan permainan, kad dikocok semula ke dalam longgokan",
+"e_kicked": "{0} dah dibuang, kad dikocok semula ke dalam longgokan",
+"e_voteStart": "{0} mulakan undi untuk membuang {1}",
+"e_voteEnd": "Undi lulus",
+"e_voteFail": "Undi gagal",
+"menu": "Menu",
+"rulesBody": "1. Setiap giliran, tarik 2 kad masuk tangan awak.|2. Awak ada sampai 3 langkah setiap giliran: buat Nasi Lemak, dagang, main kad tindakan, atau halau gagak. Satu kad watak je setiap giliran (Pegawai, Pencuri, Pemborong, Pembekal); Mak Cik tak kira.|3. Nak buat Nasi Lemak, awak kena ada 1 telur, 1 timun, 1 nasi santan, 1 kacang dan 1 sambal. Ayam goreng boleh ganti bahan lain kecuali nasi santan. Nasi Lemak yang siap disimpan telungkup, jadi takde siapa tahu awak ada berapa. Mak Cik boleh buat 1 dari 3 bahan berbeza, tapi mesti ada nasi santan atau ayam goreng. Bila Pemborong dedah kad, awak boleh simpan bahan je; yang lain masuk balik longgokan tarik kat tempat rawak.|4. Dagang untuk bahan je (kad tindakan tak boleh), paling banyak 2 tawaran setiap giliran, dan tak boleh dagang bila longgokan tarik dah habis.|5. Gagak halang awak buat Nasi Lemak dan duduk dengan awak sampai awak halau dia dengan 1 bahan; lepas tu dia pindah ke pemain seterusnya. Si Oyen biasanya tak keluar awal (jarang-jarang) dan cuma boleh tangkap gagak depan awak; kalau takde gagak, dia bagi awak tarik semula 1 kad percuma (tak guna langkah). Lepas Pegawai tengok tangan lawan, awak kena ambil kad.|6. Bila longgokan tarik habis, semua orang dapat satu giliran lagi untuk habiskan kad dalam tangan.|7. Lepas tu semua orang balikkan Nasi Lemak masing-masing. Bungkus yang kena lalat tak dikira; siapa paling banyak bungkus, dia menang.",
+"sound": "Bunyi",
+"haptic": "Getaran",
+"hapOn": "Getaran hidup",
+"hapOff": "Getaran mati",
+"soundOn": "Bunyi hidup",
+"soundOff": "Bunyi mati",
+"log2": "Rekod",
+"botNames": "Uncle Muthu,Pak Din,Auntie Lim,Mak Timah,Ah Hock",
+"timeoutAuto": "Masa tamat, dikendalikan secara automatik",
+"yourTurnBanner": "Giliran awak!",
+"youDrew": "Awak menarik",
+"staged": "Letakkan kad ke dalam tangan awak",
+"handHint": "Klik untuk periksa, klik dua kali untuk main, roda untuk skrol",
+"acctBan": "Akaun ni dah digantung dan tak boleh login.",
+"annClose": "Tutup",
+"ph0": "Hehe, terima kasih!",
+"ph1": "Oi! Tu saya punya!",
+"ph2": "AYOOO bahan saya!",
+"ph3": "Oi! Janganlah curi!",
+"ph4": "Aiyo, bukan hari saya…",
+"ph5": "HAHAHA karma!",
+"ph6": "Bagus tu!",
+"ph7": "Oho, kad berguna!",
+"ph8": "Pusingan depan saya menang!",
+"ph9": "Macam tu lah caranya!",
+"ph10": "EH, APA NI?!",
+"ph11": "EH? KENAPA SAYA?",
+"dealT0": "Bersiap sedia",
+"dealC0": "Set penuh, telungkup",
+"dealT1": "Mengasingkan longgokan istimewa",
+"dealC1": "Memilih {0} kad Nasi Lemak",
+"dealC1b": "Sekarang {0} kad gagak",
+"dealNL": "Nasi Lemak {0}",
+"dealCrow": "Gagak {0}",
+"dealT2": "Mengocok",
+"dealC2": "Kocokan bergaya…",
+"dealT3": "Mengagih",
+"dealC3": "{0} kad setiap seorang. Cuma awak boleh lihat kad awak",
+"dealC4": "Menyusun tangan awak",
+"modeDailySub": "Lawan rawak setiap hari, sekali je boleh cuba",
+"modeLobby": "Lobi permainan",
+"modeLobbySub": "Masuk bilik orang lain",
+"roomPw": "Kata laluan bilik",
+"roomPwPh": "Tetapkan kata laluan 3–12 aksara",
+"roomPwShort": "Kata laluan perlu paling kurang 3 aksara",
+"roomPwT": "Bilik persendirian",
+"roomPwAsk": "Masukkan kata laluan yang ditetapkan host untuk masuk",
+"roomPwWrong": "Kata laluan salah, cuba lagi",
+"roomPwGo": "Masuk bilik",
+"loggedChip": "Login: {0}",
+"dailyStWin": "Menang hari ni ✔ jumpa esok",
+"dailyStUsed": "Dah cuba, tak menang. Balik esok",
+"gateLoad": "Tengah muat…",
+"gateT": "Login dengan Google dulu",
+"gateSub": "Sekali tekan je, takde kata laluan. Pilih nama dan avatar lepas login.",
+"gateW1": "Statistik, tahap dan gelaran disimpan di cloud dan mengikut awak ke mana-mana telefon atau komputer",
+"gateW2": "Pencapaian dan gelaran disimpan serta-merta dan kekal walaupun browser dibersihkan",
+"gateW3": "Tambah kawan, main bersama dan muncul di papan ranking global",
+"gateW4": "Tanpa login, data cuma kekal di telefon ni dan hilang kalau browser dibersihkan",
+"gateSkip": "Skip, main sebagai tetamu",
+"gateSkipNote": "Tetamu pun boleh main semua. Boleh login dari lobi bila-bila masa.",
+"welcomeBack": "Selamat datang balik, ",
+"welcomeCloud": "Login ke simpanan cloud awak",
+"editProf": "Sunting nama / avatar",
+"acctLogoutS": "Logout",
+"guestNote": "Tak perlu akaun pun boleh main macam biasa; statistik kekal di telefon ni.",
+"haveAcct": "Ada akaun? Statistik, gelaran dan level ikut awak",
+"codeLoginSum": "Login dengan kod pemulihan / buat simpanan cloud",
+"acctCreateS": "Buat simpanan cloud (dapatkan kod pemulihan)",
+"acctCreateNote": "Menggunakan nama dan avatar di atas serta mengekalkan statistik telefon ni.",
+"newAcctNote": "Akaun cloud dibuat! Sahkan nama dan avatar awak, kami akan guna semula lain kali.",
+"editProfNote": "Tekan \"Masuk permainan\" untuk segerakkan perubahan ke cloud.",
+"enterGuest": "Main sebagai tetamu",
+"questShort": "Hari ni {0}/3 · Mgg {1}/3",
+"xpQuestPart": "permainan {0} + misi {1}",
+"lvUp": "Naik tahap! Awak kini Lv.{0}",
+"questDone": "Misi selesai: {0} (+{1} XP)",
+"questAllDay": "Semua misi harian selesai, bonus +50 XP!",
+"questAllWeek": "Semua misi mingguan selesai, bonus +150 XP!",
+"questTitle": "Misi",
+"questDaily": "Misi harian",
+"questWeekly": "Misi mingguan",
+"questAllDayHint": "Siapkan semua untuk +50 XP",
+"questAllDayGot": "Semua misi harian selesai ✔ (+50 XP dituntut)",
+"questAllWeekHint": "Siapkan semua untuk +150 XP",
+"questAllWeekGot": "Semua misi mingguan selesai ✔ (+150 XP dituntut)",
+"questNote": "Misi harian ditetapkan semula pada 00:00 dan misi mingguan pada Isnin 00:00 (waktu peranti awak). Kemajuan misi disimpan pada peranti ni, XP masuk ke akaun cloud awak.",
+"dIntro": "Ditetapkan semula setiap hari pada 00:00 (UTC+8). Awak lawan bot sukar secara rawak, bilangan lawan pun lain-lain. Boleh menang tak?",
+"dLi1": "Watak bot dan bilangan lawan rawak setiap kali (2 hingga 5 bot), campuran baharu setiap hari.",
+"dLi2": "Sehari sekali je: tekan \"Mula\" dah kira guna, walaupun awak keluar di tengah jalan.",
+"dLi3": "Ganjaran: +10 XP sebab main, +50 XP sebab menang, serta rentetan harian dan gelaran.",
+"dLi4": "Menang pada hari berturut-turut untuk membuka gelaran dan pencapaian.",
+"dLi5": "Ditetapkan semula setiap hari pada 00:00 waktu Taiwan (UTC+8): percubaan baharu setiap hari.",
+"dAsk": "Nak main cabaran harian hari ni?",
+"dYes": "Mula cabaran",
+"dNo": "Lain kali",
+"dTriedWin": "Awak dah main hari ni, dan menang ✔ Jumpa esok!",
+"dTriedLose": "Peluang hari ni dah habis. Cuba lagi esok!",
+"invFriends": "Jemput kawan",
+"invGot": "{0} menjemput awak ke bilik",
+"invJoin": "Masuk",
+"frTitle": "Kawan",
+"frNeedLogin": "Login untuk guna kawan: tambah kawan, lihat siapa online dan jemput terus dari bilik awak.",
+"frGoLogin": "Pergi login",
+"frMyCode": "Kod kawan saya",
+"frCopy": "Salin kod",
+"frCopyLink": "Salin pautan tambah saya",
+"frAddPh": "Masukkan kod kawan",
+"frAdd": "Tambah kawan",
+"frReqs": "Permintaan kawan",
+"frAccept": "Terima",
+"frDecline": "Tolak",
+"frList": "Kawan saya",
+"frEmpty": "Belum ada kawan. Kongsi kod atau pautan kawan awak!",
+"frOnline": "🟢 Online",
+"frOffline": "Offline",
+"frInRoom": "🟢 Dalam bilik {0}",
+"frInGame": "🟡 Dalam permainan",
+"frJoin": "Masuk",
+"frRemoveSure": "Sahkan",
+"frSent": "Permintaan kawan dah dihantar kepada {0}",
+"frNow": "Awak dan {0} kini berkawan",
+"frSelf": "Tu kod awak sendiri",
+"frAlready": "Awak dah berkawan",
+"frFull": "Senarai permintaan dia dah penuh, cuba lagi nanti",
+"frMax": "Had kawan dicapai (50)",
+"frNotFound": "Kod kawan tak ditemui",
+"frInvited": "Dijemput",
+"frInviteBtn": "Jemput",
+"frInviteNone": "Takde kawan online sekarang.",
+"frInviteHint": "Cuma kawan online boleh dijemput. Diorang menerima notifikasi di skrin.",
+"logTitle": "Log perubahan",
+"fbTitle": "Maklum balas",
+"fbIntro": "Jumpa pepijat atau ada idea? Tulis kat sini, semua mesej kami baca.",
+"fbBug": "🐞 Pepijat",
+"fbIdea": "💡 Idea",
+"fbOther": "💬 Lain-lain",
+"fbPh": "Huraikan apa yang berlaku atau idea awak (paling kurang 5 aksara)",
+"fbContact": "Hubungi (pilihan, cth. Discord atau e-mel)",
+"fbInfo": "Lampirkan maklumat peranti dan log ralat (membantu saya mencari masalah)",
+"fbSend": "Hantar",
+"fbShort": "Tulis paling kurang 5 aksara",
+"fbRate": "Terlalu banyak mesej, cuba lagi nanti",
+"fbThanks": "Dah dihantar, terima kasih!",
+"tutQuitT": "Keluar dari tutorial?",
+"tutQuitBody": "Awak akan balik ke skrin utama dan kemajuan tutorial awak tak akan disimpan.",
+"tutKeep": "Teruskan belajar",
+"tutLeave": "Keluar tutorial",
+"dailyOnce": "Cabaran harian cuma boleh dimain sekali sehari. Jumpa esok!",
+"flameT": "Api main harian",
+"flameDays": "hari",
+"flameLit": "Menyala untuk hari ni, jumpa esok!",
+"flameTodo": "Habiskan 1 permainan hari ni untuk kekalkan api awak",
+"flameSaved": "Awak terlepas semalam: menghabiskan 1 permainan hari ni menggunakan perisai mingguan awak",
+"flameOut": "Api awak padam. Habiskan 1 permainan untuk menyalakannya semula",
+"flameStart": "Habiskan 1 permainan untuk menyalakan api pertama awak",
+"flameShield": "Perisai (1 seminggu)",
+"flameShOk": "Tersedia minggu ni",
+"flameShUsed": "Digunakan minggu ni",
+"flameBest": "Rentetan terbaik",
+"flameNext": "Gelaran lepas ni",
+"flameLeft": "{0} hari lagi",
+"flameRule": "Habiskan paling kurang 1 game sehari (sampai skrin keputusan) untuk nyalakan api dan tambah 1 pada rentetan. Awak dapat 1 perisai seminggu: kalau terlepas satu hari, game seterusnya guna perisai tu secara automatik dan rentetan kekal. Hari bertukar pada 08:00 (UTC+8).",
+"flameGuest": "Login dan api awak disimpan di cloud, walaupun awak tukar telefon.",
+"flameGot": "🔥 Api menyala! {0} hari berturut-turut",
+"flameShUsedNow": "(perisai digunakan)",
+"profTitle": "Profil",
+"tabProf": "Profil",
+"profOpen": "Buka profil",
+"profSince": "Dibuat {0}",
+"profGuest": "Tetamu · data kekal di peranti ni",
+"profCloud": "☁ Login · disimpan di cloud",
+"profEdit": "✎ Sunting nama / avatar",
+"profLogin": "☁ Login untuk simpan statistik",
+"profGuestChip": "☁ Login untuk simpan statistik",
+"boardBtn": "Ranking",
+"boardTitle": "Papan ranking",
+"headCommunity": "Komuniti & berita",
+"headSettings": "Muzik & bahasa",
+"ruleNote": "Statistik tetamu cuma disimpan kat device ni. Kali pertama awak buat akaun (atau login akaun baru dengan Google), statistik tetamu di device ni dipindahkan masuk akaun sekali je, satu kali setiap device. Statistik yang dipindahkan nampak kat profil tapi tak dikira untuk ranking. Lepas logout, device ni jadi tetamu baru (Lv.1). Statistik awak kekal dalam akaun dan balik bila awak login semula.",
+"logoutNote": "Lepas logout, peranti ni jadi tetamu baharu (Lv.1). Statistik awak kekal dalam akaun dan balik bila awak login semula.",
+"logoutDone": "Dah logout. Statistik awak disimpan dalam akaun dan balik bila awak login semula",
+"shareBtn": "Kongsi jemputan",
+"shareTitle": "Jemput kawan awak",
+"shareHint": "Kawan yang tekan pautan ni terus masuk ke bilik {0}, tak payah taip kod.",
+"shareText": "Jom main Nasi Lemak! Saya dah buka bilik, kod {0}. Tekan untuk masuk: ",
+"shareNative": "📱 Kongsi dari telefon",
+"shareCopy": "📋 Salin pautan",
+"shareFileNote": "Ni bukan laman web sebenar, jadi pautan cuma membuka permainan. Beritahu kawan kod bilik juga.",
+"annBtn": "Berita",
+"annTitle": "Pengumuman",
+"annNone": "Takde pengumuman buat masa ni",
+"annOld": "Pengumuman lepas",
+"annNow": "Terkini",
+"boardSeason": "Musim",
+"seasonName": "Musim {0}",
+"seasonPre": "Musim 1 bermula {0}",
+"seasonLeftD": "{0} hari lagi",
+"seasonLeftH": "{0} jam lagi",
+"seasonEnded": "Tengah diselesaikan",
+"seasonPts": "{0} mata",
+"seasonMine": "Musim saya",
+"seasonRank": "Ranking",
+"seasonGames": "Permainan",
+"seasonWins": "Menang",
+"seasonNoRank": "Belum ada mata. Main satu permainan untuk masuk papan.",
+"seasonLogin": "Login untuk mengumpul mata musim. Ni papan semasa.",
+"seasonRuleT": "Pemarkahan",
+"seasonRule": "+{0} mata kalau menang, +{1} sebab main; maksimum {2} game sehari dikira (reset 00:00 UTC+8). Musim bertukar pada 5 setiap bulan, jam 00:00.",
+"seasonRewT": "Ganjaran musim (kekal selama-lamanya)",
+"seasonHistT": "Sejarah musim saya",
+"seasonTierchamp": "Juara Musim",
+"seasonTiertop3": "3 Teratas Musim",
+"seasonTiertop10": "10 Teratas Musim",
+"seasonTierfin": "Penamat Musim ({0}+ mata)",
+"seasonPreInfo": "Musim 1 bermula pada {0} jam 00:00 (UTC+8). Datang semula dan panjat papan!",
+"seasonPeriod": "{0} – {1} (UTC+8)",
+"seasonFail": "Tak dapat muat, cuba lagi nanti",
+"frVs": "⚔ Berdepan {0}M {1}K {2}S",
+"rulesT": "Ringkasan peraturan",
+"cheatFlow": "Setiap giliran: tarik 2 → sampai 3 langkah (buat Nasi Lemak / dagang / main kad / halau gagak) → tamat. Satu kad watak je setiap giliran (Pegawai, Pencuri, Pemborong, Pembekal); Mak Cik tak kira.",
+"cheatMake": "Buat Nasi Lemak: 1 telur, 1 timun, 1 nasi, 1 kacang, 1 sambal; ayam goreng boleh ganti apa-apa kecuali nasi.",
+"cheatEnd": "Bila longgokan tarik habis, semua orang main satu giliran lagi, lepas tu semua balikkan kad. Bungkus yang tertutup tak dikira; paling banyak bungkus menang.",
+"cheatCrow": "Gagak: dia hinggap kat awak dan halang Nasi Lemak sampai awak beri 1 bahan, lepas tu dia pindah ke pemain seterusnya.",
+"cheatMore": "Peraturan penuh",
+"rateQ": "Seronok tak main game ni?",
+"rateGood": "Seronok",
+"rateOk": "Boleh tahan",
+"rateBad": "Tak seronok",
+"rateThanks": "Terima kasih!",
+"verLine": "Versi {0}",
+"weekName": "Cabaran mingguan",
+"boardWeek": "Minggu ni",
+"weekChipT": "Minggu ni: {0}",
+"weekTitleT": "🗓 Cabaran mingguan",
+"wkT_win": "Menang permainan",
+"wkT_packs": "Buat bungkus nasi lemak",
+"wkT_swat": "Pukul lalat",
+"wkT_chase": "Halau gagak",
+"wkT_trade": "Siapkan dagangan",
+"wkU_win": "menang",
+"wkU_packs": "bungkus",
+"wkU_swat": "lalat",
+"wkU_chase": "gagak",
+"wkU_trade": "dagangan",
+"wkH_win": "+1 mata untuk setiap permainan yang awak menang",
+"wkH_packs": "+1 mata untuk setiap bungkus yang awak buat",
+"wkH_swat": "+1 mata untuk setiap lalat yang awak pukul",
+"wkH_chase": "+1 mata untuk setiap gagak yang awak halau",
+"wkH_trade": "+1 mata untuk setiap dagangan yang awak siapkan",
+"weekMine": "Minggu saya",
+"weekScore": "Skor",
+"weekRank": "Ranking",
+"weekGames": "Permainan",
+"weekNoRank": "Belum ada skor minggu ni. Pergi main satu game!",
+"weekLogin": "Login untuk masuk cabaran mingguan dan papan mingguan.",
+"weekRuleT": "Cara ia berfungsi",
+"weekRule": "Tema baru mula setiap Isnin 00:00 (UTC+8) dan papan mingguan reset. Game yang dikira cuma yang dimain masa dah login dan masuk ranking (statistik lama yang dipindahkan, game yang terlalu laju atau terlalu banyak tak dikira). Bila minggu tamat, gelaran kekal diberi dan disimpan kat halaman gelaran awak.",
+"weekRewT": "Ganjaran mingguan (diberi bila minggu tamat)",
+"weekTierchamp": "Tempat pertama papan mingguan",
+"weekTiertop3": "3 teratas papan mingguan",
+"weekTierfin": "Main {0}+ permainan minggu tu",
+"weekHistT": "Cabaran lepas",
+"weekFail": "Tak dapat muat cabaran minggu ni. Cuba lagi nanti.",
+"weekOff": "Cabaran mingguan dimatikan buat masa ni",
+"weekGameU": "permainan",
+"weekPre": "Minggu",
+"gateCode": "Dah ada kod pemulihan? Login guna kod tu",
+"gglBlocked": "Login Google selalunya tak jadi dalam browser terbina dalam app macam LINE, Instagram, Facebook dan Discord, atau bila ada blocker yang halang. Buka game ni dalam Chrome atau Safari, atau login guna kod pemulihan.",
+"gglCopySite": "Salin pautan",
+"siteCopied": "Pautan dah disalin. Tampal dalam Chrome atau Safari",
+"netFail": "⚠ Tak dapat sambung ke server buat masa ni, jadi login, ranking dan simpanan cloud tak boleh guna (masih boleh main).",
+"netRetry": "Cuba lagi",
+"netBack": "Dah sambung balik ke server"
+};
+Object.assign(I18N.zh, { langTitle: '語言 / Language' });
+Object.assign(I18N.en, { langTitle: 'Language' });
+Object.assign(I18N.ms, { langTitle: 'Bahasa' });
+/* ===== v37: Bahasa Melayu for the inline English strings (English text -> Malay, applied to what is on screen while lang === 'ms') ===== */
+const MSX_TXT = `10 wins in total|Jumlah 10 kemenangan
+100 wins in total|Jumlah 100 kemenangan
+25 and Counting|25 dan Terus Mengira
+25 wins in total|Jumlah 25 kemenangan
+50 Plates Served|50 Pinggan Dihidang
+50 wins in total|Jumlah 50 kemenangan
+A Week Aglow|Seminggu Bercahaya
+A game counts when it reaches the results screen (leaving early and the tutorial do not count).|Permainan dikira bila sampai skrin keputusan (keluar awal dan tutorial tak dikira).
+A new theme every Monday, like winning games, making packs or swatting flies. Tap to see the weekly board and rewards. Top players and finishers get permanent titles. Sign in to take part.|Tema baharu setiap Isnin, seperti menang permainan, membuat bungkus atau memukul lalat. Tekan untuk lihat papan mingguan dan ganjaran. Pemain teratas dan penamat mendapat gelaran kekal. Login untuk masuk.
+Back|Balik
+Banana-leaf Apprentice|Perantis Daun Pisang
+Browse public rooms and join with one tap. If a friend gave you a 4-letter room code, you type it in here too.|Lihat bilik awam dan masuk dengan satu tekanan. Kalau kawan beri kod bilik 4 huruf, taip di sini juga.
+Centurion Diner|Pelanggan Centurion
+Century Flame|Api Abad
+Chase away crows 10 times|Halau gagak 10 kali
+Chase crows 10 times|Halau gagak 10 kali
+Chase crows 12 times|Halau gagak 12 kali
+Chase crows 2 times|Halau gagak 2 kali
+Chase crows 50 times|Halau gagak 50 kali
+Close|Tutup
+Complete 10 quests|Siapkan 10 misi
+Complete 10 trades|Siapkan 10 dagangan
+Complete 2 trades|Siapkan 2 dagangan
+Complete 25 trades|Siapkan 25 dagangan
+Complete 5 trades|Siapkan 5 dagangan
+Complete 50 quests|Siapkan 50 misi
+Crow Chaser|Penghalau Gagak
+Crow Nemesis|Musuh Ketat Gagak
+Crow's Nightmare|Mimpi Ngeri Gagak
+Cut the deck|Potong dek
+Daily Champ|Juara Harian
+Daily Star|Bintang Harian
+Daily VIP|VIP Harian
+Deal Closer|Pemuktamad Tawaran
+Do you know how to play Nasi Lemak?|Awak tahu main Nasi Lemak tak?
+Eager Eater|Pemakan Bersemangat
+End a game as the winner with the most Nasi Lemak.|Tamatkan permainan sebagai pemenang dengan Nasi Lemak paling banyak.
+Everyone starts here|Semua orang bermula di sini
+Exclusive · Green Boy|Eksklusif · Budak Lelaki Hijau
+Exclusive · Pink Girl|Eksklusif · Budak Perempuan Merah Jambu
+Exit tutorial|Keluar tutorial
+Fan spread|Kipas kad
+Finish 1 game|Habiskan 1 permainan
+Finish 10 games|Habiskan 10 permainan
+Finish 2 games|Habiskan 2 permainan
+Finish a season in 1st place|Tamatkan musim di tempat pertama
+Finish a season in the top 10|Tamatkan musim dalam 10 teratas
+Finish a season in the top 3|Tamatkan musim dalam 3 teratas
+Finish a week in 1st place|Tamatkan minggu di tempat pertama
+Finish a week in the top 3|Tamatkan minggu dalam 3 teratas
+First Bite of Victory|Gigitan Pertama Kemenangan
+First Spark|Percikan Pertama
+First Taste|Rasa Pertama
+Flame streak of 100 days|Rentetan api 100 hari
+Flame streak of 14 days|Rentetan api 14 hari
+Flame streak of 30 days|Rentetan api 30 hari
+Flame streak of 60 days|Rentetan api 60 hari
+Flame streak of 7 days|Rentetan api 7 hari
+Fly Slayer|Pembunuh Lalat
+Fly Squad|Skuad Lalat
+Fly Swatter|Pemukul Lalat
+Fly Terror|Penggerun Lalat
+Fortnight Blaze|Marak Dua Minggu
+Fortnight Flame|Api Dua Minggu
+Four-Pack Chef|Chef Empat Bungkus
+Franchise Owner|Pemilik Francais
+Frenzy Chef|Chef Kelam-kabut
+Fresh Diner|Pelanggan Baharu
+Gather egg, cucumber, rice, peanut and sambal, then tap "Make Nasi Lemak". It counts as you go.|Kumpul telur, timun, nasi, kacang dan sambal, lepas tu tekan "Buat Nasi Lemak". Ia dikira semasa awak main.
+Got a room code from a friend? Type it here and tap Join.|Dapat kod bilik dari kawan? Taip di sini dan tekan Masuk.
+Graduation|Konvokesyen
+Half-Century|Separuh Abad
+Hat Trick|Hat Trick
+Head Chef|Ketua Chef
+Hide tips|Sembunyi petua
+How to play |Cara main 
+In-game tips|Petua dalam permainan
+Join a friend|Masuk bilik kawan
+Keep your flame lit 3 days in a row|Kekalkan api awak menyala 3 hari berturut-turut
+Legendary Gourmand|Gourmand Legenda
+Lobby tour|Lawatan lobi
+Main menu|Menu utama
+Make 15 packs|Buat 15 bungkus
+Make 2 packs|Buat 2 bungkus
+Make 200 packs in total|Buat 200 bungkus secara keseluruhan
+Make 4+ Nasi Lemak in one game|Buat 4+ Nasi Lemak dalam satu permainan
+Make 4+ packs in one game|Buat 4+ bungkus dalam satu permainan
+Make 5 packs|Buat 5 bungkus
+Make 50 packs in total|Buat 50 bungkus secara keseluruhan
+Make 6+ packs in one game|Buat 6+ bungkus dalam satu permainan
+Month of Fire|Bulan Api
+Monthly Flame|Api Bulanan
+Nasi Grandmaster|Grandmaster Nasi
+Nasi King|Raja Nasi
+Nasi Lemak Deity|Dewa Nasi Lemak
+Nasi Lemak Legend|Legenda Nasi Lemak
+Next|Lepas ni
+Next level ▶|Tahap lepas ni ▶
+Next ▶|Lepas ni ▶
+No friends online? Practice against computer players.|Takde kawan online? Berlatih lawan pemain komputer.
+Not sure how to play? Start here. It is an interactive, step-by-step guide, about 5 minutes.|Tak tahu macam mana nak main? Mula kat sini. Panduan interaktif langkah demi langkah, kira-kira 5 minit.
+On the left: the latest announcements, our Discord and Instagram. A red dot on 📢 means something new. Join Discord to chat and report problems.|Di kiri: pengumuman terkini, Discord dan Instagram kami. Titik merah pada 📢 bermaksud ada yang baharu. Masuk Discord untuk berbual dan melaporkan masalah.
+One last question|Satu soalan terakhir
+Open Till Close|Buka Sampai Tutup
+Open a room and send the 4-letter room code to your friends.|Buka bilik dan hantar kod bilik 4 huruf pada kawan awak.
+Open for Business|Dibuka untuk Perniagaan
+Overdrive Kitchen|Dapur Overdrive
+Overhand shuffle|Kocokan atas tangan
+Pack Pro|Pakar Bungkus
+Pasar Malam Tycoon|Taikun Pasar Malam
+Peerless Gourmet|Gourmet Takde Tandingan
+Pick peanuts this time, they hold the most!|Pilih kacang kali ni, diorang ada paling banyak!
+Pick the first rival|Pilih lawan pertama
+Pick the first rival, he has the most cards|Pilih lawan pertama, dia ada kad paling banyak
+Pile shuffle|Kocokan longgokan
+Play 1 game a day to light your flame. Lv is your level, and quests give you XP.|Main 1 permainan sehari untuk menyalakan api awak. Lv ialah tahap awak, dan misi memberi XP.
+Play 1 game with real players|Main 1 permainan dengan pemain sebenar
+Play 10 games|Main 10 permainan
+Play 100 games|Main 100 permainan
+Play 200 games|Main 200 permainan
+Play 3 games with real players|Main 3 permainan dengan pemain sebenar
+Play 50 games|Main 50 permainan
+Play a game to the end with at least 2 real players (bots alone do not count).|Main permainan hingga tamat dengan paling kurang 2 pemain sebenar (bot je tak dikira).
+Play the daily challenge|Main cabaran harian
+Play the daily challenge 3 times|Main cabaran harian 3 kali
+Play vs AI|Main lawan AI
+Player|Pemain
+Please follow the tutorial hint for now|Ikut petunjuk tutorial buat masa ni
+Please pick the cucumber|Pilih timun
+Quest Master|Tuan Misi
+Raging Inferno|Neraka Marak
+Reach Lv.10|Capai Lv.10
+Reach Lv.20|Capai Lv.20
+Reach Lv.25|Capai Lv.25
+Reach Lv.30|Capai Lv.30
+Reach Lv.40|Capai Lv.40
+Reach Lv.5|Capai Lv.5
+Reach Lv.50 (max)|Capai Lv.50 (maksimum)
+Regular Customer|Pelanggan Tetap
+Regular Foodie|Pencinta Makanan Tetap
+Replay|Main semula
+Rice Factory|Kilang Nasi
+Riffle shuffle|Kocokan riffle
+Rising Name|Nama Meningkat
+Rising Star|Bintang Meningkat
+Sambal Godfather|Godfather Sambal
+Sambal Master|Tuan Sambal
+Savvy Hawker|Penjaja Bijak
+Season Champion|Juara Musim
+Season Finisher|Penamat Musim
+Season Top 10|10 Teratas Musim
+Season Top 3|3 Teratas Musim
+Seasoned Gourmand|Gourmand Berpengalaman
+Seven Days Straight|Tujuh Hari Berturut
+Seven Heavens|Tujuh Petala Langit
+Seven-Day Devotee|Penggemar Tujuh Hari
+Show me|Tunjuk saya
+Skip|Langkau
+Sound, vibration, notifications, in-game tips, update log and feedback are here. You can replay this tour from here too.|Bunyi, getaran, notifikasi, petua dalam permainan, log kemas kini dan maklum balas ada di sini. Awak boleh main semula lawatan ni dari sini juga.
+Spark Lit|Percikan Menyala
+Special Card Lab|Makmal Kad Istimewa
+Swat 1 fly|Pukul 1 lalat
+Swat 2 flies in one game|Pukul 2 lalat dalam satu permainan
+Swat 20 flies in total|Pukul 20 lalat secara keseluruhan
+Swat 6 flies|Pukul 6 lalat
+Table Regular|Pelanggan Tetap Meja
+Takeaway Maestro|Maestro Bungkus Bawa Pulang
+Tap "Daily challenge" in the lobby and start it. Starting counts (once a day).|Tekan "Cabaran harian" di lobi dan mulakan. Memulakan dikira (sekali sehari).
+Tap "Trade" and make an offer. It counts when the other player accepts (both sides count).|Tekan "Dagang" dan buat tawaran. Ia dikira bila pemain lain menerima (kedua-dua pihak dikira).
+Ten Wins Strong|Sepuluh Kemenangan Mantap
+The Drama King|Raja Drama
+The Show-Off|Sang Pameran
+The Strategist|Ahli Strategi
+The Sweet Talker|Si Mulut Manis
+The Trickster|Si Penipu
+The tutorial lives in the "Tutorial" button. Tap it any time.|Tutorial ada pada butang "Tutorial". Tekan pada bila-bila masa.
+Tip|Petua
+Tips off. You can turn them back on in ⚙|Petua dimatikan. Awak boleh hidupkannya semula di ⚙
+Tornado|Puting beliung
+Toss shuffle|Kocokan lambung
+Total wins, daily wins and best streak for everyone. You need to be signed in to be ranked.|Jumlah kemenangan, kemenangan harian dan rentetan terbaik untuk semua orang. Awak perlu login untuk disenaraikan.
+Triple Daily|Tiga Harian
+Tutorial complete!|Tutorial selesai!
+Unbeaten Gourmet|Gourmet Tak Terkalah
+Undying Flame|Api Tak Padam
+Unstoppable|Tak Terhenti
+Waterfall|Air terjun
+Weekly Champion|Juara Mingguan
+Weekly Ember|Bara Mingguan
+Weekly Finisher|Penamat Mingguan
+Weekly Top 3|3 Teratas Mingguan
+When a crow blocks you, tap "Chase crow" and give it 1 ingredient. Each chase counts.|Bila gagak menghalang awak, tekan "Halau gagak" dan beri 1 bahan. Setiap halauan dikira.
+When a fly covers your Nasi Lemak, use a Fly Swatter to remove it.|Bila lalat menutup Nasi Lemak awak, guna Pemukul Lalat untuk membuangnya.
+Win 1 game|Menang 1 permainan
+Win 15 daily challenges|Menang 15 cabaran harian
+Win 2 games|Menang 2 permainan
+Win 3 daily challenges|Menang 3 cabaran harian
+Win 3 games in a row|Menang 3 permainan berturut-turut
+Win 3 in a row|Menang 3 berturut-turut
+Win 5 games|Menang 5 permainan
+Win 5 games in a row|Menang 5 permainan berturut-turut
+Win 5 in a row|Menang 5 berturut-turut
+Win 7 games in a row|Menang 7 permainan berturut-turut
+Win 7 in a row|Menang 7 berturut-turut
+Win a daily challenge|Menang satu cabaran harian
+Win the daily challenge 7 days in a row|Menang cabaran harian 7 hari berturut-turut
+Win your first game|Menang permainan pertama awak
+Win your very first game|Menang permainan pertama awak yang paling awal
+Wok Adept|Mahir Kuali
+You|Awak
+You have learned: drawing, cooking, chasing crows, character cards, trading, swatting flies, and scoring. More cards await: Thief, Wholesaler, Supplier, Mak Cik, Fan, and Si Oyen the cat (eats the crow). Open "Menu → Rules" any time.|Awak dah belajar: menarik kad, memasak, menghalau gagak, kad watak, berdagang, memukul lalat dan pemarkahan. Lebih banyak kad menanti: Pencuri, Pemborong, Pembekal, Mak Cik, Kipas dan Si Oyen si kucing (makan gagak). Buka "Menu → Peraturan" pada bila-bila masa.
+⚙ More settings|⚙ Tetapan lain
+🌐 Game lobby|🌐 Lobi permainan
+🎉 Achievement unlocked!|🎉 Pencapaian dibuka!
+🎓 Not yet, teach me!|🎓 Belum, ajar saya!
+🎓 The tutorial is here!|🎓 Tutorial ada di sini!
+🎖 New title earned!|🎖 Gelaran baharu diperoleh!
+🎵 Music & language|🎵 Muzik & bahasa
+🏆 Leaderboard|🏆 Papan ranking
+👋 Welcome to Nasi Lemak!|👋 Selamat datang ke Nasi Lemak!
+👤 This bar is your profile|👤 Bar ni ialah profil awak
+👥 Create a room|👥 Buat bilik
+💡 Tips on. They will show in your next game|💡 Petua dihidupkan. Ia akan muncul dalam permainan lepas ni
+📢 News & community|📢 Berita & komuniti
+🔥 Flame, level & quests|🔥 Api, tahap & misi
+🗓 Weekly challenge|🗓 Cabaran mingguan
+🙌 Have fun!|🙌 Selamat main!
+🙌 I know how, let me play|🙌 Saya tahu, biar saya main
+🤖 Play vs AI|🤖 Main lawan AI
+close|Tutup
+refresh|Muat semula
+A few spots in the lobby are easy to miss: your profile, the leaderboard and the tutorial. A quick tour, under a minute.|Beberapa tempat di lobi mudah terlepas pandang: profil, papan ranking dan tutorial awak. Lawatan ringkas, kurang seminit.
+First time here? Let me show you around the lobby. It takes under a minute.|Kali pertama di sini? Biar saya tunjukkan lobi. Ia mengambil masa kurang seminit.
+On the right: switch the background music on or off, and choose your language (繁體中文, 简体中文, English or Bahasa Melayu).|Di kanan: hidupkan atau matikan muzik latar, dan pilih bahasa awak (繁體中文, 简体中文, English atau Bahasa Melayu).
+Songkok Boy|Budak Songkok
+Tudung Girl|Gadis Bertudung
+Curly Boy|Budak Berambut Kerinting
+Bun Girl|Gadis Sanggul
+Sleepy Boy|Budak Mengantuk
+Malayan Tiger|Harimau Malaya
+Hornbill|Burung Enggang
+Mangosteen|Manggis
+Pineapple|Nanas
+Banana|Pisang
+Coconut|Kelapa
+Rooster|Ayam Jantan
+Cow|Lembu
+Cat|Kucing
+Frog|Katak`;
+const MSX_ALL = {}, MSX = {}; MSX_TXT.split('\n').forEach((l) => { const i = l.indexOf('|'); if (i > 0) { const k = l.slice(0, i); MSX_ALL[k] = l.slice(i + 1); if (/\s/.test(k.trim())) MSX[k] = MSX_ALL[k]; } }); /* one-word keys only match a whole text (so "You" inside a song title is left alone) */
+/* sentences with a variable part (names, numbers) */
+const MSX_RULES = [
+  [/Lab level (\d+) \/ 10/, 'Tahap makmal $1 / 10'],
+  [/^Pick (.+), give 1 egg and ask for 1 peanut$/, 'Pilih $1, beri 1 telur dan minta 1 kacang'],
+  [/^Fancy shuffle: (.+)$/, (m, x) => 'Kocokan bergaya: ' + (MSX_ALL[x] || x)],
+  [/^Reach (\d+) points in a season$/, 'Capai $1 mata dalam satu musim'],
+  [/^Play (\d+)\+ weekly challenge games in one week$/, 'Main $1+ permainan cabaran mingguan dalam satu minggu'],
+  [/^Lv\.(\d+) (.+)$/, 'Lv.$1 $2']
+];
+const MSX_RE = new RegExp('(' + Object.keys(MSX).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'g');
+const MSX_HAS = /[A-Za-z]{2}/, MSX_W = /[A-Za-z]/;
+function msStr(s) {
+  const tr = s.trim(); if (!tr) return s; if (MSX_ALL[tr] !== undefined) return s.replace(tr, MSX_ALL[tr]); { const pm = tr.match(/^([^A-Za-z]*)(.*?)([^A-Za-z]*)$/); if (pm && pm[2] && MSX_ALL[pm[2]] !== undefined) return s.replace(tr, pm[1] + MSX_ALL[pm[2]] + pm[3]); }
+  for (let i = 0; i < MSX_RULES.length; i++) { if (MSX_RULES[i][0].test(tr)) return s.replace(tr, tr.replace(MSX_RULES[i][0], MSX_RULES[i][1])); }
+  return s.replace(MSX_RE, (m, g, off, str) => { if (MSX_W.test(m[0]) && off > 0 && MSX_W.test(str[off - 1])) return m; const e = str[off + m.length]; if (MSX_W.test(m[m.length - 1]) && e !== undefined && MSX_W.test(e)) return m; return MSX[m]; });
+}
+/* ===== v37: Bahasa Melayu text for the tutorial (keyed by step key; steps without an entry fall back to English) ===== */
+const TUT_MS = {
+  welcome: '🎉 Hai! Selamat datang ke Nasi Lemak! Ada dua bahagian: mula-mula main satu game pendek untuk tahu macam mana satu pusingan jalan, lepas tu 🧪 Makmal Kad Istimewa: satu level satu kad, terus boleh cuba!',
+  goal: '🎯 Senang je: kumpul 5 bahan (nasi santan, telur, timun, kacang, sambal) untuk buat Nasi Lemak. Bila longgokan tarik habis, siapa buat paling banyak, dia menang!',
+  opps: '👀 Ni lawan awak. Kad diorang kekal telungkup. Bingkai oren tunjuk giliran siapa.',
+  table: '🍽️ Kat tengah meja ada empat longgokan: longgokan tarik, longgokan buangan, longgokan Nasi Lemak (awak ambil satu bila masak) dan longgokan gagak.',
+  hand: '🃏 Ni tangan awak! Bahan untuk buat Nasi Lemak; kad watak dan kad tindakan ada kesan istimewa (Makmal akan ajar satu-satu). Tekan kad untuk tengok, tekan dua kali untuk main.',
+  moves: '⏱️ Setiap giliran: tarik 2 kad, lepas tu sampai 3 tindakan (masak, dagang, main kad, halau gagak). Titik-titik tu tunjuk tindakan yang tinggal, sebelah pemasa.',
+  logb: '📜 Terlepas apa yang jadi? Butang Rekod senaraikan semuanya. Okey, jom main!',
+  draw: 'Giliran awak! Tekan "Tarik 2 kad" dulu (tekan longgokan tarik pun boleh).',
+  place: 'Kad baru tengah tunggu kat sini. Tekan "Letak dalam tangan" untuk ambil. (Tukar ke "Manual" kalau awak suka seret kad ke tempat yang awak nak.)',
+  make: 'Tengok, awak dah ada semua 5 bahan. Tekan "Buat Nasi Lemak" (guna 1 tindakan).',
+  crowin: 'Awak dapat satu Nasi Lemak! Tapi seekor gagak 🐦‍⬛ datang pulak: selagi dia depan awak, awak tak boleh masak lagi sampai awak halau dia.',
+  end1: 'Tak payah guna semua 3 tindakan. Setakat ni dah cukup: tekan "Tamat giliran".',
+  bots: 'Komputer pula ambil giliran, tengok apa diorang buat…',
+  draw2: (n) => 'Giliran awak lagi. ' + n[1] + ' letak lalat 🪰 kat Nasi Lemak awak! Tarik 2 kad dulu.',
+  place2: 'Letak dalam tangan awak.',
+  trade: (n) => 'Dagang: tukar kad dengan orang lain. Tekan "Dagang" → pilih "' + n[2] + '" → beri 1 telur, minta 1 kacang → "Hantar". Dia kena setuju dulu.',
+  endgame: 'Bila longgokan tarik habis, semua orang dapat satu giliran terakhir, lepas tu dedah dan kira markah. Jom kosongkan longgokan sekarang supaya awak boleh cuba!',
+  end2: 'Tekan "Tamat giliran".',
+  final: 'Pusingan akhir! Komputer ambil giliran terakhir diorang…',
+  reveal: 'Masa dedah! Tekan "Balik Nasi Lemak saya" untuk tengok bernilai 1 atau 2 mata.',
+  score: 'Cara kira markah: Nasi Lemak merah bernilai 2, yang biasa 1; yang kena lalat tak dikira. Kalau seri, yang ada lebih banyak Nasi Lemak menang.',
+  lab0: '🏆 Bahagian 1 siap! Awak dah boleh main satu game penuh.\nLepas ni: 🧪 Makmal Kad Istimewa. 10 level, satu kad setiap level. Awak akan betul-betul guna setiap kad!',
+  fin: '🎓 Semua level dah siap! Awak memang pakar Nasi Lemak!',
+  L0: '🍗 [Ayam Goreng] Bahan liar! Boleh ganti mana-mana bahan KECUALI nasi santan.\nAwak ada nasi, telur, timun dan kacang tapi takde sambal. Ayam isi tempat kosong tu! Tekan "Buat Nasi Lemak"!',
+  L1: '👵 [Mak Cik] Buat 1 Nasi Lemak dari 3 bahan BERBEZA je (kena ada nasi atau ayam)!\nAwak ada 4 jenis je. Tekan dua kali Mak Cik, lepas tu pilih nasi, telur dan kacang!',
+  L2: '📦 [Pemborong] Dedah 3 kad teratas longgokan tarik. Bahan awak simpan semua; yang lain masuk balik!\nTekan dua kali Pemborong dan tengok apa awak dapat!',
+  L3: '🚚 [Pembekal] Umumkan satu bahan: setiap lawan kena serah SEMUANYA pada awak!\nIntai dulu: lawan ada kacang paling banyak. Main kad ni dan pilih kacang!',
+  L4: (n) => '👮 [Pegawai] Tengok tangan lawan dan ambil 2 kad! Lepas tengok, awak kena ambil.\n' + n[1] + ' ada kad paling banyak, termasuk yang awak takde. Tekan dua kali Pegawai, pilih dia dan ambil 2!',
+  L5: '🦹 [Pencuri] Pilih sampai 3 pemain dan curi 1 kad buta dari setiap orang!\nTekan dua kali Pencuri, pilih dua-dua lawan (atau tekan "🎲 Rawak") dan sahkan!',
+  L6: (n) => '🪰 [Lalat] Hinggapkan pada Nasi Lemak lawan dan yang tu tak dapat markah!\n' + n[1] + ' dan ' + n[2] + ' dua-dua ada satu. Tekan dua kali Lalat dan pilih nak hinggap kat mana!',
+  L7: '🥄 [Pemukul Lalat] Buang lalat dari Nasi Lemak AWAK!\nTengok, lalat tutup Nasi Lemak awak sampai tak boleh dapat markah. Tekan dua kali Pemukul dan pukul dia!',
+  L8: (n) => '🪭 [Kipas] Tiup lalat dari Nasi Lemak AWAK ke Nasi Lemak lawan!\nSelamatkan diri DAN susahkan lawan: lagi power dari pemukul. Tekan dua kali Kipas dan tiup ke ' + n[1] + '!',
+  L9: '🐱 [Si Oyen] Makan gagak depan awak, tak payah bagi bahan!\nGagak datang balik. Tekan dua kali Si Oyen! (Kalau takde gagak kat meja, dia bagi tarik semula percuma.)'
+};
+const TUT_MS_CZ = [
+  'Bagus! Ayam ganti sambal. Guna untuk mana-mana bahan yang takde kecuali nasi.',
+  'Cantik! Tiga jenis dah cukup. Guna dia bila 5 jenis susah nak cukup. Nota: dia tak boleh masak masa gagak ada depan awak.',
+  'Awak dapat nasi dan sambal! Guna bila awak perlu bahan cepat dan tangan awak sikit.',
+  'Awak ambil 3 kacang sekali gus! Guna bila ramai lawan pegang benda yang awak takde. Lemah pada pusingan akhir.',
+  'Hasil lumayan! Guna bila awak takde bahan penting dan lawan pegang banyak kad. (Cuma 1 kad watak setiap giliran.)',
+  'Dapat! Makin ramai pemain, makin banyak rampasan. Tak berbaloi lawan orang yang hampir takde kad.',
+  'Jahat betul! Nasi Lemak tu dah tertutup. Paling best kat hujung game, lagi-lagi lawan yang mendahului pada pusingan akhir.',
+  'Splat! Pukul lalat sebaik je dia hinggap. Jangan tunggu sampai pusingan akhir.',
+  'Whoosh! Sekali jalan, dua-dua kena. Utamakan dia dari pemukul bila lalat hinggap kat awak.',
+  'Meow! Gagak lesap. Guna bila gagak halang awak. Dia jarang keluar awal.'
+];
+/* what the tutorial shows for a step in the current language */
+function tutText(s) {
+  if (lang === 'ms') {
+    let m = TUT_MS[s.k];
+    if (m === undefined && /^L\d+c$/.test(s.k)) { const i = parseInt(s.k.slice(1), 10); m = () => '🎉 Berjaya! ⭐ ' + (i + 1) + '/10\n' + (TUT_MS_CZ[i] || ''); }
+    if (m !== undefined) return m;
+  }
+  return s[lang] || s.en;
+}
+/* ===== v37: language picker (繁體中文 / 简体中文 / English / Bahasa Melayu) and the traditional -> simplified converter =====
+   Simplified Chinese is made on the fly: every text node, title / aria-label / placeholder is converted when it appears (player names, chat and typed text are left alone). */
+let hans = load('nl_hans') === '1' || (!load('nl_hans') && !load('nl_lang') && /^zh-(cn|sg|hans)/i.test(navigator.language || '')); /* only meaningful while lang === 'zh' */
+const CV_PAIRS = '丟丢並并亂乱來来係系個个們们備备傳传價价優优儲储內内兩两別别刪删則则剋克剛刚創创動动務务勝胜勞劳勵励匯汇厲厉參参員员問问啟启單单嗎吗嚐尝囉啰圓圆圖图團团報报場场壞坏夠够夢梦學学實实寫写寶宝將将專专對对導导層层屬属師师帳账帶带幫帮幹干幾几廚厨廠厂廳厅張张從从復复愛爱態态慮虑應应戰战戲戏拋抛捲卷掛挂換换搗捣搶抢擇择擊击擋挡擠挤擴扩敗败數数斷断時时暫暂暱昵曆历會会東东條条棄弃楊杨業业極极槤莲樂乐標标樣样機机橫横檔档權权歡欢歸归殺杀氣气沒没況况湊凑準准滅灭滾滚滿满漿浆潤润瀏浏灣湾為为烏乌無无營营爾尔牠它狀状獎奖獨独獲获現现畢毕畫画當当疊叠發发盡尽盤盘確确碼码礙碍種种稱称積积穩稳簡简簽签糰团紀纪約约紅红級级紹绍組组結结絕绝絡络給给統统經经綠绿網网緊紧線线編编練练總总績绩織织繼继續续習习聯联聰聪腦脑膽胆臟脏與与舊旧萬万葉叶蒼苍蓋盖處处號号螢萤蠅蝇衝冲補补裝装裡里製制複复見见規规視视親亲覽览觀观計计訊讯記记訪访設设許许訴诉評评試试詩诗話话該该誌志認认語语誤误說说誰谁談谈請请謝谢識识議议護护讀读變变讓让貓猫貝贝負负販贩費费貼贴資资賓宾賭赌賺赚賽赛贏赢趕赶蹤踪軍军較较載载輟辍輪轮輯辑輸输這这連连週周進进遊游運运過过達达遠远選选還还邊边醬酱針针鈕钮銀银銅铜錄录錯错鍋锅鍵键鎖锁鐘钟鑰钥長长閉闭開开閒闲間间關关隊队際际隨随隻只雙双雞鸡離离難难雲云電电頁页頂顶項项順顺頓顿領领頭头頻频題题額额類类顯显風风飛飞飯饭飾饰饋馈馬马駐驻驅驱驗验驚惊體体髮发鳥鸟鳳凤鴉鸦麼么黃黄點点齊齐龍龙後后亞亚兒儿養养擁拥揮挥攝摄敵敌斬斩暢畅曬晒檢检櫃柜滯滞溝沟澤泽濟济濃浓瀾澜灑洒煩烦熱热燈灯爲为獸兽環环瑪玛療疗癒愈盜盗眾众礦矿禮礼禪禅窩窝籃篮糧粮緒绪緣缘縮缩縱纵繞绕繪绘罰罚羅罗臉脸艦舰藝艺蘭兰衛卫襲袭覺觉訓训託托詞词誇夸誕诞課课調调諾诺謎谜謠谣譜谱豐丰貢贡賦赋贈赠躍跃輕轻農农迴回遞递鄉乡鄰邻鈴铃鉅巨銳锐鋼钢錢钱錶表鍛锻鏡镜鐵铁閃闪閱阅闊阔陣阵陽阳陰阴隱隐雜杂雖虽靈灵靜静響响頒颁願愿顏颜餅饼餘余饒饶騎骑騙骗鬆松鬥斗魚鱼鮮鲜鷹鹰麗丽黨党齒齿憑凭懷怀戀恋擔担擬拟攜携敘叙斃毙書书暈晕殘残毀毁氫氢淺浅滲渗濕湿燒烧爐炉牆墙獅狮瓊琼畝亩瘋疯矚瞩禍祸稅税竄窜紋纹紗纱純纯紛纷紙纸細细紳绅終终絲丝緞缎縫缝縣县繩绳纜缆罷罢職职聲声肅肃腳脚艱艰莊庄華华萊莱蔥葱蘇苏虧亏蝦虾襯衬詐诈誠诚諒谅諸诸謀谋讚赞貨货貸贷賠赔質质購购贊赞跡迹踐践軟软轉转辦办辭辞適适遲迟遷迁鄭郑醫医釋释鉛铅鑄铸閣阁闖闯陸陆險险隸隶韓韩頸颈預预頰颊餃饺館馆髒脏鬧闹鱗鳞鴨鸭鵝鹅麥麦齡龄僅仅鑑鉴儘尽證证討讨論论謂谓賴赖賣卖買买贖赎郵邮釘钉閘闸鈔钞鉤钩鏈链鏟铲鑽钻階阶雛雏霧雾頃顷頑顽頌颂顆颗飄飘餵喂饞馋驟骤驢驴髏髅麵面黴霉幣币';
+const CV = {}; for (let i = 0; i < CV_PAIRS.length; i += 2) CV[CV_PAIRS[i]] = CV_PAIRS[i + 1];
+const CV_PH = {'螢幕':'屏幕','登入':'登录','登出':'退出登录','軟體':'软件','網路':'网络','訊息':'消息','設定':'设置','預設':'默认','載入':'加载','影片':'视频','伺服器':'服务器','程式':'程序','檔案':'文件','連結':'链接','資訊':'信息','意見回饋':'意见反馈','回報':'反馈','重新整理':'刷新','品質':'品质','滑鼠':'鼠标','硬幣':'硬币'};
+const CV_RE = new RegExp('[' + Object.keys(CV).join('') + ']', 'g'), CV_PRE = new RegExp(Object.keys(CV_PH).join('|'), 'g'), CV_HAS = /[\u3400-\u9fff]/;
+function cvStr(s) { return String(s).replace(CV_PRE, (m) => CV_PH[m]).replace(/([接跟看等拿帶抱隨])著/g, '$1着').replace(CV_RE, (c) => CV[c]); }
+const CV_SKIP = 'input,textarea,script,style,.nm,.pname,.avname,.roomtitle,.cmsg,.pnm>b,.chatname,.chattxt,[data-nocv]', CV_ATTR = ['title', 'aria-label', 'placeholder', 'alt'];
+const lxSkip = () => (lang === 'ms' ? CV_SKIP + ',.loglist' : CV_SKIP); /* the changelog stays in English for Malay */
+const cvOn = () => lang === 'zh' && hans;
+const lxOn = () => cvOn() || lang === 'ms';
+const lxHas = (v) => (lang === 'ms' ? MSX_HAS : CV_HAS).test(v);
+const lxStr = (v) => (lang === 'ms' ? msStr(v) : cvStr(v));
+function cvNode(n) {
+  if (!n) return;
+  if (n.nodeType === 3) { const v = n.nodeValue; if (!v || !lxHas(v)) return; const p = n.parentElement; if (p && p.closest && p.closest(lxSkip())) return; const o = lxStr(v); if (o !== v) n.nodeValue = o; return; }
+  if (n.nodeType !== 1) return; if (n.closest && n.closest(lxSkip())) return;
+  CV_ATTR.forEach((a) => { const v = n.getAttribute && n.getAttribute(a); if (v && lxHas(v)) { const o = lxStr(v); if (o !== v) n.setAttribute(a, o); } });
+  for (let c = n.firstChild; c; c = c.nextSibling) cvNode(c);
+}
+function cvAll() { if (lxOn()) { cvNode(document.body); document.title = lxStr(document.title); } }
+let cvObs = null;
+function cvStart() {
+  if (cvObs || typeof MutationObserver === 'undefined') return;
+  cvObs = new MutationObserver((list) => { if (!lxOn()) return; for (const m of list) { if (m.type === 'childList') m.addedNodes.forEach(cvNode); else if (m.type === 'characterData') cvNode(m.target); else if (m.type === 'attributes') { const n = m.target; if (n.closest && n.closest(lxSkip())) continue; const v = n.getAttribute(m.attributeName); if (v && lxHas(v)) { const o = lxStr(v); if (o !== v) n.setAttribute(m.attributeName, o); } } } });
+  cvObs.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: CV_ATTR });
+}
+const LANGS = [['zh', 0, '繁體中文', '繁'], ['zh', 1, '简体中文', '简'], ['en', 0, 'English', 'EN'], ['ms', 0, 'Bahasa Melayu', 'BM']];
+const curLangRow = () => LANGS.find((x) => x[0] === lang && (lang !== 'zh' || !!x[1] === hans)) || LANGS[2];
+function pickLang(code, h) { hans = code === 'zh' && !!h; save('nl_hans', hans ? '1' : '0'); setLang(code); }
+function openLangModal() {
+  const cur = curLangRow();
+  openModal('lang', '<h2>🌐 ' + esc(t('langTitle')) + '</h2><div class="langlist">' + LANGS.map((x) => '<button class="btn langopt' + (x === cur ? ' on' : '') + '" data-act="pickl" data-l="' + x[0] + '" data-h="' + x[1] + '"><span>' + esc(x[2]) + '</span>' + (x === cur ? '<i>✓</i>' : '') + '</button>').join('') + '</div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
+}
+acts.pickl = (b) => { if (!b || !b.dataset) return; closeModal(); pickLang(b.dataset.l, +b.dataset.h); };
+acts.lang = () => openLangModal();
+function langAttrs() { try { const sp = document.querySelector('#splash'); if (sp) { const h = sp.querySelector('h1'), q = sp.querySelector('p'); if (h) h.textContent = t('title'); if (q) q.textContent = t('sub'); } } catch (e) { /* ignore */ } try { document.documentElement.lang = lang === 'zh' ? (hans ? 'zh-Hans' : 'zh-Hant') : lang === 'ms' ? 'ms' : 'en'; } catch (e) { /* ignore */ } cvAll(); }
 /* ===== boot: runs last, after every module above is defined (the first render may already use badges, tour and tips) ===== */
+langAttrs(); cvStart();
 renderStart();
 connect().then(() => { if (hosted) { $$('.sheet .note').forEach((n) => { if (n.textContent === t('inviteNote')) n.remove(); }); } if (!online) { const n = document.createElement('div'); n.className = 'note'; n.id = 'offnote'; n.textContent = t('offlineNote'); const s = $('.sheet'); if (s && screen === 'start') s.insertBefore(n, s.children[4]); } });
 probeSite();
 })();</script>
-</body></html>
