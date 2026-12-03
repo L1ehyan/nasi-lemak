@@ -2,6 +2,6 @@ services:
   - type: web
     name: nasi-lemak
     runtime: node
-    plan: free
+    plan: starter
     buildCommand: echo no build needed
     startCommand: node server.js
