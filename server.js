@@ -225,7 +225,7 @@ async function handleAcct(req, res, p, ip) {
       if (win) { st.wins = Math.min(st.wins + 1, st.played); st.streak++; st.maxStreak = Math.max(st.maxStreak, st.streak); if (turns && (!st.best || turns < st.best)) st.best = turns; } else st.streak = 0;
       st.packs += packs; st.swat += swat; st.chase += num(b.chase, 30); st.trade += num(b.trade, 30); st.maxPacks = Math.max(st.maxPacks, packs); st.maxSwat = Math.max(st.maxSwat, swat);
       if (win) { const tw = twDay(); if (!a.dw || a.dw.d !== tw) a.dw = { d: tw, n: 0 }; a.dw.n++; await kv.zadd('lb:dw:' + tw, a.dw.n, a.id); }
-      const today = new Date().toISOString().slice(0, 10);
+      const today = twDay();
       if (win && b.daily === today && !(a.daily[today] && a.daily[today].win)) { a.daily[today] = { win: true }; st.dailyWins++; const ks = Object.keys(a.daily).sort(); while (ks.length > 90) delete a.daily[ks.shift()]; }
       await saveAcct(a); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today;
       return jsonRes(res, 200, { acct: pubAcct(a) });
