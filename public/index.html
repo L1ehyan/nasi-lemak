@@ -1128,6 +1128,47 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 @media (max-width:560px){.mode .dicon{width:72px;height:70px}}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
+<script>
+/* ===== crash guard: runs before the app. If the game fails to start, heal stale local data once, else show the error on screen ===== */
+(function () {
+  var errs = [], shown = false;
+  var HEAL1 = ['nl_qlive', 'nl_q', 'nl_tipseen', 'nl_acct'];
+  var HEAL2 = HEAL1.concat(['nl_title', 'nl_titx', 'nl_tips', 'nl_fl', 'nl_dtry', 'nl_pend', 'nl_room', 'nl_roomon', 'nl_rpw', 'nl_tour', 'nl_rc']);
+  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function wipe(keys) { keys.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }); }
+  function note(msg, file, line, col, stack) {
+    if (file && file.indexOf(location.origin) !== 0) return;
+    if (/ResizeObserver|Script error/.test(msg || '')) return;
+    errs.push((msg || 'error') + (line ? ' (line ' + line + ':' + col + ')' : '') + (stack ? '\n' + String(stack).split('\n').slice(0, 4).join('\n') : ''));
+  }
+  window.addEventListener('error', function (e) { note(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e.reason; note('promise: ' + (r && r.message ? r.message : String(r)), '', 0, 0, r && r.stack); });
+  function appEmpty() { var a = document.getElementById('app'); return !a || a.children.length === 0; }
+  function show() {
+    if (shown) return; shown = true;
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:6000;background:#f1e8d2;color:#3a2a14;display:flex;align-items:center;justify-content:center;padding:20px;font:15px/1.5 system-ui,sans-serif';
+    var msg = errs.length ? errs.join('\n\n') : '(no error message)';
+    d.innerHTML = '<div style="max-width:460px;width:100%"><h2 style="margin:0 0 8px">⚠️ 遊戲載入失敗 / Failed to load</h2><p style="margin:0 0 10px">這通常是舊的本機暫存造成的。請按下面的按鈕再試一次；如果還是不行，請把下面的錯誤文字截圖給作者。</p><pre id="crashmsg" style="white-space:pre-wrap;word-break:break-all;background:#fff8;border:1px solid #0002;border-radius:8px;padding:10px;max-height:34vh;overflow:auto;font-size:12px;margin:0 0 12px"></pre><button id="crashfix" style="font:inherit;font-weight:700;padding:12px 16px;border-radius:10px;border:0;background:#c0662b;color:#fff;width:100%;margin-bottom:8px">🔧 清除暫存並重試 / Clear cache &amp; retry</button><button id="crashcopy" style="font:inherit;padding:10px 16px;border-radius:10px;border:1px solid #0003;background:#fff;width:100%">複製錯誤訊息 / Copy error</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('#crashmsg').textContent = msg + '\n\n' + (navigator.userAgent || '');
+    d.querySelector('#crashfix').onclick = function () { wipe(HEAL2); ss('nl_heal', '2'); location.reload(); };
+    d.querySelector('#crashcopy').onclick = function () { try { navigator.clipboard.writeText(msg); } catch (e) { /* ignore */ } this.textContent = '✔'; };
+  }
+  function check() {
+    if (!errs.length && !appEmpty()) { ss('nl_heal', ''); return; }       /* started fine */
+    if (!appEmpty() && errs.length < 1) return;
+    if (appEmpty() || errs.length) {
+      if (appEmpty()) {
+        if (!ss('nl_heal')) { wipe(HEAL1); ss('nl_heal', '1'); location.reload(); return; }   /* first failure: quietly clear stale data and retry once */
+        show();
+      }
+    }
+  }
+  setTimeout(check, 3800);
+  window.__nlGuard = { errs: errs, show: show };
+})();
+</script>
 <script>(function(){
 /* Nasi Lemak engine: pure rules, JSON-serializable state, host-authoritative. */
 (function (root) {
@@ -2496,7 +2537,7 @@ async function startSolo(botIdx) {
   cleanup(); db = new MemDb(); online = false; soloMode = true; uid = load('nl_uid') || 'u' + Math.random().toString(36).slice(2, 8);
   await db.doc('rooms/SOLO').set({ host: uid, phase: 'lobby', gen: 1, settings: E.defaultSettings(), created: Date.now() });
   await enterRoom('SOLO', true);
-  const idx = botIdx && botIdx.length ? botIdx : [0, 1];
+  const idx = botIdx && botIdx.length ? botIdx : [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5).slice(0, 2);
   for (let k = 0; k < idx.length; k++) await db.doc(roomPath() + '/players/bot-' + (k + 1)).set({ name: botName(idx[k]), av: botAvFor(idx[k]), bot: true, bi: idx[k], joined: Date.now() + k + 1 });
 }
 function pickBotAvs(n) { const taken = new Set(plist.map((p) => p.av).concat([myAv])); const pool = AV_IDS.filter((x) => !taken.has(x)); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = pool[i]; pool[i] = pool[j]; pool[j] = x; } return pool.concat(AV_IDS).slice(0, n); }
@@ -2950,7 +2991,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
-  { v: 'v34', d: '2026-12-03', zh: ['成就與稱號改為即時計算：遊戲中一達成就會立刻跳出「恭喜達成」的大獎章提示', '成就與稱號全新獎章圖示（銅、銀、金、傳說四種等級），名稱與說明也重新潤飾', '第一次進來的新玩家會有大廳導覽，介紹戰績排行榜、改頭像、Google 登入、新手教學在哪裡，最後問你會不會玩，不會就直接帶你去新手教學', '設定選單新增「大廳導覽」，可以隨時再看一次', '前 5 場遊戲會依情境跳出小提示（輪到你、能做椰漿飯、手上的特殊卡怎麼用），可按 ✕ 關閉或選「不再顯示」，也能在 ⚙ 選單開關', '第一次進網站會先請你用 Google 登入並說明好處，登入後再選名字和頭像；也可以選擇先不登入', '每日挑戰改成台灣時間 00:00 更新，對手改為隨機的機器人角色，人數也隨機（2 到 5 個）', '大廳導覽會推送給所有玩家看一遍，包含排行榜、戰績、新手教學的位置', '任務進度改為遊戲中即時累計（做椰漿飯、趕烏鴉、交易、拍蒼蠅），中途離開也不會漏算；每個任務旁新增完成方式說明', '每日挑戰的圖示改成日曆，顯示今天日期，並用星星（未挑戰）、打勾（贏了）、叉叉（挑戰過但沒贏）標示今天的狀態', '修正「加電腦」連點太快會多出電腦或出現重複角色的問題'], en: ['Achievements and titles now update live: a big medal pops up the moment you earn one mid-game', 'Brand-new medal icons (bronze, silver, gold and legend tiers) and polished names and descriptions', 'New players get a lobby tour: stats and leaderboard, changing avatar, Google sign-in, where the tutorial is, and a final question that takes you straight to the tutorial if you do not know the game yet', 'Settings now has a "Lobby tour" button to watch it again', 'The first 5 games show contextual tips (your turn, when you can make Nasi Lemak, how each special card works). Close with ✕, choose "Hide tips", or toggle in ⚙', 'First-time visitors are invited to sign in with Google first, with the benefits explained, then pick a name and avatar; guests can skip it', 'Daily challenge now resets at 00:00 Taiwan time (UTC+8) and uses random bot characters and a random number of them (2 to 5)', 'The lobby tour is shown once to everyone, covering where the leaderboard, stats and tutorial are', 'Quest progress now counts live during a game (making Nasi Lemak, chasing crows, trading, swatting), so leaving early no longer loses it; each quest now explains how to complete it', 'The daily challenge tile now shows a calendar with today\'s date and a clear status badge: star (not tried), check (won), cross (tried, no win)', 'Fixed tapping "Add bot" very fast adding extra bots or duplicate characters'] },
+  { v: 'v34', d: '2026-12-03', zh: ['成就與稱號改為即時計算：遊戲中一達成就會立刻跳出「恭喜達成」的大獎章提示', '成就與稱號全新獎章圖示（銅、銀、金、傳說四種等級），名稱與說明也重新潤飾', '第一次進來的新玩家會有大廳導覽，介紹戰績排行榜、改頭像、Google 登入、新手教學在哪裡，最後問你會不會玩，不會就直接帶你去新手教學', '設定選單新增「大廳導覽」，可以隨時再看一次', '前 5 場遊戲會依情境跳出小提示（輪到你、能做椰漿飯、手上的特殊卡怎麼用），可按 ✕ 關閉或選「不再顯示」，也能在 ⚙ 選單開關', '第一次進網站會先請你用 Google 登入並說明好處，登入後再選名字和頭像；也可以選擇先不登入', '每日挑戰改成台灣時間 00:00 更新，對手改為隨機的機器人角色，人數也隨機（2 到 5 個）', '大廳導覽會推送給所有玩家看一遍，包含排行榜、戰績、新手教學的位置', '任務進度改為遊戲中即時累計（做椰漿飯、趕烏鴉、交易、拍蒼蠅），中途離開也不會漏算；每個任務旁新增完成方式說明', '每日挑戰的圖示改成日曆，顯示今天日期，並用星星（未挑戰）、打勾（贏了）、叉叉（挑戰過但沒贏）標示今天的狀態', '房間加電腦時，電腦角色改為隨機挑選，不再每次都是同樣的順序', '修正已登入且有稱號的玩家開啟遊戲會出現空白畫面的問題', '修正「加電腦」連點太快會多出電腦或出現重複角色的問題'], en: ['Achievements and titles now update live: a big medal pops up the moment you earn one mid-game', 'Brand-new medal icons (bronze, silver, gold and legend tiers) and polished names and descriptions', 'New players get a lobby tour: stats and leaderboard, changing avatar, Google sign-in, where the tutorial is, and a final question that takes you straight to the tutorial if you do not know the game yet', 'Settings now has a "Lobby tour" button to watch it again', 'The first 5 games show contextual tips (your turn, when you can make Nasi Lemak, how each special card works). Close with ✕, choose "Hide tips", or toggle in ⚙', 'First-time visitors are invited to sign in with Google first, with the benefits explained, then pick a name and avatar; guests can skip it', 'Daily challenge now resets at 00:00 Taiwan time (UTC+8) and uses random bot characters and a random number of them (2 to 5)', 'The lobby tour is shown once to everyone, covering where the leaderboard, stats and tutorial are', 'Quest progress now counts live during a game (making Nasi Lemak, chasing crows, trading, swatting), so leaving early no longer loses it; each quest now explains how to complete it', 'The daily challenge tile now shows a calendar with today\'s date and a clear status badge: star (not tried), check (won), cross (tried, no win)', 'Adding bots to a room now picks random characters instead of the same order every time', 'Fixed a blank screen on launch for signed-in players with an equipped title', 'Fixed tapping "Add bot" very fast adding extra bots or duplicate characters'] },
   { v: 'v33', d: '2026-12-02', zh: ['發牌前新增洗牌動畫：先挑出椰漿飯牌和烏鴉牌，再花式洗牌（8 種隨機），最後一張一張發給每位玩家，只有自己看得到自己的牌', '新手教學大改版：先教整局怎麼玩，再用 10 個互動關卡逐一學會每張特殊卡', '電腦玩家有各自個性、名字和頭像（Uncle Muthu、Pak Din、Auntie Lim、Mak Timah、Ah Hock），會依情況說話，但不會太吵，也不再全部針對玩家', '無法出的牌會變灰；主畫面按鈕有點擊音效；結算時電腦翻牌速度加快', '任務進度改存雲端（登入後換裝置也在）；新增遊戲內公告橫幅', '新增專屬頭像（限特定帳號）'], en: ['New pre-game deal show: the Nasi Lemak and Crow piles are set aside, a random fancy shuffle (8 styles) follows, then cards are dealt one by one, and only you can see your own hand', 'Tutorial rebuilt: learn a whole game first, then master every special card in 10 hands-on levels', 'Bots now have their own personalities, names and portraits (Uncle Muthu, Pak Din, Auntie Lim, Mak Timah, Ah Hock) and chat by situation, but much less often, and they no longer all target you', 'Unplayable cards are greyed out; menu buttons have click sounds; bots flip cards faster at the end', 'Quest progress is saved to your account (works across devices when logged in); new in-game announcement banner', 'Added exclusive avatars (specific accounts only)'] },
   { v: 'v32', d: '2026-12-02', zh: ['私人房間改成設定密碼：仍會顯示在大廳（有 🔒），進入時要輸入密碼', '稱號頁依稀有度分組並標示：普通／稀有／史詩／傳說', '好友介面重新設計，更圓潤好看', '移除重複的「回報問題」按鈕（請用「問題回報／建議」）'], en: ['Private rooms now use a password: still listed in the lobby with a 🔒, password required to enter', 'Titles are grouped and labelled by rarity: Common / Rare / Epic / Legend', 'Redesigned friends screen', 'Removed the duplicate report button (use Feedback instead)'] },
   { v: 'v31', d: '2026-12-02', zh: ['新增「每日遊玩火花」：每天玩完 1 場遊戲就點亮火花，連續天數越長越旺；每週有 1 次補簽保護，漏一天也不會中斷', '新增 6 個火花稱號、5 個火花成就', '稱號改成圓形徽章，圖案在上、名字在下；遊戲中名字旁顯示小徽章，點一下就能看名稱', '音樂更新：大廳 2 首、遊戲內 3 首，每次都隨機播放'], en: ['New daily play flame: finish 1 game a day to light it; the longer the streak the brighter it burns. One shield per week covers a missed day', '6 new flame titles and 5 new flame achievements', 'Titles are now round badges with the name underneath; small badges show next to names in game, tap one to see its name', 'New music: 2 lobby songs and 3 in-game songs, shuffled every time'] },
@@ -3254,7 +3295,7 @@ function botIdxOf(p) { if (typeof p.bi === 'number') return p.bi; const nm = Str
 function addBot() {
   const now = Date.now(); pendBots.forEach((v, k) => { if (plist.some((p) => p.id === k) || now - v.t > 8000) pendBots.delete(k); });
   const bots = plist.filter((p) => p.bot); if (bots.length + pendBots.size >= 5) return;
-  const taken = new Set(bots.map(botIdxOf).concat([...pendBots.values()].map((v) => v.i))); let i = 0; while (taken.has(i) && i < 5) i++; if (i >= 5) i = bots.length + pendBots.size;
+  const taken = new Set(bots.map(botIdxOf).concat([...pendBots.values()].map((v) => v.i))); const free = [0, 1, 2, 3, 4].filter((x) => !taken.has(x)); let i = free.length ? free[Math.floor(Math.random() * free.length)] : bots.length + pendBots.size;
   const id = 'bot-' + now.toString(36) + Math.random().toString(36).slice(2, 5); pendBots.set(id, { i, t: now });
   db.doc(roomPath() + '/players/' + id).set({ name: botName(i), av: botAvFor(i), bot: true, bi: i, joined: now }).catch(() => pendBots.delete(id));
 }
@@ -4487,8 +4528,6 @@ document.body.className = lang;
   let gone = false; const hide = () => { if (gone) return; gone = true; sp.classList.add('out'); setTimeout(() => sp.remove(), 800); };
   sp.addEventListener('click', hide); setTimeout(hide, 3200);
 })();
-renderStart();
-connect().then(() => { if (hosted) { $$('.sheet .note').forEach((n) => { if (n.textContent === t('inviteNote')) n.remove(); }); } if (!online) { const n = document.createElement('div'); n.className = 'note'; n.id = 'offnote'; n.textContent = t('offlineNote'); const s = $('.sheet'); if (s && screen === 'start') s.insertBefore(n, s.children[4]); } });
 
 /* ---------- reveal stage ---------- */
 const nlVal = (S, c) => (S.cards[c] === 'nl2' ? 2 : 1);
@@ -4560,7 +4599,6 @@ function syncOrbits() {
   $$('.orb').forEach((el) => { if (!want.has(el.id)) el.remove(); });
 }
 window.addEventListener('resize', () => { try { syncOrbits(); } catch (e) { /* ignore */ } });
-probeSite();
 
 /* tap a small title badge to see its name (capture phase: does not trigger the card/bar under it) */
 document.addEventListener('click', (e) => {
@@ -5284,5 +5322,9 @@ function tipCheck() {
     if (pick) tipShow(pick, key);
   } catch (e) { /* tips must never break the game */ }
 }
+/* ===== boot: runs last, after every module above is defined (the first render may already use badges, tour and tips) ===== */
+renderStart();
+connect().then(() => { if (hosted) { $$('.sheet .note').forEach((n) => { if (n.textContent === t('inviteNote')) n.remove(); }); } if (!online) { const n = document.createElement('div'); n.className = 'note'; n.id = 'offnote'; n.textContent = t('offlineNote'); const s = $('.sheet'); if (s && screen === 'start') s.insertBefore(n, s.children[4]); } });
+probeSite();
 })();</script>
 </body></html>
