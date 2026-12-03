@@ -70,6 +70,7 @@ const kv = {
   async del(k) { if (PERSIST) return up(['DEL', k]); mem.delete(k); },
   async zadd(k, score, m) { if (PERSIST) return up(['ZADD', k, score, m]); if (!memZ.has(k)) memZ.set(k, new Map()); memZ.get(k).set(m, score); },
   async zrem(k, m) { if (PERSIST) return up(['ZREM', k, m]); if (memZ.has(k)) memZ.get(k).delete(m); },
+  async zrank(k, m) { if (PERSIST) { const r = await up(['ZREVRANK', k, m]); return r === null || r === undefined ? null : +r; } const l = [...(memZ.get(k) || new Map()).entries()].sort((a, b) => b[1] - a[1]); const i = l.findIndex((x) => x[0] === m); return i < 0 ? null : i; },
   async ztop(k, n) {
     if (PERSIST) { const r = await up(['ZREVRANGE', k, 0, n - 1, 'WITHSCORES']); const o = []; for (let i = 0; i < r.length; i += 2) o.push({ m: r[i], score: +r[i + 1] }); return o; }
     return [...(memZ.get(k) || new Map()).entries()].map(([m, score]) => ({ m, score })).sort((a, b) => b.score - a.score).slice(0, n);
@@ -82,7 +83,7 @@ const vipOf = (info) => { try { if (!info || !info.email || !(info.email_verifie
 const cleanName = (x) => String(x || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 14) || 'Player';
 const ST0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0, xp: 0, qd: 0, fb: 0 };
 const num = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0)));
-function pubAcct(a) { return { id: a.id, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created }; }
+function pubAcct(a) { return { id: a.id, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created, se: a.se || null, sh: a.sh || [], sa: a.sa || [] }; }
 async function loadAcct(id) { const r = await kv.get('a:' + id); return r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; }
 async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); await Promise.all([kv.zadd('lb:wins', a.st.wins, a.id), kv.zadd('lb:streak', a.st.maxStreak, a.id), kv.zadd('lb:daily', a.st.dailyWins, a.id), kv.zadd('lb:xp', a.st.xp || 0, a.id)]); lbDirty = true; }
 async function authed(b) { if (!b || typeof b.token !== 'string' || b.token.length < 20 || b.token.length > 80) return null; const id = await kv.get('t:' + sha(b.token)); const a = id ? await loadAcct(id) : null; return a && a.ban ? null : a; }
@@ -125,7 +126,7 @@ function friendView(o) { const p = pres.get(o.id); const on = !!(p && Date.now()
 function linkFriends(a, o) { a.fr = a.fr || []; o.fr = o.fr || []; if (!a.fr.includes(o.id)) a.fr.push(o.id); if (!o.fr.includes(a.id)) o.fr.push(a.id); a.rq = (a.rq || []).filter((x) => x !== o.id); o.rq = (o.rq || []).filter((x) => x !== a.id); rqN.set(a.id, a.rq.length); rqN.set(o.id, o.rq.length); }
 const normCode = (x) => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 async function handleAcct(req, res, p, ip) {
-  if (p === '/api/acct/info') return jsonRes(res, 200, { on: ACCT_ON, persist: PERSIST, gid: GOOGLE_CID });
+  if (p === '/api/acct/info') return jsonRes(res, 200, { on: ACCT_ON, persist: PERSIST, gid: GOOGLE_CID, s1: SEASON1 });
   if (!ACCT_ON) return jsonRes(res, 503, { err: 'off' });
   if (req.method !== 'POST') return jsonRes(res, 405, { err: 'method' });
   if (!allow(ip, p === '/api/acct/ping' ? 'ping' : 'acct', p === '/api/acct/ping' ? 600 : 120, 600000)) return jsonRes(res, 429, { err: 'rate' });
@@ -173,14 +174,15 @@ async function handleAcct(req, res, p, ip) {
       return jsonRes(res, 200, { token, fresh, google: true, acct: pubAcct(a) });
     }
     const a = await authed(b); if (!a) return jsonRes(res, 200, { err: 'auth' });
-    if (p === '/api/acct/me') return jsonRes(res, 200, { acct: pubAcct(a) });
+    if (p === '/api/acct/me') { if (await seasonRoll(a)) await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
+    if (p === '/api/acct/season') { if (await seasonRoll(a)) await saveAcct(a); const sn = seasonAt(); let rank = 0; if (sn.n && a.se && a.se.k === sn.key) { const r = await kv.zrank('lb:se:' + sn.key, a.id); rank = r == null ? 0 : r + 1; } return jsonRes(res, 200, { sn, rank, acct: pubAcct(a) }); }
     if (p === '/api/acct/quest') { const q = cleanQuest(b.q); if (!q) return jsonRes(res, 200, { err: 'bad' }); a.q = mergeQuest(a.q, q); await kv.set('a:' + a.id, JSON.stringify(a)); return jsonRes(res, 200, { q: a.q }); }
     if (p === '/api/acct/friends') {
       const ids = (a.fr || []).concat(a.rq || []); const raws = await kv.mget(ids.map((i) => 'a:' + i)); const objs = {};
       raws.forEach((r, i) => { if (r) { try { objs[ids[i]] = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); } catch (e) { /* skip */ } } });
       const fr0 = (a.fr || []).length, rq0 = (a.rq || []).length; a.fr = (a.fr || []).filter((i) => objs[i]); a.rq = (a.rq || []).filter((i) => objs[i]); if (a.fr.length !== fr0 || a.rq.length !== rq0) await liteSave(a);
       rqN.set(a.id, a.rq.length);
-      const friends = a.fr.map((i) => friendView(objs[i])).sort((x, y) => (y.on - x.on) || x.name.localeCompare(y.name));
+      const friends = a.fr.map((i) => Object.assign(friendView(objs[i]), { vs: (a.vs && a.vs[i]) || null })).sort((x, y) => (y.on - x.on) || x.name.localeCompare(y.name));
       return jsonRes(res, 200, { code: a.id, friends, reqs: a.rq.map((i) => ({ id: i, name: objs[i].name, av: objs[i].av || '', lv: lvOfXp(objs[i].st && objs[i].st.xp) })) });
     }
     if (p === '/api/acct/fadd') {
@@ -200,8 +202,8 @@ async function handleAcct(req, res, p, ip) {
       linkFriends(a, o); await Promise.all([liteSave(a), liteSave(o)]); return jsonRes(res, 200, { ok: 1 });
     }
     if (p === '/api/acct/fremove') {
-      const id = normCode(b.id); a.fr = (a.fr || []).filter((x) => x !== id); await liteSave(a);
-      const o = await loadAcct(id); if (o) { o.fr = (o.fr || []).filter((x) => x !== a.id); await liteSave(o); }
+      const id = normCode(b.id); a.fr = (a.fr || []).filter((x) => x !== id); if (a.vs) delete a.vs[id]; await liteSave(a);
+      const o = await loadAcct(id); if (o) { o.fr = (o.fr || []).filter((x) => x !== a.id); if (o.vs) delete o.vs[a.id]; await liteSave(o); }
       return jsonRes(res, 200, { ok: 1 });
     }
     if (p === '/api/acct/invite') {
@@ -214,32 +216,115 @@ async function handleAcct(req, res, p, ip) {
     if (p === '/api/acct/profile') { if (typeof b.name === 'string' && b.name.trim()) a.name = cleanName(b.name); if (typeof b.av === 'string') a.av = (a.vip && b.av === a.vip) ? a.vip : cleanAv(b.av); if ('eq' in b) a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/rename') { a.name = cleanName(b.name); await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/equip') { a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
-    if (p === '/api/acct/delete') { tokCache.delete(sha(b.token)); pres.delete(a.id); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.today; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id)]); return jsonRes(res, 200, {}); }
+    if (p === '/api/acct/delete') { tokCache.delete(sha(b.token)); pres.delete(a.id); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.today; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id), kv.zrem('lb:se:' + (seasonAt().key || '-'), a.id)]); return jsonRes(res, 200, {}); }
     if (p === '/api/acct/report') {
       const gid = String(b.gid || '').slice(0, 40); if (!gid) return jsonRes(res, 200, { err: 'bad' });
       if (Date.now() - (a.lastRep || 0) < 8000) return jsonRes(res, 200, { err: 'fast', acct: pubAcct(a) });
       if (!(await kv.setnx('g:' + a.id + ':' + gid, '1', 604800))) return jsonRes(res, 200, { acct: pubAcct(a), dup: true });
       const st = a.st, win = !!b.win; const packs = num(b.packs, 12), swat = num(b.swat, 10), turns = num(b.turns, 999);
       st.played++; a.lastRep = Date.now();
+      await seasonRoll(a); { const sn = seasonAt(); if (sn.n) { const tw2 = twDay(); if (!a.sd || a.sd.d !== tw2) a.sd = { d: tw2, n: 0 }; a.sd.n++; if (!a.se || a.se.k !== sn.key) a.se = { k: sn.key, pts: 0, w: 0, p: 0 }; if (a.sd.n <= SEASON_DAYCAP) { a.se.p++; if (win) a.se.w++; a.se.pts += win ? SEASON_WIN : SEASON_PLAY; await kv.zadd('lb:se:' + sn.key, a.se.pts, a.id); } } }
+      { const pl = num(b.pl, 99), np = num(b.np, 99); if (pl >= 1 && np >= 2 && (a.fr || []).length) await friendVs(a, gid, pl).catch(() => { }); }
       const dd = dn(b.day), td = Math.floor(Date.now() / 86400000); if (dd !== null && Math.abs(dd - td) <= 1) { a.fl = flameStep(a.fl, b.day); st.fb = Math.max(st.fb || 0, a.fl.best); } st.xp = Math.min(60000, (st.xp || 0) + num(b.xp, 400)); st.qd = Math.min(800, (st.qd || 0) + num(b.qd, 10));
       if (win) { st.wins = Math.min(st.wins + 1, st.played); st.streak++; st.maxStreak = Math.max(st.maxStreak, st.streak); if (turns && (!st.best || turns < st.best)) st.best = turns; } else st.streak = 0;
       st.packs += packs; st.swat += swat; st.chase += num(b.chase, 30); st.trade += num(b.trade, 30); st.maxPacks = Math.max(st.maxPacks, packs); st.maxSwat = Math.max(st.maxSwat, swat);
       if (win) { const tw = twDay(); if (!a.dw || a.dw.d !== tw) a.dw = { d: tw, n: 0 }; a.dw.n++; await kv.zadd('lb:dw:' + tw, a.dw.n, a.id); }
       const today = twDay();
       if (win && b.daily === today && !(a.daily[today] && a.daily[today].win)) { a.daily[today] = { win: true }; st.dailyWins++; const ks = Object.keys(a.daily).sort(); while (ks.length > 90) delete a.daily[ks.shift()]; }
-      await saveAcct(a); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today;
+      await saveAcct(a); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.season;
       return jsonRes(res, 200, { acct: pubAcct(a) });
     }
     return jsonRes(res, 404, { err: 'nf' });
   });
 }
+
+/* ================= seasons: monthly, season 1 starts 2026-12-05 00:00 (UTC+8), every later season starts on the 5th ================= */
+const SEASON1 = /^\d{4}-\d{2}-\d{2}$/.test(process.env.NL_SEASON1 || '') ? process.env.NL_SEASON1 : ''; /* seasons stay OFF until the Render env var NL_SEASON1=YYYY-MM-DD (the start date) is set */
+const SEASON_WIN = 10, SEASON_PLAY = 2, SEASON_DAYCAP = 30, SEASON_FIN = 100;
+const msTW = (y, m, d) => Date.UTC(y, m - 1, d) - 8 * 3600000;
+function seasonAt(t) {
+  if (!SEASON1) return { n: 0, off: true };
+  const [y0, m0, d0] = SEASON1.split('-').map(Number); const [y, m, d] = twDay(t || Date.now()).split('-').map(Number);
+  const i = (y - y0) * 12 + (m - m0) - (d < d0 ? 1 : 0);
+  if (i < 0) return { n: 0, start: msTW(y0, m0, d0) };
+  return { n: i + 1, key: 's' + (i + 1), start: msTW(y0, m0 + i, d0), end: msTW(y0, m0 + i + 1, d0) };
+}
+/* when a season is over, archive the account's result (rank is read from the frozen board) and hand out its title */
+async function seasonRoll(a) {
+  if (!a || !a.se) return false; const cur = seasonAt(); if (cur.n && a.se.k === cur.key) return false;
+  const k = a.se.k; const r = await kv.zrank('lb:se:' + k, a.id); const rank = r === null || r === undefined ? 0 : r + 1;
+  let tier = ''; if (rank === 1) tier = 'champ'; else if (rank && rank <= 3) tier = 'top3'; else if (rank && rank <= 10) tier = 'top10'; else if (a.se.pts >= SEASON_FIN) tier = 'fin';
+  a.sh = (a.sh || []).filter((x) => x.k !== k).concat([{ k, pts: a.se.pts, w: a.se.w, p: a.se.p, rank, tier }]).slice(-12);
+  if (tier) a.sa = (a.sa || []).filter((x) => x.k !== k).concat([{ k, tier }]).slice(-24);
+  a.se = null; return true;
+}
+/* head-to-head between friends: the later reporter of a game compares places with the friends who already reported it */
+async function friendVs(a, gid, pl) {
+  const key = 'gp:' + gid; let list = []; try { const r = await kv.get(key); if (r) list = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); } catch (e) { list = []; }
+  if (!Array.isArray(list)) list = [];
+  const mine = a.fr || [];
+  for (const e of list.slice(0, 24)) {
+    if (!e || e.i === a.id || !mine.includes(e.i)) continue;
+    const o = await loadAcct(e.i); if (!o || !(o.fr || []).includes(a.id)) continue;
+    const r = pl < e.p ? 'w' : pl > e.p ? 'l' : 'd', rr = r === 'w' ? 'l' : r === 'l' ? 'w' : 'd';
+    a.vs = a.vs || {}; o.vs = o.vs || {};
+    a.vs[e.i] = Object.assign({ w: 0, l: 0, d: 0 }, a.vs[e.i]); a.vs[e.i][r]++;
+    o.vs[a.id] = Object.assign({ w: 0, l: 0, d: 0 }, o.vs[a.id]); o.vs[a.id][rr]++;
+    await liteSave(o);
+  }
+  if (!list.some((x) => x && x.i === a.id)) list.push({ i: a.id, p: pl });
+  await kv.set(key, JSON.stringify(list.slice(-24)), 86400);
+}
+async function seasonTick() {
+  if (!ACCT_ON || !SEASON1) return;
+  try {
+    const cur = seasonAt(); const ck = cur.n ? cur.key : 'pre'; const last = await kv.get('se:cur'); if (last === ck) return;
+    await kv.set('se:cur', ck); if (!last || last === 'pre') return;       /* first run, or season 1 is just starting: nothing ended */
+    if (!(await kv.setnx('se:ann:' + last, '1', 31536000))) return;
+    const top = (await kv.ztop('lb:se:' + last, 10)).filter((x) => x.score > 0); const lines = [];
+    for (let i = 0; i < top.length; i++) { const o = await loadAcct(top[i].m); if (!o || o.ban) continue; if (o.se && await seasonRoll(o)) await saveAcct(o); if (i < 3) lines.push(MEDAL[i] + ' **' + dcSafe(o.name) + '**  ·  ' + top[i].score + ' 分 pts'); }
+    delete lbCache.season;
+    if (DC_ANN && lines.length) dcPost(DC_ANN, { embeds: [{ color: 0xf0a43a, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🏆  第 ' + last.slice(1) + ' 賽季結算  ·  Season ' + last.slice(1) + ' results', description: lines.join('\n') + '\n\n恭喜以上玩家！限定稱號已發放，新賽季開跑，大家一起衝！\nCongratulations! Season titles are handed out, a new season has started.', timestamp: new Date().toISOString() }] });
+  } catch (e) { console.error('season tick', e.message); }
+}
+setTimeout(seasonTick, 8000); setInterval(seasonTick, 300000);
+
+/* ---- one-tap rating after a game, and crash reports from the browser (counted per distinct message) ---- */
+const ratings = { n: [0, 0, 0, 0] };
+async function rateAdd(r) { ratings.n[r]++; const k = 'rt:' + twDay().slice(0, 7); let o = { 1: 0, 2: 0, 3: 0 }; try { const v = await kv.get(k); if (v) o = Object.assign(o, JSON.parse(typeof v === 'string' ? v : JSON.stringify(v))); } catch (e) { /* ignore */ } o[r]++; await kv.set(k, JSON.stringify(o), 31536000); }
+const errMem = new Map();
+async function errAdd(m, v, ua) {
+  const h = sha(m.slice(0, 160)).slice(0, 12); const now = Date.now(); const key = 'er:' + h; let o = null;
+  try { const r = await kv.get(key); if (r) o = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); } catch (e) { o = null; }
+  const first = !o; o = o || { h, m: m.slice(0, 400), c: 0, f: now, v, ua: ua.slice(0, 160) }; o.c++; o.l = now; o.v = v;
+  await kv.set(key, JSON.stringify(o), 2592000); await kv.zadd('er:idx', now, h); return first;
+}
+const dcErrHook = () => hookOk(process.env.DISCORD_ERR_WEBHOOK_URL);
+function handleErr(req, res, ip) {
+  if (req.method !== 'POST') return jsonRes(res, 405, { err: 'method' });
+  if (!allow(ip, 'err', 8, 60000)) return jsonRes(res, 429, { err: 'rate' });
+  readJson(req, res, async (b) => {
+    jsonRes(res, 200, { ok: 1 }); const m = clip(b.m, 400).trim(); if (!m) return; const first = await errAdd(m, clip(b.v, 12), clip(b.ua, 160)).catch(() => false);
+    if (first && dcErrHook()) dcPost(dcErrHook(), { embeds: [{ color: 0xd04a3a, title: '🐞 遊戲當機回報 · crash report', description: '```\n' + m.replace(/`/g, "'").slice(0, 700) + '\n```', footer: { text: clip(b.v, 12) + ' · ' + clip(b.ua, 90) } }] });
+  });
+}
+function handleRate(req, res, ip) {
+  if (req.method !== 'POST') return jsonRes(res, 405, { err: 'method' });
+  if (!allow(ip, 'rate', 30, 3600000)) return jsonRes(res, 429, { err: 'rate' });
+  readJson(req, res, async (b) => { const r = num(b.r, 3); jsonRes(res, 200, { ok: 1 }); if (r >= 1) await rateAdd(r).catch(() => { }); });
+}
+/* ---- announcements: current one + short history (the in-game 公告 button) ---- */
+let annHist;
+async function getAnnHist() { if (annHist === undefined) { try { const r = await kv.get('annh'); annHist = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : []; } catch (e) { annHist = []; } if (!Array.isArray(annHist)) annHist = []; } return annHist; }
+async function annPush(a) { const h = (await getAnnHist()).filter((x) => x.id !== a.id); h.unshift({ id: a.id, text: a.text, en: a.en || '', t: a.t }); annHist = h.slice(0, 15); await kv.set('annh', JSON.stringify(annHist)); }
 async function handleLeaderboard(res, u) {
-  const kind = u.searchParams.get('kind'); if (!['wins', 'streak', 'today'].includes(kind) || !ACCT_ON) return jsonRes(res, 200, { rows: [] });
-  const zk = kind === 'today' ? 'dw:' + twDay() : kind;
-  const c = lbCache[kind]; if (c && c.k === zk && Date.now() - c.t < 15000) return jsonRes(res, 200, { rows: c.rows });
+  const kind = u.searchParams.get('kind'); if (!['wins', 'streak', 'today', 'season'].includes(kind) || !ACCT_ON) return jsonRes(res, 200, { rows: [] });
+  const sn = seasonAt(); if (kind === 'season' && !sn.n) return jsonRes(res, 200, { rows: [], sn });
+  const zk = kind === 'today' ? 'dw:' + twDay() : kind === 'season' ? 'se:' + sn.key : kind;
+  const c = lbCache[kind]; if (c && c.k === zk && Date.now() - c.t < 15000) return jsonRes(res, 200, kind === 'season' ? { rows: c.rows, sn } : { rows: c.rows });
   const top = (await kv.ztop('lb:' + zk, 30)).filter((x) => x.score > 0); const rows = [];
   for (const x of top) { const a = await loadAcct(x.m); if (a) rows.push({ name: a.name, eq: a.eq || null, score: x.score }); }
-  lbCache[kind] = { t: Date.now(), k: zk, rows }; return jsonRes(res, 200, { rows });
+  lbCache[kind] = { t: Date.now(), k: zk, rows }; return jsonRes(res, 200, kind === 'season' ? { rows, sn } : { rows });
 }
 
 
@@ -776,20 +861,60 @@ async function dcFeedback(lg, st, pg, confirm) {
   return { content: head + (list.length ? '' : '\n' + Z(lg, '🎉 目前沒有回報', '🎉 Nothing here')), embeds, components: rows, allowed_mentions: { parse: [] } };
 }
 const SPARK = '▁▂▃▄▅▆▇█';
-async function dcStats(lg) {
-  const now = Date.now(); const ds = []; for (let i = 13; i >= 0; i--) ds.push(new Date(now - i * 86400000).toISOString().slice(0, 10));
+const B2 = (zh, en) => zh + ' ' + en;
+const WD_ZH = ['日', '一', '二', '三', '四', '五', '六'], WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const dayLabel = (d) => { const wd = new Date(d + 'T00:00:00Z').getUTCDay(); return d.slice(5).replace('-', '/') + ' (' + WD_ZH[wd] + ' ' + WD_EN[wd] + ')'; };
+const hhmm = (t) => new Date(t + 8 * 3600000).toISOString().slice(11, 16);
+const pct = (n, tot) => (tot ? Math.round((n / tot) * 100) + '%' : '—');
+const topList = (obj, n, tot) => Object.keys(obj).sort((a, c) => obj[c] - obj[a]).slice(0, n).map((k) => '`' + dcSafe(k) + '` ' + obj[k] + (tot ? ' (' + pct(obj[k], tot) + ')' : '')).join('\n');
+function dcStatsMsg(emb, rows, note) { return { content: note || '', embeds: [emb], components: rows, allowed_mentions: { parse: [] } }; }
+const stRow = () => ({ type: 1, components: [btn(1, '📋 每日名單 Daily visitors', 'st|day|0'), btn(2, '🔄 重新整理 Refresh', 'st|r'), btn(4, '🗑 清空近7日 Clear 7 days', 'st|clr')] });
+async function dcStats(note) {
+  const now = Date.now(); const ds = []; for (let i = 13; i >= 0; i--) ds.push(twDay(now - i * 86400000));
   const days = await Promise.all(ds.map((d) => dayStat(d))); const today = days[13]; const w = days.slice(7); const sum = (a, k) => a.reduce((n, x) => n + (x[k] || 0), 0);
   const mx = Math.max(1, ...days.map((x) => x.u || 0)); const spark = days.map((x) => SPARK[Math.min(7, Math.round(((x.u || 0) / mx) * 7))]).join('');
   const on = []; for (const [, v] of vis) if (now - v.t < 100000) on.push(v); const inGame = on.filter((v) => v.sc === 'game' || v.sc === 'solo').length;
-  const refs = {}; w.forEach((x) => Object.keys(x.ref || {}).forEach((k) => { refs[k] = (refs[k] || 0) + x.ref[k]; })); const topRef = Object.keys(refs).sort((a, b) => refs[b] - refs[a]).slice(0, 5).map((k) => dcSafe(k) + ' ' + refs[k]).join('\n') || Z(lg, '沒有資料', 'No data');
-  const names = on.filter((v) => v.nm).sort((a, b) => b.t - a.t).slice(0, 10).map((v) => dcSafe(v.nm) + (v.lg ? '✔' : '')).join(', ') || '—';
-  const sl = (x) => Z(lg, '訪客 **', 'Visitors **') + (x.u || 0) + Z(lg, '**\n新訪客 ', '**\nNew ') + (x.nv || 0) + Z(lg, ' · 手機 ', ' · Mobile ') + (x.mb || 0) + Z(lg, ' · 登入 ', ' · Logged in ') + (x.lg || 0);
-  const wk = { u: sum(w, 'u'), nv: sum(w, 'nv'), mb: sum(w, 'mb'), lg: sum(w, 'lg') };
-  return { content: '', embeds: [{ title: Z(lg, '📊 Nasi Lemak 數據', '📊 Nasi Lemak stats'), color: 0xd9822b, fields: [
-    { name: Z(lg, '今日', 'Today'), value: sl(today), inline: true }, { name: Z(lg, '近 7 日', 'Last 7 days'), value: sl(wk), inline: true },
-    { name: Z(lg, '目前在線', 'Online now'), value: '**' + on.length + Z(lg, '** 人（遊戲中 ', '** (in game: ') + inGame + Z(lg, '）\n', ')\n') + names },
-    { name: Z(lg, '14 天趨勢', '14-day trend'), value: '`' + spark + '`' }, { name: Z(lg, '近 7 日來源', 'Top sources (7 days)'), value: topRef }], footer: { text: PERSIST ? Z(lg, '資料已永久保存', 'Data is stored permanently') : Z(lg, '⚠ 未設定 Upstash，重啟後歸零', '⚠ No Upstash: resets on restart') }, timestamp: new Date().toISOString() }], components: [{ type: 1, components: [btn(2, Z(lg, '🔄 重新整理', '🔄 Refresh'), 'st|r')] }], allowed_mentions: { parse: [] } };
+  const refs = {}, rfs = {}, srs = {}; w.forEach((x) => { Object.keys(x.ref || {}).forEach((k) => { refs[k] = (refs[k] || 0) + x.ref[k]; }); Object.keys(x.rf || {}).forEach((k) => { rfs[k] = (rfs[k] || 0) + x.rf[k]; }); Object.keys(x.sr || {}).forEach((k) => { srs[k] = (srs[k] || 0) + x.sr[k]; }); });
+  const wu = sum(w, 'u'); const known = Object.keys(refs).reduce((n, k) => n + refs[k], 0); const direct = Math.max(0, wu - known);
+  const srcLines = topList(refs, 8, wu) + (direct ? (Object.keys(refs).length ? '\n' : '') + '`' + B2('直接開啟', 'Direct / unknown') + '` ' + direct + ' (' + pct(direct, wu) + ')' : '') || B2('沒有資料', 'No data');
+  const names = on.filter((v) => v.nm).sort((a, c) => c.t - a.t).slice(0, 10).map((v) => dcSafe(v.nm) + (v.lg ? '✔' : '')).join(', ') || '—';
+  const sl = (x) => B2('訪客', 'Visitors') + ' **' + (x.u || 0) + '**\n' + B2('新訪客', 'New') + ' ' + (x.nv || 0) + ' · ' + B2('手機', 'Mobile') + ' ' + (x.mb || 0) + ' · ' + B2('登入', 'Logged in') + ' ' + (x.lg || 0);
+  const wk = { u: wu, nv: sum(w, 'nv'), mb: sum(w, 'mb'), lg: sum(w, 'lg') };
+  const per = days.slice(7).map((x, i) => '`' + ds[7 + i].slice(5).replace('-', '/') + '` ' + SPARK[Math.min(7, Math.round(((x.u || 0) / mx) * 7))] + ' **' + (x.u || 0) + '**  (' + B2('新', 'new') + ' ' + (x.nv || 0) + ', ' + B2('登入', 'login') + ' ' + (x.lg || 0) + ')').join('\n');
+  const fields = [
+    { name: B2('今日', 'Today') + ' · ' + dayLabel(ds[13]), value: sl(today), inline: true }, { name: B2('近 7 日', 'Last 7 days'), value: sl(wk), inline: true },
+    { name: B2('目前在線', 'Online now'), value: '**' + on.length + '** ' + B2('人', 'online') + ' (' + B2('遊戲中', 'in game') + ' ' + inGame + ')\n' + names },
+    { name: B2('近 7 日每一天', 'Each of the last 7 days'), value: per || '—' },
+    { name: B2('14 天趨勢', '14-day trend'), value: '`' + spark + '`' },
+    { name: B2('來源', 'Where they came from') + ' (7d)', value: srcLines.slice(0, 1020) }];
+  const tags = topList(srs, 8, 0), pages = topList(rfs, 6, 0);
+  if (tags) fields.push({ name: B2('連結標記', 'Link tags') + ' (?src=)', value: tags.slice(0, 1020), inline: true });
+  if (pages) fields.push({ name: B2('來源網頁', 'Referrer pages'), value: pages.slice(0, 1020), inline: true });
+  return dcStatsMsg({ title: '📊 Nasi Lemak ' + B2('數據', 'Stats'), color: 0xd9822b, fields, footer: { text: (PERSIST ? B2('資料已永久保存', 'Data stored permanently') : B2('⚠ 未設定 Upstash，重啟後歸零', '⚠ No Upstash: resets on restart')) + ' · UTC+8' }, timestamp: new Date().toISOString() }, [stRow()], note);
 }
+/* one day's visitor list: who came in, when, from where */
+async function dcStatsDay(off) {
+  off = Math.min(13, Math.max(0, off | 0)); const now = Date.now(); const d = twDay(now - off * 86400000); const st = await dayStat(d); const lo = await dayLog(d);
+  const list = [...lo.m.values()].sort((a, c) => a.f - c.f); const lines = []; let used = 0;
+  for (const e of list) {
+    const who = e.nm ? dcSafe(e.nm) : B2('訪客', 'Guest') + ' #' + String(e.c).slice(-4);
+    const src = e.sr ? '`' + e.sr + '`' : e.ref ? '`' + dcSafe(e.ref) + '`' : B2('直接', 'direct');
+    const mins = Math.max(0, Math.round((e.t - e.f) / 60000));
+    const ln = '`' + hhmm(e.f) + '` ' + who + (e.lg ? ' ✔' : '') + ' ' + (e.mb ? '📱' : '💻') + (e.nv ? ' 🆕' : '') + ' · ' + src + (e.rf && !e.sr ? ' (' + dcSafe(e.rf).slice(0, 40) + ')' : '') + (mins ? ' · ' + mins + B2('分', 'm') : '');
+    if (used + ln.length + 1 > 3600) break; lines.push(ln); used += ln.length + 1;
+  }
+  const more = list.length - lines.length;
+  const head = B2('訪客', 'Visitors') + ' **' + (st.u || 0) + '** · ' + B2('新', 'New') + ' ' + (st.nv || 0) + ' · ' + B2('登入', 'Logged in') + ' ' + (st.lg || 0) + '\n✔ ' + B2('登入帳號', 'logged in') + '　📱/💻 ' + B2('手機/電腦', 'phone/desktop') + '　🆕 ' + B2('第一次來', 'first visit') + '\n\n';
+  const body = lines.length ? lines.join('\n') + (more > 0 ? '\n… +' + more + B2(' 位', ' more') : '') : ((st.u || 0) ? B2('這天沒有逐人名單（名單功能啟用前的資料）', 'No per-visitor list for this day (it was recorded before the list existed)') : B2('這天沒有訪客', 'No visitors on this day'));
+  return dcStatsMsg({ title: '📋 ' + dayLabel(d) + ' · ' + B2('訪客名單', 'Visitors'), description: head + body, color: 0x5b8def, footer: { text: B2('時間為 UTC+8', 'Times are UTC+8') + ' · ' + (off + 1) + ' / 14' }, timestamp: new Date().toISOString() },
+    [{ type: 1, components: [btn(2, '◀ ' + B2('前一天', 'Prev day'), 'st|day|' + (off + 1), off >= 13), btn(2, B2('後一天', 'Next day') + ' ▶', 'st|day|' + (off - 1), off <= 0), btn(1, '📊 ' + B2('回總覽', 'Overview'), 'st|r')] }]);
+}
+async function dcStatsClear(ok) {
+  if (!ok) return { content: '⚠ **' + B2('確定要清空近 7 日的訪客數據與名單嗎？', 'Clear all visitor data and lists of the last 7 days?') + '**\n' + B2('今日與前 6 天的統計、來源、每日名單都會被刪除，無法復原。', 'Today and the previous 6 days (counts, sources, daily lists) will be deleted. This cannot be undone.'), embeds: [], components: [{ type: 1, components: [btn(4, '⚠ ' + B2('確定清空', 'Confirm clear'), 'st|clrok'), btn(2, B2('取消', 'Cancel'), 'st|r')] }], allowed_mentions: { parse: [] } };
+  const now = Date.now(); for (let i = 0; i < 7; i++) { const d = twDay(now - i * 86400000); await Promise.all([kv.del('vs:' + d), kv.del('vl:' + d)]); dstat.delete(d); const lo = dlog.get(d); if (lo && lo.tm) clearTimeout(lo.tm); dlog.delete(d); }
+  return dcStats('✅ ' + B2('已清空近 7 日的數據。', 'The last 7 days were cleared.'));
+}
+async function dcStatsAct(act, a) { if (act === 'day') return dcStatsDay(parseInt(a, 10) || 0); if (act === 'clr') return dcStatsClear(false); if (act === 'clrok') return dcStatsClear(true); return dcStats(''); }
 async function acctSearch(q) {
   if (/^[A-Za-z0-9]{10}$/.test(q)) { const a = await loadAcct(q.toUpperCase()); if (a) return [a]; }
   const ids = await kv.ztop('lb:xp', 2000); const out = []; const lq = q.toLowerCase();
@@ -809,7 +934,7 @@ async function dcPlayer(lg, list, note) {
 function dcBoardsClear() { delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; lbDirty = true; }
 async function dcComponent(it, cid) {
   const lg = dcLang(it); const [kind, act, a, b2, c2] = cid.split('|');
-  if (kind === 'st') return dcStats(lg);
+  if (kind === 'st') return dcStatsAct(act, a);
   if (kind === 'tk') return dcTkAct(it, lg, act);
   if (kind === 'fb') {
     const st = b2 === 'all' ? 'all' : 'open', pg = parseInt(c2, 10) || 1;
@@ -825,7 +950,7 @@ async function dcComponent(it, cid) {
     const id = /^[A-Za-z0-9]{10}$/.test(a || '') ? a.toUpperCase() : ''; const o = id ? await loadAcct(id) : null; if (!o) return { content: Z(lg, '找不到這位玩家（可能已刪除）', 'Player not found (maybe deleted)'), embeds: [], components: [] };
     let note = '';
     if (act === 'rn') { o.name = Z(lg, '玩家', 'Player') + o.id.slice(0, 4); await kv.set('a:' + o.id, JSON.stringify(o)); note = Z(lg, '🧹 已把名字重設為「' + o.name + '」', '🧹 Name reset to "' + o.name + '"'); }
-    if (act === 'ban') { o.ban = 1; await kv.set('a:' + o.id, JSON.stringify(o)); await Promise.all(['wins', 'streak', 'daily', 'xp', 'dw:' + twDay()].map((k) => kv.zrem('lb:' + k, o.id))); pres.delete(o.id); note = Z(lg, '🚫 已停權：已從排行榜移除，且無法再登入帳號', '🚫 Banned: removed from leaderboards and can no longer log in'); }
+    if (act === 'ban') { o.ban = 1; await kv.set('a:' + o.id, JSON.stringify(o)); await Promise.all(['wins', 'streak', 'daily', 'xp', 'dw:' + twDay(), 'se:' + (seasonAt().key || '-')].map((k) => kv.zrem('lb:' + k, o.id))); pres.delete(o.id); note = Z(lg, '🚫 已停權：已從排行榜移除，且無法再登入帳號', '🚫 Banned: removed from leaderboards and can no longer log in'); }
     if (act === 'unban') { o.ban = 0; await saveAcct(o); note = Z(lg, '✅ 已解除停權', '✅ Unbanned'); }
     dcBoardsClear(); return dcPlayer(lg, [o], note);
   }
@@ -834,7 +959,7 @@ async function dcComponent(it, cid) {
 async function dcCommand(it) {
   const lg = dcLang(it); const d = it.data || {}; const opt = (n, os) => { const x = (os || d.options || []).find((o) => o.name === n); return x ? x.value : undefined; };
   if (d.name === 'feedback') return dcFeedback(lg, opt('status') === 'all' ? 'all' : 'open', parseInt(opt('page'), 10) || 1);
-  if (d.name === 'stats') return dcStats(lg);
+  if (d.name === 'stats') return dcStats('');
   if (d.name === 'player') return dcPlayer(lg, await acctSearch(String(opt('query') || '').trim().slice(0, 40)));
   if (d.name === 'leaderboard') { if (!DC_LB_ANY) return { content: Z(lg, '⚠ 還沒設定排行榜的 webhook（DISCORD_LB_WINS_WEBHOOK_URL 等）', '⚠ No leaderboard webhook is set (DISCORD_LB_WINS_WEBHOOK_URL etc.)') }; lbLast = ''; await lbUpdate(true); return { content: Z(lg, '🏆 排行榜已更新', '🏆 Leaderboard refreshed') }; }
   if (d.name === 'welcome') return dcWelcome(it, lg);
@@ -843,7 +968,7 @@ async function dcCommand(it) {
   if (d.name === 'announce') {
     const sub = (d.options && d.options[0]) || {}; const so = sub.options || [];
     const show = (a) => Z(lg, a.text, a.en || a.text).replace(/\n/g, ' ');
-    if (sub.name === 'post') { const text = clip(opt('text', so), 200).trim(); const en = clip(opt('text_en', so), 200).trim(); if (!text) return { content: Z(lg, '公告內容不能是空的', 'The announcement cannot be empty') }; annCache = { id: Date.now().toString(36), text, en, t: Date.now() }; await kv.set('ann', JSON.stringify(annCache)); if (DC_ANN) dcPost(DC_ANN, { embeds: [{ color: 0xd9822b, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '📢  公告  ·  Announcement', description: text + (en ? '\n\n' + en : ''), timestamp: new Date().toISOString() }] }); return { content: Z(lg, '📢 已發布公告（遊戲內玩家下次連線時會看到' + (DC_ANN ? '，也已發到公告頻道' : '；尚未設定公告頻道 DISCORD_ANN_WEBHOOK_URL') + '）：\n> ', '📢 Announcement published (in-game players see it on their next ping' + (DC_ANN ? ', and it was posted to the announcement channel' : '; announcement channel DISCORD_ANN_WEBHOOK_URL is not set') + '):\n> ') + show(annCache) + (en ? '' : Z(lg, '\n（沒填英文，英文玩家會看到中文）', '\n(No English text given; English players will see the Chinese text)')), allowed_mentions: { parse: [] } }; }
+    if (sub.name === 'post') { const text = clip(opt('text', so), 200).trim(); const en = clip(opt('text_en', so), 200).trim(); if (!text) return { content: Z(lg, '公告內容不能是空的', 'The announcement cannot be empty') }; annCache = { id: Date.now().toString(36), text, en, t: Date.now() }; await kv.set('ann', JSON.stringify(annCache)); await annPush(annCache); if (DC_ANN) dcPost(DC_ANN, { embeds: [{ color: 0xd9822b, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '📢  公告  ·  Announcement', description: text + (en ? '\n\n' + en : ''), timestamp: new Date().toISOString() }] }); return { content: Z(lg, '📢 已發布公告（遊戲內玩家下次連線時會看到' + (DC_ANN ? '，也已發到公告頻道' : '；尚未設定公告頻道 DISCORD_ANN_WEBHOOK_URL') + '）：\n> ', '📢 Announcement published (in-game players see it on their next ping' + (DC_ANN ? ', and it was posted to the announcement channel' : '; announcement channel DISCORD_ANN_WEBHOOK_URL is not set') + '):\n> ') + show(annCache) + (en ? '' : Z(lg, '\n（沒填英文，英文玩家會看到中文）', '\n(No English text given; English players will see the Chinese text)')), allowed_mentions: { parse: [] } }; }
     if (sub.name === 'clear') { annCache = null; await kv.del('ann'); return { content: Z(lg, '📢 已撤下公告', '📢 Announcement removed') }; }
     const a = await getAnn(); return { content: a ? Z(lg, '📢 目前公告：\n> ', '📢 Current announcement:\n> ') + show(a) : Z(lg, '目前沒有公告', 'No announcement right now'), allowed_mentions: { parse: [] } };
   }
@@ -903,8 +1028,10 @@ async function handleAdmin(req, res, p, ip) {
     if (p === '/api/admin/stats') {
       const now = Date.now(); const online = []; for (const [, v] of vis) if (now - v.t < 100000) online.push({ nm: v.nm, lg: v.lg, mb: v.mb, ref: v.ref, sc: v.sc, age: Math.round((now - v.f) / 1000) });
       online.sort((a, c) => a.age - c.age); const days = [];
-      for (let i = 13; i >= 0; i--) { const d = new Date(now - i * 86400000).toISOString().slice(0, 10); const st = await dayStat(d); days.push({ d, u: st.u, nv: st.nv, mb: st.mb, lg: st.lg, ref: st.ref }); }
-      return jsonRes(res, 200, { online: online.slice(0, 200), days, persist: PERSIST });
+      for (let i = 13; i >= 0; i--) { const d = twDay(now - i * 86400000); const st = await dayStat(d); days.push({ d, u: st.u, nv: st.nv, mb: st.mb, lg: st.lg, ref: st.ref }); }
+      const mk = twDay().slice(0, 7); let rt = { 1: 0, 2: 0, 3: 0 }; try { const v = await kv.get('rt:' + mk); if (v) rt = Object.assign(rt, JSON.parse(typeof v === 'string' ? v : JSON.stringify(v))); } catch (e) { /* ignore */ }
+      let er = []; try { const top = await kv.ztop('er:idx', 30); const raws = await kv.mget(top.map((x) => 'er:' + x.m)); raws.forEach((r) => { if (r) { try { er.push(JSON.parse(typeof r === 'string' ? r : JSON.stringify(r))); } catch (e) { /* skip */ } } }); } catch (e) { er = []; }
+      return jsonRes(res, 200, { online: online.slice(0, 200), days, persist: PERSIST, rt, rtm: mk, er });
     }
     const id = /^[a-z0-9]{3,20}$/.test(String(b.id || '')) ? b.id : ''; if (!id) return jsonRes(res, 200, { err: 'bad' });
     if (p === '/api/admin/mark') { const r = await kv.get('fb:' + id); if (!r) return jsonRes(res, 200, { err: 'nf' }); const it = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); it.done = !!b.done; await kv.set('fb:' + id, JSON.stringify(it)); return jsonRes(res, 200, { ok: 1 }); }
@@ -943,6 +1070,7 @@ function drawStats(){app.innerHTML='';app.append(tabs());if(!ST){app.append(el('
   var c1=el('div','c');c1.append(el('b','','每日訪客（14 天）'),ch);app.append(c1);
   var c2=el('div','c');c2.append(el('b','','訪客從哪裡來（14 天）'));var ks=Object.keys(refs).sort(function(a,b){return refs[b]-refs[a]});var known=0;ks.forEach(function(k){known+=refs[k];var r=el('div','rw');r.append(el('span','',k),el('b','',String(refs[k])));c2.append(r)});
   var direct=w14-known;if(direct>0){var r0=el('div','rw');r0.append(el('span','','直接開啟／未知（沒有來源）'),el('b','',String(direct)));c2.append(r0)}c2.append(el('div','note','想知道哪個分享連結有效？在連結後面加 ?src=名稱，例如 '+location.origin+'/?src=discord'));app.append(c2);
+  var c3=el('div','c');var c4=el('div','c');var rt=ST.rt||{};c4.append(el('b','','🙂 玩家評價（'+(ST.rtm||'')+'）'));[['3','👍 好玩'],['2','😐 普通'],['1','👎 不好玩']].forEach(function(x){var r=el('div','rw');r.append(el('span','',x[1]),el('b','',String(rt[x[0]]||0)));c4.append(r)});app.append(c4);var c5=el('div','c');c5.append(el('b','','🐞 遊戲當機回報（最近 30 種）'));if(!(ST.er||[]).length)c5.append(el('div','note','最近沒有當機回報 🎉'));(ST.er||[]).forEach(function(e){var r=el('div','rw');r.append(el('span','',e.m.slice(0,140)+'　['+(e.v||'')+']'),el('b','',e.c+' 次'));c5.append(r)});app.append(c5);
   var c3=el('div','c');c3.append(el('b','','🟢 目前在線（'+ST.online.length+'）'));if(!ST.online.length)c3.append(el('div','note','現在沒有人在線。'));
   var SC={menu:'選單',lobby:'房間大廳',game:'遊戲中',solo:'單人'};ST.online.forEach(function(o){var r=el('div','rw');var m=Math.floor(o.age/60);r.append(el('span','',(o.lg?'☁ ':'')+(o.nm||'訪客')+'　'+(o.mb?'📱':'💻')+'　'+(SC[o.sc]||'')+(o.ref?'　來自 '+o.ref:'')),el('b','',m<1?'剛進來':m+' 分鐘'));c3.append(r)});app.append(c3)}
 function draw(){if(TAB==='stats')return drawStats();app.innerHTML='';app.append(tabs());var bar=el('div','bar');var open=ITEMS.filter(function(x){return !x.done}).length;
@@ -962,12 +1090,21 @@ if(KEY)load();else login('');
 
 
 /* ---- anonymous visit stats + who is online (no IP stored) ---- */
-const vis = new Map(), dstat = new Map(); const todayS = () => new Date().toISOString().slice(0, 10);
+const vis = new Map(), dstat = new Map(); const todayS = () => twDay(); /* stats days follow UTC+8 like everything else */
 async function dayStat(d) {
   if (dstat.has(d)) return dstat.get(d); let o = { u: 0, nv: 0, mb: 0, lg: 0, ref: {} };
   try { const r = await kv.get('vs:' + d); if (r) o = Object.assign(o, JSON.parse(typeof r === 'string' ? r : JSON.stringify(r))); } catch (e) { /* ignore */ }
   if (dstat.size > 30) dstat.delete(dstat.keys().next().value); dstat.set(d, o); return o;
 }
+const cleanRf = (x) => { x = String(x || '').toLowerCase().replace(/^https?:\/\//, '').split(/[?#]/)[0].replace(/^www\./, '').replace(/\/+$/, '').slice(0, 60); return /^[a-z0-9._\-\/%~+:]{1,60}$/.test(x) ? x : ''; };
+const cleanSr = (x) => { x = String(x || '').toLowerCase().trim(); return /^[a-z0-9_\-]{1,20}$/.test(x) ? x : ''; };
+const dlog = new Map(); /* day -> { m: Map(cid -> visit), dirty, tm } : who came in on each day (anonymous id, name if they gave one, device, source) */
+async function dayLog(d) {
+  let o = dlog.get(d); if (o) return o; const m = new Map();
+  try { const r = await kv.get('vl:' + d); if (r) { const a = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); if (Array.isArray(a)) a.forEach((e) => { if (e && e.c) m.set(e.c, e); }); } } catch (e) { /* ignore */ }
+  o = dlog.get(d) || { m, dirty: false, tm: null }; if (dlog.size > 20) dlog.delete(dlog.keys().next().value); dlog.set(d, o); return o;
+}
+function dayLogSave(d, o) { o.dirty = true; if (o.tm) return; o.tm = setTimeout(() => { o.tm = null; if (!o.dirty) return; o.dirty = false; kv.set('vl:' + d, JSON.stringify([...o.m.values()].slice(-600)), 5184000).catch(() => { }); }, 8000); }
 const cleanRef = (x) => { x = String(x || '').toLowerCase().replace(/^https?:\/\//, '').split(/[\/?#]/)[0].replace(/^www\./, ''); return /^[a-z0-9._\-]{1,40}$/.test(x) ? x : ''; };
 function handleHit(req, res, ip) {
   if (!allow(ip, 'hit', 40, 60000)) return jsonRes(res, 429, {});
@@ -977,9 +1114,13 @@ function handleHit(req, res, ip) {
     if (!v) { v = { f: now, ref, mb: !!b.mb }; }
     v.t = now; v.nm = String(b.nm || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 14); v.lg = !!b.lg; v.sc = ['menu', 'lobby', 'game', 'solo'].includes(b.sc) ? b.sc : 'menu'; vis.set(cid, v);
     if (vis.size > 20000) { const cut = now - 600000; for (const [k, x] of vis) if (x.t < cut) vis.delete(k); }
+    { const d = todayS(); const lo = await dayLog(d); let e = lo.m.get(cid); const rf = cleanRf(b.rf), sr = cleanSr(b.sr);
+      if (!e && lo.m.size < 600) { e = { c: cid, f: now, t: now, nm: v.nm || '', lg: b.lg ? 1 : 0, mb: v.mb ? 1 : 0, nv: b.nv ? 1 : 0, ref, rf, sr, ln: clip(b.ln, 8).replace(/[^A-Za-z\-]/g, '') }; lo.m.set(cid, e); dayLogSave(d, lo); }
+      else if (e) { const nm = v.nm || ''; if (e.t < now - 60000 || (nm && nm !== e.nm) || (!!b.lg !== !!e.lg)) { e.t = now; if (nm) e.nm = nm; e.lg = b.lg ? 1 : 0; dayLogSave(d, lo); } else e.t = now; } }
     if (b.nd) {
       const d = todayS(); const st = await dayStat(d); st.u++; if (b.nv) st.nv++; if (v.mb) st.mb++; if (b.lg) st.lg++;
       if (ref && (st.ref[ref] || Object.keys(st.ref).length < 40)) st.ref[ref] = (st.ref[ref] || 0) + 1;
+      { const rf = cleanRf(b.rf), sr = cleanSr(b.sr); st.rf = st.rf || {}; st.sr = st.sr || {}; if (rf && (st.rf[rf] || Object.keys(st.rf).length < 60)) st.rf[rf] = (st.rf[rf] || 0) + 1; if (sr && (st.sr[sr] || Object.keys(st.sr).length < 40)) st.sr[sr] = (st.sr[sr] || 0) + 1; }
       kv.set('vs:' + d, JSON.stringify(st), 5184000).catch(() => { });
     }
     jsonRes(res, 200, { ok: 1, ann: await getAnn() });
@@ -1015,6 +1156,9 @@ http.createServer((req, res) => {
   if (p === '/api/leaderboard') { if (!allow(ipOf(req), 'lb', 60, 60000)) { jsonRes(res, 429, {}); return; } handleLeaderboard(res, u).catch(() => jsonRes(res, 500, {})); return; }
   if (p === '/api/lobby') { if (!allow(ipOf(req), 'lobby', 60, 60000)) { jsonRes(res, 429, {}); return; } jsonRes(res, 200, { rooms: lobbyList() }); return; }
   if (p === '/api/hit' && req.method === 'POST') { handleHit(req, res, ipOf(req)); return; }
+  if (p === '/api/err') { handleErr(req, res, ipOf(req)); return; }
+  if (p === '/api/rate') { handleRate(req, res, ipOf(req)); return; }
+  if (p === '/api/ann') { if (!allow(ipOf(req), 'ann', 60, 60000)) { jsonRes(res, 429, {}); return; } Promise.all([getAnn(), getAnnHist()]).then(([cur, hist]) => jsonRes(res, 200, { cur, hist })).catch(() => jsonRes(res, 500, {})); return; }
   if (p === '/api/ping') { res.writeHead(200, { 'content-type': 'text/plain' }); res.end('ok'); return; }
   if (p === '/api/get') {
     const k = u.searchParams.get('path'); if (!okPath(k)) { res.writeHead(400); res.end(); return; }
