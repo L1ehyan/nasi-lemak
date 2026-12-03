@@ -88,7 +88,7 @@ const emOf = (info) => { try { if (!info || !info.email || !(info.email_verified
 const cleanName = (x) => String(x || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 14) || 'Player';
 const ST0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0, xp: 0, qd: 0, fb: 0 };
 const num = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0)));
-function pubAcct(a) { return { id: a.id, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created, se: a.se || null, sh: a.sh || [], sa: a.sa || [], wk: a.wk || null, wa: a.wa || [], wh: a.wh || [] }; }
+function pubAcct(a) { return { id: a.id, g: a.gs ? 1 : 0, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created, se: a.se || null, sh: a.sh || [], sa: a.sa || [], wk: a.wk || null, wa: a.wa || [], wh: a.wh || [] }; }
 async function loadAcct(id) { const r = await kv.get('a:' + id); return r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; }
 async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); const L = a.lbs; await Promise.all([kv.zadd('lb:wins', L ? L.w : a.st.wins, a.id), kv.zadd('lb:streak', L ? L.ms : a.st.maxStreak, a.id), kv.zadd('lb:daily', L ? L.dw : a.st.dailyWins, a.id), kv.zadd('lb:xp', a.st.xp || 0, a.id)]); lbDirty = true; }
 /* Board score = only games this account reported itself. Stats imported when the account was created show on the profile but never count for the boards. Old accounts are grandfathered at their current numbers the first time they report after this update. */
@@ -182,6 +182,17 @@ async function handleAcct(req, res, p, ip) {
       return jsonRes(res, 200, { token, fresh, google: true, acct: pubAcct(a) });
     }
     const a = await authed(b); if (!a) return jsonRes(res, 200, { err: 'auth' });
+    if (p === '/api/acct/link') { /* add a Google sign-in to an account that was made with a recovery code (same account, two ways in) */
+      if (!allow(ip, 'lnk', 10, 600000)) return jsonRes(res, 429, { err: 'rate' });
+      if (a.gs) return jsonRes(res, 200, { err: 'already', acct: pubAcct(a) });
+      const cred = String(b.credential || ''); if (cred.length < 100 || cred.length > 4000) return jsonRes(res, 200, { err: 'bad' });
+      let info; try { const r = await fetch(TOKENINFO + '?id_token=' + encodeURIComponent(cred)); info = await r.json(); if (!r.ok) return jsonRes(res, 200, { err: 'bad' }); } catch (e) { return jsonRes(res, 200, { err: 'net' }); }
+      if (!info || info.aud !== GOOGLE_CID || !info.sub || !/^[0-9]{5,30}$/.test(String(info.sub)) || (+info.exp || 0) * 1000 < Date.now() || !/^https:\/\/accounts\.google\.com$|^accounts\.google\.com$/.test(String(info.iss || ''))) return jsonRes(res, 200, { err: 'bad' });
+      const ex = await kv.get('gs:' + sha(info.sub)); if (ex && String(ex) !== a.id) return jsonRes(res, 200, { err: 'taken' });
+      a.gs = sha(info.sub); await kv.set('gs:' + sha(info.sub), a.id);
+      { const v = vipOf(info); if (v && a.vip !== v) { a.vip = v; a.av = v; } const em = emOf(info); if (em) { a.em = em; await kv.set('em:' + sha(em), a.id); } }
+      await saveAcct(a); return jsonRes(res, 200, { ok: 1, acct: pubAcct(a) });
+    }
     if (p === '/api/acct/me') { if ((await seasonRoll(a)) | (await weekRoll(a))) await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/week') { if (await weekRoll(a)) await saveAcct(a); const wk = weekAt(); let rank = 0; if (a.wk && a.wk.k === wk.key) { const r = await kv.zrank('lb:wk:' + wk.key, a.id); rank = r == null ? 0 : r + 1; } return jsonRes(res, 200, { wk, on: WK_ON, rank, acct: pubAcct(a) }); }
     if (p === '/api/acct/season') { if (await seasonRoll(a)) await saveAcct(a); const sn = seasonAt(); let rank = 0; if (sn.n && a.se && a.se.k === sn.key) { const r = await kv.zrank('lb:se:' + sn.key, a.id); rank = r == null ? 0 : r + 1; } return jsonRes(res, 200, { sn, rank, acct: pubAcct(a) }); }
@@ -357,6 +368,19 @@ function handleErr(req, res, ip) {
   readJson(req, res, async (b) => {
     jsonRes(res, 200, { ok: 1 }); const m = clip(b.m, 400).trim(); if (!m) return; const first = await errAdd(m, clip(b.v, 12), clip(b.ua, 160)).catch(() => false);
     if (first && dcErrHook()) dcPost(dcErrHook(), { embeds: [{ color: 0xd04a3a, title: '🐞 遊戲當機回報 · crash report', description: '```\n' + m.replace(/`/g, "'").slice(0, 700) + '\n```', footer: { text: clip(b.v, 12) + ' · ' + clip(b.ua, 90) } }] });
+  });
+}
+const lfSeen = new Map();
+function handleLoginFail(req, res, ip) {
+  if (req.method !== 'POST') return jsonRes(res, 405, {});
+  if (!allow(ip, 'lf', 8, 600000)) return jsonRes(res, 429, {});
+  readJson(req, res, async (b) => {
+    jsonRes(res, 200, { ok: 1 }); const k = String(b.k || ''); if (!/^[a-z]{2,6}:[a-z]{2,10}$/.test(k)) return;
+    const pc = cleanPc(b.pc) || '—'; const key = pc + '|' + k + '|' + ip; const now = Date.now(); if ((lfSeen.get(key) || 0) > now - 600000) return;
+    if (lfSeen.size > 500) lfSeen.clear(); lfSeen.set(key, now);
+    const hook = dcErrHook() || DISCORD; if (!hook) return;
+    const WHY = { 'g:bad': 'Google 回傳驗證失敗', 'g:net': '伺服器連不上 Google', 'g:rate': '嘗試太多次', 'gsi:script': 'Google 登入程式載入失敗（被擋或網路不通）', 'gsi:render': 'Google 按鈕畫不出來', 'link:bad': '綁定：Google 驗證失敗', 'link:taken': '綁定：這個 Google 已有別的帳號', 'link:net': '綁定：連不上 Google' };
+    dcPost(hook, { embeds: [{ color: 0xe0a02d, title: '🔐 登入失敗回報 · login problem', fields: [{ name: '原因', value: (WHY[k] || k) + ' (`' + k + '`)', inline: false }, { name: '玩家代碼', value: '`' + pc + '`', inline: true }, { name: 'App 內建瀏覽器', value: b.iab ? '是 ⚠' : '否', inline: true }, { name: '版本', value: clip(b.v, 12) || '—', inline: true }, { name: '裝置', value: '```\n' + clip(b.ua, 160).replace(/`/g, "'") + '\n```', inline: false }], timestamp: new Date().toISOString() }] });
   });
 }
 function handleRate(req, res, ip) {
@@ -1005,7 +1029,7 @@ async function dcPlayer(lg, list, note) {
       { name: Z(lg, '玩家代碼', 'Player code'), value: '`' + acctCode(a.id) + '`', inline: true }, { name: 'Gmail', value: gm, inline: true },
       { name: Z(lg, '帳號 ID', 'Account ID'), value: '`' + a.id + '`', inline: true }, { name: Z(lg, '等級', 'Level'), value: 'Lv.' + lvOfXp(st.xp) + ' · ' + (st.xp || 0) + ' XP', inline: true }, { name: Z(lg, '登入方式', 'Login'), value: a.gs ? 'Google' : Z(lg, '登入碼', 'Code'), inline: true },
       { name: Z(lg, '場次 / 勝場', 'Played / Wins'), value: (st.played || 0) + ' / ' + (st.wins || 0), inline: true }, { name: Z(lg, '最高連勝', 'Best streak'), value: String(st.maxStreak || 0), inline: true }, { name: Z(lg, '註冊', 'Joined'), value: fbTime(a.created || 0).slice(0, 10), inline: true }, { name: Z(lg, '排行榜計分', 'Board score'), value: a.lbs ? Z(lg, '勝 ', 'W ') + a.lbs.w + Z(lg, ' · 連勝 ', ' · streak ') + a.lbs.ms + Z(lg, ' · 每日 ', ' · daily ') + a.lbs.dw : Z(lg, '尚未計算（舊帳號，下次回報時開始）', 'Not yet (old account, starts at its next report)'), inline: false }, { name: Z(lg, '📨 他的回報', '📨 His reports'), value: fbTxt.slice(0, 1000), inline: false }], footer: { text: (a.vip ? Z(lg, '專屬頭像 · ', 'Exclusive avatar · ') : '') + (a.ban ? Z(lg, '已停權（不顯示於排行榜、無法登入）', 'Banned (hidden from leaderboards, cannot log in)') : Z(lg, '正常', 'Active')) } });
-    rows.push({ type: 1, components: [btn(2, Z(lg, '📄 原始資料', '📄 Raw data'), 'pl|raw|' + a.id), btn(2, Z(lg, '🧹 重設名字', '🧹 Reset name'), 'pl|rn|' + a.id), a.ban ? btn(3, Z(lg, '✅ 解除停權', '✅ Unban'), 'pl|unban|' + a.id) : btn(4, Z(lg, '🚫 停權', '🚫 Ban'), 'pl|ban|' + a.id)] });
+    rows.push({ type: 1, components: [btn(2, Z(lg, '📄 原始資料', '📄 Raw data'), 'pl|raw|' + a.id), btn(2, Z(lg, '🔑 新復原碼', '🔑 New recovery code'), 'pl|rc|' + a.id), btn(2, Z(lg, '🧹 重設名字', '🧹 Reset name'), 'pl|rn|' + a.id), a.ban ? btn(3, Z(lg, '✅ 解除停權', '✅ Unban'), 'pl|unban|' + a.id) : btn(4, Z(lg, '🚫 停權', '🚫 Ban'), 'pl|ban|' + a.id)] });
   });
   return { content: note || Z(lg, '🔎 找到 ' + list.length + ' 位玩家', '🔎 Found ' + list.length + ' player(s)'), embeds, components: rows, allowed_mentions: { parse: [] } };
 }
@@ -1028,6 +1052,8 @@ async function dcComponent(it, cid) {
     const id = /^[A-Za-z0-9]{10}$/.test(a || '') ? a.toUpperCase() : ''; const o = id ? await loadAcct(id) : null; if (!o) return { content: Z(lg, '找不到這位玩家（可能已刪除）', 'Player not found (maybe deleted)'), embeds: [], components: [] };
     let note = '';
     if (act === 'raw') { const c = JSON.parse(JSON.stringify(o)); delete c.gs; delete c.em; const js = JSON.stringify(c); return Object.assign(await dcPlayer(lg, [o]), { content: Z(lg, '📄 原始資料（已移除 Google 識別，貼給 Claude 就能分析）', '📄 Raw data (Google ids removed; paste to Claude to analyse)') + '\n```json\n' + js.slice(0, 1700).replace(/`/g, "'") + (js.length > 1700 ? '\n…(' + (js.length - 1700) + ' more)' : '') + '\n```' }); }
+    if (act === 'rc') return { content: Z(lg, '⚠ 要替「' + dcSafe(o.name) + '」重發復原碼嗎？舊的復原碼會立刻失效；新的只有你看得到，請你私訊給玩家。', '⚠ Issue a new recovery code for "' + dcSafe(o.name) + '"? The old code stops working right away. Only you will see the new one: send it to the player privately.'), embeds: [], components: [{ type: 1, components: [btn(4, Z(lg, '⚠ 確定重發', '⚠ Yes, issue it'), 'pl|rcok|' + o.id), btn(2, Z(lg, '取消', 'Cancel'), 'pl|x|' + o.id)] }], allowed_mentions: { parse: [] } };
+    if (act === 'rcok') { const nc = rndStr(16, CODE_ALPHA); if (o.ch) await kv.del('c:' + o.ch); o.ch = sha(nc); await liteSave(o); await kv.set('c:' + o.ch, o.id); note = Z(lg, '🔑 新復原碼（只有你看得到，請私訊給玩家；舊的已失效）：\n`' + nc.replace(/(.{4})/g, '$1-').slice(0, 19) + '`', '🔑 New recovery code (only you can see it, send it privately; the old one no longer works):\n`' + nc.replace(/(.{4})/g, '$1-').slice(0, 19) + '`'); return dcPlayer(lg, [o], note); }
     if (act === 'rn') { o.name = Z(lg, '玩家', 'Player') + o.id.slice(0, 4); await kv.set('a:' + o.id, JSON.stringify(o)); note = Z(lg, '🧹 已把名字重設為「' + o.name + '」', '🧹 Name reset to "' + o.name + '"'); }
     if (act === 'ban') { o.ban = 1; await kv.set('a:' + o.id, JSON.stringify(o)); await Promise.all(['wins', 'streak', 'daily', 'xp', 'dw:' + twDay(), 'se:' + (seasonAt().key || '-'), 'wk:' + weekAt().key].map((k) => kv.zrem('lb:' + k, o.id))); delete lbCache.week; pres.delete(o.id); note = Z(lg, '🚫 已停權：已從排行榜移除，且無法再登入帳號', '🚫 Banned: removed from leaderboards and can no longer log in'); }
     if (act === 'unban') { o.ban = 0; await saveAcct(o); note = Z(lg, '✅ 已解除停權', '✅ Unbanned'); }
@@ -1257,6 +1283,7 @@ http.createServer((req, res) => {
   if (p === '/api/lobby') { if (!allow(ipOf(req), 'lobby', 60, 60000)) { jsonRes(res, 429, {}); return; } jsonRes(res, 200, { rooms: lobbyList() }); return; }
   if (p === '/api/hit' && req.method === 'POST') { handleHit(req, res, ipOf(req)); return; }
   if (p === '/api/err') { handleErr(req, res, ipOf(req)); return; }
+  if (p === '/api/lf') { handleLoginFail(req, res, ipOf(req)); return; }
   if (p === '/api/rate') { handleRate(req, res, ipOf(req)); return; }
   if (p === '/api/ann') { if (!allow(ipOf(req), 'ann', 60, 60000)) { jsonRes(res, 429, {}); return; } Promise.all([getAnn(), getAnnHist()]).then(([cur, hist]) => jsonRes(res, 200, { cur, hist })).catch(() => jsonRes(res, 500, {})); return; }
   if (p === '/api/ping') { res.writeHead(200, { 'content-type': 'text/plain' }); res.end('ok'); return; }
