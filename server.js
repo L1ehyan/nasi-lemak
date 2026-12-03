@@ -491,7 +491,7 @@ function gwConnect() {
         const d = p.d || {};
         if (p.t === 'READY') { gwSess = d.session_id || ''; gwUrl = d.resume_gateway_url || ''; GW.st = 'on'; GW.err = ''; gwTry = 0; GW.guilds = new Set((d.guilds || []).map((g) => g.id)); console.log('Discord gateway ready'); }
         else if (p.t === 'RESUMED') { GW.st = 'on'; GW.err = ''; gwTry = 0; }
-        else if (p.t === 'GUILD_CREATE') { GW.guilds.add(d.id); if (d.member_count != null) GW.cnt[d.id] = +d.member_count || 0; }
+        else if (p.t === 'GUILD_CREATE') { GW.guilds.add(d.id); if (d.member_count != null) GW.cnt[d.id] = +d.member_count || 0; setTimeout(() => gwCatchUp(d.id), 4000); if (!gwCatchT) { gwCatchT = setInterval(() => GW.guilds.forEach((g) => gwCatchUp(g)), 300000); if (gwCatchT.unref) gwCatchT.unref(); } }
         else if (p.t === 'GUILD_DELETE') { if (!d.unavailable) { GW.guilds.delete(d.id); delete GW.cnt[d.id]; } }
         else if (p.t === 'GUILD_MEMBER_REMOVE') { if (GW.cnt[d.guild_id] > 0) GW.cnt[d.guild_id]--; }
         else if (p.t === 'GUILD_MEMBER_ADD') { if (GW.cnt[d.guild_id] != null) GW.cnt[d.guild_id]++; gwJoin(d).catch((e) => console.log('welcome error', e && e.message)); }
@@ -517,14 +517,30 @@ async function guestNo(gid) {
   if (n <= 1000) { const r = await dcBot('GET', '/guilds/' + gid + '/members?limit=1000'); if (r.ok && Array.isArray(r.json)) n -= r.json.filter((m) => m.user && m.user.bot).length; }
   return Math.max(1, n);
 }
-const gwPend = new Map(), wJoinSeen = new Map();
+const gwPend = new Map(), wJoinSeen = new Map(); let gwCatchT = null;
+/* catch-up: welcome anyone who joined while the server was restarting or the gateway was reconnecting (the live join event is lost then) */
+async function gwCatchUp(gid) {
+  try {
+    const w = await getW(); if (!w.ch && !w.role) return; gid = String(gid); if (DCA.guild ? gid !== String(DCA.guild) : (w.g && gid !== w.g)) return;
+    /* who already got a welcome? read the welcome channel itself, so this also works without a database after a restart */
+    let done = null;
+    if (w.ch) { const mr = await dcBot('GET', '/channels/' + w.ch + '/messages?limit=100'); if (mr.ok && Array.isArray(mr.json)) { done = new Set(); mr.json.forEach((x) => { (x.mentions || []).forEach((u) => done.add(String(u.id))); String(x.content || '').replace(/<@!?(\d{5,25})>/g, (_, id) => { done.add(id); return ''; }); }); } }
+    let since = Date.now() - 24 * 3600000;
+    if (!done) { since = +(await kv.get('dc:wsince')) || 0; if (!since) { since = Date.now() - 90 * 60000; await kv.set('dc:wsince', String(since)); } }
+    const r = await dcBot('GET', '/guilds/' + gid + '/members?limit=1000'); if (!r.ok || !Array.isArray(r.json)) return;
+    const list = r.json.filter((m) => m.user && !m.user.bot && !m.pending && Date.parse(m.joined_at || 0) > since && !(done && done.has(String(m.user.id)))).sort((a, b) => Date.parse(a.joined_at) - Date.parse(b.joined_at));
+    for (const m of list.slice(0, 10)) await gwJoin(Object.assign({}, m, { guild_id: gid }));
+  } catch (e) { console.log('welcome catch-up error', e && e.message); }
+}
 async function gwJoin(m) {
   const u = m && m.user; if (!u || !u.id || u.bot) return; const w = await getW(); if (!w.ch && !w.role) return;
   const gid = String(m.guild_id || ''); if (DCA.guild ? gid !== DCA.guild : (w.g && gid !== w.g)) return;
   const k = gid + ':' + u.id; const nw = Date.now();
   if (m.pending) { gwPend.set(k, nw); if (gwPend.size > 300) for (const [kk, t] of gwPend) if (t < nw - 86400000) gwPend.delete(kk); return; }
   if (wJoinSeen.get(k) > nw - 600000) return; wJoinSeen.set(k, nw); if (wJoinSeen.size > 500) for (const [kk, t] of wJoinSeen) if (t < nw - 600000) wJoinSeen.delete(kk);
+  const wdk = 'dc:wd:' + k; try { if (await kv.get(wdk)) return; } catch (e) { /* ignore */ }
   GW.joins++; GW.last = nw;
+  try { await kv.set(wdk, '1'); } catch (e) { /* ignore */ }
   if (w.role && !(m.roles || []).includes(w.role)) { const r = await dcBot('PUT', '/guilds/' + gid + '/members/' + u.id + '/roles/' + w.role, null, 'Nasi Lemak auto role'); GW.roleErr = r.ok ? '' : r.status + ' ' + r.text.slice(0, 140); if (!r.ok) console.log('auto role failed', GW.roleErr); }
   if (w.ch) { const gn = await guestNo(gid).catch(() => 0); const r = await dcBot('POST', '/channels/' + w.ch + '/messages', welcomeMsg(w, u, gn)); GW.chErr = r.ok ? '' : r.status + ' ' + r.text.slice(0, 140); if (!r.ok) console.log('welcome post failed', GW.chErr); }
 }
