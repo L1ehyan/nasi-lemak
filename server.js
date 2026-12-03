@@ -309,7 +309,7 @@ async function seasonTick() {
     const top = (await kv.ztop('lb:se:' + last, 10)).filter((x) => x.score > 0); const lines = [];
     for (let i = 0; i < top.length; i++) { const o = await loadAcct(top[i].m); if (!o || o.ban) continue; if (o.se && await seasonRoll(o)) await saveAcct(o); if (i < 3) lines.push(MEDAL[i] + ' **' + dcSafe(o.name) + '**  ·  ' + top[i].score + ' 分 pts'); }
     delete lbCache.season;
-    if (DC_ANN && lines.length) dcPost(DC_ANN, { embeds: [{ color: 0xf0a43a, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🏆  第 ' + last.slice(1) + ' 賽季結算  ·  Season ' + last.slice(1) + ' results', description: lines.join('\n') + '\n\n恭喜以上玩家！限定稱號已發放，新賽季開跑，大家一起衝！\nCongratulations! Season titles are handed out, a new season has started.', timestamp: new Date().toISOString() }] });
+    if (DC_ANN && lines.length) dcPost(DC_ANN, { embeds: [{ color: 0xf0a43a, author: { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🏆  第 ' + last.slice(1) + ' 賽季結算  ·  Season ' + last.slice(1) + ' results', description: lines.join('\n') + '\n\n恭喜以上玩家！限定稱號已發放，新賽季開跑，大家一起衝！\nCongratulations! Season titles are handed out, a new season has started.', timestamp: new Date().toISOString() }] });
   } catch (e) { console.error('season tick', e.message); }
 }
 setTimeout(seasonTick, 8000); setInterval(seasonTick, 300000);
@@ -345,7 +345,7 @@ async function weekTick() {
     const top = (await kv.ztop('lb:wk:' + last, 3)).filter((x) => x.score > 0); const lines = [];
     for (let i = 0; i < top.length; i++) { const o = await loadAcct(top[i].m); if (!o || o.ban) continue; if (o.wk && await weekRoll(o)) await saveAcct(o); lines.push(MEDAL[i] + ' **' + dcSafe(o.name) + '**  ·  ' + top[i].score); }
     delete lbCache.week;
-    if (DC_ANN && lines.length) dcPost(DC_ANN, { embeds: [{ color: 0x2fa36b, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🗓  每週挑戰結算  ·  Weekly challenge results', description: lines.join('\n') + '\n\n恭喜以上玩家！本週稱號已發放，新的一週新的挑戰已開始。\nCongratulations! Weekly titles are handed out, a new challenge has started.', timestamp: new Date().toISOString() }] });
+    if (DC_ANN && lines.length) dcPost(DC_ANN, { embeds: [{ color: 0x2fa36b, author: { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🗓  每週挑戰結算  ·  Weekly challenge results', description: lines.join('\n') + '\n\n恭喜以上玩家！本週稱號已發放，新的一週新的挑戰已開始。\nCongratulations! Weekly titles are handed out, a new challenge has started.', timestamp: new Date().toISOString() }] });
   } catch (e) { console.error('week tick', e.message); }
 }
 setTimeout(weekTick, 9000); setInterval(weekTick, 300000);
@@ -434,7 +434,7 @@ async function handleJoin(req, res, ip) {
     const kind = a ? (a.gs ? 'Google 帳號' : '登入碼帳號') : '訪客';
     const fields = [{ name: '登入方式', value: kind, inline: true }]; if (a) { fields.push({ name: '等級', value: 'Lv.' + lvOfXp(a.st && a.st.xp), inline: true }); fields.push({ name: '勝場', value: String((a.st && a.st.wins) || 0), inline: true }); }
     const online = [...pres.values()].filter((x) => now - x.t < ONLINE_MS).length; fields.push({ name: '目前在線(帳號)', value: String(online), inline: true });
-    dcPost(DC_JOIN, { embeds: [{ author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png' }, title: '🍚  ' + dcSafe(name), description: '剛剛進入遊戲 · just joined', color: a ? 0x4caf50 : 0xf0a43a, thumbnail: av ? { url: SITE_URL + '/c/av/' + av + '.webp' } : undefined, fields, timestamp: new Date(now).toISOString() }] });
+    dcPost(DC_JOIN, { embeds: [{ author: { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png' }, title: '🍚  ' + dcSafe(name), description: '剛剛進入遊戲 · just joined', color: a ? 0x4caf50 : 0xf0a43a, thumbnail: av ? { url: SITE_URL + '/c/av/' + av + '.webp' } : undefined, fields, timestamp: new Date(now).toISOString() }] });
   });
 }
 let lbDirty = true, lbLast = '', lbBusy = false;
@@ -461,7 +461,7 @@ async function lbUpdate(force) {
     const [w, d, k] = await Promise.all([lbBoard('wins', 10, '勝'), lbBoard('dw:' + twDay(), 10, '勝'), lbBoard('streak', 10, '連勝')]);
     const ts = Math.floor(Date.now() / 1000); const th = (b) => (b.av ? { url: SITE_URL + '/c/av/' + b.av + '.webp' } : undefined);
     const stamp = '🔄 每 30 秒自動更新 · Auto-updates every 30s\n🕒 最後更新 Last update：<t:' + ts + ':T>（<t:' + ts + ':R>）';
-    const author = { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL };
+    const author = { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL };
     const foot = { text: '只計入登入帳號 · Logged-in players only' };
     const E = {
       wins: { color: 0xf5b83d, title: '🥇  總勝場  ·  Total Wins', description: '-# 所有時間累計的勝場 · All-time wins\n' + w.text, thumbnail: th(w) },
@@ -492,7 +492,7 @@ async function postChangelog() {
   let fresh = seen ? log.slice(0, Math.max(0, log.findIndex((x) => x.v === seen))) : [log[0]]; if (seen && !log.some((x) => x.v === seen)) fresh = [log[0]];
   for (const e of fresh.slice(0, 3).reverse()) {
     const li = (arr) => arr.map((x) => '• ' + clip(x, 300)).join('\n').slice(0, 1800);
-    await dcPost(DC_LOG, { embeds: [{ color: 0xd9822b, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '📝  更新日誌  ·  Changelog ' + dcSafe(e.v), description: li(e.zh) + '\n\n' + li(e.en), footer: { text: String(e.d || '') }, timestamp: new Date().toISOString() }] });
+    await dcPost(DC_LOG, { embeds: [{ color: 0xd9822b, author: { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '📝  更新日誌  ·  Changelog ' + dcSafe(e.v), description: li(e.zh) + '\n\n' + li(e.en), footer: { text: String(e.d || '') }, timestamp: new Date().toISOString() }] });
   }
   await kv.set('dc:logver', log[0].v);
 }
@@ -585,7 +585,7 @@ function welcomeMsg(w, u, n) {
   const fill = (s) => String(s).replace(/\{user\}/g, mention).replace(/\{name\}/g, nm).replace(/\{n\}/g, n ? String(n) : '?');
   const zh = w.msg ? fill(w.msg) : mention + ' 歡迎加入！🍚\n' + (n ? '你是我們的第 **' + n + '** 位客人！🎉\n' : '') + '來玩一局 Nasi Lemak 吧：' + SITE_URL;
   const en = w.en ? fill(w.en) : (w.msg ? '' : 'Welcome ' + mention + '! ' + (n ? 'You are our **' + ordEn(n) + '** guest 🎉\n' : '') + 'Come and play a round of Nasi Lemak: ' + SITE_URL);
-  const emb = { color: 0xd9822b, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🍚  歡迎 · Welcome', description: (zh + (en ? '\n\n' + en : '')).slice(0, 2000) };
+  const emb = { color: 0xd9822b, author: { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🍚  歡迎 · Welcome', description: (zh + (en ? '\n\n' + en : '')).slice(0, 2000) };
   if (u.avatar && /^[a-z0-9_]+$/i.test(String(u.avatar))) emb.thumbnail = { url: 'https://cdn.discordapp.com/avatars/' + u.id + '/' + u.avatar + '.png?size=128' };
   return { content: mention, embeds: [emb], allowed_mentions: { users: [String(u.id)] } };
 }
@@ -643,7 +643,7 @@ function gwConnect() {
       if (p.op === 10) {
         const iv = Math.max(5000, +(p.d && p.d.heartbeat_interval) || 41250); gwHbClear(); gwHbT = setTimeout(() => { hb(); gwHbI = setInterval(hb, iv); }, Math.floor(iv * Math.random()));
         if (gwSess && gwSeq != null) ws.send(JSON.stringify({ op: 6, d: { token: DCA.bot, session_id: gwSess, seq: gwSeq } }));
-        else ws.send(JSON.stringify({ op: 2, d: { token: DCA.bot, intents: 3, properties: { os: 'linux', browser: 'nasi-lemak', device: 'nasi-lemak' }, presence: { status: 'online', activities: [{ name: 'Nasi Lemak-webgame', type: 0 }] } } }));
+        else ws.send(JSON.stringify({ op: 2, d: { token: DCA.bot, intents: 3, properties: { os: 'linux', browser: 'nasi-lemak', device: 'nasi-lemak' }, presence: { status: 'online', activities: [{ name: 'Nasi Lemak – Webgame', type: 0 }] } } }));
       } else if (p.op === 11) gwAck = true;
       else if (p.op === 1) hb();
       else if (p.op === 7) ws.close(4000);
@@ -881,14 +881,14 @@ async function dcShare(it, lg) {
   const safe = (x) => String(x || '').replace(/@(everyone|here)/g, '@\u200b$1');
   const og = url ? await fetchOG(url, kind) : null; let body;
   if (og) { /* a card that shows the post itself: its picture and caption */
-    const embed = { color: P.col, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: P.e + ' ' + P.zh + ' · ' + P.en, url, image: { url: og.image }, footer: { text: new URL(url).hostname.replace(/^www\./, '') }, timestamp: new Date().toISOString() };
+    const embed = { color: P.col, author: { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: P.e + ' ' + P.zh + ' · ' + P.en, url, image: { url: og.image }, footer: { text: new URL(url).hostname.replace(/^www\./, '') }, timestamp: new Date().toISOString() };
     const cap = og.desc ? '> ' + safe(og.desc).replace(/\n+/g, '\n> ').slice(0, 350) : '';
     embed.description = [text ? safe(text) : '', cap].filter(Boolean).join('\n\n') || undefined;
     body = { content: ping ? '@everyone' : '', embeds: [embed], allowed_mentions: ping ? { parse: ['everyone'] } : { parse: [] } };
   } else if (url) { /* could not read it: let Discord build its own preview from the plain link */
     body = { content: (ping ? '@everyone ' : '') + P.e + ' **' + P.zh + ' · ' + P.en + '**\n' + (text ? safe(text) + '\n' : '') + url, allowed_mentions: ping ? { parse: ['everyone'] } : { parse: [] } };
   } else {
-    const embed = { color: P.col, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: P.e + ' ' + P.zh + ' · ' + P.en, description: safe(text), timestamp: new Date().toISOString() };
+    const embed = { color: P.col, author: { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: P.e + ' ' + P.zh + ' · ' + P.en, description: safe(text), timestamp: new Date().toISOString() };
     body = { content: ping ? '@everyone' : '', embeds: [embed], allowed_mentions: ping ? { parse: ['everyone'] } : { parse: [] } };
   }
   if (url) body.components = [{ type: 1, components: [{ type: 2, style: 5, label: Z(lg, '前往查看 Open', 'Open'), url }] }];
@@ -902,7 +902,7 @@ async function dcTicketCmd(it, lg) {
   if (sub.name === 'category') { const id = dcId(opt('category')); if (!id) return out(Z(lg, '請選一個分類', 'Please pick a category')); await setTk({ cat: id }); return out(Z(lg, '✅ 新的票會建立在分類 <#' + id + '> 底下\n分類代碼：`' + id + '`' + (!PERSIST ? '\n⚠ 沒有接 Upstash，重啟後會消失。可以把它填進 Render 環境變數 `DISCORD_TICKET_CATEGORY_ID`。' : ''), '✅ New tickets will be created under <#' + id + '>\nCategory ID: `' + id + '`' + (!PERSIST ? '\n⚠ No Upstash, so this is lost on restart. You can put it in the Render environment variable `DISCORD_TICKET_CATEGORY_ID`.' : ''))); }
   if (sub.name === 'panel') {
     const row = { type: 1, components: [btn(4, '🐞 遊戲問題 / Bug', 'tk|new|bug'), btn(1, '💡 功能建議 / Idea', 'tk|new|idea'), btn(2, '👤 帳號問題 / Account', 'tk|new|acct'), btn(2, '💬 其他 / Other', 'tk|new|other')] };
-    const r = await dcBot('POST', '/channels/' + String(it.channel_id || '') + '/messages', { embeds: [{ color: 0xd9822b, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🎫 客服中心 · Support', description: '遇到問題、發現 Bug，或有好點子？\n按下面的按鈕開一張票，你會得到一個只有你和客服看得到的私人頻道。\n\nGot a problem, found a bug or have an idea?\nPress a button below to open a ticket. You will get a private channel that only you and our team can see.' }], components: [row] });
+    const r = await dcBot('POST', '/channels/' + String(it.channel_id || '') + '/messages', { embeds: [{ color: 0xd9822b, author: { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🎫 客服中心 · Support', description: '遇到問題、發現 Bug，或有好點子？\n按下面的按鈕開一張票，你會得到一個只有你和客服看得到的私人頻道。\n\nGot a problem, found a bug or have an idea?\nPress a button below to open a ticket. You will get a private channel that only you and our team can see.' }], components: [row] });
     return out(r.ok ? Z(lg, '✅ 已在這個頻道貼出客服面板', '✅ The support panel is posted in this channel') : Z(lg, '⚠ 貼不出去（' + r.status + '）。機器人需要這個頻道的「檢視頻道、發送訊息、嵌入連結」權限。', '⚠ Could not post it (' + r.status + '). The bot needs View Channel, Send Messages and Embed Links here.'));
   }
   /* status */
@@ -1073,7 +1073,7 @@ async function dcCommand(it) {
   if (d.name === 'announce') {
     const sub = (d.options && d.options[0]) || {}; const so = sub.options || [];
     const show = (a) => { const x = Z(lg, a.text, a.en || a.text).replace(/\n/g, ' '); return x.length > 600 ? x.slice(0, 600) + '…' : x; };
-    if (sub.name === 'post') { const text = clip(opt('text', so), 1500).trim(); const en = clip(opt('text_en', so), 1500).trim(); if (!text) return { content: Z(lg, '公告內容不能是空的', 'The announcement cannot be empty') }; annCache = { id: Date.now().toString(36), text, en, t: Date.now() }; await kv.set('ann', JSON.stringify(annCache)); await annPush(annCache); if (DC_ANN) dcPost(DC_ANN, { embeds: [{ color: 0xd9822b, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '📢  公告  ·  Announcement', description: text + (en ? '\n\n' + en : ''), timestamp: new Date().toISOString() }] }); return { content: Z(lg, '📢 已發布公告（遊戲內玩家下次連線時會看到' + (DC_ANN ? '，也已發到公告頻道' : '；尚未設定公告頻道 DISCORD_ANN_WEBHOOK_URL') + '）：\n> ', '📢 Announcement published (in-game players see it on their next ping' + (DC_ANN ? ', and it was posted to the announcement channel' : '; announcement channel DISCORD_ANN_WEBHOOK_URL is not set') + '):\n> ') + show(annCache) + (en ? '' : Z(lg, '\n（沒填英文，英文玩家會看到中文）', '\n(No English text given; English players will see the Chinese text)')), allowed_mentions: { parse: [] } }; }
+    if (sub.name === 'post') { const text = clip(opt('text', so), 1500).trim(); const en = clip(opt('text_en', so), 1500).trim(); if (!text) return { content: Z(lg, '公告內容不能是空的', 'The announcement cannot be empty') }; annCache = { id: Date.now().toString(36), text, en, t: Date.now() }; await kv.set('ann', JSON.stringify(annCache)); await annPush(annCache); if (DC_ANN) dcPost(DC_ANN, { embeds: [{ color: 0xd9822b, author: { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '📢  公告  ·  Announcement', description: text + (en ? '\n\n' + en : ''), timestamp: new Date().toISOString() }] }); return { content: Z(lg, '📢 已發布公告（遊戲內玩家下次連線時會看到' + (DC_ANN ? '，也已發到公告頻道' : '；尚未設定公告頻道 DISCORD_ANN_WEBHOOK_URL') + '）：\n> ', '📢 Announcement published (in-game players see it on their next ping' + (DC_ANN ? ', and it was posted to the announcement channel' : '; announcement channel DISCORD_ANN_WEBHOOK_URL is not set') + '):\n> ') + show(annCache) + (en ? '' : Z(lg, '\n（沒填英文，英文玩家會看到中文）', '\n(No English text given; English players will see the Chinese text)')), allowed_mentions: { parse: [] } }; }
     if (sub.name === 'clear') { annCache = null; await kv.del('ann'); return { content: Z(lg, '📢 已撤下公告', '📢 Announcement removed') }; }
     const a = await getAnn(); return { content: a ? Z(lg, '📢 目前公告：\n> ', '📢 Current announcement:\n> ') + show(a) : Z(lg, '目前沒有公告', 'No announcement right now'), allowed_mentions: { parse: [] } };
   }
