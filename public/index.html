@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ece3cf"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nasi Lemak"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" type="image/png" href="c/icon-180.png"><link rel="apple-touch-icon" href="c/icon-180.png"><link rel="apple-touch-icon" sizes="180x180" href="c/icon-180.png"></head><body style="margin:0">
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ece3cf"><meta name="description" content="免費線上多人卡牌遊戲，免下載，開房間和朋友或機器人一起玩！ Free online multiplayer Nasi Lemak card game."><meta property="og:type" content="website"><meta property="og:site_name" content="Nasi Lemak-webgame"><meta property="og:title" content="Nasi Lemak-webgame｜線上多人卡牌遊戲"><meta property="og:description" content="免費、免下載，開房間和朋友一起玩！ Free online multiplayer card game: play with friends or bots."><meta property="og:url" content="https://nasilemak-webgame.online/"><meta property="og:image" content="https://nasilemak-webgame.online/c/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Nasi Lemak-webgame"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Nasi Lemak-webgame｜線上多人卡牌遊戲"><meta name="twitter:image" content="https://nasilemak-webgame.online/c/og.jpg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nasi Lemak"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" type="image/png" href="c/icon-180.png"><link rel="apple-touch-icon" href="c/icon-180.png"><link rel="apple-touch-icon" sizes="180x180" href="c/icon-180.png"></head><body style="margin:0">
 <title>Nasi Lemak-webgame</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -3111,10 +3111,14 @@ function renderLobby() {
     '</div></div>';
   { const a1 = $('#app .screen'), b1 = $('#app .lobbysheet'); if (a1) a1.scrollTop = keepA; if (b1) b1.scrollTop = keepB; }
 }
+const pendBots = new Map(); /* bots just added but not yet in the player list: rapid taps must count them too */
+function botIdxOf(p) { if (typeof p.bi === 'number') return p.bi; const nm = String(p.name || ''); for (const lg of Object.keys(I18N)) { const i = String(I18N[lg].botNames || '').split(',').findIndex((x) => '🤖 ' + x === nm); if (i >= 0) return i; } return -1; }
 function addBot() {
-  const used = plist.filter((p) => p.bot).length; if (used >= 5) return;
-  const id = 'bot-' + (Date.now().toString(36));
-  db.doc(roomPath() + '/players/' + id).set({ name: botName(used), av: botAvFor(used), bot: true, joined: Date.now() });
+  const now = Date.now(); pendBots.forEach((v, k) => { if (plist.some((p) => p.id === k) || now - v.t > 8000) pendBots.delete(k); });
+  const bots = plist.filter((p) => p.bot); if (bots.length + pendBots.size >= 5) return;
+  const taken = new Set(bots.map(botIdxOf).concat([...pendBots.values()].map((v) => v.i))); let i = 0; while (taken.has(i) && i < 5) i++; if (i >= 5) i = bots.length + pendBots.size;
+  const id = 'bot-' + now.toString(36) + Math.random().toString(36).slice(2, 5); pendBots.set(id, { i, t: now });
+  db.doc(roomPath() + '/players/' + id).set({ name: botName(i), av: botAvFor(i), bot: true, bi: i, joined: now }).catch(() => pendBots.delete(id));
 }
 /* ===== app part B: game screen, animation, interactions ===== */
 function refreshMusicUI() { $$('[data-act="music"]').forEach((b) => b.classList.toggle('off', !Music.on)); const t2 = $('[data-act="musictoggle"]'); if (t2) t2.textContent = Music.on ? 'ON' : 'OFF'; }
