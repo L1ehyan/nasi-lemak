@@ -674,6 +674,23 @@ let shCache;
 async function getSh() { if (shCache === undefined) { try { const r = await kv.get('dc:share'); shCache = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : {}; } catch (e) { shCache = {}; } } return { ch: dcId(shCache.ch) || dcId(process.env.DISCORD_SHARE_CHANNEL_ID) }; }
 async function setSh(ch) { shCache = { ch }; await kv.set('dc:share', JSON.stringify(shCache)); }
 const shUrl = (x, kind) => { let u; try { u = new URL(String(x || '').trim()); } catch (e) { return ''; } if (u.protocol !== 'https:') return ''; const h = u.hostname.replace(/^www\./, '').toLowerCase(); const P = SH_P[kind]; if (P.hosts.length && !P.hosts.some((d) => h === d || h.endsWith('.' + d))) return ''; if (P.hosts.length) { u.search = ''; u.hash = ''; } return u.href; };
+/* read a public post's preview (picture + caption) the way Facebook's link crawler does, so the Discord card can show the post itself */
+const ogDec = (x) => String(x || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d));
+async function fetchOG(url, kind) {
+  try {
+    const P = SH_P[kind]; if (!P || !P.hosts.length) return null;
+    const base = process.env.DISCORD_TEST_OG || ''; const u = new URL(url); const target = base ? base + u.pathname : u.href;
+    const r = await fetch(target, { redirect: 'follow', signal: AbortSignal.timeout(7000), headers: { 'user-agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', accept: 'text/html,application/xhtml+xml', 'accept-language': 'zh-TW,zh;q=0.9,en;q=0.8' } });
+    if (!base) { const fh = new URL(r.url).hostname.replace(/^www\./, '').toLowerCase(); if (!P.hosts.some((d) => fh === d || fh.endsWith('.' + d))) return null; }
+    if (!r.ok) return null; const html = (await r.text()).slice(0, 600000); const meta = {};
+    const re = /<meta\s+[^>]*?(?:property|name)=["']([^"']+)["'][^>]*?content=["']([^"']*)["'][^>]*>|<meta\s+[^>]*?content=["']([^"']*)["'][^>]*?(?:property|name)=["']([^"']+)["'][^>]*>/gi; let m;
+    while ((m = re.exec(html))) { const k = (m[1] || m[4] || '').toLowerCase(); if (k && !meta[k]) meta[k] = ogDec(m[2] != null && m[1] ? m[2] : m[3]); }
+    const img = /^https:\/\//i.test(meta['og:image'] || '') ? meta['og:image'] : '';
+    if (!img) return null;
+    return { image: img, title: clip(meta['og:title'], 120), desc: clip(meta['og:description'], 400) };
+  } catch (e) { return null; }
+}
+
 async function dcShare(it, lg) {
   const d = it.data || {}; const sub = (d.options && d.options[0]) || {}; const so = sub.options || []; const opt = (n) => { const x = so.find((o) => o.name === n); return x ? x.value : undefined; };
   const out = (t) => ({ content: t, allowed_mentions: { parse: [] } });
@@ -684,9 +701,19 @@ async function dcShare(it, lg) {
   else if (P.hosts.length) return out(Z(lg, '⚠ 這個類型要貼上連結', '⚠ This type needs a link'));
   if (!url && !text) return out(Z(lg, '⚠ 連結和文字至少要填一個', '⚠ Fill in a link or some text'));
   const cfg = await getSh(); const ch = cfg.ch || dcId(it.channel_id); if (!ch) return out(Z(lg, '⚠ 找不到要發的頻道，請先用 `/share channel` 設定', '⚠ No channel yet, use `/share channel` first'));
-  const embed = { color: P.col, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: P.e + ' ' + P.zh + ' · ' + P.en, timestamp: new Date().toISOString() };
-  if (url) embed.url = url; embed.description = (text ? text.replace(/@(everyone|here)/g, '@​$1') + '\n\n' : '') + (url ? '👉 ' + url : '');
-  const body = { content: ping ? '@everyone' : '', embeds: [embed], allowed_mentions: ping ? { parse: ['everyone'] } : { parse: [] } };
+  const safe = (x) => String(x || '').replace(/@(everyone|here)/g, '@\u200b$1');
+  const og = url ? await fetchOG(url, kind) : null; let body;
+  if (og) { /* a card that shows the post itself: its picture and caption */
+    const embed = { color: P.col, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: P.e + ' ' + P.zh + ' · ' + P.en, url, image: { url: og.image }, footer: { text: new URL(url).hostname.replace(/^www\./, '') }, timestamp: new Date().toISOString() };
+    const cap = og.desc ? '> ' + safe(og.desc).replace(/\n+/g, '\n> ').slice(0, 350) : '';
+    embed.description = [text ? safe(text) : '', cap].filter(Boolean).join('\n\n') || undefined;
+    body = { content: ping ? '@everyone' : '', embeds: [embed], allowed_mentions: ping ? { parse: ['everyone'] } : { parse: [] } };
+  } else if (url) { /* could not read it: let Discord build its own preview from the plain link */
+    body = { content: (ping ? '@everyone ' : '') + P.e + ' **' + P.zh + ' · ' + P.en + '**\n' + (text ? safe(text) + '\n' : '') + url, allowed_mentions: ping ? { parse: ['everyone'] } : { parse: [] } };
+  } else {
+    const embed = { color: P.col, author: { name: 'Nasi Lemak-webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: P.e + ' ' + P.zh + ' · ' + P.en, description: safe(text), timestamp: new Date().toISOString() };
+    body = { content: ping ? '@everyone' : '', embeds: [embed], allowed_mentions: ping ? { parse: ['everyone'] } : { parse: [] } };
+  }
   if (url) body.components = [{ type: 1, components: [{ type: 2, style: 5, label: Z(lg, '前往查看 Open', 'Open'), url }] }];
   const r = await dcBot('POST', '/channels/' + ch + '/messages', body);
   return out(r.ok ? Z(lg, '✅ 已發到 <#' + ch + '>', '✅ Posted in <#' + ch + '>') : Z(lg, '⚠ 發不出去（' + r.status + '）。機器人需要那個頻道的「檢視頻道、發送訊息、嵌入連結」' + (ping ? '和「提及 @everyone」' : '') + '權限。', '⚠ Could not post (' + r.status + '). The bot needs View Channel, Send Messages and Embed Links' + (ping ? ' and Mention Everyone' : '') + ' there.'));
