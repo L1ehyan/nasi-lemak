@@ -1050,6 +1050,73 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 .igbtn{display:inline-flex;align-items:center;justify-content:center;padding-left:9px;padding-right:9px;text-decoration:none;color:#fff;border-color:#c13584;background:linear-gradient(45deg,#f9a03c,#e1306c 52%,#8a3ab9)}.igbtn:hover{filter:brightness(1.08)}.igbtn svg{flex:none}.morelist a.igrow svg{color:#e1306c}
 .dcbtn:hover{background:#4752c4}.dcbtn svg{flex:none}
 .morelist a.btn{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit}.morelist a.dcrow svg{color:#5865f2}
+
+/* ---- medal badges ---- */
+.nb{display:block;width:100%;height:100%;overflow:visible}
+.tbadge{border:0!important;background:none!important;box-shadow:none!important;padding:0;width:22px;height:22px}
+.tbadge.big{width:68px;height:68px}
+.ttl2 .tbadge{width:20px;height:20px}
+.tbadge.lock{filter:none;opacity:1}
+.nb-legend{filter:drop-shadow(0 0 4px rgba(255,190,70,.9))}.nb-epic{filter:drop-shadow(0 1px 2px rgba(150,90,0,.4))}.nb-common,.nb-rare{filter:drop-shadow(0 1px 1.5px rgba(60,40,10,.35))}
+.nb .sp{transform-box:fill-box;transform-origin:center;animation:nbtw 1.7s ease-in-out infinite}.nb .sp.s2{animation-delay:.8s}
+@keyframes nbtw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.55)}}
+.ach .achb{width:38px;height:38px;flex:none;font-size:0}
+.tcell .tbadge.big{margin:0 auto 2px}
+/* ---- celebration ---- */
+.celeb{position:fixed;left:0;right:0;top:12%;z-index:2300;display:flex;justify-content:center;pointer-events:none;animation:celIn .6s cubic-bezier(.2,1.4,.4,1) both}
+.celeb.out{animation:celOut .38s ease-in both}
+.celeb .cc{position:relative;width:min(88vw,330px);padding:16px 18px 18px;border-radius:26px;text-align:center;background:linear-gradient(180deg,#fffaf0,#fbe6b8);border:3px solid #e0a020;box-shadow:0 20px 56px rgba(0,0,0,.4),0 0 0 7px rgba(255,214,102,.4);overflow:hidden}
+.celeb.r-legend .cc{background:linear-gradient(180deg,#2c1f70,#150e3d);border-color:#ffd25a;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 7px rgba(255,210,90,.35),0 0 40px rgba(194,122,255,.55)}
+.celeb.r-legend b{color:#fff}.celeb.r-legend small{color:#d8cffa}.celeb.r-legend .ctop{color:#ffd25a}
+.celeb .rays{position:absolute;left:50%;top:92px;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,102,.5) 0 9deg,rgba(255,214,102,0) 9deg 18deg);animation:celSpin 10s linear infinite;-webkit-mask-image:radial-gradient(circle,#000 18%,transparent 68%);mask-image:radial-gradient(circle,#000 18%,transparent 68%)}
+.celeb .ctop{position:relative;font-weight:900;font-size:17px;letter-spacing:.04em;color:#a35a00}body.bigtext .celeb .ctop{font-size:20.1px}
+.celeb .cmedal{position:relative;width:116px;height:116px;margin:8px auto 2px;animation:celPop .95s .12s both}
+.celeb b{position:relative;display:block;font-size:25px;font-weight:900;line-height:1.2;color:#3a2a1a}
+.celeb .rtag{position:relative;display:inline-block;margin:6px 0 4px}
+.celeb small{position:relative;display:block;font-size:13px;line-height:1.4;color:#6b5a44}body.bigtext .celeb small{font-size:15.3px}
+@keyframes celIn{from{transform:translateY(-46px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes celOut{to{transform:translateY(-30px) scale(.9);opacity:0}}
+@keyframes celPop{0%{transform:scale(.15) rotate(-30deg)}55%{transform:scale(1.22) rotate(9deg)}100%{transform:none}}
+@keyframes celSpin{to{transform:rotate(360deg)}}
+/* ---- lobby tour ---- */
+#tour{position:fixed;inset:0;z-index:2400}
+#tour .tdim{position:absolute;inset:0;background:rgba(28,18,8,.0)}
+#tour.center .tdim{background:rgba(28,18,8,.66)}
+#tour .tspot{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(28,18,8,.66);border:3px solid #ffb43a;transition:left .25s,top .25s,width .25s,height .25s,opacity .2s;pointer-events:none;animation:tpulse 1.4s ease-in-out infinite}
+#tour.hot .tspot{border-color:#ff6a3a;border-width:4px}
+#tour .tbub{position:fixed;background:#fffaf0;border:3px solid #3a2a1a;border-radius:20px;padding:14px 15px;box-shadow:0 14px 40px rgba(0,0,0,.45);transition:left .25s,top .25s;color:#3a2a1a}
+#tour .tt{font-weight:900;font-size:18px;line-height:1.25}body.bigtext #tour .tt{font-size:21.2px}
+#tour .tx{font-size:14.5px;line-height:1.55;margin:6px 0 10px;color:#4a3a28}body.bigtext #tour .tx{font-size:17.1px}
+#tour .tdots{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+#tour .tdots i{width:7px;height:7px;border-radius:50%;background:#dccfb2}#tour .tdots i.on{width:18px;border-radius:5px;background:#d9822b}
+#tour .trow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#tour.center .trow{flex-direction:column}#tour.center .trow .btn{width:100%}
+@keyframes tpulse{50%{border-color:#fff2c4}}
+
+/* ---- first-visit Google gate ---- */
+.gatecard{margin-top:14px;padding:16px 14px 12px;border-radius:20px;background:#fffaf0;border:3px solid #3a2a1a;box-shadow:0 5px 0 rgba(58,42,26,.9)}
+.gatecard h2{margin:0 0 4px;text-align:center;font-size:21px}
+.gatewhy{list-style:none;margin:12px 0 6px;padding:0;display:flex;flex-direction:column;gap:8px}
+.gatewhy li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;text-align:left}body.bigtext .gatewhy li{font-size:15.9px}
+.gatewhy li span{flex:none;width:28px;height:28px;border-radius:50%;background:#ffe6b0;display:flex;align-items:center;justify-content:center;font-size:15px}body.bigtext .gatewhy li span{font-size:17.7px}
+.gatewhy li:last-child{opacity:.8}
+.gate .gbtn{margin:12px 0 2px}
+.gateskip{display:block;width:100%;margin:14px 0 6px}
+
+/* ---- in-game tips ---- */
+#tip{position:fixed;left:50%;top:max(58px,calc(env(safe-area-inset-top,0px) + 52px));transform:translateX(-50%);z-index:1600;width:min(94vw,440px);display:flex;gap:9px;align-items:flex-start;padding:10px 10px 10px 12px;border-radius:16px;background:#fffaf0;border:2.5px solid #3a2a1a;box-shadow:0 8px 24px rgba(0,0,0,.35);color:#3a2a1a;animation:tipIn .35s cubic-bezier(.2,1.3,.4,1) both}
+#tip.out{animation:tipOut .25s ease-in both}
+#tip .tbulb{font-size:22px;line-height:1.1;flex:none}
+#tip .tbody{flex:1;min-width:0;font-size:13.5px;line-height:1.45}body.bigtext #tip .tbody{font-size:15.9px}
+#tip .tbody b{display:block;font-size:12px;color:#c0651a;margin-bottom:1px;letter-spacing:.04em}body.bigtext #tip .tbody b{font-size:14.2px}
+#tip .tbtn{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex:none}
+#tip .tbtn button{border:0;background:none;font:inherit;cursor:pointer;color:#7b6d59;padding:2px 4px}
+#tip .tbtn button[data-tip=x]{font-size:17px;line-height:1;font-weight:800;color:#3a2a1a}body.bigtext #tip .tbtn button[data-tip=x]{font-size:20.1px}
+#tip .tbtn button[data-tip=off]{font-size:11px;text-decoration:underline}body.bigtext #tip .tbtn button[data-tip=off]{font-size:13.0px}
+@keyframes tipIn{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes tipOut{to{opacity:0;transform:translate(-50%,-10px)}}
+
+.gok{margin:8px auto 2px;width:fit-content;max-width:100%;padding:5px 12px;border-radius:99px;background:#dff3df;border:2px solid #2f7d4f;color:#1f5a38;font-weight:800;font-size:13px;text-align:center}body.bigtext .gok{font-size:15.3px}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>(function(){
@@ -1862,7 +1929,7 @@ Object.assign(I18N.zh, {
   modeDailySub: '每天一副固定牌，只能挑戰一次',
   modeLobby: '遊戲大廳', modeLobbySub: '加入別人公開的房間',
   roomPw: '房間密碼', roomPwPh: '設定 3–12 個字的密碼', roomPwShort: '密碼至少 3 個字', roomPwT: '這是私人房間', roomPwAsk: '請輸入房主設定的密碼才能進入', roomPwWrong: '密碼不正確，請再試一次', roomPwGo: '進入房間',
-  welcomeBack: '歡迎回來，', welcomeCloud: '已登入雲端存檔', editProf: '修改名字／頭像', acctLogoutS: '登出', guestNote: '不登入也能完整遊玩，戰績只存在這支手機。', haveAcct: '已有帳號？登入後戰績、稱號、等級都會跟著你',
+  loggedChip: '已登入雲端帳號：{0}', gateLoad: '載入中…', gateT: '先用 Google 登入吧', gateSub: '一鍵登入，不用記密碼。登入後再選名字和頭像。', gateW1: '戰績、等級、稱號存在雲端，換手機、換電腦也不會不見', gateW2: '成就和稱號即時存檔，清除瀏覽器資料也救得回來', gateW3: '可以加好友、一起開房，上全服排行榜', gateW4: '沒有登入的話，資料只存在這支手機，清掉瀏覽器就沒了', gateSkip: '先不登入，以訪客遊玩', gateSkipNote: '訪客也能完整遊玩，之後隨時可以在大廳登入。', welcomeBack: '歡迎回來，', welcomeCloud: '已登入雲端存檔', editProf: '修改名字／頭像', acctLogoutS: '登出', guestNote: '不登入也能完整遊玩，戰績只存在這支手機。', haveAcct: '已有帳號？登入後戰績、稱號、等級都會跟著你',
   codeLoginSum: '用恢復碼登入／建立雲端存檔', acctCreateS: '建立雲端存檔（取得恢復碼）', acctCreateNote: '會使用上方的名字和頭像，並保留這支手機上的戰績。', newAcctNote: '雲端帳號已建立！請確認你的名字和頭像，之後登入都會沿用。', editProfNote: '修改後按「進入遊戲」就會同步到雲端。', enterGuest: '以訪客進入遊戲',
   questShort: '今日 {0}/3 · 本週 {1}/3', xpQuestPart: '對局 {0} + 任務 {1}', lvUp: '升級了！現在是 Lv.{0}', questDone: '任務完成：{0}（+{1} XP）', questAllDay: '今日任務全數完成，額外 +50 XP！', questAllWeek: '本週任務全數完成，額外 +150 XP！',
   questTitle: '任務', questDaily: '每日任務', questWeekly: '每週任務', questAllDayHint: '全部完成可再得 +50 XP', questAllDayGot: '今日任務全數完成 ✔（已領 +50 XP）', questAllWeekHint: '全部完成可再得 +150 XP', questAllWeekGot: '本週任務全數完成 ✔（已領 +150 XP）',
@@ -1883,7 +1950,7 @@ Object.assign(I18N.en, {
   modeDailySub: 'One fixed deck a day, one attempt',
   modeLobby: 'Game lobby', modeLobbySub: 'Join a public room',
   roomPw: 'Room password', roomPwPh: 'Set a 3–12 character password', roomPwShort: 'Password needs at least 3 characters', roomPwT: 'Private room', roomPwAsk: 'Enter the password set by the host to join', roomPwWrong: 'Wrong password, try again', roomPwGo: 'Join room',
-  welcomeBack: 'Welcome back, ', welcomeCloud: 'Signed in to your cloud save', editProf: 'Edit name / avatar', acctLogoutS: 'Log out', guestNote: 'You can play fully without an account; stats stay on this phone.', haveAcct: 'Have an account? Stats, titles and level follow you',
+  loggedChip: 'Signed in: {0}', gateLoad: 'Loading…', gateT: 'Sign in with Google first', gateSub: 'One tap, no password. Pick your name and avatar after signing in.', gateW1: 'Stats, level and titles live in the cloud and follow you to any phone or computer', gateW2: 'Achievements and titles save instantly and survive clearing your browser', gateW3: 'Add friends, play together and appear on the global leaderboard', gateW4: 'Without signing in, data stays on this phone only and is lost if the browser is cleared', gateSkip: 'Skip, play as guest', gateSkipNote: 'Guests can play everything. You can sign in from the lobby any time.', welcomeBack: 'Welcome back, ', welcomeCloud: 'Signed in to your cloud save', editProf: 'Edit name / avatar', acctLogoutS: 'Log out', guestNote: 'You can play fully without an account; stats stay on this phone.', haveAcct: 'Have an account? Stats, titles and level follow you',
   codeLoginSum: 'Log in with recovery code / create a cloud save', acctCreateS: 'Create cloud save (get a recovery code)', acctCreateNote: 'Uses the name and avatar above and keeps this phone\'s stats.', newAcctNote: 'Cloud account created! Confirm your name and avatar, we will reuse them next time.', editProfNote: 'Tap "Enter game" to sync changes to the cloud.', enterGuest: 'Play as guest',
   questShort: 'Today {0}/3 · Week {1}/3', xpQuestPart: 'game {0} + quests {1}', lvUp: 'Level up! You are now Lv.{0}', questDone: 'Quest complete: {0} (+{1} XP)', questAllDay: 'All daily quests done, bonus +50 XP!', questAllWeek: 'All weekly quests done, bonus +150 XP!',
   questTitle: 'Quests', questDaily: 'Daily quests', questWeekly: 'Weekly quests', questAllDayHint: 'Finish all for +50 XP', questAllDayGot: 'All daily quests done ✔ (+50 XP claimed)', questAllWeekHint: 'Finish all for +150 XP', questAllWeekGot: 'All weekly quests done ✔ (+150 XP claimed)',
@@ -2092,6 +2159,7 @@ function snd(kind) {
     else if (kind === 'heart') { tone(70, .16, 'sine', .22); tone(60, .16, 'sine', .2, .2); }
     else if (kind === 'boom') { tone(80, .5, 'sawtooth', .13); tone(55, .5, 'sine', .16); noise(.4, .18, 200); }
     else if (kind === 'zap') { tone(900, .25, 'square', .05); tone(300, .35, 'sawtooth', .06, .08); noise(.2, .1, 4000); }
+    else if (kind === 'ach') { [659, 784, 988, 1319].forEach((f, i) => tone(f, .3, 'triangle', .1, i * .1)); tone(1568, .7, 'sine', .07, .42); noise(.22, .06, 5000); }
     else if (kind === 'win') { [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, 'triangle', .09, i * .13)); }
   } catch (e) { /* ignore */ }
 }
@@ -2582,38 +2650,38 @@ function sendAction(a) {
 
 /* ===== stats, achievements, titles, optional cloud account ===== */
 const ACHS = [
-  { id: 'first', zh: '首勝', en: 'First win', dz: '贏下第一場', de: 'Win your first game', ok: (s) => s.wins >= 1 },
-  { id: 'chef', zh: '大廚', en: 'Head chef', dz: '一局做出 4 包以上', de: 'Make 4+ packs in one game', ok: (s) => s.maxPacks >= 4 },
-  { id: 'swat', zh: '拍蒼蠅高手', en: 'Fly swatter', dz: '一局拍掉 2 隻蒼蠅', de: 'Swat 2 flies in one game', ok: (s) => s.maxSwat >= 2 },
-  { id: 'crow', zh: '趕鴉達人', en: 'Crow chaser', dz: '累計趕烏鴉 10 次', de: 'Chase crows 10 times', ok: (s) => s.chase >= 10 },
-  { id: 'trade', zh: '生意人', en: 'Dealmaker', dz: '累計成功交易 5 次', de: 'Complete 5 trades', ok: (s) => s.trade >= 5 },
-  { id: 'vet', zh: '老饕', en: 'Regular', dz: '玩滿 10 場', de: 'Play 10 games', ok: (s) => s.played >= 10 },
-  { id: 'streak', zh: '三連勝', en: 'Hat trick', dz: '連勝 3 場', de: 'Win 3 in a row', ok: (s) => s.maxStreak >= 3 },
-  { id: 'daily', zh: '每日冠軍', en: 'Daily champ', dz: '贏下一次每日挑戰', de: 'Win a daily challenge', ok: (s) => s.dailyWins >= 1 },
-  { id: 'wins10', zh: '十勝達成', en: '10 wins', dz: '累計 10 勝', de: '10 wins in total', ok: (s) => s.wins >= 10 },
-  { id: 'wins25', zh: '二十五勝', en: '25 wins', dz: '累計 25 勝', de: '25 wins in total', ok: (s) => s.wins >= 25 },
-  { id: 'wins50', zh: '五十勝', en: '50 wins', dz: '累計 50 勝', de: '50 wins in total', ok: (s) => s.wins >= 50 },
-  { id: 'played50', zh: '五十場老手', en: '50 games', dz: '累計玩滿 50 場', de: 'Play 50 games', ok: (s) => s.played >= 50 },
-  { id: 'played100', zh: '百場傳奇', en: '100 games', dz: '累計玩滿 100 場', de: 'Play 100 games', ok: (s) => s.played >= 100 },
-  { id: 'packs50', zh: '包飯達人', en: 'Pack master', dz: '累計做出 50 包椰漿飯', de: 'Make 50 packs in total', ok: (s) => s.packs >= 50 },
-  { id: 'packs200', zh: '飯糰工廠', en: 'Pack factory', dz: '累計做出 200 包椰漿飯', de: 'Make 200 packs in total', ok: (s) => s.packs >= 200 },
-  { id: 'maxpacks6', zh: '極限大廚', en: 'Extreme chef', dz: '一局做出 6 包以上', de: 'Make 6+ packs in one game', ok: (s) => s.maxPacks >= 6 },
-  { id: 'swat20', zh: '滅蠅部隊', en: 'Fly exterminator', dz: '累計拍掉 20 隻蒼蠅', de: 'Swat 20 flies in total', ok: (s) => s.swat >= 20 },
-  { id: 'chase50', zh: '烏鴉剋星', en: 'Crow nemesis', dz: '累計趕烏鴉 50 次', de: 'Chase crows 50 times', ok: (s) => s.chase >= 50 },
-  { id: 'trade25', zh: '談判專家', en: 'Negotiator', dz: '累計成功交易 25 次', de: 'Complete 25 trades', ok: (s) => s.trade >= 25 },
-  { id: 'streak5', zh: '五連勝', en: '5 in a row', dz: '連勝 5 場', de: 'Win 5 in a row', ok: (s) => s.maxStreak >= 5 },
-  { id: 'streak7', zh: '七連勝', en: '7 in a row', dz: '連勝 7 場', de: 'Win 7 in a row', ok: (s) => s.maxStreak >= 7 },
-  { id: 'daily3', zh: '每日三勝', en: 'Daily x3', dz: '累計贏下 3 次每日挑戰', de: 'Win 3 daily challenges', ok: (s) => s.dailyWins >= 3 },
-  { id: 'daily7', zh: '七日不輟', en: '7-day streak', dz: '每日挑戰連續 7 天獲勝', de: 'Win daily challenge 7 days in a row', ok: (s) => dailyBest(s) >= 7 },
-  { id: 'lv10', zh: '等級 10', en: 'Level 10', dz: '升到 Lv.10', de: 'Reach Lv.10', ok: (s) => lvOf(s.xp).lv >= 10 },
-  { id: 'lv25', zh: '等級 25', en: 'Level 25', dz: '升到 Lv.25', de: 'Reach Lv.25', ok: (s) => lvOf(s.xp).lv >= 25 },
-  { id: 'quest10', zh: '勤勞食客', en: 'Quest runner', dz: '完成 10 個任務', de: 'Complete 10 quests', ok: (s) => (s.qd || 0) >= 10 },
-  { id: 'quest50', zh: '任務達人', en: 'Quest master', dz: '完成 50 個任務', de: 'Complete 50 quests', ok: (s) => (s.qd || 0) >= 50 },
-  { id: 'fl3', zh: '火花點亮', en: 'Spark lit', dz: '火花連續 3 天', de: 'Flame streak of 3 days', ok: (s) => s.fb >= 3 },
-  { id: 'fl7', zh: '一週不間斷', en: 'A week strong', dz: '火花連續 7 天', de: 'Flame streak of 7 days', ok: (s) => s.fb >= 7 },
-  { id: 'fl14', zh: '兩週不間斷', en: 'Two weeks strong', dz: '火花連續 14 天', de: 'Flame streak of 14 days', ok: (s) => s.fb >= 14 },
-  { id: 'fl30', zh: '整月不熄', en: 'A whole month', dz: '火花連續 30 天', de: 'Flame streak of 30 days', ok: (s) => s.fb >= 30 },
-  { id: 'fl100', zh: '百日火種', en: '100-day flame', dz: '火花連續 100 天', de: 'Flame streak of 100 days', ok: (s) => s.fb >= 100 },
+  { id: 'first', zh: '首勝滋味', en: 'First Bite of Victory', dz: '贏下你的第一場', de: 'Win your very first game', ok: (s) => s.wins >= 1 },
+  { id: 'chef', zh: '四包大廚', en: 'Four-Pack Chef', dz: '一局做出 4 包以上椰漿飯', de: 'Make 4+ Nasi Lemak in one game', ok: (s) => s.maxPacks >= 4 },
+  { id: 'swat', zh: '蒼蠅殺手', en: 'Fly Swatter', dz: '一局拍掉 2 隻蒼蠅', de: 'Swat 2 flies in one game', ok: (s) => s.maxSwat >= 2 },
+  { id: 'crow', zh: '驅鴉能手', en: 'Crow Chaser', dz: '累計趕走烏鴉 10 次', de: 'Chase away crows 10 times', ok: (s) => s.chase >= 10 },
+  { id: 'trade', zh: '生意起步', en: 'Open for Business', dz: '累計成功交易 5 次', de: 'Complete 5 trades', ok: (s) => s.trade >= 5 },
+  { id: 'vet', zh: '常客報到', en: 'Regular Customer', dz: '玩滿 10 場', de: 'Play 10 games', ok: (s) => s.played >= 10 },
+  { id: 'streak', zh: '三連勝', en: 'Hat Trick', dz: '連勝 3 場', de: 'Win 3 in a row', ok: (s) => s.maxStreak >= 3 },
+  { id: 'daily', zh: '今日之星', en: 'Daily Star', dz: '贏下一次每日挑戰', de: 'Win a daily challenge', ok: (s) => s.dailyWins >= 1 },
+  { id: 'wins10', zh: '十勝老手', en: 'Ten Wins Strong', dz: '累計 10 勝', de: '10 wins in total', ok: (s) => s.wins >= 10 },
+  { id: 'wins25', zh: '廿五勝高手', en: '25 and Counting', dz: '累計 25 勝', de: '25 wins in total', ok: (s) => s.wins >= 25 },
+  { id: 'wins50', zh: '半百勝將', en: 'Half-Century', dz: '累計 50 勝', de: '50 wins in total', ok: (s) => s.wins >= 50 },
+  { id: 'played50', zh: '五十盤食客', en: '50 Plates Served', dz: '累計玩滿 50 場', de: 'Play 50 games', ok: (s) => s.played >= 50 },
+  { id: 'played100', zh: '百場傳說', en: 'Centurion Diner', dz: '累計玩滿 100 場', de: 'Play 100 games', ok: (s) => s.played >= 100 },
+  { id: 'packs50', zh: '包飯能手', en: 'Pack Pro', dz: '累計做出 50 包椰漿飯', de: 'Make 50 packs in total', ok: (s) => s.packs >= 50 },
+  { id: 'packs200', zh: '飯糰大工廠', en: 'Rice Factory', dz: '累計做出 200 包椰漿飯', de: 'Make 200 packs in total', ok: (s) => s.packs >= 200 },
+  { id: 'maxpacks6', zh: '極限出餐', en: 'Overdrive Kitchen', dz: '一局做出 6 包以上', de: 'Make 6+ packs in one game', ok: (s) => s.maxPacks >= 6 },
+  { id: 'swat20', zh: '滅蠅大隊', en: 'Fly Squad', dz: '累計拍掉 20 隻蒼蠅', de: 'Swat 20 flies in total', ok: (s) => s.swat >= 20 },
+  { id: 'chase50', zh: '烏鴉剋星', en: 'Crow Nemesis', dz: '累計趕烏鴉 50 次', de: 'Chase crows 50 times', ok: (s) => s.chase >= 50 },
+  { id: 'trade25', zh: '談判桌贏家', en: 'Deal Closer', dz: '累計成功交易 25 次', de: 'Complete 25 trades', ok: (s) => s.trade >= 25 },
+  { id: 'streak5', zh: '五連勝', en: 'Unstoppable', dz: '連勝 5 場', de: 'Win 5 in a row', ok: (s) => s.maxStreak >= 5 },
+  { id: 'streak7', zh: '七連勝神話', en: 'Seven Heavens', dz: '連勝 7 場', de: 'Win 7 in a row', ok: (s) => s.maxStreak >= 7 },
+  { id: 'daily3', zh: '每日三冠', en: 'Triple Daily', dz: '累計贏下 3 次每日挑戰', de: 'Win 3 daily challenges', ok: (s) => s.dailyWins >= 3 },
+  { id: 'daily7', zh: '七日不輟', en: 'Seven Days Straight', dz: '每日挑戰連續 7 天獲勝', de: 'Win the daily challenge 7 days in a row', ok: (s) => dailyBest(s) >= 7 },
+  { id: 'lv10', zh: '小有名氣', en: 'Rising Name', dz: '升到 Lv.10', de: 'Reach Lv.10', ok: (s) => lvOf(s.xp).lv >= 10 },
+  { id: 'lv25', zh: '資深老饕', en: 'Seasoned Gourmand', dz: '升到 Lv.25', de: 'Reach Lv.25', ok: (s) => lvOf(s.xp).lv >= 25 },
+  { id: 'quest10', zh: '勤勞食客', en: 'Eager Eater', dz: '完成 10 個任務', de: 'Complete 10 quests', ok: (s) => (s.qd || 0) >= 10 },
+  { id: 'quest50', zh: '任務大師', en: 'Quest Master', dz: '完成 50 個任務', de: 'Complete 50 quests', ok: (s) => (s.qd || 0) >= 50 },
+  { id: 'fl3', zh: '星火初燃', en: 'Spark Lit', dz: '火花連續 3 天', de: 'Keep your flame lit 3 days in a row', ok: (s) => s.fb >= 3 },
+  { id: 'fl7', zh: '一週不熄', en: 'A Week Aglow', dz: '火花連續 7 天', de: 'Flame streak of 7 days', ok: (s) => s.fb >= 7 },
+  { id: 'fl14', zh: '雙週烈焰', en: 'Fortnight Flame', dz: '火花連續 14 天', de: 'Flame streak of 14 days', ok: (s) => s.fb >= 14 },
+  { id: 'fl30', zh: '整月烈火', en: 'Month of Fire', dz: '火花連續 30 天', de: 'Flame streak of 30 days', ok: (s) => s.fb >= 30 },
+  { id: 'fl100', zh: '百日火種', en: 'Century Flame', dz: '火花連續 100 天', de: 'Flame streak of 100 days', ok: (s) => s.fb >= 100 },
 ];
 const ACH = ACHS.map((x) => x.id);
 const achN = (k) => { const x = ACHS.find((y) => y.id === k); return x ? (lang === 'zh' ? x.zh : x.en) : k; };
@@ -2711,10 +2779,10 @@ function qAdopt(r) { if (!r) return; const mine = qLoad(); const m = qMerge(mine
 function questCount() { const q = qLoad(); return { d: q.dq.filter((x) => x.done).length, w: q.wq.filter((x) => x.done).length }; }
 /* titles: shown next to your name in games. Each one unlocks from your stats. */
 const TITLES = [
-  { id: 'rookie', rar: 'common', zh: '新手食客', en: 'Newbie Diner', dz: '每位玩家的起點', de: 'Everyone starts here', ok: () => true },
+  { id: 'rookie', rar: 'common', zh: '新手食客', en: 'Fresh Diner', dz: '每位玩家的起點', de: 'Everyone starts here', ok: () => true },
   { id: 'first', rar: 'common', zh: '初嚐勝利', en: 'First Taste', dz: '贏下第一場', de: 'Win your first game', ok: (s) => s.wins >= 1 },
-  { id: 'regular', rar: 'common', zh: '老饕', en: 'Regular', dz: '玩滿 10 場', de: 'Play 10 games', ok: (s) => s.played >= 10 },
-  { id: 'dealer', rar: 'common', zh: '生意高手', en: 'Dealmaker', dz: '累計成功交易 5 次', de: 'Complete 5 trades', ok: (s) => s.trade >= 5 },
+  { id: 'regular', rar: 'common', zh: '熟客老饕', en: 'Regular Foodie', dz: '玩滿 10 場', de: 'Play 10 games', ok: (s) => s.played >= 10 },
+  { id: 'dealer', rar: 'common', zh: '精明小販', en: 'Savvy Hawker', dz: '累計成功交易 5 次', de: 'Complete 5 trades', ok: (s) => s.trade >= 5 },
   { id: 'chef', rar: 'rare', zh: '椰漿大廚', en: 'Head Chef', dz: '一局做出 4 包以上', de: 'Make 4+ packs in one game', ok: (s) => s.maxPacks >= 4 },
   { id: 'swat', rar: 'rare', zh: '蒼蠅剋星', en: 'Fly Slayer', dz: '一局拍掉 2 隻蒼蠅', de: 'Swat 2 flies in one game', ok: (s) => s.maxSwat >= 2 },
   { id: 'crow', rar: 'rare', zh: '逐鴉者', en: 'Crow Chaser', dz: '累計趕烏鴉 10 次', de: 'Chase crows 10 times', ok: (s) => s.chase >= 10 },
@@ -2725,14 +2793,14 @@ const TITLES = [
   { id: 'streak5', rar: 'epic', zh: '不敗食神', en: 'Unbeaten Gourmet', dz: '連勝 5 場', de: 'Win 5 games in a row', ok: (s) => s.maxStreak >= 5 },
   { id: 'daily7', rar: 'epic', zh: '七日不輟', en: 'Seven-Day Devotee', dz: '每日挑戰連續 7 天獲勝', de: 'Win the daily challenge 7 days in a row', ok: (s) => dailyBest(s) >= 7 },
   { id: 'played50', rar: 'rare', zh: '飯桌常駐', en: 'Table Regular', dz: '累計玩滿 50 場', de: 'Play 50 games', ok: (s) => s.played >= 50 },
-  { id: 'packs50', rar: 'rare', zh: '包飯達人', en: 'Pack Master', dz: '累計做出 50 包椰漿飯', de: 'Make 50 packs in total', ok: (s) => s.packs >= 50 },
-  { id: 'trade25', rar: 'rare', zh: '談判專家', en: 'Negotiator', dz: '累計成功交易 25 次', de: 'Complete 25 trades', ok: (s) => s.trade >= 25 },
-  { id: 'swat20', rar: 'epic', zh: '滅蠅部隊', en: 'Fly Exterminator', dz: '累計拍掉 20 隻蒼蠅', de: 'Swat 20 flies in total', ok: (s) => s.swat >= 20 },
-  { id: 'chase50', rar: 'epic', zh: '烏鴉剋星', en: 'Crow Nemesis', dz: '累計趕烏鴉 50 次', de: 'Chase crows 50 times', ok: (s) => s.chase >= 50 },
-  { id: 'maxpacks6', rar: 'epic', zh: '極限大廚', en: 'Extreme Chef', dz: '一局做出 6 包以上', de: 'Make 6+ packs in one game', ok: (s) => s.maxPacks >= 6 },
+  { id: 'packs50', rar: 'rare', zh: '打包宗師', en: 'Takeaway Maestro', dz: '累計做出 50 包椰漿飯', de: 'Make 50 packs in total', ok: (s) => s.packs >= 50 },
+  { id: 'trade25', rar: 'rare', zh: '夜市談判王', en: 'Pasar Malam Tycoon', dz: '累計成功交易 25 次', de: 'Complete 25 trades', ok: (s) => s.trade >= 25 },
+  { id: 'swat20', rar: 'epic', zh: '蠅見愁', en: 'Fly Terror', dz: '累計拍掉 20 隻蒼蠅', de: 'Swat 20 flies in total', ok: (s) => s.swat >= 20 },
+  { id: 'chase50', rar: 'epic', zh: '烏鴉噩夢', en: 'Crow\'s Nightmare', dz: '累計趕烏鴉 50 次', de: 'Chase crows 50 times', ok: (s) => s.chase >= 50 },
+  { id: 'maxpacks6', rar: 'epic', zh: '椰漿狂廚', en: 'Frenzy Chef', dz: '一局做出 6 包以上', de: 'Make 6+ packs in one game', ok: (s) => s.maxPacks >= 6 },
   { id: 'wins50', rar: 'epic', zh: '連鎖店主', en: 'Franchise Owner', dz: '累計 50 勝', de: '50 wins in total', ok: (s) => s.wins >= 50 },
   { id: 'played200', rar: 'epic', zh: '營業到打烊', en: 'Open Till Close', dz: '累計玩滿 200 場', de: 'Play 200 games', ok: (s) => s.played >= 200 },
-  { id: 'daily15', rar: 'epic', zh: '每日常客', en: 'Daily Regular', dz: '累計贏下 15 次每日挑戰', de: 'Win 15 daily challenges', ok: (s) => s.dailyWins >= 15 },
+  { id: 'daily15', rar: 'epic', zh: '每日座上賓', en: 'Daily VIP', dz: '累計贏下 15 次每日挑戰', de: 'Win 15 daily challenges', ok: (s) => s.dailyWins >= 15 },
   { id: 'streak7', rar: 'legend', zh: '無雙食神', en: 'Peerless Gourmet', dz: '連勝 7 場', de: 'Win 7 games in a row', ok: (s) => s.maxStreak >= 7 },
   { id: 'lv5', rar: 'common', zh: '香蕉葉學徒', en: 'Banana-leaf Apprentice', dz: '升到 Lv.5', de: 'Reach Lv.5', ok: (s) => lvOf(s.xp).lv >= 5 },
   { id: 'lv10', rar: 'rare', zh: '炒鍋達人', en: 'Wok Adept', dz: '升到 Lv.10', de: 'Reach Lv.10', ok: (s) => lvOf(s.xp).lv >= 10 },
@@ -2749,20 +2817,19 @@ const TITLES = [
   { id: 'fl100', rar: 'legend', zh: '百日不滅', en: 'Undying Flame', dz: '火花連續 100 天', de: 'Flame streak of 100 days', ok: (s) => s.fb >= 100 },
 ];
 const tName = (x) => (lang === 'zh' ? x.zh : x.en);
-const TIC = { rookie: '🍚', first: '🥇', regular: '🍽️', dealer: '🤝', chef: '👨‍🍳', swat: '🪰', crow: '🐦', streak3: '⭐', daily: '🗓️', wins10: '🌶️', wins25: '👑', streak5: '⚡', daily7: '📅', played50: '🪑', packs50: '📦', trade25: '💼', swat20: '🧹', chase50: '🦅', maxpacks6: '🍱', wins50: '🏪', played200: '🌙', daily15: '🏅', streak7: '💫', lv5: '🍃', lv10: '🍳', lv20: '🥘', lv30: '🥥', lv40: '🏆', lv50: '🌟', wins100: '🔱', fl3: '🕯️', fl7: '🔥', fl14: '☄️', fl30: '🌋', fl60: '☀️', fl100: '🐲' };
-TITLES.forEach((x) => { x.ic = TIC[x.id] || '🍚'; });
-const titlesOf = (st) => TITLES.filter((x) => x.ok(st)).map((x) => x.id);
+let titX = {}; try { titX = JSON.parse(load('nl_titx') || '{}') || {}; } catch (e) { titX = {}; }
+const titlesOf = (st) => TITLES.filter((x) => x.ok(st) || titX[x.id]).map((x) => x.id);
 let myTitle = load('nl_title'); /* '' = none shown */
 if (myTitle === null || myTitle === undefined) myTitle = '';
 function myTitleId() { return myTitle && titlesOf(curStats()).includes(myTitle) ? myTitle : ''; }
 function titleTag(id, full) {
   const x = TITLES.find((y) => y.id === id); if (!x) return '';
-  const b = '<span class="tbadge r-' + x.rar + '" data-tid="' + x.id + '" role="img" aria-label="' + esc(tName(x)) + '"><i>' + x.ic + '</i></span>';
+  const b = '<span class="tbadge r-' + x.rar + '" data-tid="' + x.id + '" role="img" aria-label="' + esc(tName(x)) + '">' + titleBadge(x) + '</span>';
   return full ? '<span class="tfull">' + b + '<em>' + esc(tName(x)) + '</em></span>' : b;
 }
 /* optional cloud account (nickname + recovery code). Everything works without it. */
 let tok = load('nl_tok') || ''; let acct = null; try { acct = JSON.parse(load('nl_acct') || 'null'); } catch (e) { acct = null; }
-let siteOn = false, acctSrv = false, gid = '';
+let siteOn = false, acctSrv = false, gid = '', probeDone = false;
 function curStats() { if (tok && acct) return Object.assign({}, STAT0, acct.st, { ach: acct.ach || {}, daily: acct.daily || {} }); return loadStats(); }
 async function api(path, body) { const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }); if (r.status === 429) return { err: 'rate' }; return r.json(); }
 function vipGuard() { if ((/^vip_/.test(myAv) && !(acct && acct.vip === myAv)) || /^bot_/.test(myAv)) { myAv = AV_IDS[Math.floor(Math.random() * AV_IDS.length)]; save('nl_av', myAv); } }
@@ -2770,13 +2837,14 @@ function setAcct(a, t2) { acct = a; if (t2 !== undefined) { tok = t2; save('nl_t
 vipGuard();
 async function probeSite() {
   try {
-    if (!/^https?:$/.test(location.protocol) || window.claude) return;
+    if (!/^https?:$/.test(location.protocol) || window.claude) { probeDone = true; return; }
     const r = await fetch('/api/ping'); if (!r.ok) return; siteOn = true; startHit();
     const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || '';
     if (tok && acctSrv) { const m = await api('/api/acct/me', { token: tok }); if (m.acct) { setAcct(m.acct); adoptAcct(m.acct); startPing(); processPendingAdd(); } else if (m.err === 'auth') { setAcct(null, ''); } flushReports(); }
     else if (qadd && acctSrv) { save('nl_padd', qadd); }
     if (screen === 'start' && !ui.busy && (ui.step === 'mode' || (ui.step === 'name' && !(document.activeElement && document.activeElement.id === 'nm')))) renderStart();
   } catch (e) { /* offline: keep local data */ }
+  finally { if (!probeDone) { probeDone = true; if (screen === 'start' && ui.step === 'name' && !ui.skipLogin) renderStart(); } }
 }
 /* anonymous visit beacon: random id, no IP; powers the admin monitor */
 let hitT = null;
@@ -2839,6 +2907,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
+  { v: 'v34', d: '2026-12-03', zh: ['成就與稱號改為即時計算：遊戲中一達成就會立刻跳出「恭喜達成」的大獎章提示', '成就與稱號全新獎章圖示（銅、銀、金、傳說四種等級），名稱與說明也重新潤飾', '第一次進來的新玩家會有大廳導覽，介紹戰績排行榜、改頭像、Google 登入、新手教學在哪裡，最後問你會不會玩，不會就直接帶你去新手教學', '設定選單新增「大廳導覽」，可以隨時再看一次', '前 5 場遊戲會依情境跳出小提示（輪到你、能做椰漿飯、手上的特殊卡怎麼用），可按 ✕ 關閉或選「不再顯示」，也能在 ⚙ 選單開關', '第一次進網站會先請你用 Google 登入並說明好處，登入後再選名字和頭像；也可以選擇先不登入', '修正「加電腦」連點太快會多出電腦或出現重複角色的問題'], en: ['Achievements and titles now update live: a big medal pops up the moment you earn one mid-game', 'Brand-new medal icons (bronze, silver, gold and legend tiers) and polished names and descriptions', 'New players get a lobby tour: stats and leaderboard, changing avatar, Google sign-in, where the tutorial is, and a final question that takes you straight to the tutorial if you do not know the game yet', 'Settings now has a "Lobby tour" button to watch it again', 'The first 5 games show contextual tips (your turn, when you can make Nasi Lemak, how each special card works). Close with ✕, choose "Hide tips", or toggle in ⚙', 'First-time visitors are invited to sign in with Google first, with the benefits explained, then pick a name and avatar; guests can skip it', 'Fixed tapping "Add bot" very fast adding extra bots or duplicate characters'] },
   { v: 'v33', d: '2026-12-02', zh: ['發牌前新增洗牌動畫：先挑出椰漿飯牌和烏鴉牌，再花式洗牌（8 種隨機），最後一張一張發給每位玩家，只有自己看得到自己的牌', '新手教學大改版：先教整局怎麼玩，再用 10 個互動關卡逐一學會每張特殊卡', '電腦玩家有各自個性、名字和頭像（Uncle Muthu、Pak Din、Auntie Lim、Mak Timah、Ah Hock），會依情況說話，但不會太吵，也不再全部針對玩家', '無法出的牌會變灰；主畫面按鈕有點擊音效；結算時電腦翻牌速度加快', '任務進度改存雲端（登入後換裝置也在）；新增遊戲內公告橫幅', '新增專屬頭像（限特定帳號）'], en: ['New pre-game deal show: the Nasi Lemak and Crow piles are set aside, a random fancy shuffle (8 styles) follows, then cards are dealt one by one, and only you can see your own hand', 'Tutorial rebuilt: learn a whole game first, then master every special card in 10 hands-on levels', 'Bots now have their own personalities, names and portraits (Uncle Muthu, Pak Din, Auntie Lim, Mak Timah, Ah Hock) and chat by situation, but much less often, and they no longer all target you', 'Unplayable cards are greyed out; menu buttons have click sounds; bots flip cards faster at the end', 'Quest progress is saved to your account (works across devices when logged in); new in-game announcement banner', 'Added exclusive avatars (specific accounts only)'] },
   { v: 'v32', d: '2026-12-02', zh: ['私人房間改成設定密碼：仍會顯示在大廳（有 🔒），進入時要輸入密碼', '稱號頁依稀有度分組並標示：普通／稀有／史詩／傳說', '好友介面重新設計，更圓潤好看', '移除重複的「回報問題」按鈕（請用「問題回報／建議」）'], en: ['Private rooms now use a password: still listed in the lobby with a 🔒, password required to enter', 'Titles are grouped and labelled by rarity: Common / Rare / Epic / Legend', 'Redesigned friends screen', 'Removed the duplicate report button (use Feedback instead)'] },
   { v: 'v31', d: '2026-12-02', zh: ['新增「每日遊玩火花」：每天玩完 1 場遊戲就點亮火花，連續天數越長越旺；每週有 1 次補簽保護，漏一天也不會中斷', '新增 6 個火花稱號、5 個火花成就', '稱號改成圓形徽章，圖案在上、名字在下；遊戲中名字旁顯示小徽章，點一下就能看名稱', '音樂更新：大廳 2 首、遊戲內 3 首，每次都隨機播放'], en: ['New daily play flame: finish 1 game a day to light it; the longer the streak the brighter it burns. One shield per week covers a missed day', '6 new flame titles and 5 new flame achievements', 'Titles are now round badges with the name underneath; small badges show next to names in game, tap one to see its name', 'New music: 2 lobby songs and 3 in-game songs, shuffled every time'] },
@@ -2932,7 +3001,7 @@ function showEmote(pid, n) {
   document.body.appendChild(b); setTimeout(() => b.remove(), 2600); hap('tap');
 }
 /* ===== error log + report ===== */
-const APP_VER = 'v33'; const errLog = [];
+const APP_VER = 'v34'; const errLog = [];
 function logErr(msg) { errLog.push(new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300)); if (errLog.length > 20) errLog.shift(); }
 window.addEventListener('error', (e) => logErr((e.message || 'error') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
 window.addEventListener('unhandledrejection', (e) => logErr('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
@@ -2973,6 +3042,15 @@ function renderNameStep() {
   const cloud = siteOn && acctSrv; const inAcc = !!(tok && acct);
   const head = '<div class="starthead"><img class="logoimg" src="c/logo.webp" alt="Nasi Lemak-webgame"><div class="sbtns">' + langBtn() + '</div></div><div class="creator">' + esc(t('creator')) + '</div><h1>' + esc(t('title')) + '</h1><div class="subt">' + esc(t('sub')) + '</div>';
   const credit = '<div class="note" style="font-size:11px;text-align:center">' + esc(t('musicCredit')) + '</div>';
+  if (!load('nl_name') && !ui.skipLogin && !inAcc && !ui.editProf && !/[?&]room=/.test(location.search) && /^https?:$/.test(location.protocol) && !window.claude && (!probeDone || (cloud && gid))) {
+    if (!probeDone) { $('#app').innerHTML = '<div class="screen"><div class="sheet startsheet">' + head + '<div class="note" style="text-align:center;margin-top:18px">' + esc(t('gateLoad')) + '</div></div></div>'; return; }
+    const why = ['gateW1', 'gateW2', 'gateW3', 'gateW4'].map((k, i) => '<li><span>' + ['☁', '🏅', '👥', '📊'][i] + '</span><div>' + esc(t(k)) + '</div></li>').join('');
+    $('#app').innerHTML = '<div class="screen"><div class="sheet startsheet gate">' + head +
+      '<div class="gatecard"><h2>' + esc(t('gateT')) + '</h2><div class="note" style="text-align:center">' + esc(t('gateSub')) + '</div><ul class="gatewhy">' + why + '</ul>' +
+      '<div id="gbtn" class="gbtn"></div><div class="err" id="acmsg"></div></div>' +
+      '<button class="btn gateskip" data-act="skiplogin">' + esc(t('gateSkip')) + '</button><div class="note" style="text-align:center;font-size:11.5px">' + esc(t('gateSkipNote')) + '</div>' + credit + '</div></div>';
+    setTimeout(initGoogle, 60); return;
+  }
   if (inAcc && !ui.editProf) {
     const lp = lvOf(curStats().xp);
     $('#app').innerHTML = '<div class="screen"><div class="sheet startsheet">' + head +
@@ -2988,7 +3066,8 @@ function renderNameStep() {
   const login = cloud && !inAcc ? '<div class="loginblk"><div class="lbh">☁ ' + esc(t('haveAcct')) + '</div>' + (gid ? '<div id="gbtn" class="gbtn"></div>' : '') +
     '<details class="ldet"' + (ui.ldOpen ? ' open' : '') + '><summary>' + esc(t('codeLoginSum')) + '</summary><div class="row grow"><input id="accode" placeholder="' + esc(t('acctCodePh')) + '" autocomplete="off" style="text-transform:uppercase"><button class="btn" data-act="aclogin">' + esc(t('acctLogin')) + '</button></div>' +
     '<button class="btn sm" data-act="acreg" style="margin-top:8px;width:100%">☁ ' + esc(t('acctCreateS')) + '</button><div class="note" style="font-size:11px">' + esc(t('acctCreateNote')) + '</div></details><div class="err" id="acmsg"></div></div>' : '';
-  const editNote = inAcc ? '<div class="note" style="text-align:center">☁ ' + esc(ui.newAcctNote ? t('newAcctNote') : t('editProfNote')) + '</div>' : '';
+  const okChip = inAcc ? '<div class="gok">✅ ' + esc(t('loggedChip', acct.name)) + '</div>' : '';
+  const editNote = okChip + (inAcc ? '<div class="note" style="text-align:center">☁ ' + esc(ui.newAcctNote ? t('newAcctNote') : t('editProfNote')) + '</div>' : '');
   $('#app').innerHTML = '<div class="screen"><div class="sheet startsheet">' + head +
     '<div class="avprev" id="avprev">' + avatarHTML(myAv, 108, 'pop') + '<div class="avname" id="avname">' + esc(avName(myAv)) + '</div></div>' + editNote +
     '<label class="f">' + esc(t('namePrompt')) + '<input type="text" id="nm" maxlength="14" value="' + esc(myName) + '" placeholder="' + esc(t('namePh')) + '" autocomplete="off"></label>' +
@@ -3225,7 +3304,7 @@ function renderGame() {
   const hs = $('#hand'); const sl = hs ? hs.scrollLeft : 0;
   document.body.classList.toggle('manual', ui.sort === 'manual');
   if (spec) { let sb = $('#specbar'); if (!sb) { sb = document.createElement('div'); sb.id = 'specbar'; document.body.appendChild(sb); } const h = '<span>' + esc(t('specBar')) + ' · ' + esc(t('specView', G.players[me()].name)) + '</span><button class="btn sm" data-act="specnext">' + esc(t('specNext')) + '</button>'; if (sb._h !== h) { sb._h = h; sb.innerHTML = h; } }
-  renderOpps(); renderTable(); renderMe(); renderStage(); syncOrbits(); applyPick(); syncModals(); renderVote(); updateTimers();
+  renderOpps(); renderTable(); renderMe(); renderStage(); syncOrbits(); applyPick(); syncModals(); renderVote(); updateTimers(); liveCheck(); tipCheck();
   const h2 = $('#hand'); if (h2) h2.scrollLeft = sl;
 }
 function scatter(c) { return '--r:' + (((c * 37) % 13) - 6) * 1.1 + 'deg;--tx:' + (((c * 53) % 9) - 4) + 'px;--ty:' + (((c * 29) % 7) - 3) + 'px;'; }
@@ -3424,9 +3503,10 @@ function showIncoming() {
     '<div class="row"><button class="btn" data-act="tr_no">' + esc(t('decline')) + '</button><span style="flex:1"></span><button class="btn primary" data-act="tr_yes">' + esc(t('accept')) + '</button></div>', null, false);
   snd('ding'); updateTimers();
 }
+let lastRg = null;
 function showResults() {
   if (typeof Tut !== 'undefined' && Tut.on) { if (Tut.allowFinish()) Tut.finish(); return; }
-  const sc = E.score(G); const order = sc.res.slice().sort((a, b) => (a.left - b.left) || b.pts - a.pts || b.cards - a.cards);
+  lastRg = null; const sc = E.score(G); const order = sc.res.slice().sort((a, b) => (a.left - b.left) || b.pts - a.pts || b.cards - a.cards);
   const rows = order.map((r) => {
     const P = G.players[r.p]; const win = sc.winners.indexOf(r.p) >= 0;
     const flies = P.nl.filter((x) => x.fly !== null).length;
@@ -3434,12 +3514,13 @@ function showResults() {
     return '<tr class="' + (win ? 'win' : '') + '"><td><span class="rn">' + (win ? '🏆' : '') + avatarHTML(P.av || avDefault(P.id), 30) + '<span>' + esc(P.name) + '</span></span></td><td>' + r.pts + ' ' + esc(t('pts')) + '</td><td>' + P.nl.length + ' ' + esc(t('packs')) + (flies ? ' <span class="note">(' + flies + ' ' + esc(t('flyInvalid')) + ')</span>' : '') + '</td></tr>';
   }).join('');
   const names = sc.winners.map((p) => G.players[p].name).join(' & ');
-  let extra = ''; if (G.gid !== ui.statGid) { ui.statGid = G.gid; try { const rg = recordGame(sc); if (rg) { if (rg.dres) extra += '<div class="note"><b>' + esc(t('dailyRes', (rg.dres.win ? t('dailyWin') : t('dailyLose')) + (rg.dres.streak ? ' · ' + t('dailyStreak', rg.dres.streak) : ''))) + '</b></div>'; if (rg.fl && rg.fl.first) extra += '<div class="note"><b>' + esc(t('flameGot', rg.fl.n)) + '</b>' + (rg.fl.saved ? ' ' + esc(t('flameShUsedNow')) : '') + '</div>'; extra += resXpHTML(rg); rg.fresh.forEach((k) => { extra += '<div class="note"><b>' + esc(t('achNew', achN(k))) + '</b></div>'; }); rg.freshT.forEach((k) => { const x = TITLES.find((y) => y.id === k); if (x && k !== 'rookie') extra += '<div class="note"><b>' + esc(t('titleNew', tName(x))) + '</b></div>'; }); } } catch (e) { logErr(e.message); } }
+  let extra = ''; if (G.gid !== ui.statGid) { ui.statGid = G.gid; try { const rg = recordGame(sc); lastRg = rg; if (rg) { if (rg.dres) extra += '<div class="note"><b>' + esc(t('dailyRes', (rg.dres.win ? t('dailyWin') : t('dailyLose')) + (rg.dres.streak ? ' · ' + t('dailyStreak', rg.dres.streak) : ''))) + '</b></div>'; if (rg.fl && rg.fl.first) extra += '<div class="note"><b>' + esc(t('flameGot', rg.fl.n)) + '</b>' + (rg.fl.saved ? ' ' + esc(t('flameShUsedNow')) : '') + '</div>'; extra += resXpHTML(rg); rg.fresh.forEach((k) => { extra += '<div class="note"><b>' + esc(t('achNew', achN(k))) + '</b></div>'; }); rg.freshT.forEach((k) => { const x = TITLES.find((y) => y.id === k); if (x && k !== 'rookie') extra += '<div class="note"><b>' + esc(t('titleNew', tName(x))) + '</b></div>'; }); } } catch (e) { logErr(e.message); } }
   openModal('results', '<h2>' + esc(t('results')) + '</h2><div style="font-size:20px;font-weight:800">' + esc(sc.winners.length > 1 ? t('tie') + ': ' : t('winner') + ': ') + esc(names) + '</div>' + extra + '<table class="res">' + rows + '</table>' +
     (G.daily ? '<div class="dstat used">🗓 ' + esc(t('dailyOnce')) + '</div>' : '<div class="rematch"><div class="rmtitle">' + esc(t('rematchTitle')) + '</div><div class="rmlist" id="rmlist"></div><div class="rhint" id="rmhint"></div></div>') +
     '<div class="row"><button class="btn' + (G.daily ? ' primary big' : '') + '" data-act="tomain">' + esc(t('toMain')) + '</button><span style="flex:1"></span>' + (spec || G.daily ? '' : '<button class="btn primary big" id="rmbtn" data-act="again">' + esc(t('rematch')) + '</button>') + '</div>');
   if (!spec && !G.daily) refreshRematch();
   snd('win'); confetti();
+  try { const cs = []; if (typeof lastRg !== 'undefined' && lastRg) { lastRg.fresh.forEach((k) => cs.push(['a', k])); lastRg.freshT.filter((k) => k !== 'rookie').forEach((k) => cs.push(['t', k])); } setTimeout(() => cs.forEach((c) => celebrate(c[0], c[1])), 1200); } catch (e) { /* ignore */ }
 }
 function refreshRematch() {
   const list = $('#rmlist'); if (!list || ui.modal !== 'results' || !G || !room) return;
@@ -3733,10 +3814,13 @@ const acts = {
   vote_yes: () => sendAction({ type: 'vote', yes: true }),
   vote_no: () => sendAction({ type: 'vote', yes: false }),
   enter: () => {
+    const firstTime = !load('nl_tour');
     readName(); if (!myName) myName = lang === 'zh' ? '玩家' : 'Player';
     save('nl_name', myName); save('nl_av', myAv); try { api('/api/join', { token: tok || '', name: myName, av: myAv }).catch(() => { }); } catch (e) { } ui.step = 'mode'; ui.msg = ''; ui.editProf = false; ui.newAcctNote = false; if (tok) syncProfile(); renderStart();
     if (qroom && !ui.autoJoined) { ui.autoJoined = true; joinRoom(qroom); }
+    else if (firstTime && curStats().played === 0) setTimeout(() => startTour(false), 700);
   },
+  skiplogin: () => { ui.skipLogin = true; renderStart(); },
   pickav: (b) => { myAv = b.dataset.id; save('nl_av', myAv); refreshAvPick(); snd('ding'); },
   randav: () => { let n; do { n = AV_IDS[Math.floor(Math.random() * AV_IDS.length)]; } while (n === myAv && AV_IDS.length > 1); myAv = n; save('nl_av', myAv); refreshAvPick(); snd('draw'); },
   changeme: () => { ui.step = 'name'; ui.msg = ''; renderStart(); },
@@ -3744,6 +3828,8 @@ const acts = {
   again: () => { if (G && G.daily) return; toggleReady(); snd('ding'); },
   tomain: () => { closeModal(); leave(); },
   tutorial: () => { readName(); startTutorial(); },
+  tipstoggle: () => { save('nl_tips', tipsOn() ? 'off' : 'on'); if (!tipsOn()) tipHide(); else { tipSeen = {}; save('nl_tipseen', '{}'); } openMoreModal(); },
+  tourreplay: () => { closeModal(); startTour(true); },
   tutnext: () => Tut.next(),
   tutquit: () => openModal('tutq', '<h2>🎓 ' + esc(t('tutQuitT')) + '</h2><div class="note">' + esc(t('tutQuitBody')) + '</div><div class="row"><button class="btn" data-act="tutquitgo">' + esc(t('tutLeave')) + '</button><span style="flex:1"></span><button class="btn primary big" data-act="closemodal">' + esc(t('tutKeep')) + '</button></div>'),
   tutquitgo: () => { Tut.stop(); closeModal(); leave(); },
@@ -3850,13 +3936,13 @@ function statsBody() {
   const dd = s.daily[dayKey()]; const ds = dailyStreak(s);
   const lp = lvOf(s.xp); return (tok && acct ? '<div class="note">' + esc(t('acctSynced')) + '</div>' : '') + '<div class="lvrow"><span class="lvb big">Lv.' + lp.lv + '</span>' + xpBarHTML(lp) + '</div><div class="statgrid">' + cells.map((c) => '<div><b>' + esc(String(c[1])) + '</b><small>' + esc(c[0]) + '</small></div>').join('') + '</div>' +
     '<div class="note">🔥 ' + esc(t('flameT')) + ': ' + esc(flView(flGet()).n + ' ' + t('flameDays') + ' · ' + t('flameBest') + ' ' + Math.max(flGet().best, s.fb || 0)) + '</div><div class="note">🗓 ' + esc(t('daily')) + ': ' + esc(dd && dd.win ? t('dailyDone') : t('dailyTodo')) + (ds ? ' · ' + esc(t('dailyStreak', ds)) : '') + '</div>' +
-    '<h3>' + esc(t('achTitle')) + '</h3><div class="achlist">' + ACH.map((k) => '<div class="ach' + (aset[k] ? ' on' : '') + '"><span>' + (aset[k] ? '🏅' : '🔒') + '</span><div><b>' + esc(achN(k)) + '</b><small>' + esc(achD(k)) + '</small></div></div>').join('') + '</div>';
+    '<h3>' + esc(t('achTitle')) + '</h3><div class="achlist">' + ACH.map((k) => '<div class="ach' + (aset[k] ? ' on' : '') + '"><span class="achb">' + achBadge(k, !aset[k]) + '</span><div><b>' + esc(achN(k)) + '</b><small>' + esc(achD(k)) + '</small></div></div>').join('') + '</div>';
 }
 function titlesBody() {
   const s = curStats(); const have = titlesOf(s); const cur = myTitleId();
   const cell = (x) => {
     const ok = have.includes(x.id); const on = cur === x.id;
-    const inner = '<span class="tbadge big r-' + x.rar + (ok ? '' : ' lock') + '"><i>' + (ok ? x.ic : '🔒') + '</i></span><b>' + esc(tName(x)) + '</b><span class="rtag r-' + x.rar + '">' + esc(t('rar_' + x.rar)) + '</span><small>' + esc(lang === 'zh' ? x.dz : x.de) + '</small>' + (on ? '<u>✓ ' + esc(t('titleOn')) + '</u>' : '');
+    const inner = '<span class="tbadge big r-' + x.rar + (ok ? '' : ' lock') + '">' + titleBadge(x, !ok, true) + '</span><b>' + esc(tName(x)) + '</b><span class="rtag r-' + x.rar + '">' + esc(t('rar_' + x.rar)) + '</span><small>' + esc(lang === 'zh' ? x.dz : x.de) + '</small>' + (on ? '<u>✓ ' + esc(t('titleOn')) + '</u>' : '');
     return ok ? '<button class="tcell' + (on ? ' cur' : '') + '" data-act="settitle" data-id="' + x.id + '">' + inner + '</button>' : '<div class="tcell lock">' + inner + '</div>';
   };
   const sec = ['legend', 'epic', 'rare', 'common'].map((r) => {
@@ -3892,12 +3978,13 @@ function initGoogle() {
   if (!gScript) { gScript = 1; const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => { gScript = 2; initGoogle(); }; s.onerror = () => { gScript = 0; }; document.head.appendChild(s); }
 }
 async function onGoogle(resp) {
-  const m = $('#acmsg');
+  const m = $('#acmsg'); const hadGuest = !!load('nl_name');
   try {
-    const r = await api('/api/acct/google', { credential: resp.credential, name: (($('#nm') || {}).value || '').trim(), av: myAv, imp: loadStats(), fl: flLocal() });
+    const r = await api('/api/acct/google', { credential: resp.credential, name: (($('#nm') || {}).value || '').trim() || (hadGuest ? myName : ''), av: myAv, imp: loadStats(), fl: flLocal() });
     if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : r.err === 'net' ? 'acctNet' : r.err === 'ban' ? 'acctBan' : 'acctGBad'); return; }
     setAcct(r.acct, r.token);
-    if (r.fresh) { if (r.acct.name) { myName = r.acct.name; save('nl_name', myName); } ui.editProf = true; ui.newAcctNote = true; if (myTitle) syncProfile(); } else adoptAcct(r.acct);
+    if (r.fresh) { if (r.acct.name) { myName = r.acct.name; save('nl_name', myName); } if (!hadGuest) { ui.editProf = true; ui.newAcctNote = true; } if (myTitle) syncProfile(); } else adoptAcct(r.acct);
+    save('nl_av', myAv); if (hadGuest && screen === 'start' && ui.step === 'name') { ui.step = 'mode'; ui.editProf = false; ui.newAcctNote = false; try { api('/api/join', { token: tok || '', name: myName, av: myAv }).catch(() => { }); } catch (e2) { /* ignore */ } }
     toast(t('acctHi', r.acct.name)); flushReports(); afterAuth();
   } catch (e) { if (m) m.textContent = t('acctNet'); }
 }
@@ -3992,6 +4079,8 @@ function openMoreModal() {
     '<button class="btn" data-act="tghc">◐ ' + esc(t('hc')) + esc(st(a11y.hc)) + '</button>' +
     (CAN_HAP ? '<button class="btn" data-act="hap">📳 ' + esc(t('haptic')) + esc(st(haptic)) + '</button>' : '') +
     (window.Notification ? '<button class="btn" data-act="notifreq">🔔 ' + esc(t('notif')) + esc(st(nperm === 'granted')) + '</button>' : '') +
+    '<button class="btn" data-act="tipstoggle">💡 ' + esc(lang === 'zh' ? '遊戲小提示（前 5 場）' : 'In-game tips (first 5 games)') + esc(st(tipsOn())) + '</button>' +
+    (screen === 'start' && ui.step === 'mode' ? '<button class="btn" data-act="tourreplay">🧭 ' + esc(lang === 'zh' ? '大廳導覽' : 'Lobby tour') + '</button>' : '') +
     '<a class="btn dcrow" href="' + DC_URL + '" target="_blank" rel="noopener noreferrer">' + DC_ICON + ' ' + esc(t('joinDc')) + '</a>' +
     '<a class="btn igrow" href="' + IG_URL + '" target="_blank" rel="noopener noreferrer">' + IG_ICON + ' ' + esc(t('followIg')) + '</a>' +
     '<button class="btn" data-act="logs">📢 ' + esc(t('logTitle')) + (logUnseen() ? ' <i class="rdot inl"></i>' : '') + '</button>' +
@@ -4913,6 +5002,228 @@ async function startTutorial() {
   await db.doc(roomPath()).update({ phase: 'playing', gen: 2, cd: 0 });
   for (let i = 0; i < 60 && screen !== 'game'; i++) await sleep(50);
   Tut.start(); Tut.sync();
+}
+/* ===== medal badges (SVG), live achievement checks and the "you did it" celebration ===== */
+const NB = {
+  common: { rim: ['#f3c192', '#a9672f', '#e8ae78'], face: ['#fdeacf', '#e0a468'], ink: '#6a3b12', rib: '#c0453a' },
+  rare: { rim: ['#ffffff', '#8796ad', '#e6ecf5'], face: ['#f7f9fd', '#b4c0d3'], ink: '#33445f', rib: '#2f6fd0' },
+  epic: { rim: ['#fff3a8', '#c4821a', '#ffd966'], face: ['#fff6cc', '#f0b93a'], ink: '#6b3d00', rib: '#8e3bc4' },
+  legend: { rim: ['#ff7ab8', '#ffd25a', '#6af0b0', '#6ab8ff', '#c27aff'], face: ['#5a43b8', '#1f1655'], ink: '#ffeaa8', rib: '#d63a6e' },
+  lock: { rim: ['#e2dfd4', '#bcb7a8', '#e2dfd4'], face: ['#f3f1ea', '#dedacd'], ink: '#b5b0a1', rib: '#cfcabb' }
+};
+const GLY = {
+  trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2.5A3.5 3.5 0 0 0 7.5 12M17 6h3v2.5a3.5 3.5 0 0 1-3.5 3.5" fill="none"/><path d="M12 14v4M8 20h8" fill="none" stroke-width="2"/>',
+  hat: '<path d="M7 12.5a4 4 0 0 1 1.2-7.8 4.2 4.2 0 0 1 7.6 0A4 4 0 0 1 17 12.5z"/><path d="M7.5 15.5h9V19a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z"/>',
+  fly: '<ellipse cx="12" cy="14" rx="2.6" ry="5"/><circle cx="12" cy="7.5" r="2"/><ellipse cx="6.8" cy="11" rx="3.4" ry="2.2" transform="rotate(-30 6.8 11)" fill-opacity=".5"/><ellipse cx="17.2" cy="11" rx="3.4" ry="2.2" transform="rotate(30 17.2 11)" fill-opacity=".5"/>',
+  swatter: '<path d="M15.5 3.5a5.5 5.5 0 0 1 5 5.5L16 13.5 10.5 8z"/><path d="M10 14L4.5 19.5" fill="none" stroke-width="2.6"/>',
+  crow: '<path d="M3 15c2.6-.6 3.6-3.4 6.2-5 2.6-1.6 5.2-.8 6.6 1.2L21 12l-3.4 2.4c-1 3-3.8 5-7.6 4.6-3-.3-5-1.8-7-4z"/><circle cx="14.5" cy="10.6" r=".9" fill="#fff" stroke="none"/><path d="M10 19l-1 2.5M13 19l.5 2.5" fill="none"/>',
+  swap: '<path d="M4 8.5h13.5M14 5l3.5 3.5L14 12M20 15.5H6.5M10 12.5L6.5 16l3.5 3.5" fill="none" stroke-width="2"/>',
+  bowl: '<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 7.5c0-1.6 1.2-1.6 1.2-3.2M12 7.5c0-1.6 1.2-1.6 1.2-3.2M16 7.5c0-1.6 1.2-1.6 1.2-3.2" fill="none"/>',
+  plate: '<circle cx="12" cy="12" r="8.2" fill="none" stroke-width="2"/><circle cx="12" cy="12" r="4"/>',
+  star: '<path d="M12 3l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L2.9 9.7l6.3-.9z"/>',
+  bolt: '<path d="M13.5 2L5 13.5h6L10 22l9-12h-6z"/>',
+  cal: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5" fill="none" stroke-width="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4" fill="none" stroke-width="2"/><path d="M9 15l2.2 2.2L15.5 13" fill="none" stroke-width="2"/>',
+  chili: '<path d="M16.5 5.5c3 .2 4 3 3 6.2-1.2 3.9-5.2 7.9-11.5 8.8 1.2-2.7.2-4.8 2.2-7.6 1.9-2.6 4.3-2.4 5.3-4.2.6-1.1.6-2.7 1-3.2z"/><path d="M16.5 5.5l1.5-2.5" fill="none" stroke-width="2"/>',
+  crown: '<path d="M3 8.5l4.6 4.2L12 5l4.4 7.7L21 8.5 19 19.5H5z"/>',
+  pack: '<path d="M12 3.5l9 15.5H3z"/>',
+  box: '<path d="M3.5 8L12 3.5 20.5 8v9L12 21.5 3.5 17z" fill="none" stroke-width="2"/><path d="M3.5 8L12 12.5 20.5 8M12 12.5v9" fill="none" stroke-width="2"/>',
+  case: '<rect x="3.5" y="8" width="17" height="12" rx="2.2"/><path d="M8.5 8V6a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 6v2" fill="none" stroke-width="2"/>',
+  moon: '<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.7 6.7 0 0 0 11 11z"/>',
+  medal: '<circle cx="12" cy="14.5" r="5.5"/><path d="M8 3l3 7.2M16 3l-3 7.2" fill="none" stroke-width="2.2"/>',
+  sparkle: '<path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1L2.5 12l7.1-2.4z"/>',
+  leaf: '<path d="M20.5 3.5C10 3.5 3.5 9.5 3.5 20.5c11 0 17-6.5 17-17z"/><path d="M4.5 19.5L15 9" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/>',
+  wok: '<path d="M2.5 12h19a9.5 8 0 0 1-19 0z"/><path d="M21 11l2-2.5" fill="none" stroke-width="2"/><path d="M8 8.5c0-1.4 1-1.4 1-2.8M13 8.5c0-1.4 1-1.4 1-2.8" fill="none"/>',
+  jar: '<path d="M7 7.5h10v11.5a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19z"/><rect x="5.8" y="3.5" width="12.4" height="4" rx="1.2"/>',
+  coconut: '<circle cx="12" cy="12" r="8.6"/><circle cx="9.3" cy="10" r="1.2" fill="#fff" stroke="none"/><circle cx="14.6" cy="10" r="1.2" fill="#fff" stroke="none"/><circle cx="12" cy="14.2" r="1.2" fill="#fff" stroke="none"/>',
+  trident: '<path d="M12 21V6M6.5 4v5a5.5 5.5 0 0 0 11 0V4M12 6V3" fill="none" stroke-width="2.2"/>',
+  store: '<path d="M3.5 10L5 4.5h14L20.5 10z"/><path d="M5.5 10v9.5h13V10" fill="none" stroke-width="2"/><path d="M10 19.5v-5h4v5" fill="none" stroke-width="2"/>',
+  flame: '<path d="M12 2.5c.9 3.8 6 6 6 11.5a6 6 0 0 1-12 0c0-3 1.6-4.2 3-6.8.9 1 1.8 2 3 2.3 0-2.7 0-4.8 0-7z"/>',
+  candle: '<path d="M12 3.5c1.3 1.8 2.2 3 2.2 4.7a2.2 2.2 0 0 1-4.4 0c0-1.7.9-2.9 2.2-4.7z"/><rect x="8.5" y="12" width="7" height="8.5" rx="1.5"/>',
+  volcano: '<path d="M2.5 20.5l6-11h7l6 11z"/><path d="M9 7.5l-1-3.5M12 7.5V3M15 7.5l1-3.5" fill="none" stroke-width="2"/>',
+  sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" fill="none" stroke-width="2"/>',
+  clip: '<rect x="5.5" y="4.5" width="13" height="16.5" rx="2.2" fill="none" stroke-width="2"/><rect x="9" y="2.5" width="6" height="4" rx="1.2"/><path d="M9 14l2.2 2.2L15.5 12" fill="none" stroke-width="2"/>',
+  lv10: '<text x="12" y="16.2" text-anchor="middle" font-size="10.5" font-weight="900" font-family="system-ui,sans-serif" stroke="none">Lv10</text>',
+  lv25: '<text x="12" y="16.2" text-anchor="middle" font-size="10.5" font-weight="900" font-family="system-ui,sans-serif" stroke="none">Lv25</text>',
+  lock: '<path d="M8 11V8.5a4 4 0 0 1 8 0V11" fill="none" stroke-width="2"/><rect x="6" y="11" width="12" height="9" rx="2"/>'
+};
+const TG = { rookie: 'bowl', first: 'trophy', regular: 'plate', dealer: 'swap', chef: 'hat', swat: 'swatter', crow: 'crow', streak3: 'star', daily: 'cal', wins10: 'chili', wins25: 'crown', streak5: 'bolt', daily7: 'cal', played50: 'plate', packs50: 'box', trade25: 'case', swat20: 'fly', chase50: 'crow', maxpacks6: 'hat', wins50: 'store', played200: 'moon', daily15: 'medal', streak7: 'sparkle', lv5: 'leaf', lv10: 'wok', lv20: 'jar', lv30: 'coconut', lv40: 'trophy', lv50: 'sparkle', wins100: 'trident', fl3: 'candle', fl7: 'flame', fl14: 'flame', fl30: 'volcano', fl60: 'sun', fl100: 'flame' };
+const AG = { first: 'trophy', chef: 'hat', swat: 'swatter', crow: 'crow', trade: 'swap', vet: 'bowl', streak: 'star', daily: 'cal', wins10: 'chili', wins25: 'crown', wins50: 'store', played50: 'plate', played100: 'moon', packs50: 'box', packs200: 'pack', maxpacks6: 'hat', swat20: 'fly', chase50: 'crow', trade25: 'case', streak5: 'bolt', streak7: 'sparkle', daily3: 'cal', daily7: 'cal', lv10: 'lv10', lv25: 'lv25', quest10: 'clip', quest50: 'clip', fl3: 'candle', fl7: 'flame', fl14: 'flame', fl30: 'volcano', fl100: 'sun' };
+const AR = { first: 'common', chef: 'rare', swat: 'rare', crow: 'rare', trade: 'common', vet: 'common', streak: 'rare', daily: 'rare', wins10: 'rare', wins25: 'epic', wins50: 'epic', played50: 'rare', played100: 'epic', packs50: 'rare', packs200: 'epic', maxpacks6: 'epic', swat20: 'epic', chase50: 'epic', trade25: 'rare', streak5: 'epic', streak7: 'legend', daily3: 'rare', daily7: 'epic', lv10: 'rare', lv25: 'epic', quest10: 'common', quest50: 'rare', fl3: 'common', fl7: 'rare', fl14: 'rare', fl30: 'epic', fl100: 'legend' };
+ACHS.forEach((x) => { x.rar = AR[x.id] || 'common'; x.gl = AG[x.id] || 'star'; });
+TITLES.forEach((x) => { x.gl = TG[x.id] || 'bowl'; });
+/* gradients live once in the page; every badge points at them */
+(function () {
+  const stops = (a) => a.map((c, i) => '<stop offset="' + Math.round(i / (a.length - 1) * 100) + '%" stop-color="' + c + '"/>').join('');
+  let d = '';
+  Object.keys(NB).forEach((k) => { const P = NB[k]; d += '<linearGradient id="nbr-' + k + '" x1="0" y1="0" x2="1" y2="1">' + stops(P.rim) + '</linearGradient>' + (k === 'legend' ? '<radialGradient id="nbf-' + k + '" cx=".5" cy=".3" r=".85">' + stops(P.face) + '</radialGradient>' : '<linearGradient id="nbf-' + k + '" x1="0" y1="0" x2="0" y2="1">' + stops(P.face) + '</linearGradient>'); });
+  try { document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + d + '</defs></svg>'); } catch (e) { /* ignore */ }
+})();
+function badgeSVG(glyph, rar, o) {
+  o = o || {}; const k = o.lock ? 'lock' : (NB[rar] ? rar : 'common'); const P = NB[k];
+  const g = o.lock ? GLY.lock : (GLY[glyph] || GLY.star);
+  const spark = k === 'legend' ? '<path class="sp" d="M9 9l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#ffe9a0"/><path class="sp s2" d="M55 10l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8z" fill="#fff"/>' : '';
+  return '<svg class="nb nb-' + k + '" viewBox="' + (o.rib ? '0 0 64 64' : '5 2 54 54') + '" aria-hidden="true" focusable="false">' +
+    (o.rib ? '<path d="M19 42L12 62l10-5 5 6 3-21z" fill="' + P.rib + '"/><path d="M45 42l7 20-10-5-5 6-3-21z" fill="' + P.rib + '"/><path d="M19 42L12 62l5-2.500 2-14z" fill="#000" fill-opacity=".15"/>' : '') +
+    '<circle cx="32" cy="29" r="27" fill="url(#nbr-' + k + ')"/><circle cx="32" cy="29" r="22.500" fill="url(#nbf-' + k + ')" stroke="#000" stroke-opacity=".2" stroke-width="1"/>' +
+    '<circle cx="32" cy="29" r="19.500" fill="none" stroke="' + P.ink + '" stroke-opacity=".18" stroke-width="1" stroke-dasharray="1.5 3"/>' +
+    '<path d="M14.500 23a19 19 0 0 1 29-9.500" stroke="#fff" stroke-opacity="' + (k === 'legend' ? '.3' : '.6') + '" fill="none" stroke-width="3" stroke-linecap="round"/>' +
+    '<g transform="translate(17.500 14.500) scale(1.250)" fill="' + P.ink + '" stroke="' + P.ink + '" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round">' + g + '</g>' + spark + '</svg>';
+}
+const titleBadge = (x, lock, rib) => badgeSVG(x.gl, x.rar, { lock, rib });
+const achBadge = (id, lock, rib) => { const x = ACHS.find((y) => y.id === id) || {}; return badgeSVG(x.gl, x.rar, { lock, rib }); };
+
+/* ---- the celebration card ---- */
+const celQ = []; let celBusy = false; const celSeen = new Set();
+function celebrate(kind, id) {
+  const key = kind + ':' + id; if (celSeen.has(key + '#shown')) return; celSeen.add(key + '#shown'); celQ.push({ kind, id }); if (!celBusy) celNext();
+}
+function celNext() {
+  const it = celQ.shift(); if (!it) { celBusy = false; return; } celBusy = true;
+  let name, desc, rar, svg;
+  if (it.kind === 'a') { const x = ACHS.find((y) => y.id === it.id); if (!x) return celNext(); name = lang === 'zh' ? x.zh : x.en; desc = lang === 'zh' ? x.dz : x.de; rar = x.rar; svg = achBadge(it.id, false, true); }
+  else { const x = TITLES.find((y) => y.id === it.id); if (!x) return celNext(); name = tName(x); desc = lang === 'zh' ? x.dz : x.de; rar = x.rar; svg = titleBadge(x, false, true); }
+  const head = it.kind === 'a' ? (lang === 'zh' ? '🎉 恭喜達成成就！' : '🎉 Achievement unlocked!') : (lang === 'zh' ? '🎖 恭喜獲得新稱號！' : '🎖 New title earned!');
+  const el = document.createElement('div'); el.className = 'celeb r-' + rar;
+  el.innerHTML = '<div class="cc"><div class="rays"></div><div class="ctop">' + esc(head) + '</div><div class="cmedal">' + svg + '</div><b>' + esc(name) + '</b><span class="rtag r-' + rar + '">' + esc(t('rar_' + rar)) + '</span><small>' + esc(desc) + '</small></div>';
+  document.body.appendChild(el); snd('ach'); try { confetti(); } catch (e) { /* ignore */ }
+  const hold = celQ.length > 1 ? 2300 : 3800;
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); celNext(); }, 380); }, hold);
+}
+/* ---- live: compare the numbers so far in this game with what is already earned ---- */
+function liveStats() {
+  const base = curStats(); if (!G || spec || me() < 0) return base; const P = G.players[me()]; if (!P || P.left) return base; const m = me();
+  const mine = (ty) => G.ev.filter((e) => e.t === ty && (e.p === m || (ty === 'trade' && e.to === m))).length;
+  const c = { packs: P.nl.length, swat: mine('swat'), chase: mine('chase'), trade: mine('trade') };
+  const o = Object.assign({}, base); o.packs = (base.packs || 0) + c.packs; o.swat = (base.swat || 0) + c.swat; o.chase = (base.chase || 0) + c.chase; o.trade = (base.trade || 0) + c.trade;
+  o.maxPacks = Math.max(base.maxPacks || 0, c.packs); o.maxSwat = Math.max(base.maxSwat || 0, c.swat); return o;
+}
+function liveGrant(kind, id) {
+  try {
+    if (kind === 'a') { const st = loadStats(); st.ach = st.ach || {}; st.ach[id] = Date.now(); save('nl_stats', JSON.stringify(st)); if (tok && acct) { acct.ach = acct.ach || {}; acct.ach[id] = Date.now(); setAcct(acct); } }
+    else { titX[id] = 1; save('nl_titx', JSON.stringify(titX)); if (!myTitle && id !== 'rookie') { myTitle = id; save('nl_title', myTitle); try { syncProfile(); } catch (e) { /* ignore */ } } }
+  } catch (e) { /* ignore */ }
+}
+function liveCheck() {
+  try {
+    if (!G || spec || me() < 0 || screen !== 'game' || (typeof Tut !== 'undefined' && Tut.on)) return;
+    const base = curStats(); const prov = liveStats(); const aKnown = achSet(base); const tKnown = titlesOf(base);
+    ACHS.forEach((x) => { if (!aKnown[x.id] && !celSeen.has('a:' + x.id) && x.ok(prov)) { celSeen.add('a:' + x.id); liveGrant('a', x.id); celebrate('a', x.id); } });
+    TITLES.forEach((x) => { if (x.id !== 'rookie' && !tKnown.includes(x.id) && !celSeen.has('t:' + x.id) && x.ok(prov)) { celSeen.add('t:' + x.id); liveGrant('t', x.id); celebrate('t', x.id); } });
+  } catch (e) { /* never break the game over a badge */ }
+}
+/* ===== first-visit lobby tour: spotlight + bubble, ends by asking whether the player knows the game ===== */
+const Tour = { on: false, i: 0, iv: null, steps: [] };
+function tourSteps() {
+  const z = lang === 'zh'; const S = [];
+  S.push({ c: 1, t: z ? '👋 歡迎來到 Nasi Lemak！' : '👋 Welcome to Nasi Lemak!', x: z ? '第一次來嗎？我帶你逛一圈大廳，不用 1 分鐘。' : 'First time here? Let me show you around the lobby. It takes under a minute.', go: z ? '開始導覽' : 'Show me' });
+  S.push({ s: '.sbtns', t: z ? '社群與設定' : 'Community & settings', x: z ? '這裡可以加入 Discord、追蹤 Instagram、開關背景音樂，還能切換中文／English。' : 'Join our Discord, follow us on Instagram, switch the music on or off, and change the language here.' });
+  S.push({ s: '.mechip [data-act=stats]', t: z ? '📊 戰績與排行榜' : '📊 Stats & leaderboard', x: z ? '看自己的勝場、成就和稱號，也能看全服排行榜（總勝場、每日勝場、最高連勝）。' : 'See your wins, achievements and titles, plus the global leaderboard (total wins, daily wins, best streak).' });
+  S.push({ s: '[data-act=changeme]', t: z ? '想改名字或頭像？' : 'Change name or avatar', x: z ? '按這裡就會退回上一步，重新選名字和頭像。' : 'Tap here to go back a step and pick a new name or avatar.' });
+  if (!(tok && acct)) S.push({ s: '.acchip', t: z ? '☁ 登入帳號（可用 Google）' : '☁ Sign in (Google works)', x: z ? '登入後，戰績、等級和稱號會跨手機和電腦保存，換裝置也不會消失。可以用 Google 一鍵登入。' : 'Once signed in, your stats, level and titles follow you across phones and computers. You can sign in with Google in one tap.' });
+  S.push({ s: '.progrow', t: z ? '🔥 火花、等級與任務' : '🔥 Flame, level & quests', x: z ? '每天玩 1 場就會點亮火花。Lv 是你的等級，旁邊是每日任務，完成可以拿經驗值。' : 'Play 1 game a day to light your flame. Lv is your level, and quests give you XP.' });
+  S.push({ s: '[data-act=solo]', t: z ? '🤖 跟 AI 對戰' : '🤖 Play vs AI', x: z ? '一個人也能玩，電腦會陪你練習。' : 'No friends online? Practice against computer players.' });
+  S.push({ s: '[data-act=create]', t: z ? '👥 創建房間' : '👥 Create a room', x: z ? '開一個房間，把 4 碼房間代碼傳給朋友，大家一起玩。' : 'Open a room and send the 4-letter room code to your friends.' });
+  S.push({ s: '[data-act=tutorial]', t: z ? '🎓 新手教學在這裡！' : '🎓 The tutorial is here!', x: z ? '不知道怎麼玩？先從這個開始，互動式一步一步教，大約 5 分鐘。' : 'Not sure how to play? Start here. It is an interactive, step-by-step guide, about 5 minutes.', hot: 1 });
+  S.push({ s: '.joinbox', t: z ? '加入朋友的房間' : 'Join a friend', x: z ? '朋友給你房間代碼？輸入在這裡，按「加入」就能一起玩。' : 'Got a room code from a friend? Type it here and tap Join.' });
+  S.push({ s: '[data-act=more]', t: z ? '⚙ 更多設定' : '⚙ More settings', x: z ? '音效、震動、通知、更新紀錄、意見回饋都在這裡。想再看一次導覽，也在這裡。' : 'Sound, vibration, notifications, update log and feedback are here. You can replay this tour from here too.' });
+  S.push({ c: 1, fin: 1, t: z ? '最後一個問題' : 'One last question', x: z ? '你會玩 Nasi Lemak 嗎？' : 'Do you know how to play Nasi Lemak?' });
+  return S;
+}
+function tourEl(sel) { try { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? e : null; } catch (er) { return null; } }
+function startTour(force) {
+  if (Tour.on || screen !== 'start' || ui.step !== 'mode') return;
+  if (!force) save('nl_tour', '1');
+  if (ui.modal) closeModal();
+  Tour.on = true; Tour.i = 0; Tour.steps = tourSteps().filter((s) => s.c || tourEl(s.s));
+  const el = document.createElement('div'); el.id = 'tour';
+  el.innerHTML = '<div class="tdim"></div><div class="tspot"></div><div class="tbub" role="dialog" aria-live="polite"><div class="tt"></div><div class="tx"></div><div class="tdots"></div><div class="trow"></div></div>';
+  document.body.appendChild(el);
+  el.addEventListener('click', (e) => { const b = e.target.closest('[data-tt]'); if (!b) return; e.stopPropagation(); tourAct(b.dataset.tt); });
+  Tour.iv = setInterval(tourPos, 350); window.addEventListener('resize', tourPos); tourShow();
+}
+function tourShow() {
+  const el = $('#tour'); if (!el) return; const s = Tour.steps[Tour.i]; if (!s) return tourEnd();
+  const z = lang === 'zh'; const last = Tour.i === Tour.steps.length - 1;
+  el.querySelector('.tt').textContent = s.t; el.querySelector('.tx').textContent = s.x;
+  const n = Tour.steps.length; el.querySelector('.tdots').innerHTML = Array.from({ length: n }, (_, k) => '<i class="' + (k === Tour.i ? 'on' : '') + '"></i>').join('');
+  let b = '';
+  if (s.fin) b = '<button class="btn primary big" data-tt="learn">' + (z ? '🎓 不會，帶我學新手教學' : '🎓 Not yet, teach me!') + '</button><button class="btn big" data-tt="play">' + (z ? '🙌 我會玩，開始吧' : '🙌 I know how, let me play') + '</button>';
+  else b = '<button class="btn sm" data-tt="skip">' + (z ? '略過' : 'Skip') + '</button>' + (Tour.i > 1 ? '<button class="btn sm" data-tt="prev">' + (z ? '上一步' : 'Back') + '</button>' : '') + '<button class="btn primary" data-tt="next">' + (s.go || (z ? '下一步' : 'Next')) + '</button>';
+  el.querySelector('.trow').innerHTML = b; el.classList.toggle('center', !!s.c); el.classList.toggle('hot', !!s.hot);
+  if (s.s) { const t0 = tourEl(s.s); if (t0 && t0.scrollIntoView) { try { t0.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { t0.scrollIntoView(); } } }
+  tourPos(); setTimeout(tourPos, 320); snd('tap');
+}
+function tourPos() {
+  const el = $('#tour'); if (!el) return; const s = Tour.steps[Tour.i]; if (!s) return;
+  const bub = el.querySelector('.tbub'); const sp = el.querySelector('.tspot'); const W = window.innerWidth, H = window.innerHeight; const bw = Math.min(W * .88, 330);
+  bub.style.width = bw + 'px'; const bh = bub.offsetHeight;
+  if (s.c || !tourEl(s.s)) { sp.style.opacity = 0; bub.style.left = (W - bw) / 2 + 'px'; bub.style.top = Math.max(12, (H - bh) / 2) + 'px'; return; }
+  const r = tourEl(s.s).getBoundingClientRect(); const pd = 6; sp.style.opacity = 1;
+  sp.style.left = r.left - pd + 'px'; sp.style.top = r.top - pd + 'px'; sp.style.width = r.width + pd * 2 + 'px'; sp.style.height = r.height + pd * 2 + 'px';
+  let top; if (r.bottom + 14 + bh <= H - 8) top = r.bottom + 14; else if (r.top - 14 - bh >= 8) top = r.top - 14 - bh; else top = Math.max(8, H - bh - 10);
+  const left = Math.max(10, Math.min(W - bw - 10, r.left + r.width / 2 - bw / 2)); bub.style.left = left + 'px'; bub.style.top = top + 'px';
+}
+function tourAct(a) {
+  if (a === 'next') { Tour.i++; if (Tour.i >= Tour.steps.length) return tourEnd(); tourShow(); }
+  else if (a === 'prev') { Tour.i = Math.max(0, Tour.i - 1); tourShow(); }
+  else if (a === 'skip') { tourEnd(); toast(lang === 'zh' ? '新手教學在大廳的「新手教學」按鈕，想學隨時點' : 'The tutorial lives in the "Tutorial" button. Tap it any time.'); }
+  else if (a === 'learn') { tourEnd(); try { readName(); } catch (e) { /* ignore */ } startTutorial(); }
+  else if (a === 'play') { tourEnd(); toast(lang === 'zh' ? '🙌 祝你玩得開心！' : '🙌 Have fun!'); }
+}
+function tourEnd() { Tour.on = false; if (Tour.iv) { clearInterval(Tour.iv); Tour.iv = null; } window.removeEventListener('resize', tourPos); const el = $('#tour'); if (el) el.remove(); }
+/* ===== in-game contextual tips for the first 5 games; each tip shows once, can be closed or switched off for good ===== */
+const TIP_GAMES = 5;
+let tipSeen = {}; try { tipSeen = JSON.parse(load('nl_tipseen') || '{}') || {}; } catch (e) { tipSeen = {}; }
+let tipEl = null, tipKey = '', tipTm = null;
+const tipsOn = () => load('nl_tips') !== 'off';
+const TIPS = {
+  turn: { z: '輪到你了！先點「抽 2 張牌」，抽完再按「放入手牌」。', e: 'Your turn! Tap "Draw 2 cards" first, then put them in your hand.' },
+  crow: { z: '烏鴉停在你身上，趕走之前不能做椰漿飯。按「趕烏鴉」，給牠 1 個食材就會飛走。', e: 'A crow is on you and blocks Nasi Lemak. Tap "Chase crow" and give it 1 ingredient to send it away.' },
+  make: { z: '食材湊齊了！按「做椰漿飯」：蛋、黃瓜、椰漿飯、花生、參巴醬各 1 張，炸雞可以代替椰漿飯以外的任何食材。', e: 'You have what you need! Tap "Make Nasi Lemak": 1 each of egg, cucumber, rice, peanut and sambal. Fried chicken can stand in for anything except rice.' },
+  trade: { z: '缺食材？按「交易」跟別人換牌。只能換食材，每回合最多提出 2 次。', e: 'Missing an ingredient? Tap "Trade" to swap with someone. Ingredients only, up to 2 offers per turn.' },
+  last: { z: '抽牌堆被抽光了！每個人再輪流一回合，然後翻牌算分。', e: 'The draw pile is empty! Everyone gets one last turn, then we reveal and score.' },
+  officer: { z: '手上有「管理員」：選一位對手，看他的手牌並拿走 2 張。看了就一定要拿，不能取消。', e: 'You hold an Officer: pick a rival, look at their hand and take 2 cards. Once you look, you must take.' },
+  thief: { z: '手上有「小偷」：最多選 3 位玩家，各盲抽 1 張。', e: 'You hold a Thief: pick up to 3 players and steal 1 blind card from each.' },
+  wholesaler: { z: '手上有「批發商」：翻開抽牌堆的牌，只有食材能拿走，其他牌會放回抽牌堆。', e: 'You hold a Wholesaler: reveal cards from the draw pile. Only ingredients can be kept, the rest go back.' },
+  supplier: { z: '手上有「供應商」：宣布一種食材，所有對手要把手上這種食材全部交給你。先偷看誰手上多再用！', e: 'You hold a Supplier: announce an ingredient and every rival hands you all of it. Use it when rivals hold lots!' },
+  mak: { z: '手上有「椰漿飯阿姨」：可以用 3 種不同的食材做 1 份椰漿飯（要有椰漿飯或炸雞），也不受人物牌每回合 1 張的限制。', e: 'You hold Mak Cik: make 1 Nasi Lemak from 3 different ingredients (one must be rice or chicken). She does not count toward the 1 character card per turn.' },
+  fly: { z: '手上有「蒼蠅」：放在對手的椰漿飯上，被蓋住的椰漿飯不計分。', e: 'You hold a Fly: put it on a rival\'s Nasi Lemak. A covered one scores nothing.' },
+  swatter: { z: '你的椰漿飯被蒼蠅蓋住了！用「蒼蠅拍」拍掉牠，才能計分。', e: 'A fly covers your Nasi Lemak! Use the Swatter to remove it so it can score.' },
+  fan: { z: '你的椰漿飯被蒼蠅蓋住了！用「風扇」把牠吹到別人的椰漿飯上，一石二鳥。', e: 'A fly covers your Nasi Lemak! Use the Fan to blow it onto a rival\'s. Two birds, one stone.' },
+  oyen: { z: '手上有「小黃貓」：抓走你自己面前的烏鴉；場上沒有烏鴉時，可以免費重抽 1 張牌。', e: 'You hold Si Oyen: catches the crow in front of you. With no crows around, redraw 1 card for free.' }
+};
+function tipHide() { if (tipTm) { clearTimeout(tipTm); tipTm = null; } if (tipEl) { const e = tipEl; tipEl = null; e.classList.add('out'); setTimeout(() => e.remove(), 260); } }
+function tipShow(id, key) {
+  tipSeen[id] = 1; save('nl_tipseen', JSON.stringify(tipSeen)); tipKey = key; tipHide();
+  const z = lang === 'zh'; const T = TIPS[id];
+  const el = document.createElement('div'); el.id = 'tip'; el.setAttribute('role', 'status');
+  el.innerHTML = '<span class="tbulb">💡</span><div class="tbody"><b>' + (z ? '小提示' : 'Tip') + '</b><span>' + esc(z ? T.z : T.e) + '</span></div><div class="tbtn"><button data-tip="x" aria-label="' + (z ? '關閉' : 'Close') + '">✕</button><button data-tip="off">' + (z ? '不再顯示' : 'Hide tips') + '</button></div>';
+  el.addEventListener('click', (e) => { const b = e.target.closest('[data-tip]'); if (!b) return; e.stopPropagation(); if (b.dataset.tip === 'off') { save('nl_tips', 'off'); toast(z ? '已關閉小提示，可以在 ⚙ 選單重新開啟' : 'Tips off. You can turn them back on in ⚙'); } tipHide(); });
+  document.body.appendChild(el); tipEl = el; tipTm = setTimeout(tipHide, 11000);
+}
+function tipCheck() {
+  try {
+    if (!G || screen !== 'game' || spec || me() < 0) { if (tipEl) tipHide(); return; }
+    const key = G.gid + ':' + G.turns; const mine = G.phase === 'play' && G.turn === me();
+    if (tipEl && (tipKey !== key || !mine || ui.modal)) tipHide();
+    if (!mine || ui.modal || !tipsOn() || (typeof Tut !== 'undefined' && Tut.on) || curStats().played >= TIP_GAMES || tipEl || G.staged.length || ui.drag) return;
+    const P = G.players[me()]; const sh = (id) => !tipSeen[id]; let pick = '';
+    if (!G.drawn) { if (sh('turn')) pick = 'turn'; }
+    else {
+      const kinds = P.hand.map((c) => G.cards[c]); const flyMe = P.nl.some((s) => s.fly !== null && s.fly !== undefined);
+      if (P.crow && sh('crow')) pick = 'crow';
+      else if (canMakeNow() && sh('make')) pick = 'make';
+      else if (flyMe && kinds.includes('fan') && sh('fan')) pick = 'fan';
+      else if (flyMe && kinds.includes('swatter') && sh('swatter')) pick = 'swatter';
+      else if (G.draw.length === 0 && sh('last')) pick = 'last';
+      else {
+        const order = ['officer', 'thief', 'wholesaler', 'supplier', 'mak', 'fly', 'oyen'];
+        pick = order.find((k) => kinds.includes(k) && sh(k)) || '';
+        if (!pick && tipSeen.turn && sh('trade') && !canMakeNow()) pick = 'trade';
+      }
+    }
+    if (pick) tipShow(pick, key);
+  } catch (e) { /* tips must never break the game */ }
 }
 })();</script>
 </body></html>
