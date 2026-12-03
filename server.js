@@ -85,7 +85,9 @@ const ST0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0
 const num = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0)));
 function pubAcct(a) { return { id: a.id, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created, se: a.se || null, sh: a.sh || [], sa: a.sa || [] }; }
 async function loadAcct(id) { const r = await kv.get('a:' + id); return r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; }
-async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); await Promise.all([kv.zadd('lb:wins', a.st.wins, a.id), kv.zadd('lb:streak', a.st.maxStreak, a.id), kv.zadd('lb:daily', a.st.dailyWins, a.id), kv.zadd('lb:xp', a.st.xp || 0, a.id)]); lbDirty = true; }
+async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); const L = a.lbs; await Promise.all([kv.zadd('lb:wins', L ? L.w : a.st.wins, a.id), kv.zadd('lb:streak', L ? L.ms : a.st.maxStreak, a.id), kv.zadd('lb:daily', L ? L.dw : a.st.dailyWins, a.id), kv.zadd('lb:xp', a.st.xp || 0, a.id)]); lbDirty = true; }
+/* Board score = only games this account reported itself. Stats imported when the account was created show on the profile but never count for the boards. Old accounts are grandfathered at their current numbers the first time they report after this update. */
+const REP_GAP = +process.env.NL_REP_GAP || 8000, LB_BURST = 10, LB_BURST_MS = 600000, LB_DAYCAP = 60;
 async function authed(b) { if (!b || typeof b.token !== 'string' || b.token.length < 20 || b.token.length > 80) return null; const id = await kv.get('t:' + sha(b.token)); const a = id ? await loadAcct(id) : null; return a && a.ban ? null : a; }
 function sanitizeImport(im) {
   const st = Object.assign({}, ST0); if (!im || typeof im !== 'object') return { st, daily: {}, ach: {} };
@@ -143,7 +145,7 @@ async function handleAcct(req, res, p, ip) {
       if (!allow(ip, 'reg', 8, 3600000)) return jsonRes(res, 429, { err: 'rate' });
       const id = rndStr(10, CODE_ALPHA); const code = rndStr(16, CODE_ALPHA); const token = crypto.randomBytes(24).toString('hex');
       const im = sanitizeImport(b.imp);
-      const a = { id, name: cleanName(b.name), av: cleanAv(b.av), created: Date.now(), eq: null, ch: sha(code), st: im.st, daily: im.daily, ach: im.ach, lastRep: 0, fl: sanitizeFlame(b.fl) };
+      const a = { id, name: cleanName(b.name), av: cleanAv(b.av), created: Date.now(), eq: null, ch: sha(code), st: im.st, daily: im.daily, ach: im.ach, lastRep: 0, fl: sanitizeFlame(b.fl), lbs: { w: 0, ms: 0, cs: 0, dw: 0 } };
       a.st.fb = Math.max(a.st.fb || 0, a.fl.best);
       await saveAcct(a); await kv.set('c:' + a.ch, id); await kv.set('t:' + sha(token), id, 15552000);
       return jsonRes(res, 200, { token, code: code.replace(/(.{4})/g, '$1-').slice(0, 19), acct: pubAcct(a) });
@@ -165,7 +167,7 @@ async function handleAcct(req, res, p, ip) {
       if (!a) {
         if (!allow(ip, 'reg', 8, 3600000)) return jsonRes(res, 429, { err: 'rate' });
         id = rndStr(10, CODE_ALPHA); const im = sanitizeImport(b.imp); fresh = true;
-        a = { id, name: cleanName(b.name || info.given_name || info.name), av: cleanAv(b.av), created: Date.now(), eq: null, ch: null, gs: sha(info.sub), st: im.st, daily: im.daily, ach: im.ach, lastRep: 0, fl: sanitizeFlame(b.fl) };
+        a = { id, name: cleanName(b.name || info.given_name || info.name), av: cleanAv(b.av), created: Date.now(), eq: null, ch: null, gs: sha(info.sub), st: im.st, daily: im.daily, ach: im.ach, lastRep: 0, fl: sanitizeFlame(b.fl), lbs: { w: 0, ms: 0, cs: 0, dw: 0 } };
         a.st.fb = Math.max(a.st.fb || 0, a.fl.best);
         await saveAcct(a); await kv.set('gs:' + sha(info.sub), id);
       }
@@ -219,18 +221,22 @@ async function handleAcct(req, res, p, ip) {
     if (p === '/api/acct/delete') { tokCache.delete(sha(b.token)); pres.delete(a.id); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.today; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id), kv.zrem('lb:se:' + (seasonAt().key || '-'), a.id)]); return jsonRes(res, 200, {}); }
     if (p === '/api/acct/report') {
       const gid = String(b.gid || '').slice(0, 40); if (!gid) return jsonRes(res, 200, { err: 'bad' });
-      if (Date.now() - (a.lastRep || 0) < 8000) return jsonRes(res, 200, { err: 'fast', acct: pubAcct(a) });
+      if (Date.now() - (a.lastRep || 0) < REP_GAP) return jsonRes(res, 200, { err: 'fast', acct: pubAcct(a) });
       if (!(await kv.setnx('g:' + a.id + ':' + gid, '1', 604800))) return jsonRes(res, 200, { acct: pubAcct(a), dup: true });
-      const st = a.st, win = !!b.win; const packs = num(b.packs, 12), swat = num(b.swat, 10), turns = num(b.turns, 999);
+      const st = a.st, win = !!b.win; const L = a.lbs || (a.lbs = { w: st.wins, ms: st.maxStreak, cs: st.streak, dw: st.dailyWins }); const packs = num(b.packs, 12), swat = num(b.swat, 10), turns = num(b.turns, 999);
       st.played++; a.lastRep = Date.now();
+      /* plausibility: no more than LB_BURST reports in 10 minutes and LB_DAYCAP per day count for the boards (the game still counts for the profile) */
+      const nowT = Date.now(); a.rr = (a.rr || []).filter((x) => nowT - x < LB_BURST_MS); a.rr.push(nowT); const twp = twDay(); if (!a.pc || a.pc.d !== twp) a.pc = { d: twp, n: 0 }; a.pc.n++;
+      const counted = a.rr.length <= LB_BURST && a.pc.n <= LB_DAYCAP;
       await seasonRoll(a); { const sn = seasonAt(); if (sn.n) { const tw2 = twDay(); if (!a.sd || a.sd.d !== tw2) a.sd = { d: tw2, n: 0 }; a.sd.n++; if (!a.se || a.se.k !== sn.key) a.se = { k: sn.key, pts: 0, w: 0, p: 0 }; if (a.sd.n <= SEASON_DAYCAP) { a.se.p++; if (win) a.se.w++; a.se.pts += win ? SEASON_WIN : SEASON_PLAY; await kv.zadd('lb:se:' + sn.key, a.se.pts, a.id); } } }
       { const pl = num(b.pl, 99), np = num(b.np, 99); if (pl >= 1 && np >= 2 && (a.fr || []).length) await friendVs(a, gid, pl).catch(() => { }); }
       const dd = dn(b.day), td = Math.floor(Date.now() / 86400000); if (dd !== null && Math.abs(dd - td) <= 1) { a.fl = flameStep(a.fl, b.day); st.fb = Math.max(st.fb || 0, a.fl.best); } st.xp = Math.min(60000, (st.xp || 0) + num(b.xp, 400)); st.qd = Math.min(800, (st.qd || 0) + num(b.qd, 10));
       if (win) { st.wins = Math.min(st.wins + 1, st.played); st.streak++; st.maxStreak = Math.max(st.maxStreak, st.streak); if (turns && (!st.best || turns < st.best)) st.best = turns; } else st.streak = 0;
+      if (counted) { if (win) { L.w++; L.cs++; L.ms = Math.max(L.ms, L.cs); } else L.cs = 0; }
       st.packs += packs; st.swat += swat; st.chase += num(b.chase, 30); st.trade += num(b.trade, 30); st.maxPacks = Math.max(st.maxPacks, packs); st.maxSwat = Math.max(st.maxSwat, swat);
-      if (win) { const tw = twDay(); if (!a.dw || a.dw.d !== tw) a.dw = { d: tw, n: 0 }; a.dw.n++; await kv.zadd('lb:dw:' + tw, a.dw.n, a.id); }
+      if (win && counted) { const tw = twDay(); if (!a.dw || a.dw.d !== tw) a.dw = { d: tw, n: 0 }; a.dw.n++; await kv.zadd('lb:dw:' + tw, a.dw.n, a.id); }
       const today = twDay();
-      if (win && b.daily === today && !(a.daily[today] && a.daily[today].win)) { a.daily[today] = { win: true }; st.dailyWins++; const ks = Object.keys(a.daily).sort(); while (ks.length > 90) delete a.daily[ks.shift()]; }
+      if (win && b.daily === today && !(a.daily[today] && a.daily[today].win)) { a.daily[today] = { win: true }; st.dailyWins++; if (counted) L.dw++; const ks = Object.keys(a.daily).sort(); while (ks.length > 90) delete a.daily[ks.shift()]; }
       await saveAcct(a); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.season;
       return jsonRes(res, 200, { acct: pubAcct(a) });
     }
@@ -930,7 +936,7 @@ async function dcPlayer(lg, list, note) {
   const embeds = [], rows = []; list.forEach((a) => {
     const st = a.st || {}; embeds.push({ title: (a.ban ? '🚫 ' : '') + dcSafe(a.name), color: a.ban ? 0xc0392b : 0x4caf50, thumbnail: a.av ? { url: SITE_URL + '/c/av/' + a.av + '.webp' } : undefined, fields: [
       { name: Z(lg, '帳號 ID', 'Account ID'), value: '`' + a.id + '`', inline: true }, { name: Z(lg, '等級', 'Level'), value: 'Lv.' + lvOfXp(st.xp) + ' · ' + (st.xp || 0) + ' XP', inline: true }, { name: Z(lg, '登入方式', 'Login'), value: a.gs ? 'Google' : Z(lg, '登入碼', 'Code'), inline: true },
-      { name: Z(lg, '場次 / 勝場', 'Played / Wins'), value: (st.played || 0) + ' / ' + (st.wins || 0), inline: true }, { name: Z(lg, '最高連勝', 'Best streak'), value: String(st.maxStreak || 0), inline: true }, { name: Z(lg, '註冊', 'Joined'), value: fbTime(a.created || 0).slice(0, 10), inline: true }], footer: { text: (a.vip ? Z(lg, '專屬頭像 · ', 'Exclusive avatar · ') : '') + (a.ban ? Z(lg, '已停權（不顯示於排行榜、無法登入）', 'Banned (hidden from leaderboards, cannot log in)') : Z(lg, '正常', 'Active')) } });
+      { name: Z(lg, '場次 / 勝場', 'Played / Wins'), value: (st.played || 0) + ' / ' + (st.wins || 0), inline: true }, { name: Z(lg, '最高連勝', 'Best streak'), value: String(st.maxStreak || 0), inline: true }, { name: Z(lg, '註冊', 'Joined'), value: fbTime(a.created || 0).slice(0, 10), inline: true }, { name: Z(lg, '排行榜計分', 'Board score'), value: a.lbs ? Z(lg, '勝 ', 'W ') + a.lbs.w + Z(lg, ' · 連勝 ', ' · streak ') + a.lbs.ms + Z(lg, ' · 每日 ', ' · daily ') + a.lbs.dw : Z(lg, '尚未計算（舊帳號，下次回報時開始）', 'Not yet (old account, starts at its next report)'), inline: false }], footer: { text: (a.vip ? Z(lg, '專屬頭像 · ', 'Exclusive avatar · ') : '') + (a.ban ? Z(lg, '已停權（不顯示於排行榜、無法登入）', 'Banned (hidden from leaderboards, cannot log in)') : Z(lg, '正常', 'Active')) } });
     rows.push({ type: 1, components: [btn(2, Z(lg, '🧹 重設名字', '🧹 Reset name'), 'pl|rn|' + a.id), a.ban ? btn(3, Z(lg, '✅ 解除停權', '✅ Unban'), 'pl|unban|' + a.id) : btn(4, Z(lg, '🚫 停權', '🚫 Ban'), 'pl|ban|' + a.id)] });
   });
   return { content: note || Z(lg, '🔎 找到 ' + list.length + ' 位玩家', '🔎 Found ' + list.length + ' player(s)'), embeds, components: rows, allowed_mentions: { parse: [] } };
