@@ -1203,10 +1203,6 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 
 .rulenote{font-size:12px;line-height:1.5;background:rgba(255,255,255,.65);border:1px dashed var(--line);border-radius:12px;padding:8px 10px;text-align:left;color:var(--ink)}body.bigtext .rulenote{font-size:14.2px}
 
-.sharegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.sharegrid .btn{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:46px;color:inherit;text-align:center}
-.sharegrid .btn.primary{grid-column:1/-1;color:#fff}
-.shareurl{width:100%;font:inherit;font-size:12.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);margin-bottom:8px;text-align:center}body.bigtext .shareurl{font-size:14.8px}
 
 /* v37 weekly challenge */
 .sgrid.g3{grid-template-columns:repeat(3,1fr)}
@@ -3123,7 +3119,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
-  { v: 'v37', d: '2026-12-03', zh: ['房間內新增「📤 分享邀請」：一鍵用 WhatsApp、LINE、Telegram、Messenger 分享，或複製連結，朋友點連結就直接進到你的房間，不用輸入代碼', '🗓 新增每週挑戰：每週一換新主題（贏下對戰、做出椰漿飯、拍蒼蠅、趕烏鴉、成功交易），有自己的週榜；每週結算後，第 1 名、前 3 名、完成 5 場以上的玩家可以獲得永久稱號（登入帳號才能參加）', '新增語言：簡體中文和 Bahasa Melayu（馬來文），點右上角 🌐 選擇；馬來文的更新日誌暫時維持英文', '大廳導覽加入每週挑戰'], en: ['New 📤 Share invite button inside a room: share via WhatsApp, LINE, Telegram, Messenger or copy the link. Friends who tap it go straight into your room, no code to type', '🗓 New weekly challenge: a new theme every Monday (win games, make packs, swat flies, chase crows, complete trades) with its own weekly board. When the week ends, 1st place, the top 3 and everyone who plays 5+ games get permanent titles (sign in to take part)', 'New languages: Simplified Chinese and Bahasa Melayu. Tap 🌐 at the top right to choose; the changelog stays in English for Malay for now', 'The lobby tour now covers the weekly challenge'] },
+  { v: 'v37', d: '2026-12-03', zh: ['🗓 新增每週挑戰：每週一換新主題（贏下對戰、做出椰漿飯、拍蒼蠅、趕烏鴉、成功交易），有自己的週榜；每週結算後，第 1 名、前 3 名、完成 5 場以上的玩家可以獲得永久稱號（登入帳號才能參加）', '新增語言：簡體中文和 Bahasa Melayu（馬來文），點右上角 🌐 選擇；馬來文的更新日誌暫時維持英文', '大廳導覽加入每週挑戰'], en: ['🗓 New weekly challenge: a new theme every Monday (win games, make packs, swat flies, chase crows, complete trades) with its own weekly board. When the week ends, 1st place, the top 3 and everyone who plays 5+ games get permanent titles (sign in to take part)', 'New languages: Simplified Chinese and Bahasa Melayu. Tap 🌐 at the top right to choose; the changelog stays in English for Malay for now', 'The lobby tour now covers the weekly challenge'] },
   { v: 'v36', d: '2026-12-03', zh: ['首頁上方的個人資料整合成一條：顯示頭像、等級和稱號，整條點下去就是「個人資料」（創建日期、戰績、成就、稱號、帳號、改名字／頭像）', '🏆 排行榜獨立成自己的按鈕，放在火花和任務旁邊', '輸入房間代碼搬進「遊戲大廳」裡', '首頁最上面重新排版：左邊公告、Discord、Instagram，中間 Logo，右邊音樂和語言，手機上不再擠成一團', '修正 ⚙ 選單的「遊戲小提示」：之前顯示為開啟，但玩超過 5 場就不會出現；現在顯示的狀態和實際一致，要看就按一下開啟', '大廳導覽配合新版面更新', '防止刷排行榜：訪客戰績每台裝置只能匯入帳號一次；登入帳號期間戰績只記在帳號裡，登出後這台裝置會變回全新訪客，連每日挑戰的「已挑戰」狀態也會重置（戰績保存在帳號，重新登入就回來）。登入頁、帳號頁都有說明'], en: ['The profile bar at the top is now one bar with your avatar, level and title. Tap anywhere on it to open your profile (creation date, stats, achievements, titles, account, change name / avatar)', 'The 🏆 Leaderboard has its own button next to the flame and quests', 'Entering a room code now lives inside the Game Lobby', 'New header: announcements, Discord and Instagram on the left, logo in the middle, music and language on the right, less cramped on phones', 'Fixed the in-game tips switch in ⚙: it said On but tips never showed after 5 games. It now shows the real state, tap it to turn tips on', 'Lobby tour updated for the new layout', 'Anti-farming: guest stats can be moved into an account only once per device; while signed in, progress is recorded in the account only, and after signing out this device is a brand-new guest (your stats stay in the account and return when you sign in again). Explained on the sign-in and account screens'] },
   { v: 'v35', d: '2026-12-03', zh: ['朋友戰績比較：同一場遊戲裡名次比較高的人算贏，好友清單會顯示你和每位好友的勝負', '新增「📢 公告」按鈕，可以重看目前公告和過去的公告；更新日誌改成 🆕 圖示', '規則速查表：遊戲中隨時點 📖，每張特殊牌的功能和限制一次看清楚', '遊戲結束後可以一鍵評價「好玩／普通／不好玩」，幫助作者了解大家的感受', '版本號顯示在 ⚙ 選單；遊戲當機時會自動清理舊資料重試，並把錯誤回報給作者'], en: ['Friend head-to-head: whoever places higher in a shared game wins; your friend list shows your record against each friend', 'New 📢 Announcements button to re-read the current and past announcements; the changelog now uses 🆕', 'Rules cheat sheet: tap 📖 any time in a game to see what every special card does and its limits', 'Rate a game with one tap (Fun / OK / Not fun) after it ends', 'Version shown in the ⚙ menu; if the game crashes it clears stale data and retries, and reports the error to the author'] },
   { v: 'v34', d: '2026-12-03', zh: ['成就與稱號改為即時計算：遊戲中一達成就會立刻跳出「恭喜達成」的大獎章提示', '成就與稱號全新獎章圖示（銅、銀、金、傳說四種等級），名稱與說明也重新潤飾', '第一次進來的新玩家會有大廳導覽，介紹戰績排行榜、改頭像、Google 登入、新手教學在哪裡，最後問你會不會玩，不會就直接帶你去新手教學', '設定選單新增「大廳導覽」，可以隨時再看一次', '前 5 場遊戲會依情境跳出小提示（輪到你、能做椰漿飯、手上的特殊卡怎麼用），可按 ✕ 關閉或選「不再顯示」，也能在 ⚙ 選單開關', '第一次進網站會先請你用 Google 登入並說明好處，登入後再選名字和頭像；也可以選擇先不登入', '每日挑戰改成台灣時間 00:00 更新，對手改為隨機的機器人角色，人數也隨機（2 到 5 個）', '大廳導覽會推送給所有玩家看一遍，包含排行榜、戰績、新手教學的位置', '任務進度改為遊戲中即時累計（做椰漿飯、趕烏鴉、交易、拍蒼蠅），中途離開也不會漏算；每個任務旁新增完成方式說明', '每日挑戰的圖示改成日曆，顯示今天日期，並用星星（未挑戰）、打勾（贏了）、叉叉（挑戰過但沒贏）標示今天的狀態', '房間加電腦時，電腦角色改為隨機挑選，不再每次都是同樣的順序', '修正已登入且有稱號的玩家開啟遊戲會出現空白畫面的問題', '修正「加電腦」連點太快會多出電腦或出現重複角色的問題'], en: ['Achievements and titles now update live: a big medal pops up the moment you earn one mid-game', 'Brand-new medal icons (bronze, silver, gold and legend tiers) and polished names and descriptions', 'New players get a lobby tour: stats and leaderboard, changing avatar, Google sign-in, where the tutorial is, and a final question that takes you straight to the tutorial if you do not know the game yet', 'Settings now has a "Lobby tour" button to watch it again', 'The first 5 games show contextual tips (your turn, when you can make Nasi Lemak, how each special card works). Close with ✕, choose "Hide tips", or toggle in ⚙', 'First-time visitors are invited to sign in with Google first, with the benefits explained, then pick a name and avatar; guests can skip it', 'Daily challenge now resets at 00:00 Taiwan time (UTC+8) and uses random bot characters and a random number of them (2 to 5)', 'The lobby tour is shown once to everyone, covering where the leaderboard, stats and tutorial are', 'Quest progress now counts live during a game (making Nasi Lemak, chasing crows, trading, swatting), so leaving early no longer loses it; each quest now explains how to complete it', 'The daily challenge tile now shows a calendar with today\'s date and a clear status badge: star (not tried), check (won), cross (tried, no win)', 'Adding bots to a room now picks random characters instead of the same order every time', 'Fixed a blank screen on launch for signed-in players with an equipped title', 'Fixed tapping "Add bot" very fast adding extra bots or duplicate characters'] },
@@ -3417,7 +3413,7 @@ function renderLobby() {
   const keepA = ($('#app .screen') || {}).scrollTop || 0, keepB = ($('#app .lobbysheet') || {}).scrollTop || 0; /* keep scroll position when the lobby re-renders */
   $('#app').innerHTML = '<div class="screen"><div class="sheet lobbysheet">' +
     '<div class="lhead"><h1>' + esc(t('lobby')) + '</h1><div class="sbtns">' + langBtn() + '<button class="btn sm" data-act="leave">' + esc(t('leave')) + '</button></div></div>' +
-    (soloMode ? '' : (room.name ? '<div class="roomtitle">' + (room.pw ? '🔒 ' : '🌐 ') + esc(room.name) + '</div>' : '') + '<div class="card2"><div class="codebox">' + esc(code) + '</div><div class="row grow"><button class="btn primary" data-act="share">📤 ' + esc(t('shareBtn')) + '</button><button class="btn" data-act="copycode">' + esc(t('copyCode')) + '</button><button class="btn" data-act="copylink">' + esc(t('copyLink')) + '</button>' + (tok && acct && siteOn && acctSrv ? '<button class="btn" data-act="invfriends">👥 ' + esc(t('invFriends')) + '</button>' : '') + '</div>' + (hosted ? '' : '<div class="note">' + esc(t('inviteNote')) + '</div>') + '</div>') +
+    (soloMode ? '' : (room.name ? '<div class="roomtitle">' + (room.pw ? '🔒 ' : '🌐 ') + esc(room.name) + '</div>' : '') + '<div class="card2"><div class="codebox">' + esc(code) + '</div><div class="row grow"><button class="btn primary" data-act="copycode">' + esc(t('copyCode')) + '</button><button class="btn" data-act="copylink">' + esc(t('copyLink')) + '</button>' + (tok && acct && siteOn && acctSrv ? '<button class="btn" data-act="invfriends">👥 ' + esc(t('invFriends')) + '</button>' : '') + '</div>' + (hosted ? '' : '<div class="note">' + esc(t('inviteNote')) + '</div>') + '</div>') +
     '<div class="card2"><h3>' + esc(t('players')) + ' <span class="cntb">' + plist.length + '</span></h3><div class="plist">' + rows2 + '</div>' +
     (plist.length > 7 ? '<div class="note">' + esc(t('decksA') + Math.ceil(plist.length / 7) + t('decksB')) + '</div>' : '') +
     '<div class="rhint' + (ready || iAm && !isHost ? ' ok' : '') + '">' + esc(hint) + '</div></div>' +
@@ -5547,28 +5543,6 @@ acts.profile = () => openStatsModal('me');
 acts.board = () => openBoardModal();
 acts.editme = () => { closeModal(); ui.editProf = !!(tok && acct); ui.step = 'name'; ui.msg = ''; renderStart(); };
 
-/* ===== v37: one-tap invite sharing ===== */
-Object.assign(I18N.zh, {
-  shareBtn: '分享邀請', shareTitle: '分享邀請給朋友', shareHint: '朋友點連結就會直接進入房間 {0}，不用自己輸入代碼。', shareText: '來玩 Nasi Lemak！我開了房間，代碼 {0}，點連結就能加入：',
-  shareNative: '📱 用手機分享', shareCopy: '📋 複製連結', shareFileNote: '目前不是在正式網站上，連結只能分享遊戲網址，請再把房間代碼一起告訴朋友。'
-});
-Object.assign(I18N.en, {
-  shareBtn: 'Share invite', shareTitle: 'Invite your friends', shareHint: 'Friends who tap the link go straight into room {0}, no code to type.', shareText: 'Come play Nasi Lemak! I opened a room, code {0}. Tap to join: ',
-  shareNative: '📱 Share from phone', shareCopy: '📋 Copy link', shareFileNote: 'This is not the live website, so the link only opens the game. Please also tell your friends the room code.'
-});
-function inviteURL() { return hosted ? location.origin + '/?room=' + code : SHARE_URL; }
-function openShareModal() {
-  const url = inviteURL(); const text = t('shareText', code); const both = text + url; const eu = encodeURIComponent;
-  const links = [['WhatsApp', 'https://wa.me/?text=' + eu(both)], ['LINE', 'https://line.me/R/msg/text/?' + eu(both)], ['Telegram', 'https://t.me/share/url?url=' + eu(url) + '&text=' + eu(text)], ['Messenger', 'https://www.facebook.com/sharer/sharer.php?u=' + eu(url)]];
-  openModal('share', '<h2>📤 ' + esc(t('shareTitle')) + '</h2><div class="note">' + esc(t('shareHint', code)) + '</div>' + (hosted ? '' : '<div class="note">' + esc(t('shareFileNote')) + '</div>') +
-    '<div class="sharegrid">' + (navigator.share ? '<button class="btn primary" data-act="sharenative">' + esc(t('shareNative')) + '</button>' : '') +
-    links.map((l) => '<a class="btn" target="_blank" rel="noopener noreferrer" href="' + esc(l[1]) + '">' + esc(l[0]) + '</a>').join('') +
-    '<button class="btn" data-act="copylink">' + esc(t('shareCopy')) + '</button></div>' +
-    '<input type="text" class="shareurl" readonly value="' + esc(url) + '" onclick="this.select()"><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
-}
-acts.share = () => openShareModal();
-acts.sharenative = () => { try { navigator.share({ title: 'Nasi Lemak', text: t('shareText', code), url: inviteURL() }).catch(() => { }); } catch (e) { /* ignore */ } };
-
 /* ===== v37b: login rescue (recovery code on the first-visit gate, in-app browser / blocked Google hint, server-down note) ===== */
 Object.assign(I18N.zh, {
   gateCode: '已經有復原碼？直接用復原碼登入', gglBlocked: 'Google 登入在 LINE、Instagram、Facebook、Discord 這類 App 內建的瀏覽器裡常常無法使用，被瀏覽器或廣告攔截擋住時也會一樣。請改用 Chrome／Safari 開啟，或用復原碼登入。', gglCopySite: '複製網址', siteCopied: '網址已複製，請貼到 Chrome／Safari 開啟',
@@ -6352,13 +6326,6 @@ I18N.ms = {
 "ruleNote": "Statistik tetamu cuma disimpan kat device ni. Kali pertama awak buat akaun (atau login akaun baru dengan Google), statistik tetamu di device ni dipindahkan masuk akaun sekali je, satu kali setiap device. Statistik yang dipindahkan nampak kat profil tapi tak dikira untuk ranking. Lepas logout, device ni jadi tetamu baru (Lv.1). Statistik awak kekal dalam akaun dan balik bila awak login semula.",
 "logoutNote": "Lepas logout, peranti ni jadi tetamu baharu (Lv.1). Statistik awak kekal dalam akaun dan balik bila awak login semula.",
 "logoutDone": "Dah logout. Statistik awak disimpan dalam akaun dan balik bila awak login semula",
-"shareBtn": "Kongsi jemputan",
-"shareTitle": "Jemput kawan awak",
-"shareHint": "Kawan yang tekan pautan ni terus masuk ke bilik {0}, tak payah taip kod.",
-"shareText": "Jom main Nasi Lemak! Saya dah buka bilik, kod {0}. Tekan untuk masuk: ",
-"shareNative": "📱 Kongsi dari telefon",
-"shareCopy": "📋 Salin pautan",
-"shareFileNote": "Ni bukan laman web sebenar, jadi pautan cuma membuka permainan. Beritahu kawan kod bilik juga.",
 "annBtn": "Berita",
 "annTitle": "Pengumuman",
 "annNone": "Takde pengumuman buat masa ni",
