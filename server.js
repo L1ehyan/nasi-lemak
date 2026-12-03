@@ -291,7 +291,8 @@ setTimeout(seasonTick, 8000); setInterval(seasonTick, 300000);
 
 /* ---- one-tap rating after a game, and crash reports from the browser (counted per distinct message) ---- */
 const ratings = { n: [0, 0, 0, 0] };
-async function rateAdd(r) { ratings.n[r]++; const k = 'rt:' + twDay().slice(0, 7); let o = { 1: 0, 2: 0, 3: 0 }; try { const v = await kv.get(k); if (v) o = Object.assign(o, JSON.parse(typeof v === 'string' ? v : JSON.stringify(v))); } catch (e) { /* ignore */ } o[r]++; await kv.set(k, JSON.stringify(o), 31536000); }
+async function rateGet(k) { let o = { 1: 0, 2: 0, 3: 0 }; try { const v = await kv.get(k); if (v) o = Object.assign(o, JSON.parse(typeof v === 'string' ? v : JSON.stringify(v))); } catch (e) { /* ignore */ } return o; }
+async function rateAdd(r) { ratings.n[r]++; { const k2 = 'rd:' + twDay(); const o2 = await rateGet(k2); o2[r]++; await kv.set(k2, JSON.stringify(o2), 5184000); } const k = 'rt:' + twDay().slice(0, 7); let o = { 1: 0, 2: 0, 3: 0 }; try { const v = await kv.get(k); if (v) o = Object.assign(o, JSON.parse(typeof v === 'string' ? v : JSON.stringify(v))); } catch (e) { /* ignore */ } o[r]++; await kv.set(k, JSON.stringify(o), 31536000); }
 const errMem = new Map();
 async function errAdd(m, v, ua) {
   const h = sha(m.slice(0, 160)).slice(0, 12); const now = Date.now(); const key = 'er:' + h; let o = null;
@@ -887,6 +888,9 @@ async function dcStats(note) {
     { name: B2('近 7 日每一天', 'Each of the last 7 days'), value: per || '—' },
     { name: B2('14 天趨勢', '14-day trend'), value: '`' + spark + '`' },
     { name: B2('來源', 'Where they came from') + ' (7d)', value: srcLines.slice(0, 1020) }];
+  { const rdays = await Promise.all(ds.slice(7).map((d) => rateGet('rd:' + d))); const rm = await rateGet('rt:' + twDay().slice(0, 7)); const sm = (a) => ({ 1: a.reduce((n, x) => n + (x[1] || 0), 0), 2: a.reduce((n, x) => n + (x[2] || 0), 0), 3: a.reduce((n, x) => n + (x[3] || 0), 0) });
+    const rl = (o) => { const t = o[1] + o[2] + o[3]; return t ? '👍 ' + o[3] + '  😐 ' + o[2] + '  👎 ' + o[1] + '  · ' + B2('好評', 'Positive') + ' ' + pct(o[3], t) + ' (' + t + ')' : B2('還沒有評價', 'No ratings yet'); };
+    fields.push({ name: '🙂 ' + B2('玩家評價', 'Player ratings'), value: B2('今日', 'Today') + ': ' + rl(rdays[6]) + '\n' + B2('近 7 日', 'Last 7 days') + ': ' + rl(sm(rdays)) + '\n' + B2('本月累計', 'This month') + ': ' + rl(rm) }); }
   const tags = topList(srs, 8, 0), pages = topList(rfs, 6, 0);
   if (tags) fields.push({ name: B2('連結標記', 'Link tags') + ' (?src=)', value: tags.slice(0, 1020), inline: true });
   if (pages) fields.push({ name: B2('來源網頁', 'Referrer pages'), value: pages.slice(0, 1020), inline: true });
@@ -910,8 +914,8 @@ async function dcStatsDay(off) {
     [{ type: 1, components: [btn(2, '◀ ' + B2('前一天', 'Prev day'), 'st|day|' + (off + 1), off >= 13), btn(2, B2('後一天', 'Next day') + ' ▶', 'st|day|' + (off - 1), off <= 0), btn(1, '📊 ' + B2('回總覽', 'Overview'), 'st|r')] }]);
 }
 async function dcStatsClear(ok) {
-  if (!ok) return { content: '⚠ **' + B2('確定要清空近 7 日的訪客數據與名單嗎？', 'Clear all visitor data and lists of the last 7 days?') + '**\n' + B2('今日與前 6 天的統計、來源、每日名單都會被刪除，無法復原。', 'Today and the previous 6 days (counts, sources, daily lists) will be deleted. This cannot be undone.'), embeds: [], components: [{ type: 1, components: [btn(4, '⚠ ' + B2('確定清空', 'Confirm clear'), 'st|clrok'), btn(2, B2('取消', 'Cancel'), 'st|r')] }], allowed_mentions: { parse: [] } };
-  const now = Date.now(); for (let i = 0; i < 7; i++) { const d = twDay(now - i * 86400000); await Promise.all([kv.del('vs:' + d), kv.del('vl:' + d)]); dstat.delete(d); const lo = dlog.get(d); if (lo && lo.tm) clearTimeout(lo.tm); dlog.delete(d); }
+  if (!ok) return { content: '⚠ **' + B2('確定要清空近 7 日的訪客數據與名單嗎？', 'Clear all visitor data and lists of the last 7 days?') + '**\n' + B2('今日與前 6 天的統計、來源、每日名單、每日評價都會被刪除（本月累計評價會保留），無法復原。', 'Today and the previous 6 days (counts, sources, daily lists, daily ratings) will be deleted; the monthly rating total is kept. This cannot be undone.'), embeds: [], components: [{ type: 1, components: [btn(4, '⚠ ' + B2('確定清空', 'Confirm clear'), 'st|clrok'), btn(2, B2('取消', 'Cancel'), 'st|r')] }], allowed_mentions: { parse: [] } };
+  const now = Date.now(); for (let i = 0; i < 7; i++) { const d = twDay(now - i * 86400000); await Promise.all([kv.del('vs:' + d), kv.del('vl:' + d), kv.del('rd:' + d)]); dstat.delete(d); const lo = dlog.get(d); if (lo && lo.tm) clearTimeout(lo.tm); dlog.delete(d); }
   return dcStats('✅ ' + B2('已清空近 7 日的數據。', 'The last 7 days were cleared.'));
 }
 async function dcStatsAct(act, a) { if (act === 'day') return dcStatsDay(parseInt(a, 10) || 0); if (act === 'clr') return dcStatsClear(false); if (act === 'clrok') return dcStatsClear(true); return dcStats(''); }
