@@ -320,6 +320,17 @@ function weekAt(t) {
   const [y, m, d] = twDay(t || Date.now()).split('-').map(Number); const dt = Date.UTC(y, m - 1, d); const mon = dt - ((new Date(dt).getUTCDay() + 6) % 7) * 86400000;
   return { key: new Date(mon).toISOString().slice(0, 10), theme: WK_THEMES[Math.floor(mon / 604800000) % WK_THEMES.length], start: mon - 8 * 3600000, end: mon + 604800000 - 8 * 3600000 };
 }
+const WK_TXT = {
+  win: { i: '🏆', zh: '贏下對戰', en: 'Win games', u: '勝', hz: '每贏一場 +1 分', he: '+1 point for every game you win' },
+  packs: { i: '🍚', zh: '做出椰漿飯', en: 'Make nasi lemak packs', u: '包', hz: '每做出一包椰漿飯 +1 分', he: '+1 point for every pack you make' },
+  swat: { i: '🪰', zh: '拍掉蒼蠅', en: 'Swat flies', u: '隻', hz: '每拍掉一隻蒼蠅 +1 分', he: '+1 point for every fly you swat' },
+  chase: { i: '🐦‍⬛', zh: '趕走烏鴉', en: 'Chase crows', u: '隻', hz: '每趕走一隻烏鴉 +1 分', he: '+1 point for every crow you chase away' },
+  trade: { i: '🤝', zh: '成功交易', en: 'Complete trades', u: '次', hz: '每成功交易一次 +1 分', he: '+1 point for every trade you complete' } };
+/* "what is this week's task" block, used by the live weekly board and the week-end announcement */
+function weekTaskText() {
+  const w = weekAt(), x = WK_TXT[w.theme], e = Math.floor(w.end / 1000);
+  return '🎯 **本週任務 · This week\'s task**\n' + x.i + ' **' + x.zh + ' · ' + x.en + '**\n' + x.hz + '\n' + x.he + '\n⏳ 結束 Ends：<t:' + e + ':R>（<t:' + e + ':f>）';
+}
 /* add one counted game to the weekly score (theme decides what scores) */
 async function weekAdd(a, win, packs, swat, chase, trade) {
   const wk = weekAt(); await weekRoll(a); if (!a.wk || a.wk.k !== wk.key) a.wk = { k: wk.key, th: wk.theme, sc: 0, p: 0, w: 0 };
@@ -345,7 +356,7 @@ async function weekTick() {
     const top = (await kv.ztop('lb:wk:' + last, 3)).filter((x) => x.score > 0); const lines = [];
     for (let i = 0; i < top.length; i++) { const o = await loadAcct(top[i].m); if (!o || o.ban) continue; if (o.wk && await weekRoll(o)) await saveAcct(o); lines.push(MEDAL[i] + ' **' + dcSafe(o.name) + '**  ·  ' + top[i].score); }
     delete lbCache.week;
-    if (DC_ANN && lines.length) dcPost(DC_ANN, { embeds: [{ color: 0x2fa36b, author: { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🗓  每週挑戰結算  ·  Weekly challenge results', description: lines.join('\n') + '\n\n恭喜以上玩家！本週稱號已發放，新的一週新的挑戰已開始。\nCongratulations! Weekly titles are handed out, a new challenge has started.', timestamp: new Date().toISOString() }] });
+    if (DC_ANN && lines.length) dcPost(DC_ANN, { embeds: [{ color: 0x2fa36b, author: { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '🗓  每週挑戰結算  ·  Weekly challenge results', description: lines.join('\n') + '\n\n恭喜以上玩家！本週稱號已發放，新的一週新的挑戰已開始。\nCongratulations! Weekly titles are handed out, a new challenge has started.\n\n' + weekTaskText(), timestamp: new Date().toISOString() }] });
   } catch (e) { console.error('week tick', e.message); }
 }
 setTimeout(weekTick, 9000); setInterval(weekTick, 300000);
@@ -415,8 +426,8 @@ function mergeQuest(a, b) { return Object.assign({}, mergeQPart(a, b, 'd', 'dq',
 const hookOk = (u) => (/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(u || '') ? u : '');
 const DC_JOIN = hookOk(process.env.DISCORD_JOIN_WEBHOOK_URL), DC_LB = hookOk(process.env.DISCORD_LB_WEBHOOK_URL), DC_ANN = hookOk(process.env.DISCORD_ANN_WEBHOOK_URL);
 /* one channel per board (preferred); DISCORD_LB_WEBHOOK_URL alone = all three boards in one message */
-const DC_LBS = { wins: hookOk(process.env.DISCORD_LB_WINS_WEBHOOK_URL), daily: hookOk(process.env.DISCORD_LB_DAILY_WEBHOOK_URL), streak: hookOk(process.env.DISCORD_LB_STREAK_WEBHOOK_URL) };
-const DC_LB_ANY = !!(DC_LB || DC_LBS.wins || DC_LBS.daily || DC_LBS.streak);
+const DC_LBS = { wins: hookOk(process.env.DISCORD_LB_WINS_WEBHOOK_URL), daily: hookOk(process.env.DISCORD_LB_DAILY_WEBHOOK_URL), streak: hookOk(process.env.DISCORD_LB_STREAK_WEBHOOK_URL), week: hookOk(process.env.DISCORD_LB_WEEK_WEBHOOK_URL) };
+const DC_LB_ANY = !!(DC_LB || DC_LBS.wins || DC_LBS.daily || DC_LBS.streak || DC_LBS.week);
 const SITE_URL = (process.env.SITE_URL || 'https://nasilemak-webgame.online').replace(/\/$/, '');
 const dcSafe = (x) => String(x == null ? '' : x).replace(/[\u0000-\u001f]/g, '').replace(/[@`*_~|>\\[\]()#]/g, (c) => '​' + c).slice(0, 40);
 const joinSeen = new Map();
@@ -459,6 +470,7 @@ async function lbUpdate(force) {
   try {
     await lbBackfill();
     const [w, d, k] = await Promise.all([lbBoard('wins', 10, '勝'), lbBoard('dw:' + twDay(), 10, '勝'), lbBoard('streak', 10, '連勝')]);
+    const wkNow = weekAt(); const wb = WK_ON && (DC_LBS.week || (DC_LB && !DC_LBS.wins && !DC_LBS.daily && !DC_LBS.streak)) ? await lbBoard('wk:' + wkNow.key, 10, WK_TXT[wkNow.theme].u) : null;
     const ts = Math.floor(Date.now() / 1000); const th = (b) => (b.av ? { url: SITE_URL + '/c/av/' + b.av + '.webp' } : undefined);
     const stamp = '🔄 每 30 秒自動更新 · Auto-updates every 30s\n🕒 最後更新 Last update：<t:' + ts + ':T>（<t:' + ts + ':R>）';
     const author = { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL };
@@ -467,10 +479,12 @@ async function lbUpdate(force) {
       wins: { color: 0xf5b83d, title: '🥇  總勝場  ·  Total Wins', description: '-# 所有時間累計的勝場 · All-time wins\n' + w.text, thumbnail: th(w) },
       daily: { color: 0x3fae6a, title: '📅  今日勝場  ·  Wins Today', description: '-# 每天 00:00（台灣時間）重新計算 · Resets daily at 00:00 (UTC+8)\n' + d.text, thumbnail: th(d) },
       streak: { color: 0xe0622d, title: '🔥  最高連勝紀錄  ·  Best Win Streak', description: '-# 紀錄只會上升，輸了也不會歸零 · Your record never goes down\n' + k.text, thumbnail: th(k) } };
+    const Ewk = wb ? { color: 0x2fa36b, title: '🗓  每週挑戰排行榜  ·  Weekly Challenge Board', description: '-# 每週一 00:00（台灣時間）換新主題並重新計分 · New theme & reset every Monday 00:00 (UTC+8)\n' + weekTaskText() + '\n\n🏅 **排行 Ranking**\n' + wb.text + '\n\n-# 週結算後前 3 名與完成 ' + WK_FIN + ' 場以上的玩家可得永久稱號 · Top 3 and players with ' + WK_FIN + '+ games earn permanent titles', thumbnail: th(wb) } : null;
+    if (DC_LBS.week && Ewk) await lbSend(DC_LBS.week, 'dc:lbmsg:week', { embeds: [Object.assign({ author, footer: { text: '只計入登入帳號、有計入排行榜的對戰 · Logged-in, counted games only' }, timestamp: new Date().toISOString() }, Ewk, { description: Ewk.description + '\n\n' + stamp })], allowed_mentions: { parse: [] } });
     if (DC_LBS.wins || DC_LBS.daily || DC_LBS.streak) {
       for (const key of ['wins', 'daily', 'streak']) if (DC_LBS[key]) await lbSend(DC_LBS[key], 'dc:lbmsg:' + key, { embeds: [Object.assign({ author, footer: foot, timestamp: new Date().toISOString() }, E[key], { description: E[key].description + '\n\n' + stamp })], allowed_mentions: { parse: [] } });
-    } else {
-      await lbSend(DC_LB, 'dc:lbmsg', { embeds: [{ color: 0xd9822b, author, title: '🏆  排行榜  ·  Leaderboard', description: stamp }, E.wins, E.daily, Object.assign({ footer: foot }, E.streak)], allowed_mentions: { parse: [] } });
+    } else if (DC_LB) {
+      await lbSend(DC_LB, 'dc:lbmsg', { embeds: [{ color: 0xd9822b, author, title: '🏆  排行榜  ·  Leaderboard', description: stamp }, E.wins, E.daily, Object.assign({ footer: foot }, E.streak)].concat(Ewk && !DC_LBS.week ? [Object.assign({ footer: foot }, Ewk)] : []), allowed_mentions: { parse: [] } });
     }
   } catch (e) { lbDirty = true; } lbBusy = false;
 }
