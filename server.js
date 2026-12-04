@@ -520,7 +520,8 @@ const DC_CMDS = [
       { type: 3, name: 'text', description: 'Chinese text (long text and line breaks are fine, max 1500 chars)', description_localizations: zl('中文公告內容（可以很長、可換行，最多 1500 字）'), required: true, max_length: 1500 },
       { type: 3, name: 'text_en', description: 'English text (optional; shown to players using English, max 1500 chars)', description_localizations: zl('英文內容（選填，英文介面的玩家會看到，最多 1500 字）'), max_length: 1500 }] },
     { type: 1, name: 'clear', description: 'Take the announcement down', description_localizations: zl('撤下目前公告') },
-    { type: 1, name: 'show', description: 'Show the current announcement', description_localizations: zl('查看目前公告') }] },
+    { type: 1, name: 'show', description: 'Show the current announcement', description_localizations: zl('查看目前公告') },
+    { type: 1, name: 'list', description: 'List the current and past announcements, and delete any of them', description_localizations: zl('查看目前與過去的公告，可刪除') }] },
   { name: 'leaderboard', name_localizations: zl('排行榜'), description: 'Refresh the live leaderboard message now', description_localizations: zl('立即更新 Discord 的即時排行榜'), dm_permission: false },
   { name: 'share', name_localizations: zl('分享'), description: 'Share a new Instagram / Threads post or story in a Discord channel', description_localizations: zl('把 IG／Threads 的新貼文或限動發到 Discord 頻道'), dm_permission: false, options: [
     { type: 1, name: 'post', name_localizations: zl('發布'), description: 'Post it now', description_localizations: zl('立即發布'), options: [
@@ -936,6 +937,26 @@ async function dcFeedback(lg, st, pg, confirm) {
   const head = Z(lg, '📬 **玩家回報** · ' + (st === 'all' ? '全部' : '未處理') + ' ' + list.length + ' 則（未處理共 ' + open.length + '）', '📬 **Player feedback** · ' + (st === 'all' ? 'All' : 'Open') + ': ' + list.length + ' (' + open.length + ' open in total)');
   return { content: head + (list.length ? '' : '\n' + Z(lg, '🎉 目前沒有回報', '🎉 Nothing here')), embeds, components: rows, allowed_mentions: { parse: [] } };
 }
+/* ---- /公告 清單: current + past announcements, delete one or all the old ones ---- */
+async function annDel(id) { const h = (await getAnnHist()).filter((x) => x.id !== id); annHist = h; await kv.set('annh', JSON.stringify(h)); const cur = await getAnn(); if (cur && cur.id === id) { annCache = null; await kv.del('ann'); } }
+async function annDelOld() { const cur = await getAnn(); annHist = cur ? (await getAnnHist()).filter((x) => x.id === cur.id) : []; await kv.set('annh', JSON.stringify(annHist)); }
+async function dcAnn(lg, pg, confirm) {
+  const cur = await getAnn(); let list = (await getAnnHist()).slice(); if (cur && !list.some((x) => x.id === cur.id)) list.unshift({ id: cur.id, text: cur.text, en: cur.en || '', t: cur.t });
+  const PS = 4, pages = Math.max(1, Math.ceil(list.length / PS)); pg = Math.min(Math.max(1, pg | 0), pages);
+  const embeds = [], rows = [];
+  list.slice((pg - 1) * PS, pg * PS).forEach((a) => {
+    const isCur = !!(cur && cur.id === a.id);
+    embeds.push({ title: (isCur ? Z(lg, '🟢 目前顯示中', '🟢 Showing now') : Z(lg, '過去公告', 'Past announcement')) + ' · ' + fbTime(a.t || 0), description: clip(a.text, 600) + (a.en ? '\n\n' + clip(a.en, 300) : ''), color: isCur ? 0x2fa36b : 0x7a8a99, footer: { text: 'ID ' + a.id } });
+    const base = '|' + a.id + '|' + pg;
+    rows.push({ type: 1, components: confirm === a.id ? [btn(4, Z(lg, '⚠ 確定刪除', '⚠ Confirm delete'), 'an|delok' + base), btn(2, Z(lg, '取消', 'Cancel'), 'an|x' + base)] : [btn(4, isCur ? Z(lg, '🗑 刪除（同時撤下目前公告）', '🗑 Delete (also takes it down)') : Z(lg, '🗑 刪除這則', '🗑 Delete this'), 'an|del' + base)] });
+  });
+  const old = list.filter((x) => !(cur && cur.id === x.id)).length;
+  const nav = [btn(2, '◀', 'an|nav|' + (pg - 1) + '|p', pg <= 1), btn(2, pg + ' / ' + pages, 'an|nav|' + pg + '|r'), btn(2, '▶', 'an|nav|' + (pg + 1) + '|n', pg >= pages)];
+  if (old) nav.push(confirm === 'all' ? btn(4, Z(lg, '⚠ 確定清空 ' + old + ' 則過去公告', '⚠ Confirm: delete ' + old + ' past'), 'an|allok') : btn(2, Z(lg, '🧹 清空所有過去公告', '🧹 Delete all past ones'), 'an|allq'));
+  if (confirm === 'all') nav.push(btn(2, Z(lg, '取消', 'Cancel'), 'an|nav|1|c'));
+  rows.push({ type: 1, components: nav });
+  return { content: Z(lg, '📢 **遊戲公告** · 目前' + (cur ? '有 1 則顯示中' : '沒有顯示中') + '，過去 ' + old + ' 則（玩家在遊戲裡的 📢 看得到這些）', '📢 **Game announcements** · ' + (cur ? '1 showing now' : 'none showing now') + ', ' + old + ' past (players see these under 📢 in the game)') + (list.length ? '' : '\n' + Z(lg, '目前一則公告都沒有', 'No announcements at all')), embeds, components: rows, allowed_mentions: { parse: [] } };
+}
 const SPARK = '▁▂▃▄▅▆▇█';
 const B2 = (zh, en) => zh + ' ' + en;
 const WD_ZH = ['日', '一', '二', '三', '四', '五', '六'], WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -1038,6 +1059,15 @@ async function dcComponent(it, cid) {
   const lg = dcLang(it); const [kind, act, a, b2, c2] = cid.split('|');
   if (kind === 'st') return dcStatsAct(act, a);
   if (kind === 'tk') return dcTkAct(it, lg, act);
+  if (kind === 'an') {
+    const pg = parseInt(c2 || b2, 10) || 1; const id = /^[a-z0-9]{3,20}$/.test(a || '') ? a : '';
+    if (act === 'nav') return dcAnn(lg, parseInt(a, 10) || 1);
+    if (act === 'del' && id) return dcAnn(lg, pg, id);
+    if (act === 'delok' && id) { await annDel(id); return dcAnn(lg, pg); }
+    if (act === 'allq') return dcAnn(lg, 1, 'all');
+    if (act === 'allok') { await annDelOld(); return dcAnn(lg, 1); }
+    return dcAnn(lg, pg);
+  }
   if (kind === 'fb') {
     const st = b2 === 'all' ? 'all' : 'open', pg = parseInt(c2, 10) || 1;
     if (act === 'nav') return dcFeedback(lg, st, parseInt(a, 10) || 1);
@@ -1075,6 +1105,7 @@ async function dcCommand(it) {
     const show = (a) => { const x = Z(lg, a.text, a.en || a.text).replace(/\n/g, ' '); return x.length > 600 ? x.slice(0, 600) + '…' : x; };
     if (sub.name === 'post') { const text = clip(opt('text', so), 1500).trim(); const en = clip(opt('text_en', so), 1500).trim(); if (!text) return { content: Z(lg, '公告內容不能是空的', 'The announcement cannot be empty') }; annCache = { id: Date.now().toString(36), text, en, t: Date.now() }; await kv.set('ann', JSON.stringify(annCache)); await annPush(annCache); if (DC_ANN) dcPost(DC_ANN, { embeds: [{ color: 0xd9822b, author: { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '📢  公告  ·  Announcement', description: text + (en ? '\n\n' + en : ''), timestamp: new Date().toISOString() }] }); return { content: Z(lg, '📢 已發布公告（遊戲內玩家下次連線時會看到' + (DC_ANN ? '，也已發到公告頻道' : '；尚未設定公告頻道 DISCORD_ANN_WEBHOOK_URL') + '）：\n> ', '📢 Announcement published (in-game players see it on their next ping' + (DC_ANN ? ', and it was posted to the announcement channel' : '; announcement channel DISCORD_ANN_WEBHOOK_URL is not set') + '):\n> ') + show(annCache) + (en ? '' : Z(lg, '\n（沒填英文，英文玩家會看到中文）', '\n(No English text given; English players will see the Chinese text)')), allowed_mentions: { parse: [] } }; }
     if (sub.name === 'clear') { annCache = null; await kv.del('ann'); return { content: Z(lg, '📢 已撤下公告', '📢 Announcement removed') }; }
+    if (sub.name === 'list') return dcAnn(lg, 1);
     const a = await getAnn(); return { content: a ? Z(lg, '📢 目前公告：\n> ', '📢 Current announcement:\n> ') + show(a) : Z(lg, '目前沒有公告', 'No announcement right now'), allowed_mentions: { parse: [] } };
   }
   return { content: '?' };
