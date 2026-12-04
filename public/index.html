@@ -1235,6 +1235,9 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 
 .legalrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:11.5px;margin:6px 0 2px;opacity:.85}body.bigtext .legalrow{font-size:13.6px}.legalrow a{color:inherit;text-decoration:underline}
 input.bad{border-color:#c33!important;outline:2px solid rgba(204,51,51,.3)}
+
+.seasonchip.lock{background:rgba(255,255,255,.5);border-style:dashed;opacity:.92}.seasonchip.lock .sct{font-weight:600}
+.slock{margin:8px 0}.slbar{height:12px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden}.slbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f0a43a,#e0662a)}.slnum{margin:8px 0;font-size:15px;text-align:center}body.bigtext .slnum{font-size:17.7px}.slnum b{font-size:22px}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>
@@ -2906,14 +2909,14 @@ const QD = [
   { id: 'd_human', t: 3, m: 'human', g: 1, xp: 60, zh: '和真人玩家對戰 1 場', en: 'Play 1 game with real players' },
 ];
 const QW = [
-  { id: 'w_play10', m: 'play', g: 10, xp: 150, zh: '本週完成 10 場遊戲', en: 'Finish 10 games' },
-  { id: 'w_win5', m: 'win', g: 5, xp: 200, zh: '本週贏下 5 場', en: 'Win 5 games' },
-  { id: 'w_pack15', m: 'packs', g: 15, xp: 180, zh: '本週累計做出 15 包椰漿飯', en: 'Make 15 packs' },
-  { id: 'w_swat6', m: 'swat', g: 6, xp: 160, zh: '本週拍掉 6 隻蒼蠅', en: 'Swat 6 flies' },
-  { id: 'w_chase12', m: 'chase', g: 12, xp: 160, zh: '本週趕走烏鴉 12 次', en: 'Chase crows 12 times' },
-  { id: 'w_trade10', m: 'trade', g: 10, xp: 160, zh: '本週成功交易 10 次', en: 'Complete 10 trades' },
-  { id: 'w_daily3', m: 'daily', g: 3, xp: 180, zh: '本週參加 3 次每日挑戰', en: 'Play the daily challenge 3 times' },
-  { id: 'w_human3', m: 'human', g: 3, xp: 180, zh: '本週和真人玩家對戰 3 場', en: 'Play 3 games with real players' },
+  { id: 'w_play10', m: 'play', g: 25, xp: 300, zh: '本週完成 25 場遊戲', en: 'Finish 25 games' },
+  { id: 'w_win5', m: 'win', g: 10, xp: 360, zh: '本週贏下 10 場', en: 'Win 10 games' },
+  { id: 'w_pack15', m: 'packs', g: 35, xp: 330, zh: '本週累計做出 35 包椰漿飯', en: 'Make 35 packs' },
+  { id: 'w_swat6', m: 'swat', g: 14, xp: 300, zh: '本週拍掉 14 隻蒼蠅', en: 'Swat 14 flies' },
+  { id: 'w_chase12', m: 'chase', g: 28, xp: 300, zh: '本週趕走烏鴉 28 次', en: 'Chase crows 28 times' },
+  { id: 'w_trade10', m: 'trade', g: 25, xp: 300, zh: '本週成功交易 25 次', en: 'Complete 25 trades' },
+  { id: 'w_daily3', m: 'daily', g: 5, xp: 330, zh: '本週參加 5 次每日挑戰', en: 'Play the daily challenge 5 times' },
+  { id: 'w_human3', m: 'human', g: 10, xp: 330, zh: '本週和真人玩家對戰 10 場', en: 'Play 10 games with real players' }
 ];
 const lkey = (dt) => { dt = dt || new Date(); const p = (n) => (n < 10 ? '0' : '') + n; return dt.getFullYear() + '-' + p(dt.getMonth() + 1) + '-' + p(dt.getDate()); };
 const wkey = () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return lkey(d); };
@@ -2930,7 +2933,7 @@ function qLoad() {
 }
 function questApply(inc) {
   const q = qLoad(); let xp = 0; const done = []; const bonus = [];
-  [['dq', 'dAll', 50, 'dayAll'], ['wq', 'wAll', 150, 'weekAll']].forEach((c) => {
+  [['dq', 'dAll', 50, 'dayAll'], ['wq', 'wAll', 250, 'weekAll']].forEach((c) => {
     q[c[0]].forEach((it) => { if (it.done) return; const df = qDef(it.id); if (!df) return; it.p = Math.min(df.g, it.p + (inc[df.m] || 0)); if (it.p >= df.g) { it.done = 1; xp += df.xp; done.push(df); } });
     if (!q[c[1]] && q[c[0]].every((it) => it.done)) { q[c[1]] = 1; xp += c[2]; bonus.push(c[3]); }
   });
@@ -3056,7 +3059,7 @@ async function probeSite() {
   try {
     if (!/^https?:$/.test(location.protocol) || window.claude) { probeDone = true; return; }
     const r = await fetch('/api/ping'); if (!r.ok) return; siteOn = true; startHit();
-    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || ''; if (j.s1) seasonEnable(j.s1); ok = true;
+    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || ''; if (j.s1) seasonEnable(j.s1); else if (j.sp) seasonLockSet(j.sp); ok = true;
     if (tok && acctSrv) { const m = await api('/api/acct/me', { token: tok }); if (m.acct) { setAcct(m.acct); adoptAcct(m.acct); startPing(); processPendingAdd(); } else if (m.err === 'auth') { setAcct(null, ''); } flushReports(); }
     else if (qadd && acctSrv) { save('nl_padd', qadd); }
     if (screen === 'start' && !ui.busy && (ui.step === 'mode' || (ui.step === 'name' && !(document.activeElement && document.activeElement.id === 'nm')))) renderStart();
@@ -3134,7 +3137,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
-  { v: 'v38', d: '2026-12-04', zh: ['🔒 新增「隱私權政策」和「使用條款」頁面（設定選單、登入頁最下方都找得到）', '🚫 名字過濾：暱稱、房間名稱不能使用不雅字詞、冒充管理員或留下聯絡方式', '🖼 遊戲結束後可以一鍵產生「戰績圖片」，直接分享給朋友', '🔗 房間裡新增「一鍵複製邀請」，一次複製房間代碼和連結', '⚡ 離線快取：第二次開啟更快，網路不穩時也能先看到畫面', '🎨 新增「造型」：解鎖等級和稱號後，可以換不同的卡背和桌布（設定選單 → 造型，只有你自己看得到）', '🗓 新增每週挑戰主題（連續交易、人多熱鬧），從下週起輪替', '🍼 新手保護：你前 2 場和機器人對戰時，機器人會手下留情', '🌴 賽季會在玩家夠多時自動開啟', '🛠 版面在各種手機與平板尺寸、直向橫向都重新檢查過'], en: ['🔒 New Privacy Policy and Terms of Use pages (in the settings menu and at the bottom of the sign-in page)', '🚫 Name filter: nicknames and room names can no longer contain offensive words, impersonate staff or include contact details', '🖼 After a game you can make a shareable result picture in one tap', '🔗 One-tap "copy invite" in the room copies the room code and link together', '⚡ Offline cache: faster second launch, and the page still opens on a shaky connection', '🎨 New "Looks": unlock card backs and table cloths with levels and titles (Settings → Looks, only you see them)', '🗓 New weekly challenge themes (trade combos, crowded table), rotating from next week', '🍼 Beginner protection: in your first 2 games against bots, the bots go easy on you', '🌴 Seasons now start automatically once enough players have joined', '🛠 Layouts re-checked on many phone and tablet sizes, portrait and landscape'] },
+  { v: 'v38', d: '2026-12-04', zh: ['🔒 新增「隱私權政策」和「使用條款」頁面（設定選單、登入頁最下方都找得到）', '🚫 名字過濾：暱稱、房間名稱不能使用不雅字詞、冒充管理員或留下聯絡方式', '🖼 遊戲結束後可以一鍵產生「戰績圖片」，直接分享給朋友', '🔗 房間裡新增「一鍵複製邀請」，一次複製房間代碼和連結', '⚡ 離線快取：第二次開啟更快，網路不穩時也能先看到畫面', '🎨 新增「外觀收集」：升級、拿稱號就能解鎖不同的卡背和桌布（個人資料 → 外觀收集；登入帳號的話選擇會存到雲端，換裝置也跟著你）', '🗓 新增每週挑戰主題（連續交易、人多熱鬧），從下週起輪替', '🍼 新手保護：你前 2 場和機器人對戰時，機器人會手下留情', '🏆 主畫面新增「賽季」入口，目前先鎖住；玩家人數達到 25 位就會自動開啟第 1 賽季', '🛠 版面在各種手機與平板尺寸、直向橫向都重新檢查過', '🔥 每週任務變難了：目標數量大幅提高（例如完成 25 場、贏 10 場），完成的獎勵也跟著變多，全部完成的額外獎勵提高到 +250 XP（從下週一開始套用）'], en: ['🔒 New Privacy Policy and Terms of Use pages (in the settings menu and at the bottom of the sign-in page)', '🚫 Name filter: nicknames and room names can no longer contain offensive words, impersonate staff or include contact details', '🖼 After a game you can make a shareable result picture in one tap', '🔗 One-tap "copy invite" in the room copies the room code and link together', '⚡ Offline cache: faster second launch, and the page still opens on a shaky connection', '🎨 New "Looks": unlock card backs and table cloths with levels and titles (Profile → Looks; if you are signed in your picks are saved to the cloud)', '🗓 New weekly challenge themes (trade combos, crowded table), rotating from next week', '🍼 Beginner protection: in your first 2 games against bots, the bots go easy on you', '🏆 A "Season" button on the home screen, locked for now: Season 1 opens automatically once 25 players have signed up', '🛠 Layouts re-checked on many phone and tablet sizes, portrait and landscape', '🔥 Weekly quests are harder: much higher goals (e.g. finish 25 games, win 10) with bigger XP rewards, and the all-done bonus is now +250 XP (starts next Monday)'] },
   { v: 'v37', d: '2026-12-03', zh: ['🗓 新增每週挑戰：每週一換新主題（贏下對戰、做出椰漿飯、拍蒼蠅、趕烏鴉、成功交易），有自己的週榜；每週結算後，第 1 名、前 3 名、完成 5 場以上的玩家可以獲得永久稱號（登入帳號才能參加）', '新增語言：簡體中文和 Bahasa Melayu（馬來文），點右上角 🌐 選擇；馬來文的更新日誌暫時維持英文', '大廳導覽加入每週挑戰', '每位玩家（訪客也有）都有「玩家代碼」，在個人頁面可以複製；回報問題時會自動附上，方便開發者幫你查問題', '馬來文介面現在有專屬的馬來文卡片圖', '公告可以寫到 1500 字，也可以換行', '公告改成進入大廳時跳出視窗（可按 ❌ 關閉），不再佔住頁面最上方；點 📢 還是可以看過去的公告', '用復原碼登入的帳號，可以在個人頁面「帳號」分頁綁定 Google，之後兩種方式都能進同一個帳號'], en: ['🗓 New weekly challenge: a new theme every Monday (win games, make packs, swat flies, chase crows, complete trades) with its own weekly board. When the week ends, 1st place, the top 3 and everyone who plays 5+ games get permanent titles (sign in to take part)', 'New languages: Simplified Chinese and Bahasa Melayu. Tap 🌐 at the top right to choose; the changelog stays in English for Malay for now', 'The lobby tour now covers the weekly challenge', 'Every player (guests too) has a player code, shown in your profile with a copy button; it is attached to your reports so the developer can look into your problem', 'Bahasa Melayu now has its own Malay card faces', 'Announcements can be up to 1500 characters, with line breaks', 'Announcements now pop up when you reach the lobby (close them with ❌) instead of sitting at the top of the page; 📢 still shows past announcements', 'Accounts made with a recovery code can now link Google in the Account tab, so either way opens the same account'] },
   { v: 'v36', d: '2026-12-03', zh: ['首頁上方的個人資料整合成一條：顯示頭像、等級和稱號，整條點下去就是「個人資料」（創建日期、戰績、成就、稱號、帳號、改名字／頭像）', '🏆 排行榜獨立成自己的按鈕，放在火花和任務旁邊', '輸入房間代碼搬進「遊戲大廳」裡', '首頁最上面重新排版：左邊公告、Discord、Instagram，中間 Logo，右邊音樂和語言，手機上不再擠成一團', '修正 ⚙ 選單的「遊戲小提示」：之前顯示為開啟，但玩超過 5 場就不會出現；現在顯示的狀態和實際一致，要看就按一下開啟', '大廳導覽配合新版面更新', '防止刷排行榜：訪客戰績每台裝置只能匯入帳號一次；登入帳號期間戰績只記在帳號裡，登出後這台裝置會變回全新訪客，連每日挑戰的「已挑戰」狀態也會重置（戰績保存在帳號，重新登入就回來）。登入頁、帳號頁都有說明'], en: ['The profile bar at the top is now one bar with your avatar, level and title. Tap anywhere on it to open your profile (creation date, stats, achievements, titles, account, change name / avatar)', 'The 🏆 Leaderboard has its own button next to the flame and quests', 'Entering a room code now lives inside the Game Lobby', 'New header: announcements, Discord and Instagram on the left, logo in the middle, music and language on the right, less cramped on phones', 'Fixed the in-game tips switch in ⚙: it said On but tips never showed after 5 games. It now shows the real state, tap it to turn tips on', 'Lobby tour updated for the new layout', 'Anti-farming: guest stats can be moved into an account only once per device; while signed in, progress is recorded in the account only, and after signing out this device is a brand-new guest (your stats stay in the account and return when you sign in again). Explained on the sign-in and account screens'] },
   { v: 'v35', d: '2026-12-03', zh: ['朋友戰績比較：同一場遊戲裡名次比較高的人算贏，好友清單會顯示你和每位好友的勝負', '新增「📢 公告」按鈕，可以重看目前公告和過去的公告；更新日誌改成 🆕 圖示', '規則速查表：遊戲中隨時點 📖，每張特殊牌的功能和限制一次看清楚', '遊戲結束後可以一鍵評價「好玩／普通／不好玩」，幫助作者了解大家的感受', '版本號顯示在 ⚙ 選單；遊戲當機時會自動清理舊資料重試，並把錯誤回報給作者'], en: ['Friend head-to-head: whoever places higher in a shared game wins; your friend list shows your record against each friend', 'New 📢 Announcements button to re-read the current and past announcements; the changelog now uses 🆕', 'Rules cheat sheet: tap 📖 any time in a game to see what every special card does and its limits', 'Rate a game with one tap (Fun / OK / Not fun) after it ends', 'Version shown in the ⚙ menu; if the game crashes it clears stale data and retries, and reports the error to the author'] },
@@ -4275,9 +4278,9 @@ function openStatsModal(tab) {
   tab = tab || ui.stTab || 'me'; ui.stTab = tab; const cloud = siteOn && acctSrv;
   if (tab === 'lb') return openBoardModal();
   if (tab === 'ac' && !cloud) tab = 'me';
-  const tabs = [['me', t('tabProf')], ['ti', t('tabTitles')]].concat(cloud ? [['ac', t('tabAcct')]] : []);
+  const tabs = [['me', t('tabProf')], ['ti', t('tabTitles')], ['lk', t('cosT')]].concat(cloud ? [['ac', t('tabAcct')]] : []);
   const head = '<h2>👤 ' + esc(t('profTitle')) + '</h2><div class="sttabs">' + tabs.map((x) => '<button class="' + (x[0] === tab ? 'on' : '') + '" data-act="sttab" data-t="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>';
-  const body = tab === 'me' ? profHero() + statsBody() : tab === 'ti' ? titlesBody() : acctBody();
+  const body = tab === 'me' ? profHero() + statsBody() : tab === 'ti' ? titlesBody() : tab === 'lk' ? cosBody() : acctBody();
   openModal('stats', head + '<div id="stbody">' + body + '</div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
 }
 async function loadBoard() {
@@ -4357,7 +4360,6 @@ function openMoreModal() {
     (window.Notification ? '<button class="btn" data-act="notifreq">🔔 ' + esc(t('notif')) + esc(st(nperm === 'granted')) + '</button>' : '') +
     '<button class="btn" data-act="tipstoggle">💡 ' + esc(lang === 'zh' ? '遊戲小提示' : 'In-game tips') + esc(st(tipsOn())) + '</button>' +
     (screen === 'start' && ui.step === 'mode' ? '<button class="btn" data-act="tourreplay">🧭 ' + esc(lang === 'zh' ? '大廳導覽' : 'Lobby tour') + '</button>' : '') +
-    '<button class="btn" data-act="cosopen">🎨 ' + esc(t('cosT')) + '</button>' +
     '<a class="btn dcrow" href="' + DC_URL + '" target="_blank" rel="noopener noreferrer">' + DC_ICON + ' ' + esc(t('joinDc')) + '</a>' +
     '<a class="btn igrow" href="' + IG_URL + '" target="_blank" rel="noopener noreferrer">' + IG_ICON + ' ' + esc(t('followIg')) + '</a>' +
     '<button class="btn" data-act="ann">📢 ' + esc(t('annBtn')) + (annUnseen() ? ' <i class="rdot inl"></i>' : '') + '</button>' +
@@ -5662,7 +5664,11 @@ function seasonNow() {
 const seasonDate = (ms) => { const d = new Date(ms + 8 * 3600000); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); };
 function seasonLeft(sn) { const ms = sn.end - Date.now(); if (ms <= 0) return t('seasonEnded'); return ms >= 86400000 ? t('seasonLeftD', Math.ceil(ms / 86400000)) : t('seasonLeftH', Math.max(1, Math.ceil(ms / 3600000))); }
 function seasonMy() { const sn = seasonNow(); return (sn.n && acct && acct.se && acct.se.k === sn.key) ? acct.se : null; }
+let SEASON_LOCK = null;
+function seasonLockSet(sp) { if (sp && sp.need > 0) SEASON_LOCK = { n: Math.max(0, +sp.n || 0), need: +sp.need }; }
+function seasonLockChip() { const L = SEASON_LOCK; return '<button class="seasonchip lock" data-act="seasonlock"><span class="sci">🔒</span><span class="sct">' + esc(t('seasonLockChip', L.n, L.need)) + '</span><span class="scg">›</span></button>'; }
 function seasonChip() {
+  if (siteOn && !SEASON1 && SEASON_LOCK) return seasonLockChip();
   const sn = seasonNow(); if (!siteOn || !SEASON1) return '';
   const my = seasonMy();
   const txt = !sn.n ? t('seasonPre', seasonDate(sn.start)) : t('seasonName', sn.n) + ' · ' + seasonLeft(sn) + (my ? ' · ' + t('seasonPts', my.pts) : '');
@@ -5672,7 +5678,7 @@ const tierName = (k) => t('seasonTier' + k, SEASON_FIN);
 async function loadSeasonBoard() {
   const sn = seasonNow();
   const rew = '<div class="srew"><b>' + esc(t('seasonRewT')) + '</b>' + ['champ', 'top3', 'top10', 'fin'].map((k) => '<div class="rw"><span>' + titleTag('s_' + k, true) + '</span><small>' + esc(tierName(k)) + '</small></div>').join('') + '</div>';
-  const rule = '<div class="srule"><b>' + esc(t('seasonRuleT')) + '</b><div>' + esc(t('seasonRule', SEASON_WIN, SEASON_PLAY, SEASON_DAYCAP)) + '</div></div>';
+  const rule = '<div class="srule"><b>' + esc(t('seasonRuleT')) + '</b><div>' + esc(t('seasonRule', SEASON_WIN, SEASON_PLAY, SEASON_DAYCAP, +SEASON1.split('-')[2] || 5)) + '</div></div>';
   const box0 = $('#lbbox'); if (!box0) return;
   if (!sn.n) { box0.innerHTML = '<div class="shead"><b>🏆 ' + esc(t('seasonPre', seasonDate(sn.start))) + '</b><div class="note">' + esc(t('seasonPreInfo', seasonDate(sn.start))) + '</div></div>' + rule + rew; return; }
   box0.innerHTML = '<div class="note">…</div>';
@@ -5717,6 +5723,8 @@ async function openAnnModal() {
   } catch (e) { const box = $('#annbody'); if (box) box.innerHTML = '<div class="note">' + esc(t('seasonFail')) + '</div>'; }
 }
 acts.ann = () => openAnnModal();
+acts.seasonlock = () => { const L = SEASON_LOCK || { n: 0, need: 25 }; const pc = Math.min(100, Math.round(L.n * 100 / L.need)); openModal('seasonlock', '<h2>🔒 ' + esc(t('seasonLockT')) + '</h2><div class="slock"><div class="slbar"><i style="width:' + pc + '%"></i></div><div class="slnum"><b>' + L.n + '</b> / ' + L.need + ' ' + esc(t('seasonLockUnit')) + '</div><div class="note">' + esc(t('seasonLockInfo', L.need, Math.max(0, L.need - L.n))) + '</div><div class="note">' + esc(t('seasonLockWhat')) + '</div></div><div class="row"><button class="btn" data-act="seasonshare">🔗 ' + esc(t('seasonLockShare')) + '</button><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>'); };
+acts.seasonshare = () => { const txt = t('seasonLockMsg') + '\n' + (siteOn ? location.origin : SHARE_URL); const done = () => toast(t('inviteCopied')); const fb = () => { try { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); } catch (e) { toast(txt); } }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fb); else fb(); };
 acts.seasonopen = () => { ui.lbKind = 'season'; openBoardModal(); };
 
 /* ---------- friend head-to-head ---------- */
@@ -6853,6 +6861,9 @@ Object.assign(I18N.ms, { wkT_combo: 'Tuaian besar (3+ bungkus dalam satu permain
 Object.assign(I18N.zh, { cosT: '外觀收集', cosIntro: '升級、拿稱號就能解鎖新的牌背和桌布。選好之後，你的牌桌上就會換成這個樣子（只會在你的畫面顯示）。', cosCB: '牌背', cosTB: '桌布', cosNeedLv: 'Lv.{0} 解鎖', cosNeedTt: '需要稱號「{0}」', cosOn: '使用中', cosLocked: '尚未解鎖' });
 Object.assign(I18N.en, { cosT: 'Looks', cosIntro: 'Level up and earn titles to unlock new card backs and table cloths. Your pick only changes what you see.', cosCB: 'Card backs', cosTB: 'Table cloths', cosNeedLv: 'Unlocks at Lv.{0}', cosNeedTt: 'Needs the title "{0}"', cosOn: 'In use', cosLocked: 'Locked' });
 Object.assign(I18N.ms, { cosT: 'Rupa', cosIntro: 'Naikkan tahap dan dapatkan gelaran untuk membuka belakang kad dan alas meja baharu. Pilihan kamu hanya mengubah apa yang kamu nampak.', cosCB: 'Belakang kad', cosTB: 'Alas meja', cosNeedLv: 'Buka pada Lv.{0}', cosNeedTt: 'Perlu gelaran "{0}"', cosOn: 'Digunakan', cosLocked: 'Terkunci' });
+Object.assign(I18N.zh, { cosCloud: '已登入：你的選擇會存到雲端，換手機或電腦也會跟著你。', seasonLockChip: '賽季 · 解鎖進度 {0}/{1} 位玩家', seasonLockT: '賽季還沒開放', seasonLockUnit: '位玩家', seasonLockInfo: '玩家人數達到 {0} 位，就會自動開啟第 1 賽季。還差 {1} 位，邀請朋友來註冊，賽季就會更快開跑！', seasonLockWhat: '賽季是每月一次的排行榜：登入後打對戰就能累積積分，月底結算，名次靠前可以拿到永久保留的限定稱號。', seasonLockShare: '複製邀請', seasonLockMsg: '🍛 Nasi Lemak 椰漿飯桌遊，免費線上多人！玩家滿 25 人就開第 1 賽季，一起來衝榜：', seasonRule: '贏一場 +{0} 分，玩一場 +{1} 分；每天最多計 {2} 場（00:00 UTC+8 重置）。每月 {3} 號 00:00 結算換季。' });
+Object.assign(I18N.en, { cosCloud: 'Signed in: your picks are saved to the cloud and follow you to other devices.', seasonLockChip: 'Season · unlock progress {0}/{1} players', seasonLockT: 'Season is locked', seasonLockUnit: 'players', seasonLockInfo: 'Season 1 opens automatically once {0} players have signed up. {1} more to go. Invite friends and it starts sooner!', seasonLockWhat: 'A season is a monthly leaderboard: sign in and play games to collect points. When it ends, the top players keep a special title forever.', seasonLockShare: 'Copy invite', seasonLockMsg: '🍛 Nasi Lemak, a free online multiplayer card game! Season 1 opens when we reach 25 players, join the race:', seasonRule: '+{0} points for a win, +{1} for playing; up to {2} games a day count (resets 00:00 UTC+8). The season changes on day {3} of every month at 00:00.' });
+Object.assign(I18N.ms, { cosCloud: 'Sudah log masuk: pilihan kamu disimpan di awan dan mengikut kamu ke peranti lain.', seasonLockChip: 'Musim · kemajuan buka kunci {0}/{1} pemain', seasonLockT: 'Musim belum dibuka', seasonLockUnit: 'pemain', seasonLockInfo: 'Musim 1 dibuka secara automatik apabila {0} pemain telah mendaftar. Tinggal {1} lagi. Jemput kawan supaya mula lebih awal!', seasonLockWhat: 'Musim ialah papan pendahulu bulanan: log masuk dan main untuk kumpul mata. Bila musim tamat, pemain teratas kekal memiliki gelaran istimewa.', seasonLockShare: 'Salin jemputan', seasonLockMsg: '🍛 Nasi Lemak, permainan kad berbilang pemain percuma! Musim 1 dibuka bila kita capai 25 pemain, jom sertai:', seasonRule: '+{0} mata kalau menang, +{1} kerana main; maksimum {2} game sehari dikira (reset 00:00 UTC+8). Musim bertukar pada hari ke-{3} setiap bulan, jam 00:00.' });
 const COS = {
   cb: [
     { id: 'leaf', zh: '香蕉葉', en: 'Banana leaf', ms: 'Daun pisang', bg: 'linear-gradient(90deg,transparent 48.5%,rgba(255,255,255,.4) 48.5% 51.5%,transparent 51.5%),repeating-linear-gradient(62deg,rgba(255,255,255,.13) 0 5px,transparent 5px 12px),repeating-linear-gradient(-62deg,rgba(0,0,0,.08) 0 5px,transparent 5px 12px),linear-gradient(160deg,#5aa94b,#2f7a36)', ring: '#f4f0dc', def: 1 },
@@ -6880,14 +6891,21 @@ const COS = {
 const cosName = (o) => o[lang === 'zh' ? 'zh' : lang === 'ms' ? 'ms' : 'en'];
 function cosOk(o) { if (!o.lv && !o.tt) return true; const s = curStats(); if (o.lv && lvOf(s.xp).lv >= o.lv) return true; return !!(o.tt && titlesOf(s).includes(o.tt)); }
 function cosNeed(o) { if (o.tt) { const x = TITLES.find((y) => y.id === o.tt); return t('cosNeedTt', x ? (lang === 'zh' ? x.zh : x.en) : o.tt); } return t('cosNeedLv', o.lv); }
-function cosCur(k) { const id = load('nl_' + k) || ''; const o = COS[k].find((x) => x.id === id); return o && !o.def && cosOk(o) ? o.id : COS[k].find((x) => x.def).id; }
+function cosCur(k) { const id = (acct && acct.cos && acct.cos[k]) || load('nl_' + k) || ''; const o = COS[k].find((x) => x.id === id); return o && !o.def && cosOk(o) ? o.id : COS[k].find((x) => x.def).id; }
 function cosApply() { const el = document.documentElement; ['cb', 'tb'].forEach((k) => { COS[k].forEach((o) => el.classList.remove(k + '-' + o.id)); const id = cosCur(k); if (!COS[k].find((x) => x.id === id).def) el.classList.add(k + '-' + id); }); }
-function cosHTML() {
+function cosBody() {
   const sect = (k, title) => '<h3 class="cosh">' + esc(title) + '</h3><div class="cosgrid">' + COS[k].map((o) => { const ok = cosOk(o), on = cosCur(k) === o.id; return '<button class="cosopt' + (on ? ' on' : '') + (ok ? '' : ' lock') + '" data-act="cospick" data-k="' + k + '" data-id="' + o.id + '"' + (ok ? '' : ' aria-label="' + esc(cosName(o) + ' - ' + t('cosLocked')) + '"') + '><span class="cosw ' + (k === 'cb' ? 'cbp cb-' : 'tbp tb-') + o.id + '"></span><b>' + esc(cosName(o)) + '</b><small>' + esc(on ? t('cosOn') : ok ? '' : '🔒 ' + cosNeed(o)) + '</small></button>'; }).join('') + '</div>';
-  return '<h2>🎨 ' + esc(t('cosT')) + '</h2><div class="note">' + esc(t('cosIntro')) + '</div>' + sect('cb', t('cosCB')) + sect('tb', t('cosTB')) + '<div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>';
+  return '<div class="note">' + esc(t('cosIntro')) + (tok && acct ? ' ' + esc(t('cosCloud')) : '') + '</div>' + sect('cb', t('cosCB')) + sect('tb', t('cosTB'));
 }
-acts.cosopen = () => openModal('cos', cosHTML());
-acts.cospick = (b) => { const k = b.dataset.k, o = COS[k].find((x) => x.id === b.dataset.id); if (!o) return; if (!cosOk(o)) { toast('🔒 ' + cosNeed(o)); return; } save('nl_' + k, o.id); cosApply(); snd('ding'); openModal('cos', cosHTML()); };
+let cosPush = false, cosAgain = false;
+function cosSync(force) {
+  if (!tok || !acct || !acctSrv) return; if (cosPush) { if (force) cosAgain = true; return; } const cb = load('nl_cb') || '', tb = load('nl_tb') || '';
+  if (!force && (acct.cos || (!cb && !tb))) return;
+  cosPush = true; api('/api/acct/cos', { token: tok, cb: cosCur('cb'), tb: cosCur('tb') }).then((r) => { cosPush = false; if (r && r.acct) { acct = r.acct; save('nl_acct', JSON.stringify(acct)); } if (cosAgain) { cosAgain = false; cosSync(true); } }).catch(() => { cosPush = false; });
+}
+const _setAcct38 = setAcct; setAcct = function (a, t2) { const r = _setAcct38(a, t2); try { cosApply(); cosSync(); } catch (e) { /* ignore */ } return r; };
+acts.cosopen = () => openStatsModal('lk');
+acts.cospick = (b) => { const k = b.dataset.k, o = COS[k].find((x) => x.id === b.dataset.id); if (!o) return; if (!cosOk(o)) { toast('🔒 ' + cosNeed(o)); return; } save('nl_' + k, o.id); if (acct) acct.cos = Object.assign({}, acct.cos || {}, { [k]: o.id }); cosApply(); snd('ding'); cosSync(true); openStatsModal('lk'); };
 cosApply();
 
 /* ---- newbie protection: a player's first two games against bots are gentler ---- */
@@ -6922,6 +6940,11 @@ function nameBad(s) {
 /*FILTER-END*/
 
 try { if (myName && nameBad(myName)) { myName = ''; save('nl_name', ''); } } catch (e) { /* ignore */ }
+
+/* weekly quests got harder: the all-done bonus is now +250 XP */
+Object.assign(I18N.zh, { questAllWeek: '本週任務全數完成，額外 +250 XP！', questAllWeekHint: '全部完成可再得 +250 XP', questAllWeekGot: '本週任務全數完成 ✔（已領 +250 XP）' });
+Object.assign(I18N.en, { questAllWeek: 'All weekly quests done, bonus +250 XP!', questAllWeekHint: 'Finish all for +250 XP', questAllWeekGot: 'All weekly quests done ✔ (+250 XP claimed)' });
+Object.assign(I18N.ms, { questAllWeek: 'Semua misi mingguan selesai, bonus +250 XP!', questAllWeekHint: 'Siapkan semua untuk +250 XP', questAllWeekGot: 'Semua misi mingguan selesai ✔ (+250 XP dituntut)' });
 /* ===== v37: language picker (繁體中文 / 简体中文 / English / Bahasa Melayu) and the traditional -> simplified converter =====
    Simplified Chinese is made on the fly: every text node, title / aria-label / placeholder is converted when it appears (player names, chat and typed text are left alone). */
 let hans = load('nl_hans') === '1' || (!load('nl_hans') && !load('nl_lang') && /^zh-(cn|sg|hans)/i.test(navigator.language || '')); /* only meaningful while lang === 'zh' */
