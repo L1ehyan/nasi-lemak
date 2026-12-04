@@ -990,7 +990,7 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 .me .st .seg{flex:none}.me .st .timer{min-width:24px;flex:0 1 70px}.me .st .tbadge,.me .st .lvb{flex:none}
 @media (max-width:480px) and (orientation:portrait){.me .st{flex-wrap:wrap;row-gap:4px}}
 .hc.blocked .card{filter:grayscale(1) brightness(.85);opacity:.6}.hc.blocked .pbtn{filter:grayscale(1);opacity:.7}
-.pile>span{white-space:normal;text-overflow:clip;overflow:visible;text-align:center;line-height:1.15;padding:2px 8px;border-radius:10px;font-size:11.5px;overflow-wrap:anywhere}body.bigtext .pile>span{font-size:13.6px}
+.pile>span{white-space:normal;text-overflow:clip;overflow:visible;text-align:center;line-height:1.15;padding:2px 8px;border-radius:10px;font-size:11.5px;overflow-wrap:normal;word-break:keep-all;hyphens:manual}body.bigtext .pile>span{font-size:13.6px}
 .pl .pn b{white-space:normal;text-overflow:clip;overflow:visible;line-height:1.1;font-size:12.5px;overflow-wrap:anywhere}body.bigtext .pl .pn b{font-size:14.8px}
 .pl .pn{align-items:center}
 .me .st b,.me .st .note{white-space:normal;text-overflow:clip;overflow:visible;line-height:1.15;max-width:none}
@@ -1229,7 +1229,10 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 /* v37c: link Google box in the account tab */
 .linkbox{margin:10px 0;padding:10px 12px;border-radius:14px;background:rgba(66,133,244,.1);border:1px solid rgba(66,133,244,.3)}.linkbox .gbtn{margin:8px 0 2px;min-height:44px}
 
-.annpop{position:relative}.annpop h2{padding-right:44px;margin-top:0}.annx{position:absolute;top:-6px;right:-6px;border:0;background:transparent;font-size:22px;line-height:1;padding:8px;cursor:pointer}.annpop .annitem{max-height:55vh;overflow-y:auto;margin-bottom:0}</style>
+.annpop{position:relative}.annpop h2{padding-right:44px;margin-top:0}.annx{position:absolute;top:-6px;right:-6px;border:0;background:transparent;font-size:22px;line-height:1;padding:8px;cursor:pointer}.annpop .annitem{max-height:55vh;overflow-y:auto;margin-bottom:0}
+.pile{min-width:min-content}
+@media (max-width:380px){.pile>span{padding:2px 5px;font-size:10.5px}body.bigtext .pile>span{font-size:12.4px}}
+</style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>
 /* ===== crash guard: runs before the app. If the game fails to start, heal stale local data once, else show the error on screen ===== */
@@ -3589,7 +3592,7 @@ function pileHTML(kind, label, count, topType, glow) {
   }
   else if (!count) inner = '<div class="empty"></div>';
   else { const face = kind === 'nl' ? 'nlb' : kind === 'crow' ? 'crowb' : 'back'; inner = '<div class="stk">' + cardHTML(face) + (count > 1 ? cardHTML(face) : '') + (count > 3 ? cardHTML(face) : '') + '</div>'; }
-  return '<div class="pile' + (glow ? ' glow' : '') + '" data-pile="' + kind + '">' + inner + '<span>' + esc(label) + ' ' + count + '</span></div>';
+  return '<div class="pile' + (glow ? ' glow' : '') + '" data-pile="' + kind + '">' + inner + '<span>' + esc(label) + '\u00a0' + count + '</span></div>';
 }
 function renderTable() {
   const top = G.discard.length ? G.cards[G.discard[G.discard.length - 1]] : null;
@@ -5796,7 +5799,7 @@ acts.weekopen = () => { ui.lbKind = 'week'; openBoardModal(); };
 /* ===== v37: Bahasa Melayu (UI strings; anything missing falls back to English) ===== */
 I18N.ms = {
  linkTitle: 'Pautkan Google', linkHint: 'Sekarang kamu login guna kod pemulihan. Selepas pautkan Google, nanti boleh masuk akaun sama guna Google atau kod, rekod tidak akan terpisah.', linkOk: 'Google sudah dipautkan', linkDone: 'Google sudah dipautkan, lain kali boleh terus login guna Google', linkTaken: 'Akaun Google ini sudah ada akaun game lain, tidak boleh dipautkan. Cuba akaun Google lain.',
- pcode: 'Kod pemain', pcodeHint: 'Kod ini dihantar sekali apabila kamu buat laporan, senang pembangun semak masalah kamu. Ini nombor ID sahaja, orang lain tidak boleh login guna kod ini.',
+ pcode: 'Kod pemain', pcodeHint: 'Kod ini dihantar sekali apabila kamu buat laporan, agar pihak pengurusan dapat menyemak masalah dihadapi. Ini nombor ID sahaja, orang lain tidak boleh login guna kod ini.',
 "creator": "Pencipta: Yang Yi",
 "title": "Nasi Lemak – Webgame",
 "sub": "Permainan kad dalam talian untuk ramai pemain",
@@ -5902,15 +5905,15 @@ I18N.ms = {
 "joinDc": "Masuk Discord kami",
 "followIg": "Ikuti kami di Instagram",
 "notif": "Beritahu saya pada giliran saya",
-"notifOn": "Hidupkan notifikasi giliran",
-"notifOff": "Notifikasi dimatikan atau disekat oleh browser",
+"notifOn": "Buka notifikasi giliran",
+"notifOff": "Notifikasi ditutup atau disekat oleh browser",
 "turnTitle": "🔔 Giliran kamu!",
 "turnBody": "Sekarang giliran kamu main",
 "more": "Tetapan lain",
 "bigtext": "Teks besar",
 "hc": "Kontras tinggi (mesra buta warna)",
-"on": "Hidup",
-"off": "Mati",
+"on": "Buka",
+"off": "Tutup",
 "stats": "Statistik",
 "statsTitle": "Statistik saya",
 "stPlayed": "Permainan",
@@ -5995,7 +5998,7 @@ I18N.ms = {
 "manual": "Manual",
 "pass": "Langkau",
 "drawPile": "Timbunan kad",
-"discard": "Buangan",
+"discard": "Kad dimainkan",
 "nlPile": "Timbunan Nasi Lemak",
 "crowPile": "Gagak",
 "play": "Main",
@@ -6124,7 +6127,7 @@ I18N.ms = {
 "modeRoomSub": "Ajak kawan main sekali",
 "joinHint": "Sudah ada kod bilik?",
 "joinGo": "Masuk",
-"changeMe": "‹ Sunting profil",
+"changeMe": "‹ Edit profil",
 "ready": "Sedia",
 "cancelReady": "Batal sedia",
 "readyOk": "Sedia",
@@ -6182,13 +6185,13 @@ I18N.ms = {
 "e_voteEnd": "Undi lulus",
 "e_voteFail": "Undi gagal",
 "menu": "Menu",
-"rulesBody": "1. Setiap giliran, ambil 2 kad.|2. Kamu ada sehingga 3 langkah setiap giliran: buat Nasi Lemak, tukar bahan, main kad aksi, atau halau gagak. Hanya satu kad watak setiap giliran (Pegawai, Pencuri, Pemborong, Pembekal); Mak Cik tidak dikira.|3. Untuk membuat Nasi Lemak, kamu mesti ada 1 telur, 1 timun, 1 nasi, 1 kacang dan 1 sambal. Ayam goreng boleh ganti mana-mana bahan kecuali nasi. Nasi Lemak yang siap disimpan tertutup dan didedah pada hujung permainan, jadi tiada yang tahu bilangan Nasi Lemak kamu yang sebenar. Mak Cik boleh buat 1 Nasi Lemak daripada 3 bahan berbeza sahaja, tetapi mesti ada nasi atau ayam goreng. Apabila Pemborong dedah kad, kamu hanya boleh simpan bahan; yang lain dipulangkan dan dikocok ke dalam timbunan kad.|4. Pertukaran hanya untuk bahan (kad aksi tidak boleh), paling banyak 2 tawaran setiap giliran, dan tidak boleh bertukar apabila timbunan kad sudah habis.|5. Gagak halang kamu buat Nasi Lemak dan tinggal dengan kamu sehingga kamu halau dia dengan 1 bahan; selepas itu dia akan pindah ke pemain seterusnya. Si Oyen biasanya tidak keluar awal (jarang-jarang) dan hanya boleh tangkap gagak di depan kamu; kalau tiada gagak, kamu boleh tukarkan kepada 1 kad percuma (tidak guna langkah) daripada timbunan kad. Selepas Pegawai lihat tangan lawan, kamu mesti ambil kad.|6. Apabila timbunan kad habis, semua orang dapat satu giliran lagi untuk habiskan kad dalam tangan.|7. Selepas itu semua orang terbalikkan Nasi Lemak masing-masing. Bungkus yang terkena lalat tidak dikira; pemain dengan paling banyak bungkusan Nasi Lemak menang permainan tersebut.",
+"rulesBody": "1. Setiap giliran, ambil 2 kad.|2. Kamu ada sehingga 3 langkah setiap giliran: buat Nasi Lemak, tukar bahan, main kad aksi, atau halau gagak. Hanya satu kad watak setiap giliran (Pegawai, Pencuri, Pemborong, Pembekal); Mak Cik tidak dikira.|3. Untuk membuat Nasi Lemak, kamu mesti ada 1 telur, 1 timun, 1 nasi, 1 kacang dan 1 sambal. Ayam goreng boleh ganti mana-mana bahan kecuali nasi. Nasi Lemak yang siap disimpan tertutup dan didedah pada hujung permainan, jadi tiada yang tahu bilangan Nasi Lemak kamu yang sebenar. Mak Cik boleh buat 1 Nasi Lemak daripada 3 bahan berbeza sahaja, tetapi mesti ada nasi atau ayam goreng. Apabila Pemborong dedah kad, kamu hanya boleh simpan bahan; yang lain dipulangkan dan dikocok ke dalam timbunan kad.|4. Pertukaran hanya untuk bahan (kad aksi tidak boleh), paling banyak 2 tawaran setiap giliran, dan tidak boleh bertukar apabila timbunan kad sudah habis.|5. Gagak halang kamu buat Nasi Lemak dan tinggal dengan kamu sehingga kamu halau dia dengan 1 bahan; selepas itu dia akan pindah ke pemain seterusnya. Si Oyen biasanya tidak keluar awal (jarang-jarang) dan hanya boleh tangkap gagak di depan kamu; kalau tiada gagak, kamu boleh tukarkan kepada 1 kad percuma (tidak guna langkah) daripada timbunan kad. Selepas menggunakan kad Pegawai untuk melihat kad di tangan pemain lain, kamu mesti ambil kad.|6. Apabila timbunan kad habis, semua orang dapat satu giliran lagi untuk habiskan kad dalam tangan.|7. Selepas itu semua orang terbalikkan Nasi Lemak masing-masing. Bungkus yang terkena lalat tidak dikira; pemain dengan paling banyak bungkusan Nasi Lemak menang permainan tersebut.",
 "sound": "Bunyi",
 "haptic": "Getaran",
-"hapOn": "Getaran hidup",
-"hapOff": "Getaran mati",
-"soundOn": "Bunyi hidup",
-"soundOff": "Bunyi mati",
+"hapOn": "Getaran dibuka",
+"hapOff": "Getaran ditutup",
+"soundOn": "Bunyi dibuka",
+"soundOff": "Bunyi ditutup",
 "log2": "Rekod",
 "botNames": "Uncle Muthu,Pak Din,Auntie Lim,Mak Timah,Ah Hock",
 "timeoutAuto": "Masa tamat, dikendalikan secara automatik",
@@ -6222,7 +6225,7 @@ I18N.ms = {
 "dealT3": "Mengagih",
 "dealC3": "{0} kad setiap seorang. Hanya kamu boleh lihat kad kamu",
 "dealC4": "Menyusun tangan kamu",
-"modeDailySub": "Lawan rawak setiap hari, sekali sahaja boleh cuba",
+"modeDailySub": "Lawan rawak setiap hari, hanya diberi sekali main",
 "modeLobby": "Lobi permainan",
 "modeLobbySub": "Masuk bilik orang lain",
 "roomPw": "Kata laluan bilik",
@@ -6246,7 +6249,7 @@ I18N.ms = {
 "gateSkipNote": "Tetamu pun boleh main semua. Boleh login dari lobi bila-bila masa.",
 "welcomeBack": "Selamat kembali, ",
 "welcomeCloud": "Login ke simpanan cloud kamu",
-"editProf": "Sunting nama / avatar",
+"editProf": "Edit nama / avatar",
 "acctLogoutS": "Logout",
 "guestNote": "Tidak perlu akaun pun boleh main seperti biasa; statistik kekal di device ini.",
 "haveAcct": "Ada akaun? Statistik, gelaran dan level ikut kamu",
@@ -6355,7 +6358,7 @@ I18N.ms = {
 "profSince": "Dibuat {0}",
 "profGuest": "Tetamu · data kekal di device ini",
 "profCloud": "☁ Login · disimpan di cloud",
-"profEdit": "✎ Sunting nama / avatar",
+"profEdit": "✎ Edit nama / avatar",
 "profLogin": "☁ Login untuk simpan statistik",
 "profGuestChip": "☁ Login untuk simpan statistik",
 "boardBtn": "Ranking",
@@ -6440,7 +6443,7 @@ I18N.ms = {
 "weekTierfin": "Main {0}+ permainan minggu itu",
 "weekHistT": "Cabaran terdahulu",
 "weekFail": "Tidak dapat muat cabaran minggu ini. Cuba lagi nanti.",
-"weekOff": "Cabaran mingguan dimatikan buat masa ini",
+"weekOff": "Cabaran mingguan ditutup buat masa ini",
 "weekGameU": "permainan",
 "weekPre": "Minggu",
 "gateCode": "Sudah ada kod pemulihan? Login guna kod itu",
@@ -6632,7 +6635,7 @@ The Sweet Talker|Si Mulut Manis
 The Trickster|Si Penipu
 The tutorial lives in the "Tutorial" button. Tap it any time.|Tutorial ada pada butang "Tutorial". Tekan pada bila-bila masa.
 Tip|Petua
-Tips off. You can turn them back on in ⚙|Petua dimatikan. Kamu boleh hidupkannya semula di ⚙
+Tips off. You can turn them back on in ⚙|Petua ditutup. Kamu boleh membukanya semula di ⚙
 Tornado|Puting beliung
 Toss shuffle|Kocokan lambung
 Total wins, daily wins and best streak for everyone. You need to be signed in to be ranked.|Jumlah kemenangan, kemenangan harian dan streak terbaik untuk semua orang. Kamu perlu login untuk disenaraikan.
@@ -6677,7 +6680,7 @@ You have learned: drawing, cooking, chasing crows, character cards, trading, swa
 👋 Welcome to Nasi Lemak!|👋 Selamat datang ke Nasi Lemak!
 👤 This bar is your profile|👤 Bar ini ialah profil kamu
 👥 Create a room|👥 Buat bilik
-💡 Tips on. They will show in your next game|💡 Petua dihidupkan. Ia akan muncul dalam permainan seterusnya
+💡 Tips on. They will show in your next game|💡 Petua dibuka. Ia akan muncul dalam permainan seterusnya
 📢 News & community|📢 Berita & komuniti
 🔥 Flame, level & quests|🔥 Api, tahap & misi
 🗓 Weekly challenge|🗓 Cabaran mingguan
@@ -6688,7 +6691,7 @@ close|Tutup
 refresh|Muat semula
 A few spots in the lobby are easy to miss: your profile, the leaderboard and the tutorial. A quick tour, under a minute.|Beberapa tempat di lobi mudah terlepas pandang: profil, papan ranking dan tutorial kamu. Lawatan ringkas, kurang seminit.
 First time here? Let me show you around the lobby. It takes under a minute.|Kali pertama di sini? Biar saya tunjukkan lobi. Ia mengambil masa kurang seminit.
-On the right: switch the background music on or off, and choose your language (繁體中文, 简体中文, English or Bahasa Melayu).|Di kanan: hidupkan atau matikan muzik latar, dan pilih bahasa kamu (繁體中文, 简体中文, English atau Bahasa Melayu).
+On the right: switch the background music on or off, and choose your language (繁體中文, 简体中文, English or Bahasa Melayu).|Di kanan: buka atau tutup muzik latar, dan pilih bahasa kamu (繁體中文, 简体中文, English atau Bahasa Melayu).
 Songkok Boy|Budak Songkok
 Tudung Girl|Gadis Bertudung
 Curly Boy|Budak Berambut Kerinting
@@ -6726,7 +6729,7 @@ const TUT_MS = {
  welcome: '🎉 Hai! Selamat datang ke Nasi Lemak! Ada dua bahagian: mula-mula main satu game pendek untuk tahu bagaimana satu pusingan jalan, selepas itu 🧪 Makmal Kad Istimewa: satu level satu kad, terus boleh cuba!',
  goal: '🎯 Mudah sahaja: kumpul 5 bahan (nasi, telur, timun, kacang, sambal) untuk buat Nasi Lemak. Apabila timbunan kad habis, siapa buat paling banyak, dia menang!',
  opps: '👀 Ini lawan kamu. Kad mereka kekal tertutup. Bingkai oren tunjuk giliran siapa.',
- table: '🍽️ Di tengah meja ada empat timbunan: timbunan kad, timbunan buangan, timbunan Nasi Lemak (kamu ambil satu apabila masak) dan timbunan gagak.',
+ table: '🍽️ Di tengah meja ada empat timbunan: timbunan kad, timbunan kad dimainkan, timbunan Nasi Lemak (kamu ambil satu apabila masak) dan timbunan gagak.',
  hand: '🃏 Ini tangan kamu! Bahan untuk buat Nasi Lemak; kad watak dan kad aksi ada kesan istimewa (Makmal akan ajar satu-satu). Tekan kad untuk lihat, tekan dua kali untuk main.',
  moves: '⏱️ Setiap giliran: ambil 2 kad, selepas itu sehingga 3 langkah (masak, tukar, main kad, halau gagak). Titik-titik itu tunjuk langkah yang tinggal, sebelah pemasa.',
  logb: '📜 Terlepas apa yang jadi? Butang Rekod senaraikan semuanya. Okey, mari main!',
