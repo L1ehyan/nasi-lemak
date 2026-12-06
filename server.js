@@ -180,7 +180,7 @@ async function handleAcct(req, res, p, ip) {
     if (p === '/api/acct/ping') {
       const id = await tokId(b.token); if (!id) return jsonRes(res, 200, { err: 'auth' });
       const room = /^[A-Za-z0-9]{4}$/.test(String(b.room || '')) ? String(b.room).toUpperCase() : '';
-      pres.set(id, { t: Date.now(), room, ph: room ? (b.ph === 'game' ? 'game' : 'lobby') : '' }); if (pres.size > 20000) { const cut = Date.now() - 600000; for (const [k, v] of pres) if (v.t < cut) pres.delete(k); }
+      pres.set(id, { t: Date.now(), room, ph: room ? (b.ph === 'game' ? 'game' : 'lobby') : '' }); if (room && b.uid) turnNote(id, room, String(b.uid)).catch(() => { }); if (pres.size > 20000) { const cut = Date.now() - 600000; for (const [k, v] of pres) if (v.t < cut) pres.delete(k); }
       if (!rqN.has(id)) { const a0 = await loadAcct(id); rqN.set(id, a0 ? (a0.rq || []).length : 0); }
       const iv = (invites.get(id) || []).filter((x) => Date.now() - x.ts < 180000); invites.delete(id);
       return jsonRes(res, 200, { iv, rq: rqN.get(id) || 0 });
@@ -253,7 +253,7 @@ async function handleAcct(req, res, p, ip) {
       a.fr = a.fr || []; o.fr = o.fr || []; if (a.fr.includes(o.id)) return jsonRes(res, 200, { err: 'already' });
       if (b.inv && !a.rb && !a.rbd && Date.now() - (a.created || 0) < REF_DAYS * 86400000 && o.rb !== a.id) { a.rb = o.id; await liteSave(a); } /* v41: remember who invited this new player */
       if ((a.rq || []).includes(o.id) || o.fr.includes(a.id)) { if (a.fr.length >= 50 || o.fr.length >= 50) return jsonRes(res, 200, { err: 'maxfr' }); linkFriends(a, o); await Promise.all([liteSave(a), liteSave(o)]); return jsonRes(res, 200, { ok: 'friends', name: o.name }); }
-      o.rq = o.rq || []; if (!o.rq.includes(a.id)) { if (o.rq.length >= 30) return jsonRes(res, 200, { err: 'full' }); o.rq.push(a.id); rqN.set(o.id, o.rq.length); await liteSave(o); }
+      o.rq = o.rq || []; if (!o.rq.includes(a.id)) { if (o.rq.length >= 30) return jsonRes(res, 200, { err: 'full' }); o.rq.push(a.id); rqN.set(o.id, o.rq.length); await liteSave(o); pushTo(o.id, 'fr', 'frq', { name: pTxt(a.name) }, '/', 'nl-fr-' + a.id, { ttl: 86400 }); }
       return jsonRes(res, 200, { ok: 'sent', name: o.name });
     }
     if (p === '/api/acct/faccept' || p === '/api/acct/fdecline') {
@@ -261,7 +261,7 @@ async function handleAcct(req, res, p, ip) {
       if (p === '/api/acct/fdecline') { a.rq = a.rq.filter((x) => x !== id); rqN.set(a.id, a.rq.length); await liteSave(a); return jsonRes(res, 200, { ok: 1 }); }
       const o = await loadAcct(id); if (!o) { a.rq = a.rq.filter((x) => x !== id); await liteSave(a); return jsonRes(res, 200, { ok: 1 }); }
       if ((a.fr || []).length >= 50 || (o.fr || []).length >= 50) return jsonRes(res, 200, { err: 'maxfr' });
-      linkFriends(a, o); await Promise.all([liteSave(a), liteSave(o)]); return jsonRes(res, 200, { ok: 1 });
+      linkFriends(a, o); await Promise.all([liteSave(a), liteSave(o)]); pushTo(o.id, 'fr', 'fra', { name: pTxt(a.name) }, '/', 'nl-fa-' + a.id, { ttl: 86400 }); return jsonRes(res, 200, { ok: 1 });
     }
     if (p === '/api/acct/fremove') {
       const id = normCode(b.id); a.fr = (a.fr || []).filter((x) => x !== id); if (a.vs) delete a.vs[id]; await liteSave(a);
@@ -272,8 +272,20 @@ async function handleAcct(req, res, p, ip) {
       const to = normCode(b.to); const code = String(b.code || '').toUpperCase(); if (!(a.fr || []).includes(to) || !/^[A-Z0-9]{4}$/.test(code)) return jsonRes(res, 200, { err: 'bad' });
       if (!allow('acc:' + a.id, 'inv', 20, 60000)) return jsonRes(res, 429, { err: 'rate' });
       const list = (invites.get(to) || []).filter((x) => !(x.from === a.id && x.code === code)).concat({ from: a.id, name: a.name, code, ts: Date.now() }).slice(-5); invites.set(to, list);
-      const pp = pres.get(to); return jsonRes(res, 200, { ok: 1, on: !!(pp && Date.now() - pp.t < ONLINE_MS) });
+      const pp = pres.get(to); if (!(pp && Date.now() - pp.t < 40000)) pushTo(to, 'inv', 'inv', { name: pTxt(a.name), code }, '/?room=' + code, 'nl-inv-' + code, { ttl: 180, urgency: 'high' });
+      return jsonRes(res, 200, { ok: 1, on: !!(pp && Date.now() - pp.t < ONLINE_MS) });
     }
+    /* v49: Web Push subscriptions and switches */
+    if (p === '/api/acct/pushinfo') { const ps = await psGet(a.id); const V = await vapidGet(); return jsonRes(res, 200, { key: V.pub, pr: ps.pr, n: ps.s.length, has: !!(b.ep && ps.s.some((x) => x.ep === b.ep)) }); }
+    if (p === '/api/acct/pushsub') {
+      const sb = b.sub || {}; const k = sb.keys || {}; if (!pushEpOk(sb.endpoint) || typeof k.p256dh !== 'string' || typeof k.auth !== 'string' || unb64u(k.p256dh).length !== 65 || unb64u(k.auth).length !== 16) return jsonRes(res, 200, { err: 'bad' });
+      if (!allow('acc:' + a.id, 'psub', 20, 3600000)) return jsonRes(res, 429, { err: 'rate' });
+      const ps = await psGet(a.id); ps.s = ps.s.filter((x) => x.ep !== sb.endpoint); ps.s.push({ ep: sb.endpoint, k: { p: k.p256dh, a: k.auth }, lg: pLg(b.lg), t: Date.now() }); while (ps.s.length > 5) ps.s.shift();
+      await psSave(a.id, ps); return jsonRes(res, 200, { ok: 1, pr: ps.pr, n: ps.s.length });
+    }
+    if (p === '/api/acct/pushunsub') { const ps = await psGet(a.id); ps.s = ps.s.filter((x) => x.ep !== b.ep); await psSave(a.id, ps); return jsonRes(res, 200, { ok: 1, n: ps.s.length }); }
+    if (p === '/api/acct/pushpref') { const ps = await psGet(a.id); PS_KINDS.forEach((kk) => { if (kk in (b.pr || {})) ps.pr[kk] = b.pr[kk] ? 1 : 0; }); if (b.lg) ps.s.forEach((x) => { if (x.ep === b.ep) x.lg = pLg(b.lg); }); await psSave(a.id, ps); return jsonRes(res, 200, { ok: 1, pr: ps.pr }); }
+    if (p === '/api/acct/pushtest') { if (!allow('acc:' + a.id, 'ptest', 4, 60000)) return jsonRes(res, 429, { err: 'rate' }); const n = await pushTo(a.id, 'test', 'test', {}, '/', 'nl-test', { ttl: 60, urgency: 'high' }); return jsonRes(res, 200, { ok: 1, sent: n }); }
     if (p === '/api/acct/logout') { tokCache.delete(sha(b.token)); pres.delete(a.id); await kv.del('t:' + sha(b.token)); return jsonRes(res, 200, {}); }
     if (p === '/api/acct/profile') { if (badIn(b.name)) return jsonRes(res, 200, { err: 'badname' }); if (typeof b.name === 'string' && b.name.trim()) a.name = cleanName(b.name); if (typeof b.av === 'string') a.av = (a.vip && b.av === a.vip) ? a.vip : cleanAv(b.av); if ('eq' in b) a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/rename') { if (badIn(b.name)) return jsonRes(res, 200, { err: 'badname' }); a.name = cleanName(b.name); await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
@@ -310,6 +322,7 @@ async function handleAcct(req, res, p, ip) {
       const o = await loadAcct(T); if (!o || o.ban) return jsonRes(res, 200, { err: 'bad' });
       a.lkg.n++; await liteSave(a);
       o.lk = (o.lk || 0) + 1; o.lku = (o.lku || 0) + 1; const wk = weekAt().key; if (!o.lkw || o.lkw.k !== wk) o.lkw = { k: wk, n: 0 }; o.lkw.n++; await liteSave(o); await kv.zadd('lb:lk:' + wk, o.lkw.n, o.id);
+      pushTo(o.id, 'fr', 'lk', { name: pTxt(a.name) }, '/', 'nl-lk-' + a.id, { ttl: 86400 });
       return jsonRes(res, 200, { ok: 1, acct: pubAcct(a) });
     }
     if (p === '/api/acct/lkseen') { if (a.lku) { a.lku = 0; await liteSave(a); } return jsonRes(res, 200, { acct: pubAcct(a) }); }
@@ -373,6 +386,130 @@ async function handleAcct(req, res, p, ip) {
     return acctBody(b);
   });
 }
+
+/* ================= v49: Web Push (no dependencies: VAPID + RFC 8291 aes128gcm with Node's own crypto) ================= */
+const PUSH_HOST_RE = /(^|\.)(googleapis\.com|push\.services\.mozilla\.com|mozaws\.net|push\.apple\.com|notify\.windows\.com)$/i;
+const PUSH_T0 = Date.now(); const PUSH_TEST = process.env.NL_PUSH_TEST === '1'; /* tests only: allow a plain-http localhost endpoint */
+const b64u = (buf) => Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (s) => Buffer.from(String(s || '').replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+const pushEpOk = (ep) => { try { if (typeof ep !== 'string' || ep.length > 700) return false; const u = new URL(ep); if (PUSH_TEST && u.protocol === 'http:' && u.hostname === '127.0.0.1') return true; return u.protocol === 'https:' && !u.port && !u.username && PUSH_HOST_RE.test(u.hostname); } catch (e) { return false; } };
+let vapidP = null;
+function vapidGet() {
+  if (vapidP) return vapidP;
+  vapidP = (async () => {
+    let o = null;
+    if (process.env.VAPID_PUBLIC && process.env.VAPID_PRIVATE) o = { pub: process.env.VAPID_PUBLIC, d: process.env.VAPID_PRIVATE };
+    else { try { const r = await kv.get('push:vapid'); if (r) o = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); } catch (e) { /* generate below */ } }
+    if (!o || !o.pub || !o.d) {
+      const kp = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }); const j = kp.privateKey.export({ format: 'jwk' });
+      o = { pub: b64u(Buffer.concat([Buffer.from([4]), unb64u(j.x), unb64u(j.y)])), d: j.d };
+      if (!(await kv.setnx('push:vapid', JSON.stringify(o), 315360000))) { try { const r = await kv.get('push:vapid'); const o2 = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); if (o2 && o2.pub && o2.d) o = o2; } catch (e) { /* keep ours */ } }
+    }
+    const raw = unb64u(o.pub); const key = crypto.createPrivateKey({ key: { kty: 'EC', crv: 'P-256', d: o.d, x: b64u(raw.slice(1, 33)), y: b64u(raw.slice(33, 65)) }, format: 'jwk' });
+    return { pub: o.pub, key };
+  })().catch((e) => { vapidP = null; throw e; });
+  return vapidP;
+}
+/* RFC 8291: encrypt the payload for one subscription -> aes128gcm body */
+function pushEncrypt(sub, payload) {
+  const ua = unb64u(sub.k.p), auth = unb64u(sub.k.a); if (ua.length !== 65 || auth.length !== 16) throw new Error('badkeys');
+  const ecdh = crypto.createECDH('prime256v1'); const asPub = ecdh.generateKeys(); const secret = ecdh.computeSecret(ua);
+  const salt = crypto.randomBytes(16);
+  const ikm = Buffer.from(crypto.hkdfSync('sha256', secret, auth, Buffer.concat([Buffer.from('WebPush: info\0'), ua, asPub]), 32));
+  const cek = Buffer.from(crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: aes128gcm\0'), 16));
+  const nonce = Buffer.from(crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: nonce\0'), 12));
+  const c = crypto.createCipheriv('aes-128-gcm', cek, nonce); const ct = Buffer.concat([c.update(Buffer.concat([Buffer.from(payload), Buffer.from([2])])), c.final(), c.getAuthTag()]);
+  const hdr = Buffer.alloc(21); salt.copy(hdr, 0); hdr.writeUInt32BE(4096, 16); hdr.writeUInt8(65, 20);
+  return Buffer.concat([hdr, asPub, ct]);
+}
+async function pushSend(sub, obj, opt) {
+  opt = opt || {}; const V = await vapidGet(); const u = new URL(sub.ep);
+  const body = pushEncrypt(sub, JSON.stringify(obj));
+  const h64 = b64u(JSON.stringify({ typ: 'JWT', alg: 'ES256' })), p64 = b64u(JSON.stringify({ aud: u.origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: SITE_URL }));
+  const sig = crypto.sign('sha256', Buffer.from(h64 + '.' + p64), { key: V.key, dsaEncoding: 'ieee-p1363' });
+  const headers = { Authorization: 'vapid t=' + h64 + '.' + p64 + '.' + b64u(sig) + ', k=' + V.pub, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', 'Content-Length': body.length, TTL: String(opt.ttl || 3600), Urgency: opt.urgency || 'normal' };
+  if (obj.g) headers.Topic = String(obj.g).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || undefined;
+  if (!headers.Topic) delete headers.Topic;
+  return new Promise((resolve) => {
+    const mod = u.protocol === 'http:' ? http : require('https');
+    const rq = mod.request({ hostname: u.hostname, port: u.port || (u.protocol === 'http:' ? 80 : 443), path: u.pathname + u.search, method: 'POST', headers, timeout: 9000 }, (rs) => { rs.resume(); rs.on('end', () => resolve(rs.statusCode)); });
+    rq.on('timeout', () => { rq.destroy(); resolve(0); }); rq.on('error', () => resolve(0)); rq.end(body);
+  });
+}
+/* per-account push record: ps:<id> = { s: [{ ep, k: { p, a }, lg, t }], pr: { inv, turn, fr, dl }, dl: 'YYYY-MM-DD' } (kept in memory too: only this server writes it) */
+const psCache = new Map(); const PS_KINDS = ['inv', 'turn', 'fr', 'dl'];
+const psBlank = () => ({ s: [], pr: { inv: 1, turn: 1, fr: 1, dl: 1 }, dl: '' });
+async function psGet(id) {
+  let o = psCache.get(id); if (o) return o;
+  try { const r = await kv.get('ps:' + id); o = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; } catch (e) { o = null; }
+  o = o && Array.isArray(o.s) ? o : psBlank(); o.pr = Object.assign({ inv: 1, turn: 1, fr: 1, dl: 1 }, o.pr || {});
+  if (psCache.size > 4000) psCache.clear(); psCache.set(id, o); return o;
+}
+async function psSave(id, o) { psCache.set(id, o); if (o.s.length) { await kv.set('ps:' + id, JSON.stringify(o)); await kv.zadd('idx:push', Date.now(), id); } else { await kv.del('ps:' + id); await kv.zrem('idx:push', id); } }
+const pLg = (x) => (x === 'en' || x === 'ms' ? x : 'zh');
+const pTxt = (s) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, '').slice(0, 30);
+const PMSG = {
+  inv: (lg, x) => ({ zh: x.name + ' 邀你進房間 ' + x.code, en: x.name + ' invited you to room ' + x.code, ms: x.name + ' menjemput anda ke bilik ' + x.code }[lg]),
+  turn: (lg) => ({ zh: '輪到你出牌了', en: 'It is your turn', ms: 'Giliran anda' }[lg]),
+  frq: (lg, x) => ({ zh: x.name + ' 想加你為好友', en: x.name + ' sent you a friend request', ms: x.name + ' menghantar permintaan kawan' }[lg]),
+  fra: (lg, x) => ({ zh: x.name + ' 接受了你的好友邀請', en: x.name + ' accepted your friend request', ms: x.name + ' menerima permintaan kawan anda' }[lg]),
+  lk: (lg, x) => ({ zh: x.name + ' 給了你一個好牌品 👍', en: x.name + ' gave you a good-sport 👍', ms: x.name + ' memberi anda 👍 pemain baik' }[lg]),
+  dl: (lg, x) => ({ zh: '今日挑戰和今日殘局在等你' + (x.ev ? '（限時經驗值 ×' + x.ev + '）' : ''), en: "Today's challenge and puzzle are waiting" + (x.ev ? ' (XP ×' + x.ev + ')' : ''), ms: 'Cabaran dan teka-teki hari ini menanti' + (x.ev ? ' (XP ×' + x.ev + ')' : '') }[lg]),
+  test: (lg) => ({ zh: '推播設定成功，之後會像這樣通知你 🎉', en: 'Push is on. This is how alerts will look 🎉', ms: 'Pemberitahuan aktif. Beginilah rupanya 🎉' }[lg])
+};
+/* send one kind of alert to an account. kind = inv|turn|fr|dl|test (pref switch); msg = key of PMSG; returns how many devices got it */
+async function pushTo(id, kind, msg, x, url, tag, opt) {
+  try {
+    const ps = await psGet(id); if (!ps.s.length || (kind !== 'test' && !ps.pr[kind])) return 0;
+    let n = 0, drop = [];
+    await Promise.all(ps.s.map(async (sub) => {
+      const lg = pLg(sub.lg); const st = await pushSend(sub, { t: '🍛 Nasi Lemak', b: PMSG[msg](lg, x || {}), u: url || '/', g: tag || ('nl-' + kind), k: kind }, opt);
+      if (st >= 200 && st < 300) n++; else if (st === 404 || st === 410) drop.push(sub.ep);
+    }));
+    if (drop.length) { ps.s = ps.s.filter((s) => !drop.includes(s.ep)); await psSave(id, ps); }
+    return n;
+  } catch (e) { return 0; }
+}
+/* "it is your turn": the page tells the server which seat id it holds in a room (with each ping); when the host's game state moves on to that seat we wait a few seconds and push if it is still their turn */
+const turnWatch = new Map(); /* room code -> Map(seatId -> { id, t }) */
+const turnSent = new Map(); /* accountId|room -> last push ms */
+async function turnNote(id, code, uid) {
+  const ps = await psGet(id); const w = turnWatch.get(code) || new Map();
+  if (ps.s.length && ps.pr.turn && /^[A-Za-z0-9_\-]{3,40}$/.test(String(uid || ''))) { w.set(uid, { id, t: Date.now() }); turnWatch.set(code, w); } else { w.delete(uid); if (!w.size) turnWatch.delete(code); }
+}
+function turnHook(code, data) {
+  const w = turnWatch.get(code); if (!w || !w.size || !data || typeof data.s !== 'string') return;
+  let S; try { S = JSON.parse(data.s); } catch (e) { return; }
+  if (!S || S.phase !== 'play' || !Array.isArray(S.players)) return;
+  const cur = S.players[S.turn]; if (!cur || cur.bot || cur.left) return;
+  const ent = w.get(cur.id); if (!ent || Date.now() - ent.t > 30 * 60000) return;
+  const key = S.gid + ':' + S.turns;
+  setTimeout(() => {
+    try {
+      const d = docs.get('rooms/' + code + '/game/state'); if (!d) return; const S2 = JSON.parse(JSON.parse(d.v).s);
+      if (!S2 || S2.phase !== 'play' || S2.gid + ':' + S2.turns !== key || !S2.players[S2.turn] || S2.players[S2.turn].id !== cur.id) return;
+      const k2 = ent.id + '|' + code; if (Date.now() - (turnSent.get(k2) || 0) < 45000) return; turnSent.set(k2, Date.now());
+      if (turnSent.size > 3000) { const cut = Date.now() - 600000; for (const [k, v] of turnSent) if (v < cut) turnSent.delete(k); }
+      pushTo(ent.id, 'turn', 'turn', {}, '/?room=' + code, 'nl-turn', { ttl: 120, urgency: 'high' });
+    } catch (e) { /* ignore */ }
+  }, 6000);
+}
+/* once a day at 19:00 Taiwan time: a reminder for people who have not played today's challenge */
+let dlBusy = false;
+async function dailyPushTick() {
+  if (dlBusy || !ACCT_ON) return; const nowTw = new Date(Date.now() + 8 * 3600000); if (PUSH_TEST ? (Date.now() - PUSH_T0 < (+process.env.NL_PUSH_DL_AFTER || 0) * 1000) : nowTw.getUTCHours() < 19) return; const day = twDay();
+  dlBusy = true;
+  try {
+    if (!(await kv.setnx('push:dl:' + day, '1', 172800))) return;
+    const ids = (await kv.zall('idx:push')).slice(0, 4000); const em = evNow(); const ev = em && em.mult > 1 ? String(em.mult) : '';
+    for (const id of ids) {
+      const ps = await psGet(id); if (!ps.s.length || !ps.pr.dl || ps.dl === day) continue; ps.dl = day;
+      const a = await loadAcct(id); if (!a || a.ban || (a.dd && a.dd.d === day) || (a.daily && a.daily[day])) { await psSave(id, ps); continue; }
+      await psSave(id, ps); await pushTo(id, 'dl', 'dl', { ev }, '/', 'nl-daily', { ttl: 14400 });
+    }
+  } catch (e) { /* try again tomorrow */ } finally { dlBusy = false; }
+}
+setInterval(() => { dailyPushTick().catch(() => { }); }, PUSH_TEST ? 1500 : 5 * 60 * 1000);
 
 /* ================= seasons: monthly, season 1 starts 2026-12-05 00:00 (UTC+8), every later season starts on the 5th ================= */
 let SEASON1 = /^\d{4}-\d{2}-\d{2}$/.test(process.env.NL_SEASON1 || '') ? process.env.NL_SEASON1 : ''; /* seasons stay OFF until the Render env var NL_SEASON1=YYYY-MM-DD (the start date) is set */
@@ -1843,7 +1980,7 @@ function lobbyList() {
   for (const [code, r] of byRoom) {
     const d = docs.get('rooms/' + code); if (!d || !r.humans) continue; let o; try { o = JSON.parse(d.v); } catch (e) { continue; }
     if ((o.pub !== true && !o.pw) || code === 'SOLO') continue;
-    out.push({ code, name: nameBad(o.name) ? '' : String(o.name || '').replace(/[<>\u0000-\u001f]/g, '').slice(0, 20), host: r.names[o.host] || '', n: r.humans, bots: r.bots, phase: o.phase === 'playing' ? 'playing' : 'lobby', lock: !!o.pw, t: o.created || 0 });
+    out.push({ code, name: nameBad(o.name) ? '' : String(o.name || '').replace(/[<>\u0000-\u001f]/g, '').slice(0, 20), host: r.names[o.host] || '', n: r.humans, bots: r.bots, phase: o.phase === 'playing' ? 'playing' : 'lobby', lock: !!o.pw, t: o.created || 0, ar: (o.ar && o.ar.on && !o.ar.done && +o.ar.until > now) ? +o.ar.until : 0 });
   }
   out.sort((a, b) => (a.phase === b.phase ? b.t - a.t : a.phase === 'lobby' ? -1 : 1));
   lobbyCache = { t: now, v: out.slice(0, 60) }; return lobbyCache.v;
@@ -1898,6 +2035,7 @@ http.createServer((req, res) => {
       else if (b.op === 'update') { const cur = docs.get(b.path); const m = Object.assign(cur ? JSON.parse(cur.v) : {}, b.data || {}); docs.set(b.path, { v: JSON.stringify(m), t: Date.now() }); }
       else if (b.op === 'delete') docs.delete(b.path);
       else { res.writeHead(400); res.end(); return; }
+      if (b.op === 'set' && turnWatch.size) { const mt = /^rooms\/([A-Za-z0-9]+)\/game\/state$/.exec(b.path); if (mt) { try { turnHook(mt[1].toUpperCase(), b.data); } catch (e) { /* ignore */ } } }
       notify(b.path); res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}');
     });
     return;
