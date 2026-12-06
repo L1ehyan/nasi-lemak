@@ -67,7 +67,7 @@ const kv = {
   async set(k, v, ex) { if (PERSIST) return up(ex ? ['SET', k, v, 'EX', ex] : ['SET', k, v]); mem.set(k, { v, x: ex ? Date.now() + ex * 1000 : 0 }); },
   async setnx(k, v, ex) { if (PERSIST) return (await up(['SET', k, v, 'NX', 'EX', ex || 604800])) === 'OK'; const e = mem.get(k); if (e && (!e.x || e.x > Date.now())) return false; mem.set(k, { v, x: Date.now() + (ex || 604800) * 1000 }); return true; },
   async mget(keys) { if (!keys.length) return []; if (PERSIST) return up(['MGET'].concat(keys)); return keys.map((k) => { const e = mem.get(k); return e && (!e.x || e.x > Date.now()) ? e.v : null; }); },
-  async del(k) { if (PERSIST) return up(['DEL', k]); mem.delete(k); },
+  async del(k) { if (PERSIST) return up(['DEL', k]); mem.delete(k); memZ.delete(k); },
   async zadd(k, score, m) { if (PERSIST) return up(['ZADD', k, score, m]); if (!memZ.has(k)) memZ.set(k, new Map()); memZ.get(k).set(m, score); },
   async zcard(k) { if (PERSIST) return +(await up(['ZCARD', k])) || 0; return (memZ.get(k) || new Map()).size; },
   async zall(k) { if (PERSIST) return up(['ZRANGE', k, 0, -1]); return [...(memZ.get(k) || new Map()).keys()]; },
@@ -157,12 +157,26 @@ const ONLINE_MS = 70000;
 function friendView(o) { const p = pres.get(o.id); const on = !!(p && Date.now() - p.t < ONLINE_MS); return { id: o.id, name: o.name, av: o.av || '', eq: o.eq || null, lv: lvOfXp(o.st && o.st.xp), on, room: on ? p.room : '', ph: on ? p.ph : '' }; }
 function linkFriends(a, o) { a.fr = a.fr || []; o.fr = o.fr || []; if (!a.fr.includes(o.id)) a.fr.push(o.id); if (!o.fr.includes(a.id)) o.fr.push(a.id); a.rq = (a.rq || []).filter((x) => x !== o.id); o.rq = (o.rq || []).filter((x) => x !== a.id); rqN.set(a.id, a.rq.length); rqN.set(o.id, o.rq.length); }
 const normCode = (x) => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+/* v46: one request at a time per account (two reports finishing together used to overwrite each other and could lose a win) */
+const acctLocks = new Map();
+function withAcctLock(id, fn) { const prev = acctLocks.get(id) || Promise.resolve(); const run = prev.catch(() => { }).then(fn); const tail = run.catch(() => { }); acctLocks.set(id, tail); tail.then(() => { if (acctLocks.get(id) === tail) acctLocks.delete(id); }); return run; }
+/* v46: daily-challenge reset (owner command /dailyreset): everybody's record for the reset day is cleared the next time the account talks to the server */
+let DR = { d: '', e: 0 }, DR_T = 0;
+async function drGet() { if (Date.now() - DR_T > 60000) { DR_T = Date.now(); try { const r = await kv.get('dr:cur'); if (r) { const o = typeof r === 'string' ? JSON.parse(r) : r; if (o && o.d) DR = { d: String(o.d), e: +o.e || 0 }; } } catch (e) { /* keep the last value */ } } return DR; }
+async function drApply(a) {
+  const r = await drGet(); const today = twDay(); if (!r.d || r.d !== today) return false;
+  if (a.dre && a.dre.d === r.d && a.dre.e >= r.e) return false;
+  a.dre = { d: r.d, e: r.e }; const st = a.st; const L = a.lbs;
+  if (a.daily && a.daily[r.d]) { if (a.daily[r.d].win) { st.dailyWins = Math.max(0, (st.dailyWins || 0) - 1); if (L) L.dw = Math.max(0, (L.dw || 0) - 1); } delete a.daily[r.d]; }
+  if (a.dd && a.dd.d === r.d) a.dd = null;
+  await saveAcct(a); return true;
+}
 async function handleAcct(req, res, p, ip) {
-  if (p === '/api/acct/info') return jsonRes(res, 200, { on: ACCT_ON, persist: PERSIST, gid: GOOGLE_CID, s1: SEASON1, ev: evPub(), evl: evList(), sp: (!SEASON1 && ACCT_ON && SEASON_AUTO_MIN && !process.env.NL_SEASON1) ? { n: Math.min(seCount, SEASON_AUTO_MIN), need: SEASON_AUTO_MIN } : null });
+  if (p === '/api/acct/info') return jsonRes(res, 200, { on: ACCT_ON, persist: PERSIST, gid: GOOGLE_CID, s1: SEASON1, dr: await drGet(), ev: evPub(), evl: evList(), sp: (!SEASON1 && ACCT_ON && SEASON_AUTO_MIN && !process.env.NL_SEASON1) ? { n: Math.min(seCount, SEASON_AUTO_MIN), need: SEASON_AUTO_MIN } : null });
   if (!ACCT_ON) return jsonRes(res, 503, { err: 'off' });
   if (req.method !== 'POST') return jsonRes(res, 405, { err: 'method' });
   if (!allow(ip, p === '/api/acct/ping' ? 'ping' : 'acct', p === '/api/acct/ping' ? 600 : 120, 600000)) return jsonRes(res, 429, { err: 'rate' });
-  readJson(req, res, async (b) => {
+  const acctBody = async (b) => {
     if (p === '/api/acct/ping') {
       const id = await tokId(b.token); if (!id) return jsonRes(res, 200, { err: 'auth' });
       const room = /^[A-Za-z0-9]{4}$/.test(String(b.room || '')) ? String(b.room).toUpperCase() : '';
@@ -208,6 +222,7 @@ async function handleAcct(req, res, p, ip) {
       return jsonRes(res, 200, { token, fresh, google: true, acct: pubAcct(a) });
     }
     const a = await authed(b); if (!a) return jsonRes(res, 200, { err: 'auth' });
+    await drApply(a);
     if (p === '/api/acct/link') { /* add a Google sign-in to an account that was made with a recovery code (same account, two ways in) */
       if (!allow(ip, 'lnk', 10, 600000)) return jsonRes(res, 429, { err: 'rate' });
       if (a.gs) return jsonRes(res, 200, { err: 'already', acct: pubAcct(a) });
@@ -305,13 +320,14 @@ async function handleAcct(req, res, p, ip) {
       rows.push(mk(a)); raws.forEach((r) => { if (r) { try { const o = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); if (o && !o.ban) rows.push(mk(o)); } catch (e) { /* skip */ } } });
       return jsonRes(res, 200, { rows, wk, season: sn.n ? 1 : 0 });
     }
+    if (p === '/api/acct/hist') return jsonRes(res, 200, { h: (a.gh || []).slice(-60).reverse() });
     if (p === '/api/acct/pp') { a.pp = b.on ? 1 : 0; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/equip') { a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/delete') { tokCache.delete(sha(b.token)); pres.delete(a.id); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.today; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id), kv.zrem('lb:xp', a.id), kv.zrem('lb:ref', a.id), kv.zrem('idx:acct', a.id), kv.zrem('lb:se:' + (seasonAt().key || '-'), a.id), kv.zrem('lb:wk:' + weekAt().key, a.id), kv.zrem('lb:dd:' + twDay(), a.id)]); delete lbCache.week; delete lbCache.dscore; return jsonRes(res, 200, {}); }
     if (p === '/api/acct/report') {
       const gid = String(b.gid || '').slice(0, 40); if (!gid) return jsonRes(res, 200, { err: 'bad' });
       if (Date.now() - (a.lastRep || 0) < REP_GAP) return jsonRes(res, 200, { err: 'fast', acct: pubAcct(a) });
-      if (!(await kv.setnx('g:' + a.id + ':' + gid, '1', 604800))) return jsonRes(res, 200, { acct: pubAcct(a), dup: true });
+      if (await kv.get('g:' + a.id + ':' + gid)) return jsonRes(res, 200, { acct: pubAcct(a), dup: true }); /* v46: the mark is written after the save, so a crash in between can't swallow a game */
       const st = a.st, win = !!b.win; const L = a.lbs || (a.lbs = { w: st.wins, ms: st.maxStreak, cs: st.streak, dw: st.dailyWins }); const packs = num(b.packs, 12), swat = num(b.swat, 10), turns = num(b.turns, 999);
       st.played++; a.lastRep = Date.now();
       /* plausibility: no more than LB_BURST reports in 10 minutes and LB_DAYCAP per day count for the boards (the game still counts for the profile) */
@@ -327,21 +343,32 @@ async function handleAcct(req, res, p, ip) {
       if (counted) { if (win) { L.w++; L.cs++; L.ms = Math.max(L.ms, L.cs); } else L.cs = 0; }
       st.packs += packs; st.swat += swat; st.chase += num(b.chase, 30); st.trade += num(b.trade, 30); st.maxPacks = Math.max(st.maxPacks, packs); st.maxSwat = Math.max(st.maxSwat, swat);
       if (win && counted) { const tw = twDay(); if (!a.dw || a.dw.d !== tw) a.dw = { d: tw, n: 0 }; a.dw.n++; await kv.zadd('lb:dw:' + tw, a.dw.n, a.id); }
-      const today = twDay();
-      if (win && b.daily === today && !(a.daily[today] && a.daily[today].win)) { a.daily[today] = { win: true }; st.dailyWins++; if (counted) L.dw++; const ks = Object.keys(a.daily).sort(); while (ks.length > 90) delete a.daily[ks.shift()]; }
+      const today = twDay(); const yest = twDay(Date.now() - 86400000);
+      /* v46: a challenge started before midnight (Taiwan time) and finished after it still belongs to the day it was started, so accept today or yesterday */
+      const dayD = b.daily === today || b.daily === yest ? b.daily : ''; if (b.daily && !dayD) { a.rj = (a.rj || []).slice(-9); a.rj.push({ t: Date.now(), w: win ? 1 : 0, got: String(b.daily).slice(0, 12), srv: today }); }
+      if (win && dayD && !(a.daily[dayD] && a.daily[dayD].win)) { a.daily[dayD] = { win: true }; st.dailyWins++; if (counted) L.dw++; const ks = Object.keys(a.daily).sort(); while (ks.length > 90) delete a.daily[ks.shift()]; }
       /* v40: daily challenge score board (same starting deck for everybody): points, then cards, then fewer turns */
       let dr = null;
-      if (b.daily === today && counted) { const tn = Math.min(99, turns), dc2 = Math.min(num(b.dc, 12), packs), dp2 = Math.min(num(b.dp, 12), packs * 2), sc2 = dp2 * 10000 + dc2 * 100 + (99 - tn); /* plausibility: points never exceed twice the packs, cards never exceed the packs */ if (!a.dd || a.dd.d !== today || sc2 > a.dd.s) { a.dd = { d: today, s: sc2 }; await kv.zadd('lb:dd:' + today, sc2, a.id); delete lbCache.dscore; } }
+      if (dayD && counted) { const tn = Math.min(99, turns), dc2 = Math.min(num(b.dc, 12), packs), dp2 = Math.min(num(b.dp, 12), packs * 2), sc2 = dp2 * 10000 + dc2 * 100 + (99 - tn); /* plausibility: points never exceed twice the packs, cards never exceed the packs */ if (!a.dd || a.dd.d !== dayD || sc2 > a.dd.s) { a.dd = { d: dayD, s: sc2 }; await kv.zadd('lb:dd:' + dayD, sc2, a.id); delete lbCache.dscore; } }
       /* v41: invite reward (the invited player's first reported game pays both sides) */
       let rw = null;
       if (a.rb && !a.rbd && evRefOn()) { a.rbd = 1; const o = a.rb !== a.id ? await loadAcct(a.rb) : null; st.xp = Math.min(60000, (st.xp || 0) + REF_XP); rw = { xp: REF_XP }; if (o && o.st && (o.rbn || 0) < REF_MAX) { o.rbn = (o.rbn || 0) + 1; o.rbu = (o.rbu || 0) + REF_XP; o.st.xp = Math.min(60000, (o.st.xp || 0) + REF_XP); await liteSave(o); await kv.zadd('lb:ref', o.rbn, o.id).catch(() => { }); } }
       let ms = null; { const sn2 = seasonAt(); if (sn2.n && a.se && a.se.k === sn2.key) { const sm = a.sm && a.sm.k === sn2.key ? a.sm : (a.sm = { k: sn2.key, n: 0 }); const got = []; while (sm.n < SE_MS.length && a.se.pts >= SE_MS[sm.n].p) { got.push(SE_MS[sm.n]); st.xp = Math.min(60000, (st.xp || 0) + SE_MS[sm.n].xp); sm.n++; } if (got.length) ms = got; } }
       if (a.dc && DC_BOT && Date.now() - (a.dcs || 0) > 3600000) { a.dcs = Date.now(); dcSyncRoles(a).catch(() => { }); }
+      /* v46: recent games (newest last, 60 kept): shown in the profile and handy when a player says "my win did not count" */
+      { const gh = a.gh || (a.gh = []); gh.push({ t: Date.now(), w: win ? 1 : 0, k: packs, s: swat, n: Math.min(turns, 999), pl: num(b.pl, 99), np: num(b.np, 99), hu: b.hu === 0 ? 0 : 1, d: dayD ? 1 : 0, c: counted ? 1 : 0, x: num(b.xp, 400), ds: dayD || '' }); while (gh.length > 60) gh.shift(); }
       await saveAcct(a); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.season; delete lbCache.week;
-      if (b.daily === today && a.dd && a.dd.d === today) { const rk = await kv.zrank('lb:dd:' + today, a.id).catch(() => null); if (rk !== null && rk !== undefined) dr = { r: rk + 1, n: await kv.zcard('lb:dd:' + today).catch(() => 0) }; }
+      if (dayD && a.dd && a.dd.d === dayD) { const rk = await kv.zrank('lb:dd:' + dayD, a.id).catch(() => null); if (rk !== null && rk !== undefined) dr = { r: rk + 1, n: await kv.zcard('lb:dd:' + dayD).catch(() => 0) }; }
+      await kv.set('g:' + a.id + ':' + gid, '1', 604800);
       return jsonRes(res, 200, { acct: pubAcct(a), dr, rw, ms });
     }
     return jsonRes(res, 404, { err: 'nf' });
+  };
+  const LOCKED = p !== '/api/acct/ping' && p !== '/api/acct/register' && p !== '/api/acct/login' && p !== '/api/acct/google';
+  readJson(req, res, async (b) => {
+    const id = LOCKED && b && typeof b.token === 'string' ? await tokId(b.token) : null;
+    if (id) return withAcctLock(id, () => acctBody(b));
+    return acctBody(b);
   });
 }
 
@@ -834,6 +861,7 @@ const DC_CMDS = [
     { type: 3, name: 'code', name_localizations: zl('代碼'), description: 'The 6-character code from the game', description_localizations: zl('遊戲裡顯示的 6 碼代碼'), required: true, max_length: 12 }] },
   { name: 'dailytop', name_localizations: zl('前三名'), description: 'Post the daily challenge top 3 to its channel now (also a way to test the webhook)', description_localizations: zl('現在就把每日挑戰前三名發到頻道（也可以用來測試設定）'), dm_permission: false, options: [
     { type: 3, name: 'day', name_localizations: zl('哪一天'), description: 'Which day (default: yesterday)', description_localizations: zl('哪一天（預設昨天）'), choices: [{ name: 'Yesterday', name_localizations: zl('昨天'), value: 'yesterday' }, { name: 'Today', name_localizations: zl('今天'), value: 'today' }] }] },
+  { name: 'dailyreset', name_localizations: zl('每日重置'), description: "Reset today's daily challenge for everybody (clears the board and every player's record for today)", description_localizations: zl('把今天的每日挑戰重置（清空榜單和所有人今天的紀錄，大家可以重打）'), dm_permission: false },
   { name: 'weekly', name_localizations: zl('週報'), description: 'Post the weekly recap to its channel now (also a way to test the webhook)', description_localizations: zl('現在就把每週回顧發到頻道（也可以用來測試設定）'), dm_permission: false, options: [
     { type: 3, name: 'week', name_localizations: zl('哪一週'), description: 'Which week (default: last week)', description_localizations: zl('哪一週（預設上週）'), choices: [{ name: 'Last week', name_localizations: zl('上週'), value: 'last' }, { name: 'This week so far', name_localizations: zl('本週至今'), value: 'this' }] }] },
   { name: 'mystats', name_localizations: zl('我的戰績'), description: 'Show your own game stats and update your level / season roles', description_localizations: zl('看自己的遊戲戰績，並更新等級／賽季身分組'), dm_permission: false },
@@ -1299,6 +1327,13 @@ async function dcStatsDay(off) {
   return dcStatsMsg({ title: '📋 ' + dayLabel(d) + ' · ' + B2('訪客名單', 'Visitors'), description: head + body, color: 0x5b8def, footer: { text: B2('時間為 UTC+8', 'Times are UTC+8') + ' · ' + (off + 1) + ' / 14' }, timestamp: new Date().toISOString() },
     [{ type: 1, components: [btn(2, '◀ ' + B2('前一天', 'Prev day'), 'st|day|' + (off + 1), off >= 13), btn(2, B2('後一天', 'Next day') + ' ▶', 'st|day|' + (off - 1), off <= 0), btn(1, '📊 ' + B2('回總覽', 'Overview'), 'st|r')] }]);
 }
+async function dcDailyReset(lg, ok) {
+  const td = twDay();
+  if (!ok) { const n = await kv.zcard('lb:dd:' + td).catch(() => 0); return { content: '⚠ **' + Z(lg, '確定要重置今天（' + td + '）的每日挑戰嗎？', "Reset today's (" + td + ') daily challenge?') + '**\n' + Z(lg, '目前榜上有 ' + n + ' 位玩家。榜單會清空，所有人今天的每日挑戰紀錄（包含已贏的）也會清掉，大家可以重新挑戰一次。已拿到的經驗值不會收回。無法復原。', 'There are ' + n + ' player(s) on the board. The board is cleared and everybody\'s record for today (wins included) is removed, so everyone can play it again. XP already earned is kept. This cannot be undone.'), embeds: [], components: [{ type: 1, components: [btn(4, '⚠ ' + Z(lg, '確定重置', 'Confirm reset'), 'dr|ok'), btn(2, Z(lg, '取消', 'Cancel'), 'dr|no')] }], allowed_mentions: { parse: [] } }; }
+  DR = { d: td, e: Date.now() }; DR_T = Date.now(); await kv.set('dr:cur', JSON.stringify(DR));
+  await kv.del('lb:dd:' + td); delete lbCache.dscore; delete lbCache.daily; dcBoardsClear();
+  return { content: '✅ ' + Z(lg, '已重置今天（' + td + '）的每日挑戰。玩家下次開遊戲或回報時會自動清掉自己今天的紀錄。', "Reset today's (" + td + ') daily challenge. Each player\'s record for today is cleared the next time they open the game or report.'), embeds: [], components: [], allowed_mentions: { parse: [] } };
+}
 async function dcStatsClear(ok) {
   if (!ok) return { content: '⚠ **' + B2('確定要清空近 7 日的訪客數據與名單嗎？', 'Clear all visitor data and lists of the last 7 days?') + '**\n' + B2('今日與前 6 天的統計、來源、每日名單、每日評價都會被刪除（本月累計評價會保留），無法復原。', 'Today and the previous 6 days (counts, sources, daily lists, daily ratings) will be deleted; the monthly rating total is kept. This cannot be undone.'), embeds: [], components: [{ type: 1, components: [btn(4, '⚠ ' + B2('確定清空', 'Confirm clear'), 'st|clrok'), btn(2, B2('取消', 'Cancel'), 'st|r')] }], allowed_mentions: { parse: [] } };
   const now = Date.now(); for (let i = 0; i < 7; i++) { const d = twDay(now - i * 86400000); await Promise.all([kv.del('vs:' + d), kv.del('vl:' + d), kv.del('rd:' + d)]); dstat.delete(d); const lo = dlog.get(d); if (lo && lo.tm) clearTimeout(lo.tm); dlog.delete(d); }
@@ -1330,6 +1365,16 @@ async function dcGuest(lg, key) {
     { name: Z(lg, '曾登入的帳號', 'Accounts used'), value: accts.length ? accts.map((c) => '`' + c + '`').join(', ') + '\n' + Z(lg, '用這個代碼再查一次就能看到帳號', 'Search that code to open the account') : Z(lg, '沒有（一直是訪客）', 'None (guest only)'), inline: false },
     { name: Z(lg, '📨 他的回報', '📨 His reports'), value: fbTxt.slice(0, 1000), inline: false }], footer: { text: Z(lg, '訪客資料只保留 14 天 · 沒有登入就沒有 Gmail', 'Guest data is kept 14 days · no login means no Gmail') } }] };
 }
+/* v46: /player diagnostics: last games and the state of today's daily challenge */
+function dcGh(lg, a) {
+  const g = (a.gh || []).slice(-5).reverse(); if (!g.length) return Z(lg, '還沒有紀錄（v46 之後的對局才會記）', 'None yet (only games after v46 are logged)');
+  return g.map((x) => '`' + fbTime(x.t).slice(5, 16) + '` ' + (x.w ? '🏆' : '▫️') + ' ' + (x.w ? Z(lg, '勝', 'Win') : Z(lg, '負', 'Loss')) + ' · ' + x.np + Z(lg, '人 · 第', 'p · #') + x.pl + Z(lg, '名', '') + (x.d ? ' · ' + Z(lg, '每日', 'daily') : '') + (x.hu ? '' : ' · ' + Z(lg, '機器人局', 'bots')) + (x.c ? '' : ' · ⚠' + Z(lg, '未計入排行榜', 'not on boards'))).join('\n');
+}
+function dcDaily(lg, a) {
+  const td = twDay(); const d = a.daily && a.daily[td]; const lines = [Z(lg, '今天：', 'Today: ') + (d ? (d.win ? Z(lg, '✅ 已贏', '✅ won') : Z(lg, '已玩', 'played')) : Z(lg, '沒有紀錄', 'no record')) + (a.dd && a.dd.d === td ? Z(lg, ' · 榜上分數 ', ' · board score ') + a.dd.s : '')];
+  const rj = (a.rj || []).slice(-3).reverse(); if (rj.length) lines.push(Z(lg, '被伺服器拒絕的每日回報：', 'Rejected daily reports: ') + rj.map((x) => '`' + fbTime(x.t).slice(5, 16) + '` ' + x.got + ' / ' + x.srv).join(', '));
+  return lines.join('\n');
+}
 async function dcPlayer(lg, list, note) {
   if (!list.length) return { content: Z(lg, '找不到符合的玩家。可以用：名字、玩家代碼（XXXXX-XXXXX 或訪客 G-XXXX-XXXX）、Gmail', 'No matching player. You can search by name, player code (XXXXX-XXXXX, or guest G-XXXX-XXXX) or Gmail'), embeds: [], components: [] };
   const fbAll = await fbLoad().catch(() => []);
@@ -1339,7 +1384,7 @@ async function dcPlayer(lg, list, note) {
     const st = a.st || {}; embeds.push({ title: (a.ban ? '🚫 ' : '') + dcSafe(a.name), color: a.ban ? 0xc0392b : 0x4caf50, thumbnail: a.av ? { url: SITE_URL + '/c/av/' + a.av + '.webp' } : undefined, fields: [
       { name: Z(lg, '玩家代碼', 'Player code'), value: '`' + acctCode(a.id) + '`', inline: true }, { name: 'Gmail', value: gm, inline: true },
       { name: Z(lg, '帳號 ID', 'Account ID'), value: '`' + a.id + '`', inline: true }, { name: Z(lg, '等級', 'Level'), value: 'Lv.' + lvOfXp(st.xp) + ' · ' + (st.xp || 0) + ' XP', inline: true }, { name: Z(lg, '登入方式', 'Login'), value: a.gs ? 'Google' : Z(lg, '登入碼', 'Code'), inline: true },
-      { name: Z(lg, '場次 / 勝場', 'Played / Wins'), value: (st.played || 0) + ' / ' + (st.wins || 0), inline: true }, { name: Z(lg, '最高連勝', 'Best streak'), value: String(st.maxStreak || 0), inline: true }, { name: Z(lg, '註冊', 'Joined'), value: fbTime(a.created || 0).slice(0, 10), inline: true }, { name: Z(lg, '排行榜計分', 'Board score'), value: a.lbs ? Z(lg, '勝 ', 'W ') + a.lbs.w + Z(lg, ' · 連勝 ', ' · streak ') + a.lbs.ms + Z(lg, ' · 每日 ', ' · daily ') + a.lbs.dw : Z(lg, '尚未計算（舊帳號，下次回報時開始）', 'Not yet (old account, starts at its next report)'), inline: false }, { name: Z(lg, '📨 他的回報', '📨 His reports'), value: fbTxt.slice(0, 1000), inline: false }], footer: { text: (a.vip ? Z(lg, '專屬頭像 · ', 'Exclusive avatar · ') : '') + (a.ban ? Z(lg, '已停權（不顯示於排行榜、無法登入）', 'Banned (hidden from leaderboards, cannot log in)') : Z(lg, '正常', 'Active')) } });
+      { name: Z(lg, '場次 / 勝場', 'Played / Wins'), value: (st.played || 0) + ' / ' + (st.wins || 0), inline: true }, { name: Z(lg, '最高連勝', 'Best streak'), value: String(st.maxStreak || 0), inline: true }, { name: Z(lg, '註冊', 'Joined'), value: fbTime(a.created || 0).slice(0, 10), inline: true }, { name: Z(lg, '排行榜計分', 'Board score'), value: a.lbs ? Z(lg, '勝 ', 'W ') + a.lbs.w + Z(lg, ' · 連勝 ', ' · streak ') + a.lbs.ms + Z(lg, ' · 每日 ', ' · daily ') + a.lbs.dw : Z(lg, '尚未計算（舊帳號，下次回報時開始）', 'Not yet (old account, starts at its next report)'), inline: false }, { name: Z(lg, '🎮 最近 5 場（新到舊）', '🎮 Last 5 games (newest first)'), value: dcGh(lg, a).slice(0, 1000), inline: false }, { name: Z(lg, '📅 每日挑戰', '📅 Daily challenge'), value: dcDaily(lg, a).slice(0, 1000), inline: false }, { name: Z(lg, '📨 他的回報', '📨 His reports'), value: fbTxt.slice(0, 1000), inline: false }], footer: { text: (a.vip ? Z(lg, '專屬頭像 · ', 'Exclusive avatar · ') : '') + (a.ban ? Z(lg, '已停權（不顯示於排行榜、無法登入）', 'Banned (hidden from leaderboards, cannot log in)') : Z(lg, '正常', 'Active')) } });
     rows.push({ type: 1, components: [btn(2, Z(lg, '📄 原始資料', '📄 Raw data'), 'pl|raw|' + a.id), btn(2, Z(lg, '🔑 新復原碼', '🔑 New recovery code'), 'pl|rc|' + a.id), btn(2, Z(lg, '🧹 重設名字', '🧹 Reset name'), 'pl|rn|' + a.id), a.ban ? btn(3, Z(lg, '✅ 解除停權', '✅ Unban'), 'pl|unban|' + a.id) : btn(4, Z(lg, '🚫 停權', '🚫 Ban'), 'pl|ban|' + a.id)] });
   });
   return { content: note || Z(lg, '🔎 找到 ' + list.length + ' 位玩家', '🔎 Found ' + list.length + ' player(s)'), embeds, components: rows, allowed_mentions: { parse: [] } };
@@ -1348,6 +1393,7 @@ function dcBoardsClear() { delete lbCache.week; delete lbCache.wins; delete lbCa
 async function dcComponent(it, cid) {
   const lg = dcLang(it); const [kind, act, a, b2, c2] = cid.split('|');
   if (kind === 'st') return dcStatsAct(act, a);
+  if (kind === 'dr') return act === 'ok' ? dcDailyReset(lg, true) : { content: Z(lg, '已取消', 'Cancelled'), embeds: [], components: [], allowed_mentions: { parse: [] } };
   if (kind === 'tk') return dcTkAct(it, lg, act);
   if (kind === 'bk') return dcBackupAct(lg, act, a);
   if (kind === 'an') {
@@ -1445,6 +1491,7 @@ async function dcCommand(it) {
     const tw = opt('week', d.options) === 'this'; const ok = await postWeekRecap(true, tw);
     return { content: ok ? Z(lg, '✅ 已發出' + (tw ? '本週至今' : '上週') + '的每週回顧到頻道', '✅ Posted the weekly recap (' + (tw ? 'this week so far' : 'last week') + ') to the channel') : Z(lg, '⚠ ' + (tw ? '本週' : '上週') + '還沒有任何對局紀錄，所以沒有發', '⚠ There are no recorded games for ' + (tw ? 'this week' : 'last week') + ' yet, so nothing was posted') };
   }
+  if (d.name === 'dailyreset') return dcDailyReset(lg, false);
   if (d.name === 'dailytop') {
     if (!DC_DTOP) return { content: Z(lg, '⚠ 還沒設定前三名頻道的 webhook（DISCORD_DAILYTOP_WEBHOOK_URL，沒設就用「今日勝場」的 webhook）', '⚠ No daily top-3 webhook is set (DISCORD_DAILYTOP_WEBHOOK_URL, or the today-wins one)') };
     const td = opt('day', d.options) === 'today'; const ok = await postDailyTop(true, td);
