@@ -268,7 +268,7 @@ async function handleAcct(req, res, p, ip) {
     }
     if (p === '/api/acct/cos') { const ok = (v) => (typeof v === 'string' && /^[a-z0-9]{1,12}$/.test(v)) ? v : ''; a.cos = { cb: ok(b.cb), tb: ok(b.tb) }; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/equip') { a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
-    if (p === '/api/acct/delete') { tokCache.delete(sha(b.token)); pres.delete(a.id); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.today; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id), kv.zrem('lb:xp', a.id), kv.zrem('idx:acct', a.id), kv.zrem('lb:se:' + (seasonAt().key || '-'), a.id), kv.zrem('lb:wk:' + weekAt().key, a.id)]); delete lbCache.week; return jsonRes(res, 200, {}); }
+    if (p === '/api/acct/delete') { tokCache.delete(sha(b.token)); pres.delete(a.id); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.today; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id), kv.zrem('lb:xp', a.id), kv.zrem('idx:acct', a.id), kv.zrem('lb:se:' + (seasonAt().key || '-'), a.id), kv.zrem('lb:wk:' + weekAt().key, a.id), kv.zrem('lb:dd:' + twDay(), a.id)]); delete lbCache.week; delete lbCache.dscore; return jsonRes(res, 200, {}); }
     if (p === '/api/acct/report') {
       const gid = String(b.gid || '').slice(0, 40); if (!gid) return jsonRes(res, 200, { err: 'bad' });
       if (Date.now() - (a.lastRep || 0) < REP_GAP) return jsonRes(res, 200, { err: 'fast', acct: pubAcct(a) });
@@ -289,8 +289,12 @@ async function handleAcct(req, res, p, ip) {
       if (win && counted) { const tw = twDay(); if (!a.dw || a.dw.d !== tw) a.dw = { d: tw, n: 0 }; a.dw.n++; await kv.zadd('lb:dw:' + tw, a.dw.n, a.id); }
       const today = twDay();
       if (win && b.daily === today && !(a.daily[today] && a.daily[today].win)) { a.daily[today] = { win: true }; st.dailyWins++; if (counted) L.dw++; const ks = Object.keys(a.daily).sort(); while (ks.length > 90) delete a.daily[ks.shift()]; }
+      /* v40: daily challenge score board (same starting deck for everybody): points, then cards, then fewer turns */
+      let dr = null;
+      if (b.daily === today && counted) { const tn = Math.min(99, turns), dc2 = Math.min(num(b.dc, 12), packs), dp2 = Math.min(num(b.dp, 12), packs * 2), sc2 = dp2 * 10000 + dc2 * 100 + (99 - tn); /* plausibility: points never exceed twice the packs, cards never exceed the packs */ if (!a.dd || a.dd.d !== today || sc2 > a.dd.s) { a.dd = { d: today, s: sc2 }; await kv.zadd('lb:dd:' + today, sc2, a.id); delete lbCache.dscore; } }
       await saveAcct(a); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.season; delete lbCache.week;
-      return jsonRes(res, 200, { acct: pubAcct(a) });
+      if (b.daily === today && a.dd && a.dd.d === today) { const rk = await kv.zrank('lb:dd:' + today, a.id).catch(() => null); if (rk !== null && rk !== undefined) dr = { r: rk + 1, n: await kv.zcard('lb:dd:' + today).catch(() => 0) }; }
+      return jsonRes(res, 200, { acct: pubAcct(a), dr });
     }
     return jsonRes(res, 404, { err: 'nf' });
   });
@@ -516,7 +520,8 @@ let annHist;
 async function getAnnHist() { if (annHist === undefined) { try { const r = await kv.get('annh'); annHist = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : []; } catch (e) { annHist = []; } if (!Array.isArray(annHist)) annHist = []; } return annHist; }
 async function annPush(a) { const h = (await getAnnHist()).filter((x) => x.id !== a.id); h.unshift({ id: a.id, text: a.text, en: a.en || '', t: a.t }); annHist = h.slice(0, 15); await kv.set('annh', JSON.stringify(annHist)); }
 async function handleLeaderboard(res, u) {
-  const kind = u.searchParams.get('kind'); if (!['wins', 'streak', 'today', 'season', 'week'].includes(kind) || !ACCT_ON) return jsonRes(res, 200, { rows: [] });
+  const kind = u.searchParams.get('kind'); if (!['wins', 'streak', 'today', 'season', 'week', 'dscore'].includes(kind) || !ACCT_ON) return jsonRes(res, 200, { rows: [] });
+  if (kind === 'dscore') { const td = twDay(), c0 = lbCache.dscore; if (c0 && c0.k === td && Date.now() - c0.t < 15000) return jsonRes(res, 200, { rows: c0.rows, day: td }); const top = await kv.ztop('lb:dd:' + td, 30); const rows = []; for (const x of top) { const a2 = await loadAcct(x.m); if (a2 && !a2.ban) rows.push({ name: a2.name, eq: a2.eq || null, pts: Math.floor(x.score / 10000), cards: Math.floor((x.score % 10000) / 100), turns: 99 - (x.score % 100) }); } lbCache.dscore = { t: Date.now(), k: td, rows }; return jsonRes(res, 200, { rows, day: td }); }
   if (kind === 'week') { if (!WK_ON) return jsonRes(res, 200, { rows: [], off: true }); const wk = weekAt(); const c0 = lbCache.week; if (c0 && c0.k === wk.key && Date.now() - c0.t < 15000) return jsonRes(res, 200, { rows: c0.rows, wk }); const top = (await kv.ztop('lb:wk:' + wk.key, 30)).filter((x) => x.score > 0); const rows = []; for (const x of top) { const a = await loadAcct(x.m); if (a && !a.ban) rows.push({ name: a.name, eq: a.eq || null, score: x.score }); } lbCache.week = { t: Date.now(), k: wk.key, rows }; return jsonRes(res, 200, { rows, wk }); }
   const sn = seasonAt(); if (kind === 'season' && !sn.n) return jsonRes(res, 200, { rows: [], sn });
   const zk = kind === 'today' ? 'dw:' + twDay() : kind === 'season' ? 'se:' + sn.key : kind;
@@ -1126,6 +1131,7 @@ async function dcStats(note) {
     { name: B2('近 7 日每一天', 'Each of the last 7 days'), value: per || '—' },
     { name: B2('14 天趨勢', '14-day trend'), value: '`' + spark + '`' },
     { name: B2('來源', 'Where they came from') + ' (7d)', value: srcLines.slice(0, 1020) }];
+  { const tf = {}; w.forEach((x) => { Object.keys(x.tf || {}).forEach((k) => { tf[k] = (tf[k] || 0) + x.tf[k]; }); }); const steps = Object.keys(tf).filter((k) => k !== 'd').map(Number).sort((a, c) => a - c); if (steps.length) { const first = tf[steps[0]] || 0; let worst = null; for (let i = 1; i < steps.length; i++) { const dr = (tf[steps[i - 1]] || 0) - (tf[steps[i]] || 0); if (!worst || dr > worst.dr) worst = { a: steps[i - 1], b: steps[i], dr }; } const pick = steps.filter((s, i) => i === 0 || i === steps.length - 1 || i % Math.max(1, Math.ceil(steps.length / 6)) === 0).map((s) => B2('第 ' + (s + 1) + ' 步', 'Step ' + (s + 1)) + ' **' + tf[s] + '** (' + pct(tf[s], first) + ')').join('\n'); fields.push({ name: B2('🎓 教學進度', '🎓 Tutorial funnel') + ' (7d)', value: (pick + '\n' + B2('通關', 'Finished') + ' **' + (tf.d || 0) + '** (' + pct(tf.d || 0, first) + ')' + (worst && worst.dr > 0 ? '\n' + B2('最大流失：第 ' + (worst.a + 1) + ' → ' + (worst.b + 1) + ' 步（少 ' + worst.dr + ' 人）', 'Biggest drop: step ' + (worst.a + 1) + ' → ' + (worst.b + 1) + ' (−' + worst.dr + ')') : '')).slice(0, 1020) }); } }
   { const rdays = await Promise.all(ds.slice(7).map((d) => rateGet('rd:' + d))); const rm = await rateGet('rt:' + twDay().slice(0, 7)); const sm = (a) => ({ 1: a.reduce((n, x) => n + (x[1] || 0), 0), 2: a.reduce((n, x) => n + (x[2] || 0), 0), 3: a.reduce((n, x) => n + (x[3] || 0), 0) });
     const rl = (o) => { const t = o[1] + o[2] + o[3]; return t ? '👍 ' + o[3] + '  😐 ' + o[2] + '  👎 ' + o[1] + '  · ' + B2('好評', 'Positive') + ' ' + pct(o[3], t) + ' (' + t + ')' : B2('還沒有評價', 'No ratings yet'); };
     fields.push({ name: '🙂 ' + B2('玩家評價', 'Player ratings'), value: B2('今日', 'Today') + ': ' + rl(rdays[6]) + '\n' + B2('近 7 日', 'Last 7 days') + ': ' + rl(sm(rdays)) + '\n' + B2('本月累計', 'This month') + ': ' + rl(rm) }); }
@@ -1229,7 +1235,7 @@ async function dcComponent(it, cid) {
     if (act === 'rc') return { content: Z(lg, '⚠ 要替「' + dcSafe(o.name) + '」重發復原碼嗎？舊的復原碼會立刻失效；新的只有你看得到，請你私訊給玩家。', '⚠ Issue a new recovery code for "' + dcSafe(o.name) + '"? The old code stops working right away. Only you will see the new one: send it to the player privately.'), embeds: [], components: [{ type: 1, components: [btn(4, Z(lg, '⚠ 確定重發', '⚠ Yes, issue it'), 'pl|rcok|' + o.id), btn(2, Z(lg, '取消', 'Cancel'), 'pl|x|' + o.id)] }], allowed_mentions: { parse: [] } };
     if (act === 'rcok') { const nc = rndStr(16, CODE_ALPHA); if (o.ch) await kv.del('c:' + o.ch); o.ch = sha(nc); await liteSave(o); await kv.set('c:' + o.ch, o.id); note = Z(lg, '🔑 新復原碼（只有你看得到，請私訊給玩家；舊的已失效）：\n`' + nc.replace(/(.{4})/g, '$1-').slice(0, 19) + '`', '🔑 New recovery code (only you can see it, send it privately; the old one no longer works):\n`' + nc.replace(/(.{4})/g, '$1-').slice(0, 19) + '`'); return dcPlayer(lg, [o], note); }
     if (act === 'rn') { o.name = Z(lg, '玩家', 'Player') + o.id.slice(0, 4); await kv.set('a:' + o.id, JSON.stringify(o)); note = Z(lg, '🧹 已把名字重設為「' + o.name + '」', '🧹 Name reset to "' + o.name + '"'); }
-    if (act === 'ban') { o.ban = 1; await kv.set('a:' + o.id, JSON.stringify(o)); await Promise.all(['wins', 'streak', 'daily', 'xp', 'dw:' + twDay(), 'se:' + (seasonAt().key || '-'), 'wk:' + weekAt().key].map((k) => kv.zrem('lb:' + k, o.id))); delete lbCache.week; pres.delete(o.id); note = Z(lg, '🚫 已停權：已從排行榜移除，且無法再登入帳號', '🚫 Banned: removed from leaderboards and can no longer log in'); }
+    if (act === 'ban') { o.ban = 1; await kv.set('a:' + o.id, JSON.stringify(o)); await Promise.all(['wins', 'streak', 'daily', 'xp', 'dw:' + twDay(), 'dd:' + twDay(), 'se:' + (seasonAt().key || '-'), 'wk:' + weekAt().key].map((k) => kv.zrem('lb:' + k, o.id))); delete lbCache.week; delete lbCache.dscore; pres.delete(o.id); note = Z(lg, '🚫 已停權：已從排行榜移除，且無法再登入帳號', '🚫 Banned: removed from leaderboards and can no longer log in'); }
     if (act === 'unban') { o.ban = 0; await saveAcct(o); note = Z(lg, '✅ 已解除停權', '✅ Unbanned'); }
     dcBoardsClear(); return dcPlayer(lg, [o], note);
   }
@@ -1379,7 +1385,7 @@ function handleDiscord(req, res) {
 /* ================= player feedback (+ admin page) ================= */
 const ADMIN_KEY = process.env.ADMIN_KEY || '';
 const DISCORD = /^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(process.env.DISCORD_WEBHOOK_URL || '') ? process.env.DISCORD_WEBHOOK_URL : '';
-const FB_TYPES = { bug: '🐞 問題回報', idea: '💡 功能建議', other: '💬 其他' };
+const FB_TYPES = { bug: '🐞 問題回報', idea: '💡 功能建議', other: '💬 其他', report: '🚩 玩家檢舉' };
 const clip = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, n);
 async function handleFeedback(req, res, ip) {
   if (req.method !== 'POST') return jsonRes(res, 405, { err: 'method' });
@@ -1393,7 +1399,7 @@ async function handleFeedback(req, res, ip) {
     await kv.set('fb:' + id, JSON.stringify(it)); await kv.zadd('fb:idx', it.t, id);
     if (DISCORD) {
       const fields = []; if (it.name) fields.push({ name: '玩家', value: it.name, inline: true }); if (it.contact) fields.push({ name: '聯絡方式', value: it.contact, inline: true }); if (it.ver) fields.push({ name: '版本', value: it.ver, inline: true }); if (aid) fields.push({ name: '帳號', value: '已登入', inline: true }); if (it.pc) fields.push({ name: '玩家代碼', value: '`' + it.pc + '`', inline: true });
-      fetch(DISCORD, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ embeds: [{ title: FB_TYPES[type] + ' · Nasi Lemak', description: text.slice(0, 1800), color: type === 'bug' ? 0xe0622d : type === 'idea' ? 0xf0a43a : 0x7a8a99, fields, timestamp: new Date(it.t).toISOString() }] }) }).catch(() => { });
+      fetch(DISCORD, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ embeds: [{ title: FB_TYPES[type] + ' · Nasi Lemak', description: text.slice(0, 1800), color: type === 'report' ? 0xc0392b : type === 'bug' ? 0xe0622d : type === 'idea' ? 0xf0a43a : 0x7a8a99, fields, timestamp: new Date(it.t).toISOString() }] }) }).catch(() => { });
     }
     return jsonRes(res, 200, { ok: 1 });
   });
@@ -1510,6 +1516,18 @@ async function dcCountTick() {
   }
 }
 if (DCC.length && DCA.bot) { setTimeout(dcCountTick, 25000); setInterval(dcCountTick, 300000); console.log('Discord live counters on (' + DCC.length + ' channel' + (DCC.length > 1 ? 's' : '') + ')'); }
+/* v40: tutorial funnel: how many different visitors reached each tutorial step each day (no personal data) */
+const tutSeen = new Set();
+function handleTut(req, res, ip) {
+  if (!allow(ip, 'tut', 60, 60000)) return jsonRes(res, 429, {});
+  readJson(req, res, async (b) => {
+    const cid = /^[a-z0-9]{8,24}$/.test(String(b.cid || '')) ? b.cid : ''; if (!cid) return jsonRes(res, 200, {});
+    const done = !!b.done, s = num(b.s, 80), d = todayS(), k = done ? 'd' : String(s), mk = d + ':' + cid + ':' + k; if (tutSeen.has(mk)) return jsonRes(res, 200, {});
+    if (tutSeen.size > 60000) tutSeen.clear(); tutSeen.add(mk);
+    const st = await dayStat(d); st.tf = st.tf || {}; if (st.tf[k] || Object.keys(st.tf).length < 90) st.tf[k] = (st.tf[k] || 0) + 1;
+    kv.set('vs:' + d, JSON.stringify(st), 5184000).catch(() => { }); return jsonRes(res, 200, { ok: 1 });
+  });
+}
 function handleHit(req, res, ip) {
   if (!allow(ip, 'hit', 40, 60000)) return jsonRes(res, 429, {});
   readJson(req, res, async (b) => {
@@ -1561,6 +1579,7 @@ http.createServer((req, res) => {
   if (p === '/api/leaderboard') { if (!allow(ipOf(req), 'lb', 60, 60000)) { jsonRes(res, 429, {}); return; } handleLeaderboard(res, u).catch(() => jsonRes(res, 500, {})); return; }
   if (p === '/api/lobby') { if (!allow(ipOf(req), 'lobby', 60, 60000)) { jsonRes(res, 429, {}); return; } jsonRes(res, 200, { rooms: lobbyList() }); return; }
   if (p === '/api/hit' && req.method === 'POST') { handleHit(req, res, ipOf(req)); return; }
+  if (p === '/api/tut' && req.method === 'POST') { handleTut(req, res, ipOf(req)); return; }
   if (p === '/api/err') { handleErr(req, res, ipOf(req)); return; }
   if (p === '/api/lf') { handleLoginFail(req, res, ipOf(req)); return; }
   if (p === '/api/rate') { handleRate(req, res, ipOf(req)); return; }
