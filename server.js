@@ -1980,7 +1980,7 @@ function lobbyList() {
   for (const [code, r] of byRoom) {
     const d = docs.get('rooms/' + code); if (!d || !r.humans) continue; let o; try { o = JSON.parse(d.v); } catch (e) { continue; }
     if ((o.pub !== true && !o.pw) || code === 'SOLO') continue;
-    out.push({ code, name: nameBad(o.name) ? '' : String(o.name || '').replace(/[<>\u0000-\u001f]/g, '').slice(0, 20), host: r.names[o.host] || '', n: r.humans, bots: r.bots, phase: o.phase === 'playing' ? 'playing' : 'lobby', lock: !!o.pw, t: o.created || 0, ar: (o.ar && o.ar.on && !o.ar.done && +o.ar.until > now) ? +o.ar.until : 0 });
+    out.push({ code, name: nameBad(o.name) ? '' : String(o.name || '').replace(/[<>\u0000-\u001f]/g, '').slice(0, 20), host: r.names[o.host] || '', n: r.humans, bots: r.bots, phase: o.phase === 'playing' ? 'playing' : 'lobby', lock: !!o.pw, t: o.created || 0 });
   }
   out.sort((a, b) => (a.phase === b.phase ? b.t - a.t : a.phase === 'lobby' ? -1 : 1));
   lobbyCache = { t: now, v: out.slice(0, 60) }; return lobbyCache.v;
