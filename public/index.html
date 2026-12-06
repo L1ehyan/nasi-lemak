@@ -1270,6 +1270,16 @@ body.a11yrm *,body.a11yrm *::before,body.a11yrm *::after{animation-duration:.01m
 /* v42: the tour's button row must not inherit the generic .trow box; keep the buttons on one line, a little tighter */
 #tour .trow{background:none;border:0;border-radius:0;padding:0;flex-wrap:nowrap}#tour .trow .btn{padding:8px 12px;font-size:13.5px;white-space:nowrap}body.bigtext #tour .trow .btn{font-size:15.9px}#tour .trow .btn.primary{flex:1}
 #tour.center .trow{flex-wrap:wrap}#tour.center .trow .btn{padding:10px 14px;font-size:15px;white-space:normal}body.bigtext #tour.center .trow .btn{font-size:17.7px}
+
+/* v43: season milestones, new-player tasks, public card */
+.msbox,.ppbox{margin:10px 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.5)}
+.msr{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px;border-bottom:1px dashed rgba(0,0,0,.1)}body.bigtext .msr{font-size:16.5px}.msr:last-of-type{border-bottom:0}
+.msr .msk{width:20px;text-align:center}.msr b{margin-left:auto}.msr.ok{color:#2f7d3d}.msr:not(.ok){opacity:.75}
+.nbit{display:flex;align-items:center;gap:10px;padding:9px 11px;margin:6px 0;border-radius:12px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.55)}
+.nbit .nbm{flex:1;min-width:0}.nbit .nbm b{display:block;font-size:14px}body.bigtext .nbit .nbm b{font-size:16.5px}.nbit .nbm small{opacity:.75}.nbit .evprog{margin:5px 0 0}
+.nbit.done{opacity:.65}.nbit .nbd{font-size:12px;color:#2f7d3d;font-weight:700;white-space:nowrap}body.bigtext .nbit .nbd{font-size:14.2px}.nbit.all{border-style:dashed}
+.nbit .btn[disabled]{opacity:.45}
+.ppbox .row{gap:8px;flex-wrap:wrap;margin-top:8px}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>
@@ -1292,7 +1302,7 @@ body.a11yrm *,body.a11yrm *::before,body.a11yrm *::after{animation-duration:.01m
   var sent = 0;
   function report(m) {
     if (sent >= 3 || !/^https?:$/.test(location.protocol) || window.claude) return; sent++;
-    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v42', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v43', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
   }
   window.addEventListener('error', function (e) { note(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; note('promise: ' + (r && r.message ? r.message : String(r)), '', 0, 0, r && r.stack); });
@@ -1319,7 +1329,7 @@ body.a11yrm *,body.a11yrm *::before,body.a11yrm *::after{animation-duration:.01m
     }
   }
   setTimeout(check, 3800);
-  window.__nlGuard = { errs: errs, show: show, ver: 'v42' };
+  window.__nlGuard = { errs: errs, show: show, ver: 'v43' };
 })();
 </script>
 <script>(function(){
@@ -3175,6 +3185,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
+  { v: 'v43', d: '2026-12-07', zh: ['🎯 賽季里程碑：賽季分數累積到 20 / 50 / 100 / 200 / 400 分，各自自動拿經驗值（每個賽季一次），賽季榜裡看得到進度', '🌱 新手 7 日任務：帳號建立後 7 天內完成 7 件小事就能領經驗值，全部完成再拿 +150 XP（大廳新增按鈕）', '🪪 公開名片：個人頁面 → 帳號，可以開啟自己的名片連結，朋友打開就能看到你的等級、戰績並加你好友（預設關閉）', '管理員新增 /dailytop 指令，可以立刻補發今日前三名到 Discord', '大廳導覽加入新手任務這一步'], en: ['🎯 Season milestones: reach 20 / 50 / 100 / 200 / 400 season points to get XP automatically (once per season each); progress shows in the season board', '🌱 New-player 7-day tasks: finish 7 small things in the first 7 days of your account for XP, +150 XP more for finishing all (new button in the lobby)', '🪪 Public card: Profile → Account lets you turn on your own card link; friends can see your level and stats and add you (off by default)', 'New admin command /dailytop re-posts today’s top 3 to Discord on demand', 'The lobby tour now covers the new-player tasks'] },
   { v: 'v42', d: '2026-12-06', zh: ['🎉 首頁新增獨立的「活動」按鈕：列出進行中和即將開始的活動（限時經驗值加成、週末加成、邀請朋友）', '🎁 邀請獎勵變成活動：在活動頁複製自己的專屬連結，朋友註冊並打完第一場，你們各得 +100 XP', '🔗 房間大廳的「複製連結」也會帶上你的專屬連結，邀朋友進房同樣算邀請', '⚡ 房間設定的「電腦速度」改名為「遊戲速度」，整場動畫（出牌、飛牌、橫幅）都會跟著加快或放慢，預設改為「普通」', '🐞 修正「減少動畫」或「高對比」打開時背景畫面會亂動、位移的問題', '🥚 移除個人資料的「最愛食材」', '🧭 大廳導覽重做：新增活動、賽季、限時加成、每日挑戰、好友與專屬連結的說明，更新設定內容（可在「更多設定」重看）', '🐞 修正設定齒輪上的紅點看完更新日誌後還留著的問題'], en: ['🎉 A new standalone "Events" button on the home screen lists running and upcoming events (XP boosts, weekend boost, invite friends)', '🎁 The invite reward is now an event: copy your own link on the Events page; when a friend signs up and finishes a first game you both get +100 XP', '🔗 The "Copy link" button in a room lobby now carries your own link too, so inviting a friend into a room counts', '⚡ The room setting "Bot speed" is now "Game speed": the whole game\'s animations (cards, flights, banners) speed up or slow down, and the default is now Normal', '🐞 Fixed the background jumping around when Reduce motion or High contrast was on', '🥚 Removed "Favourite ingredient" from the profile', '🧭 The lobby tour was redone: it now covers events, the season, XP boosts, the daily challenge, friends and your own link, and the settings list is up to date (replay it from More settings)', '🐞 Fixed the red dot on the settings gear staying after you had read the update log'] },
   { v: 'v41', d: '2026-12-06', zh: ['🤖 玩家斷線超過 20 秒時，會由機器人暫代出牌，不用再讓整桌等倒數；他回來就換回自己，對手的名字旁會顯示「代打中」', '🎁 邀請獎勵：朋友用你的好友連結註冊並打完第一場遊戲，你們各得 +100 XP（每人最多邀請 10 位）', '🖼 賽季回顧圖：賽季結算後，在賽季紀錄旁按 📤 可以產生可分享的回顧圖片', '🌀 設定新增「減少動畫」，也會自動跟著手機或電腦的「減少動態效果」設定', '💬 個人資料新增「Discord 連結」：連結後在 Discord 輸入 /我的戰績 看自己的資料，並自動拿到等級與賽季名次身分組'], en: ['🤖 When a player has been disconnected for 20 seconds a bot plays for them, so the table no longer waits for the timer. They get their seat back when they return, and a "bot playing" tag shows next to their name', '🎁 Invite reward: when a new player joins through your friend link and finishes a first game, you both get +100 XP (up to 10 invites)', '🖼 Season recap picture: after a season ends, tap 📤 next to it in your season history to make a shareable picture', '🌀 New "Reduce motion" setting, which also follows the OS reduce-motion setting by default', '💬 New "Discord link" in your profile: link it, then use /mystats in Discord to see your stats and get level and season-rank roles automatically'] },
   { v: 'v40', d: '2026-12-06', zh: ['🏆 新增「每日挑戰榜」：每日挑戰現在是真正的同一副牌（固定牌序、固定對手人數），可以和全服玩家比分，結算畫面會顯示你的名次', '🖼 每日挑戰的戰績圖會加上日期和名次；個人資料新增「生涯紀錄」和生涯分享圖', '🎨 賽季結算的冠軍、前三、前十會解鎖限定外觀（冠軍金冠、銀河星辰、賽季月桂）', '🚩 新增「檢舉／封鎖玩家」：遊戲選單裡可以檢舉對方，或封鎖後不再看到對方的表情和短語'], en: ['🏆 New daily challenge board: the daily challenge is now truly the same deal for everyone (same deck, same number of opponents), with a worldwide score board and your rank on the result screen', '🖼 The daily result picture now shows the date and your rank; the profile has new career records and a career picture', '🎨 Season Champion, Top 3 and Top 10 unlock exclusive looks (Champion crown, Silver galaxy, Season laurel)', '🚩 New report / block player option in the game menu: report a player, or block them so you no longer see their emotes and phrases'] },
@@ -3204,7 +3215,7 @@ async function flushReports() {
       if (r.err === 'fast') { setTimeout(flushReports, 9000); break; }
       if (r.err === 'auth') { setAcct(null, ''); break; }
       if (r.err === 'rate' || !r) break;
-      q.shift(); save('nl_pend', JSON.stringify(q)); if (r.acct) setAcct(r.acct); if (r.dr) { dRank = r.dr; try { paintDRank(); } catch (e) { /* ignore */ } } if (r.rw) { try { refPaid(r.rw); } catch (e) { /* ignore */ } }
+      q.shift(); save('nl_pend', JSON.stringify(q)); if (r.acct) setAcct(r.acct); if (r.dr) { dRank = r.dr; try { paintDRank(); } catch (e) { /* ignore */ } } if (r.rw) { try { refPaid(r.rw); } catch (e) { /* ignore */ } } if (r.ms) { try { msPaid(r.ms); } catch (e) { /* ignore */ } } try { refreshNbBtn(); } catch (e) { /* ignore */ }
     }
   } catch (e) { /* retry next time */ }
   flushing = false;
@@ -3278,7 +3289,7 @@ function showEmote(pid, n) {
   document.body.appendChild(b); setTimeout(() => b.remove(), 2600); hap('tap');
 }
 /* ===== error log + report ===== */
-const APP_VER = 'v42'; const errLog = [];
+const APP_VER = 'v43'; const errLog = [];
 function logErr(msg) { errLog.push(new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300)); if (errLog.length > 20) errLog.shift(); }
 window.addEventListener('error', (e) => logErr((e.message || 'error') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
 window.addEventListener('unhandledrejection', (e) => logErr('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
@@ -3423,7 +3434,7 @@ function renderModeStep() {
     headBar(annBtn() + dcBtn() + igBtn(), langBtn()) +
     '<div class="creator">' + esc(t('creator')) + '</div>' +
     netNote() + meBar() +
-    progChip() + evChip() + seasonChip() + weekChip() + evBtn() + '<h1 class="h1s">' + esc(t('modeTitle')) + '</h1>' +
+    progChip() + evChip() + seasonChip() + weekChip() + evBtn() + nbBtn() + '<h1 class="h1s">' + esc(t('modeTitle')) + '</h1>' +
     (siteOn && acctSrv ? '<button class="fab fr" data-act="friends" aria-label="' + esc(t('frTitle')) + '">👥' + (frReq ? '<i class="rdot"></i>' : '') + '</button>' : '') +
     '<button class="fab" data-act="more" aria-label="' + esc(t('more')) + '">⚙' + (logUnseen() ? '<i class="rdot"></i>' : '') + '</button>' +
     '<div class="modes n4' + (siteOn ? ' n5' : '') + '">' +
@@ -5455,6 +5466,7 @@ function tourSteps() {
   st('#evbtn', ['🎉 活動', '進行中和即將開始的活動都在這裡：限時經驗值加成、週末加成，還有「邀請朋友」：複製你的專屬連結傳給朋友，朋友註冊並打完第一場，你們各得 100 XP。有新活動時會亮紅點。'], ['🎉 Acara', 'Acara sedang berjalan dan akan datang ada di sini: bonus XP terhad, bonus hujung minggu, dan "Jemput rakan": salin pautan khas kamu, bila rakan mendaftar dan habis permainan pertama, kamu berdua dapat 100 XP. Titik merah bermakna ada acara baharu.'], ['🎉 Events', 'Running and upcoming events live here: limited-time XP boosts, the weekend boost, and "Invite friends": copy your own link, and when a friend signs up and finishes a first game you both get 100 XP. A red dot means a new event.']);
   S.push({ s: '.seasonchip:not(.wkchip):not(.evchip)', t: P('🏆 賽季', '🏆 Musim', '🏆 Season'), x: (function () { const lock = !!document.querySelector('.seasonchip.lock'); return lock ? P('賽季是每個月一季的排行榜，目前還鎖著，玩家人數達到門檻就會自動開跑。點進去看解鎖進度，邀請朋友來玩可以讓它更快開始。', 'Musim ialah papan pendahulu bulanan. Ia masih terkunci dan akan dibuka sendiri bila bilangan pemain cukup. Tekan untuk lihat kemajuan; jemput rakan supaya lebih cepat.', 'A season is a monthly leaderboard. It is locked for now and opens by itself once enough players have signed up. Tap to see the progress; inviting friends gets it going sooner.') : P('每個月一季的積分排行榜。登入帳號、和真人玩贏越多分越高，賽季結算時名次靠前可以拿到永久稱號和專屬外觀。', 'Papan pendahulu bulanan. Log masuk dan menang lawan pemain sebenar untuk dapat mata. Pendahulu di hujung musim dapat gelaran kekal dan rupa istimewa.', 'A monthly points leaderboard. Sign in and beat real players to earn points. Top players at the end of a season keep a special title and looks forever.'); })() });
   st('.wkchip', ['🗓 每週挑戰', '每週一換新主題，例如贏下對戰、做出椰漿飯、拍蒼蠅。點進去看週榜和獎勵，結算時前幾名和完成的人會拿到永久稱號。登入帳號才能參加。'], ['🗓 Cabaran mingguan', 'Tema baharu setiap Isnin, contohnya menang perlawanan, buat nasi lemak atau tampar lalat. Tekan untuk lihat papan mingguan dan ganjaran. Pendahulu dan yang siap dapat gelaran kekal. Perlu log masuk.'], ['🗓 Weekly challenge', 'A new theme every Monday, like winning games, making packs or swatting flies. Tap to see the weekly board and rewards. Top players and finishers get a permanent title. Sign in to take part.']);
+  st('#nbbtn', ['🌱 新手 7 日任務', '帳號剛建立的 7 天內，完成打一場、贏一場、加好友、升到 Lv.5 等 7 件小事就能領經驗值，全部完成還有大獎。有東西能領時會亮紅點。'], ['🌱 Tugasan 7 hari', 'Dalam 7 hari pertama akaun, siapkan 7 tugasan kecil seperti main, menang, tambah rakan dan capai Lv.5 untuk dapat XP, serta bonus jika semua siap. Titik merah muncul bila ada yang boleh dituntut.'], ['🌱 New-player 7-day tasks', 'In your first 7 days, finish 7 small things (play, win, add a friend, reach Lv.5…) for XP, plus a bonus for all of them. A red dot shows when something can be claimed.']);
   st('[data-act=solo]', ['🤖 跟 AI 對戰', '一個人也能玩，電腦會陪你練習。'], ['🤖 Lawan AI', 'Boleh main seorang diri, pemain komputer temankan kamu berlatih.'], ['🤖 Play vs AI', 'No friends online? Practice against computer players.']);
   st('[data-act=create]', ['👥 創建房間', '開一個房間，把 4 碼房間代碼或「複製連結」傳給朋友，大家一起玩。房間裡可以調整遊戲速度、電腦難度、手牌數等規則。'], ['👥 Cipta bilik', 'Buka bilik, hantar kod 4 huruf atau pautan "Salin pautan" kepada rakan. Dalam bilik kamu boleh ubah kelajuan permainan, tahap komputer, bilangan kad dan lain-lain.'], ['👥 Create a room', 'Open a room and send the 4-letter code or the "Copy link" link to your friends. In the room you can set the game speed, computer level, hand size and more.']);
   st('[data-act=rooms]', ['🌐 遊戲大廳', '看別人公開的房間，點一下就能加入。朋友給你 4 碼房間代碼的話，也是進到這裡輸入。'], ['🌐 Lobi permainan', 'Lihat bilik awam orang lain dan sertai dengan satu tekan. Kalau rakan beri kod 4 huruf, taip di sini juga.'], ['🌐 Game lobby', 'Browse public rooms and join with one tap. If a friend gave you a 4-letter room code, you type it in here too.']);
@@ -7365,6 +7377,114 @@ acts.evcopy = () => { if (acct) copyText(location.origin + '/?add=' + acct.id); 
 
 /* the friends window points to the event instead of repeating the rules */
 { const ofOrig = openFriendsModal; openFriendsModal = function () { ofOrig(); try { if (!tok || !acct) return; const f = document.querySelector('.frme2'); if (f) f.insertAdjacentHTML('afterend', '<div class="note refnote">🎁 ' + esc(t('refNote', 100, acct.rbn || 0, 10)) + ' <button class="pill" data-act="events">🎉 ' + esc(t('evBtn')) + '</button></div>'); } catch (e) { /* ignore */ } }; }
+/* ===== v43: season milestones, new-player 7-day tasks, opt-in public profile card ===== */
+Object.assign(I18N.zh, {
+  msT: '賽季里程碑', msD: '本賽季累積到這些分數，就會自動拿到經驗值（每個賽季各領一次）。', msPts: '{0} 分', msNext: '下一個：還差 {0} 分', msAll: '本賽季的里程碑全部達成！',
+  msGot: '🏆 賽季里程碑達成！+{0} XP', msGotN: '🏆 賽季里程碑 {0} 分達成！+{1} XP',
+  nbBtn: '新手 7 日任務', nbSum: '{0} / {1} 完成 · 剩 {2} 天', nbTitle: '新手 7 日任務', nbD: '帳號建立後 7 天內，完成這些事情就能領經驗值，全部完成還有額外大獎。',
+  nbClaim: '領取', nbDone: '已領取', nbAllT: '全部完成大獎', nbAllD: '7 項全部領完，再加 +{0} XP', nbLeft: '還剩 {0} 天', nbLeft0: '今天是最後一天',
+  nbT_play: '打完 1 場遊戲', nbT_win: '贏得 1 場', nbT_pack: '做出 1 份椰漿飯', nbT_friend: '加 1 位好友', nbT_win3: '累計贏 3 場', nbT_login3: '連續登入 3 天', nbT_lv5: '升到 Lv.5',
+  nbGot: '+{0} XP 已領取', nbGotAll: '🎉 新手任務全部完成！+{0} XP', nbLogin: '登入帳號後才有新手任務。',
+  ppT: '公開名片', ppD: '開啟後，任何人用你的名片連結都能看到你的暱稱、等級、戰績和「加好友」按鈕。預設關閉，隨時可以關掉。', ppOn: '公開名片：開', ppOff: '公開名片：關', ppCopy: '複製名片連結'
+});
+Object.assign(I18N.en, {
+  msT: 'Season milestones', msD: 'Reach these season points to get XP automatically (once per season each).', msPts: '{0} pts', msNext: 'Next: {0} more points', msAll: 'All milestones of this season reached!',
+  msGot: '🏆 Season milestone reached! +{0} XP', msGotN: '🏆 Season milestone {0} pts reached! +{1} XP',
+  nbBtn: 'New-player 7-day tasks', nbSum: '{0} / {1} done · {2} days left', nbTitle: 'New-player 7-day tasks', nbD: 'In the first 7 days after you create your account, finish these to earn XP, plus a bonus for finishing them all.',
+  nbClaim: 'Claim', nbDone: 'Claimed', nbAllT: 'Finish-all bonus', nbAllD: 'Claim all 7 for an extra +{0} XP', nbLeft: '{0} days left', nbLeft0: 'Last day today',
+  nbT_play: 'Finish 1 game', nbT_win: 'Win 1 game', nbT_pack: 'Make 1 nasi lemak pack', nbT_friend: 'Add 1 friend', nbT_win3: 'Win 3 games in total', nbT_login3: 'Log in 3 days in a row', nbT_lv5: 'Reach Lv.5',
+  nbGot: '+{0} XP claimed', nbGotAll: '🎉 All new-player tasks done! +{0} XP', nbLogin: 'Sign in to get the new-player tasks.',
+  ppT: 'Public card', ppD: 'When on, anyone with your card link can see your name, level, stats and an "Add friend" button. Off by default; turn it off any time.', ppOn: 'Public card: on', ppOff: 'Public card: off', ppCopy: 'Copy card link'
+});
+Object.assign(I18N.ms, {
+  msT: 'Pencapaian musim', msD: 'Capai mata musim ini untuk dapat XP secara automatik (sekali setiap musim).', msPts: '{0} mata', msNext: 'Seterusnya: kurang {0} mata', msAll: 'Semua pencapaian musim ini telah dicapai!',
+  msGot: '🏆 Pencapaian musim dicapai! +{0} XP', msGotN: '🏆 Pencapaian musim {0} mata dicapai! +{1} XP',
+  nbBtn: 'Tugasan pemain baharu 7 hari', nbSum: '{0} / {1} siap · {2} hari lagi', nbTitle: 'Tugasan pemain baharu 7 hari', nbD: 'Dalam 7 hari pertama selepas akaun dibuat, siapkan tugasan ini untuk dapat XP, serta bonus jika semua siap.',
+  nbClaim: 'Tuntut', nbDone: 'Dituntut', nbAllT: 'Bonus semua siap', nbAllD: 'Tuntut kesemua 7 untuk +{0} XP tambahan', nbLeft: '{0} hari lagi', nbLeft0: 'Hari terakhir hari ini',
+  nbT_play: 'Habiskan 1 permainan', nbT_win: 'Menang 1 permainan', nbT_pack: 'Buat 1 bungkus nasi lemak', nbT_friend: 'Tambah 1 rakan', nbT_win3: 'Menang 3 permainan', nbT_login3: 'Log masuk 3 hari berturut-turut', nbT_lv5: 'Capai Lv.5',
+  nbGot: '+{0} XP dituntut', nbGotAll: '🎉 Semua tugasan pemain baharu siap! +{0} XP', nbLogin: 'Log masuk untuk mendapat tugasan pemain baharu.',
+  ppT: 'Kad awam', ppD: 'Apabila dibuka, sesiapa yang ada pautan kad anda boleh melihat nama, tahap, statistik dan butang "Tambah rakan". Dimatikan secara lalai; boleh ditutup bila-bila masa.', ppOn: 'Kad awam: hidup', ppOff: 'Kad awam: mati', ppCopy: 'Salin pautan kad'
+});
+
+/* ---- season milestones (mirror of SE_MS on the server) ---- */
+const SE_MS = [{ p: 20, xp: 60 }, { p: 50, xp: 100 }, { p: 100, xp: 150 }, { p: 200, xp: 250 }, { p: 400, xp: 400 }];
+function msPaid(ms) {
+  if (!ms || !ms.length) return; const xp = ms.reduce((s, x) => s + (x.xp || 0), 0);
+  try { toast(ms.length === 1 ? t('msGotN', ms[0].p, xp) : t('msGot', xp)); } catch (e) { /* ignore */ }
+}
+function msBlock() {
+  const my = (typeof seasonMy === 'function') ? seasonMy() : null; if (!tok || !acct || !my) return '';
+  const pts = my.pts || 0, n = (acct.sm && acct.sm.n) || SE_MS.filter((x) => pts >= x.p).length; const nx = SE_MS.find((x) => pts < x.p);
+  const rows = SE_MS.map((x) => { const ok = pts >= x.p; return '<div class="msr' + (ok ? ' ok' : '') + '"><span class="msk">' + (ok ? '✔' : '🔒') + '</span><span>' + esc(t('msPts', x.p)) + '</span><b>+' + x.xp + ' XP</b></div>'; }).join('');
+  const prev = SE_MS.filter((x) => x.p <= pts).pop(), from = prev ? prev.p : 0;
+  const bar = nx ? '<div class="evprog"><i style="width:' + Math.min(100, Math.round((pts - from) * 100 / (nx.p - from))) + '%"></i></div><div class="note">' + esc(t('msNext', nx.p - pts)) + '</div>' : '<div class="note"><b>' + esc(t('msAll')) + '</b></div>';
+  return '<div class="msbox" data-n="' + n + '"><b>🎯 ' + esc(t('msT')) + '</b><div class="note">' + esc(t('msD')) + '</div>' + rows + bar + '</div>';
+}
+{
+  const lsb = loadSeasonBoard;
+  loadSeasonBoard = async function () {
+    await lsb();
+    try { const box = $('#lbbox'); if (!box || ui.modal !== 'board' || (ui.lbKind || 'wins') !== 'season' || box.querySelector('.msbox')) return; const h = msBlock(); if (!h) return; const r = box.querySelector('.srule'); if (r) r.insertAdjacentHTML('beforebegin', h); else box.insertAdjacentHTML('beforeend', h); } catch (e) { /* ignore */ }
+  };
+}
+
+/* ---- new-player 7-day tasks (mirror of NB_TASKS on the server) ---- */
+const NB_DAYS = 7, NB_ALL_XP = 150;
+const NB_LIST = [
+  { id: 'play', xp: 40, v: (a) => [a.st.played || 0, 1] }, { id: 'win', xp: 60, v: (a) => [a.st.wins || 0, 1] }, { id: 'pack', xp: 50, v: (a) => [a.st.packs || 0, 1] },
+  { id: 'friend', xp: 60, v: (a) => [a.nf || 0, 1] }, { id: 'win3', xp: 80, v: (a) => [a.st.wins || 0, 3] },
+  { id: 'login3', xp: 70, v: (a) => [(a.lg && a.lg.b) || 0, 3] }, { id: 'lv5', xp: 80, v: (a) => [lvOf(a.st.xp).lv, 5] }];
+function nbDaysLeft() { if (!acct || !acct.created) return 0; return NB_DAYS - Math.floor((Date.now() - acct.created) / 86400000); }
+function nbOn() { return !!(siteOn && tok && acct && acct.st && acct.created && nbDaysLeft() > 0 && !(acct.nb && acct.nb.all)); }
+function nbState() { const nb = (acct && acct.nb) || {}; return NB_LIST.map((x) => { const v = x.v(acct), done = !!nb[x.id]; return { id: x.id, xp: x.xp, cur: Math.min(v[0], v[1]), need: v[1], done, can: !done && v[0] >= v[1] }; }); }
+function nbClaimable() { return nbOn() && nbState().some((x) => x.can); }
+function nbBtn() {
+  if (!nbOn()) return ''; const S = nbState(), d = S.filter((x) => x.done).length;
+  return '<button class="evrow" id="nbbtn" data-act="nbopen" aria-label="' + esc(t('nbTitle')) + '"><span class="sci">🌱</span><span class="sct"><b>' + esc(t('nbBtn')) + '</b> · ' + esc(t('nbSum', d, S.length, nbDaysLeft())) + '</span>' + (nbClaimable() ? '<i class="rdot"></i>' : '') + '<span class="scg">›</span></button>';
+}
+function refreshNbBtn() { const b = document.getElementById('nbbtn'); if (!b) return; const h = nbBtn(); if (!h) { b.remove(); return; } b.outerHTML = h; }
+function nbPageHTML() {
+  if (!tok || !acct) return '<h2>🌱 ' + esc(t('nbTitle')) + '</h2><div class="note">' + esc(t('nbLogin')) + '</div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>';
+  const S = nbState(), all = !!(acct.nb && acct.nb.all), left = nbDaysLeft();
+  const rows = S.map((x) => '<div class="nbit' + (x.done ? ' done' : '') + '"><div class="nbm"><b>' + esc(t('nbT_' + x.id)) + '</b><small>' + (x.done ? '✔ ' : x.cur + ' / ' + x.need + ' · ') + '+' + x.xp + ' XP</small>' + (x.done ? '' : '<div class="evprog"><i style="width:' + Math.round(x.cur * 100 / x.need) + '%"></i></div>') + '</div>' +
+    (x.done ? '<span class="nbd">' + esc(t('nbDone')) + '</span>' : '<button class="btn sm' + (x.can ? ' primary' : '') + '" data-act="nbclaim" data-id="' + x.id + '"' + (x.can ? '' : ' disabled') + '>' + esc(t('nbClaim')) + '</button>') + '</div>').join('');
+  return '<h2>🌱 ' + esc(t('nbTitle')) + '</h2><div class="note">' + esc(t('nbD')) + '</div><div class="note"><b>' + esc(left > 0 ? (left === 1 ? t('nbLeft0') : t('nbLeft', left)) : '') + '</b></div>' + rows +
+    '<div class="nbit all' + (all ? ' done' : '') + '"><div class="nbm"><b>🎁 ' + esc(t('nbAllT')) + '</b><small>' + esc(t('nbAllD', NB_ALL_XP)) + '</small></div>' + (all ? '<span class="nbd">' + esc(t('nbDone')) + '</span>' : '') + '</div>' +
+    '<div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>';
+}
+function openNbModal() { openModal('nb', nbPageHTML()); }
+let nbBusy = false;
+acts.nbopen = () => openNbModal();
+acts.nbclaim = async (el) => {
+  const id = el && el.dataset && el.dataset.id; if (!id || !tok || nbBusy) return; nbBusy = true;
+  try {
+    const r = await api('/api/acct/nbclaim', { token: tok, id });
+    if (r && r.acct) setAcct(r.acct);
+    if (r && r.xp) { toast(r.all ? t('nbGotAll', r.xp) : t('nbGot', r.xp)); try { snd('win'); } catch (e) { /* ignore */ } }
+    if (ui.modal === 'nb') { const m = document.querySelector('#modal .box'); if (m) { const keep = m.scrollTop; m.innerHTML = nbPageHTML(); m.scrollTop = keep; } }
+    refreshNbBtn();
+  } catch (e) { /* ignore */ }
+  nbBusy = false;
+};
+
+/* ---- public card switch (inside Profile > Account) ---- */
+function ppBlock() {
+  if (!siteOn || !tok || !acct) return '';
+  const on = !!acct.pp;
+  return '<div class="ppbox"><b>🪪 ' + esc(t('ppT')) + '</b><div class="note">' + esc(t('ppD')) + '</div><div class="row"><button class="btn sm' + (on ? ' primary' : '') + '" data-act="pptoggle">' + esc(t(on ? 'ppOn' : 'ppOff')) + '</button>' + (on ? '<button class="btn sm" data-act="ppcopy">📋 ' + esc(t('ppCopy')) + '</button>' : '') + '</div></div>';
+}
+{
+  const ab = acctBody;
+  acctBody = function () {
+    const h = ab(); if (!tok || !acct || ui.newCode) return h; const k = '<div class="note rulenote">ℹ️ ' + esc(t('logoutNote')); const i = h.indexOf(k);
+    return i < 0 ? h + ppBlock() : h.slice(0, i) + ppBlock() + h.slice(i);
+  };
+}
+acts.pptoggle = async () => {
+  if (!tok || !acct) return;
+  try { const r = await api('/api/acct/pp', { token: tok, on: acct.pp ? 0 : 1 }); if (r && r.acct) setAcct(r.acct); if (ui.modal === 'stats' && ui.stTab === 'ac') openStatsModal('ac'); } catch (e) { /* ignore */ }
+};
+acts.ppcopy = () => { if (acct) copyText(location.origin + '/p/' + acct.id); };
 /* ===== v37: language picker (繁體中文 / 简体中文 / English / Bahasa Melayu) and the traditional -> simplified converter =====
    Simplified Chinese is made on the fly: every text node, title / aria-label / placeholder is converted when it appears (player names, chat and typed text are left alone). */
 let hans = load('nl_hans') === '1' || (!load('nl_hans') && !load('nl_lang') && /^zh-(cn|sg|hans)/i.test(navigator.language || '')); /* only meaningful while lang === 'zh' */
