@@ -113,7 +113,7 @@ const cleanName = (x) => { const n = String(x || '').replace(/[<>\u0000-\u001f]/
 const badIn = (x) => typeof x === 'string' && x.trim() !== '' && nameBad(String(x).replace(/[<>\u0000-\u001f]/g, '').slice(0, 20));
 const ST0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0, xp: 0, qd: 0, fb: 0 };
 const num = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0)));
-function pubAcct(a) { return { id: a.id, g: a.gs ? 1 : 0, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created, se: a.se || null, sh: a.sh || [], sa: a.sa || [], wk: a.wk || null, wa: a.wa || [], wh: a.wh || [], cos: a.cos || null, lg: a.lg || null, rbn: a.rbn || 0, rbu: a.rbu || 0, dcl: a.dc ? 1 : 0, sm: a.sm || null, nb: a.nb || null, nf: (a.fr || []).length, pp: a.pp ? 1 : 0 }; }
+function pubAcct(a) { return { id: a.id, g: a.gs ? 1 : 0, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created, se: a.se || null, sh: a.sh || [], sa: a.sa || [], wk: a.wk || null, wa: a.wa || [], wh: a.wh || [], cos: a.cos || null, lg: a.lg || null, rbn: a.rbn || 0, rbu: a.rbu || 0, dcl: a.dc ? 1 : 0, sm: a.sm || null, nb: a.nb || null, nf: (a.fr || []).length, pp: a.pp ? 1 : 0, lk: a.lk || 0, lku: a.lku || 0 }; }
 async function loadAcct(id) { const r = await kv.get('a:' + id); const a = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; if (a && a.name && nameBad(a.name)) a.name = 'Player' + String(a.id).slice(0, 4); return a; }
 async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); const L = a.lbs; await Promise.all([kv.zadd('lb:wins', L ? L.w : a.st.wins, a.id), kv.zadd('lb:streak', L ? L.ms : a.st.maxStreak, a.id), kv.zadd('lb:daily', L ? L.dw : a.st.dailyWins, a.id), kv.zadd('lb:xp', a.st.xp || 0, a.id), kv.zadd('idx:acct', a.created || 1, a.id)]); lbDirty = true; }
 /* Board score = only games this account reported itself. Stats imported when the account was created show on the profile but never count for the boards. Old accounts are grandfathered at their current numbers the first time they report after this update. */
@@ -283,9 +283,31 @@ async function handleAcct(req, res, p, ip) {
       a.nb = a.nb || {}; a.nb[id] = 1; let xp = t.xp; if (NB_TASKS.every((x) => a.nb[x.id])) { a.nb.all = 1; xp += NB_ALL_XP; }
       a.st.xp = Math.min(60000, (a.st.xp || 0) + xp); await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a), xp, all: !!a.nb.all });
     }
+    /* v44: "good sport" thumbs-up after a game. The server only accepts it when both players reported that same game (so nobody can like a stranger), once per pair per game, 20 a day */
+    if (p === '/api/acct/like') {
+      const gid = String(b.gid || '').slice(0, 40), to = String(b.to || ''); if (!gid || !/^[A-Za-z0-9_-]{4,40}$/.test(to)) return jsonRes(res, 200, { err: 'bad' });
+      if (!allow('acc:' + a.id, 'like', 30, 60000)) return jsonRes(res, 429, { err: 'rate' });
+      const [mine, tid] = await Promise.all([kv.get('gp:' + gid + ':' + a.id), kv.get('gu:' + gid + ':' + to)]);
+      if (!mine || !tid) return jsonRes(res, 200, { err: 'wait' });
+      const T = String(tid); if (T === a.id) return jsonRes(res, 200, { err: 'self' });
+      const dk = twDay(); if (!a.lkg || a.lkg.d !== dk) a.lkg = { d: dk, n: 0 }; if (a.lkg.n >= LIKE_DAY) return jsonRes(res, 200, { err: 'cap', acct: pubAcct(a) });
+      if (!(await kv.setnx('lk:' + gid + ':' + a.id + ':' + T, '1', 86400))) return jsonRes(res, 200, { err: 'done', acct: pubAcct(a) });
+      const o = await loadAcct(T); if (!o || o.ban) return jsonRes(res, 200, { err: 'bad' });
+      a.lkg.n++; await liteSave(a);
+      o.lk = (o.lk || 0) + 1; o.lku = (o.lku || 0) + 1; const wk = weekAt().key; if (!o.lkw || o.lkw.k !== wk) o.lkw = { k: wk, n: 0 }; o.lkw.n++; await liteSave(o); await kv.zadd('lb:lk:' + wk, o.lkw.n, o.id);
+      return jsonRes(res, 200, { ok: 1, acct: pubAcct(a) });
+    }
+    if (p === '/api/acct/lkseen') { if (a.lku) { a.lku = 0; await liteSave(a); } return jsonRes(res, 200, { acct: pubAcct(a) }); }
+    /* v44: friends-only leaderboard (me + my friends) */
+    if (p === '/api/acct/fboard') {
+      const ids = (a.fr || []).slice(0, 50); const raws = await kv.mget(ids.map((i) => 'a:' + i)); const sn = seasonAt(), wk = weekAt().key, td = twDay(); const rows = [];
+      const mk = (o) => { const st = o.st || {}; return { id: o.id, name: o.name, av: o.av || '', eq: o.eq || null, lv: lvOfXp(st.xp), xp: st.xp || 0, w: st.wins || 0, ms: st.maxStreak || 0, p: st.played || 0, sp: sn.n && o.se && o.se.k === sn.key ? o.se.pts : 0, dw: o.dw && o.dw.d === td ? o.dw.n : 0, lk: o.lk || 0, me: o.id === a.id ? 1 : 0 }; };
+      rows.push(mk(a)); raws.forEach((r) => { if (r) { try { const o = JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)); if (o && !o.ban) rows.push(mk(o)); } catch (e) { /* skip */ } } });
+      return jsonRes(res, 200, { rows, wk, season: sn.n ? 1 : 0 });
+    }
     if (p === '/api/acct/pp') { a.pp = b.on ? 1 : 0; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/equip') { a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
-    if (p === '/api/acct/delete') { tokCache.delete(sha(b.token)); pres.delete(a.id); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.today; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id), kv.zrem('lb:xp', a.id), kv.zrem('idx:acct', a.id), kv.zrem('lb:se:' + (seasonAt().key || '-'), a.id), kv.zrem('lb:wk:' + weekAt().key, a.id), kv.zrem('lb:dd:' + twDay(), a.id)]); delete lbCache.week; delete lbCache.dscore; return jsonRes(res, 200, {}); }
+    if (p === '/api/acct/delete') { tokCache.delete(sha(b.token)); pres.delete(a.id); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.today; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id), kv.zrem('lb:xp', a.id), kv.zrem('lb:ref', a.id), kv.zrem('idx:acct', a.id), kv.zrem('lb:se:' + (seasonAt().key || '-'), a.id), kv.zrem('lb:wk:' + weekAt().key, a.id), kv.zrem('lb:dd:' + twDay(), a.id)]); delete lbCache.week; delete lbCache.dscore; return jsonRes(res, 200, {}); }
     if (p === '/api/acct/report') {
       const gid = String(b.gid || '').slice(0, 40); if (!gid) return jsonRes(res, 200, { err: 'bad' });
       if (Date.now() - (a.lastRep || 0) < REP_GAP) return jsonRes(res, 200, { err: 'fast', acct: pubAcct(a) });
@@ -297,6 +319,7 @@ async function handleAcct(req, res, p, ip) {
       const counted = a.rr.length <= LB_BURST && a.pc.n <= LB_DAYCAP;
       await seasonRoll(a); { const sn = seasonAt(); if (sn.n) { const tw2 = twDay(); if (!a.sd || a.sd.d !== tw2) a.sd = { d: tw2, n: 0 }; a.sd.n++; const botG = b.hu === 0; if (botG) a.sd.b = (a.sd.b || 0) + 1; if (!a.se || a.se.k !== sn.key) a.se = { k: sn.key, pts: 0, w: 0, p: 0 }; if (botG ? a.sd.b <= SEASON_BOTCAP : a.sd.n - (a.sd.b || 0) <= SEASON_DAYCAP) { a.se.p++; if (win) a.se.w++; a.se.pts += botG ? (win ? SEASON_BWIN : SEASON_BPLAY) : (win ? SEASON_WIN : SEASON_PLAY); await kv.zadd('lb:se:' + sn.key, a.se.pts, a.id); } } }
       if (counted) gmAdd(gid, b, win, packs, swat);
+      { const ru = String(b.ru || ''); const wkk = weekAt().key; const ops = [kv.set('gp:' + gid + ':' + a.id, '1', 21600), kv.zadd('wr:p:' + wkk, Date.now(), a.id)]; if (/^[A-Za-z0-9_-]{4,40}$/.test(ru)) ops.push(kv.set('gu:' + gid + ':' + ru, a.id, 21600)); await Promise.all(ops).catch(() => { }); }
       if (WK_ON && counted) await weekAdd(a, win, packs, swat, num(b.chase, 30), num(b.trade, 30), num(b.np, 99));
       { const pl = num(b.pl, 99), np = num(b.np, 99); if (pl >= 1 && np >= 2 && (a.fr || []).length) await friendVs(a, gid, pl).catch(() => { }); }
       const dd = dn(b.day), td = Math.floor(Date.now() / 86400000); if (dd !== null && Math.abs(dd - td) <= 1) { a.fl = flameStep(a.fl, b.day); st.fb = Math.max(st.fb || 0, a.fl.best); } { const em = evNow(); const gxp = num(b.gx, 160); const ex = em ? Math.round(gxp * (em.mult - 1)) : 0; st.xp = Math.min(60000, (st.xp || 0) + num(b.xp, 400) + ex); } st.qd = Math.min(800, (st.qd || 0) + num(b.qd, 10));
@@ -311,7 +334,7 @@ async function handleAcct(req, res, p, ip) {
       if (b.daily === today && counted) { const tn = Math.min(99, turns), dc2 = Math.min(num(b.dc, 12), packs), dp2 = Math.min(num(b.dp, 12), packs * 2), sc2 = dp2 * 10000 + dc2 * 100 + (99 - tn); /* plausibility: points never exceed twice the packs, cards never exceed the packs */ if (!a.dd || a.dd.d !== today || sc2 > a.dd.s) { a.dd = { d: today, s: sc2 }; await kv.zadd('lb:dd:' + today, sc2, a.id); delete lbCache.dscore; } }
       /* v41: invite reward (the invited player's first reported game pays both sides) */
       let rw = null;
-      if (a.rb && !a.rbd && evRefOn()) { a.rbd = 1; const o = a.rb !== a.id ? await loadAcct(a.rb) : null; st.xp = Math.min(60000, (st.xp || 0) + REF_XP); rw = { xp: REF_XP }; if (o && o.st && (o.rbn || 0) < REF_MAX) { o.rbn = (o.rbn || 0) + 1; o.rbu = (o.rbu || 0) + REF_XP; o.st.xp = Math.min(60000, (o.st.xp || 0) + REF_XP); await liteSave(o); } }
+      if (a.rb && !a.rbd && evRefOn()) { a.rbd = 1; const o = a.rb !== a.id ? await loadAcct(a.rb) : null; st.xp = Math.min(60000, (st.xp || 0) + REF_XP); rw = { xp: REF_XP }; if (o && o.st && (o.rbn || 0) < REF_MAX) { o.rbn = (o.rbn || 0) + 1; o.rbu = (o.rbu || 0) + REF_XP; o.st.xp = Math.min(60000, (o.st.xp || 0) + REF_XP); await liteSave(o); await kv.zadd('lb:ref', o.rbn, o.id).catch(() => { }); } }
       let ms = null; { const sn2 = seasonAt(); if (sn2.n && a.se && a.se.k === sn2.key) { const sm = a.sm && a.sm.k === sn2.key ? a.sm : (a.sm = { k: sn2.key, n: 0 }); const got = []; while (sm.n < SE_MS.length && a.se.pts >= SE_MS[sm.n].p) { got.push(SE_MS[sm.n]); st.xp = Math.min(60000, (st.xp || 0) + SE_MS[sm.n].xp); sm.n++; } if (got.length) ms = got; } }
       if (a.dc && DC_BOT && Date.now() - (a.dcs || 0) > 3600000) { a.dcs = Date.now(); dcSyncRoles(a).catch(() => { }); }
       await saveAcct(a); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.season; delete lbCache.week;
@@ -352,6 +375,7 @@ const NB_TASKS = [
   { id: 'play', xp: 40, ok: (a) => a.st.played >= 1 }, { id: 'win', xp: 60, ok: (a) => a.st.wins >= 1 }, { id: 'pack', xp: 50, ok: (a) => a.st.packs >= 1 },
   { id: 'friend', xp: 60, ok: (a) => (a.fr || []).length >= 1 }, { id: 'win3', xp: 80, ok: (a) => a.st.wins >= 3 },
   { id: 'login3', xp: 70, ok: (a) => !!(a.lg && (a.lg.b || 0) >= 3) }, { id: 'lv5', xp: 80, ok: (a) => lvOfXp(a.st.xp) >= 5 }];
+const LIKE_DAY = 20; /* v44: thumbs-ups a player may give per day */
 const REF_XP = 100, REF_MAX = 10, REF_DAYS = 7; /* v41: invite reward: a new player who came through a friend link and finishes a first game gives both sides REF_XP; one inviter earns it up to REF_MAX times */
 const LOGIN_XP = [20, 25, 30, 35, 40, 50, 100]; /* XP for login day 1..7 of the streak, then it starts over */
 /* ===== limited-time events (extra XP). Controlled from Discord with /活動 (/event); the boost applies to the XP a finished game gives ===== */
@@ -581,7 +605,8 @@ let annHist;
 async function getAnnHist() { if (annHist === undefined) { try { const r = await kv.get('annh'); annHist = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : []; } catch (e) { annHist = []; } if (!Array.isArray(annHist)) annHist = []; } return annHist; }
 async function annPush(a) { const h = (await getAnnHist()).filter((x) => x.id !== a.id); h.unshift({ id: a.id, text: a.text, en: a.en || '', t: a.t }); annHist = h.slice(0, 15); await kv.set('annh', JSON.stringify(annHist)); }
 async function handleLeaderboard(res, u) {
-  const kind = u.searchParams.get('kind'); if (!['wins', 'streak', 'today', 'season', 'week', 'dscore'].includes(kind) || !ACCT_ON) return jsonRes(res, 200, { rows: [] });
+  const kind = u.searchParams.get('kind'); if (!['wins', 'streak', 'today', 'season', 'week', 'dscore', 'ref'].includes(kind) || !ACCT_ON) return jsonRes(res, 200, { rows: [] });
+  if (kind === 'ref') { const c0 = lbCache.ref; if (c0 && Date.now() - c0.t < 20000) return jsonRes(res, 200, { rows: c0.rows }); const top = (await kv.ztop('lb:ref', 10)).filter((x) => x.score > 0); const rows = []; for (const x of top) { const o = await loadAcct(x.m); if (o && !o.ban) rows.push({ name: o.name, av: o.av || '', eq: o.eq || null, score: x.score, lv: lvOfXp(o.st && o.st.xp) }); } lbCache.ref = { t: Date.now(), rows }; return jsonRes(res, 200, { rows }); }
   if (kind === 'dscore') { const td = twDay(), c0 = lbCache.dscore; if (c0 && c0.k === td && Date.now() - c0.t < 15000) return jsonRes(res, 200, { rows: c0.rows, day: td }); const top = await kv.ztop('lb:dd:' + td, 30); const rows = []; for (const x of top) { const a2 = await loadAcct(x.m); if (a2 && !a2.ban) rows.push({ name: a2.name, eq: a2.eq || null, pts: Math.floor(x.score / 10000), cards: Math.floor((x.score % 10000) / 100), turns: 99 - (x.score % 100) }); } lbCache.dscore = { t: Date.now(), k: td, rows }; return jsonRes(res, 200, { rows, day: td }); }
   if (kind === 'week') { if (!WK_ON) return jsonRes(res, 200, { rows: [], off: true }); const wk = weekAt(); const c0 = lbCache.week; if (c0 && c0.k === wk.key && Date.now() - c0.t < 15000) return jsonRes(res, 200, { rows: c0.rows, wk }); const top = (await kv.ztop('lb:wk:' + wk.key, 30)).filter((x) => x.score > 0); const rows = []; for (const x of top) { const a = await loadAcct(x.m); if (a && !a.ban) rows.push({ name: a.name, eq: a.eq || null, score: x.score }); } lbCache.week = { t: Date.now(), k: wk.key, rows }; return jsonRes(res, 200, { rows, wk }); }
   const sn = seasonAt(); if (kind === 'season' && !sn.n) return jsonRes(res, 200, { rows: [], sn });
@@ -637,6 +662,7 @@ async function lbBoard(kind, n, unit) {
   }
   return { text: lines.length ? lines.join('\n') : '還沒有人上榜 · No one yet', av };
 }
+async function refBackfill() { try { if (await kv.get('lb:reffill')) return; const ids = await kv.zall('idx:acct'); for (const id of ids) { const a = await loadAcct(id); if (a && a.rbn > 0 && !a.ban) await kv.zadd('lb:ref', a.rbn, a.id); } await kv.set('lb:reffill', '1'); } catch (e) { /* retry next start */ } }
 async function lbBackfill() { if (await kv.get('lb:xpfill')) return; const ids = await kv.ztop('lb:wins', 2000); for (const x of ids) { const a = await loadAcct(x.m); if (a && a.st) await kv.zadd('lb:xp', a.st.xp || 0, a.id); } await kv.set('lb:xpfill', '1'); }
 async function lbSend(url, key, body) {
   const mid = await kv.get(key); let ok = false;
@@ -704,6 +730,35 @@ async function postDailyTop(force, today) {
   return true;
 }
 if (DC_DTOP && (PERSIST || process.env.NL_TEST_DTOP)) { setTimeout(() => postDailyTop().catch(() => { }), 25000); setInterval(() => postDailyTop().catch(() => { }), +process.env.NL_DTOP_EVERY || 300000); }
+
+/* ================= v44: weekly recap to Discord (Monday after the week ends; also /weekly): games, players, new accounts, top winners, kindest players ================= */
+const DC_RECAP = hookOk(process.env.DISCORD_RECAP_WEBHOOK_URL) || DC_ANN || DC_DTOP;
+async function weekRecapData(k) {
+  const mon = Date.parse(k + 'T00:00:00Z') - 8 * 3600000; const days = []; for (let i = 0; i < 7; i++) days.push(twDay(mon + i * 86400000));
+  const docs = (await kv.mget(days.map((d) => 'gm:d:' + d))).map(bkParse).filter(Boolean); const sum = (x) => docs.reduce((n, o) => n + (o[x] || 0), 0);
+  const g = sum('g'), tg = sum('tg'), tt = sum('t'); const players = await kv.zcard('wr:p:' + k).catch(() => 0);
+  const fresh = (await kv.ztop('idx:acct', 600).catch(() => [])).filter((x) => x.score >= mon && x.score < mon + 7 * 86400000).length;
+  const wins = new Map(); for (const d of days) { const top = await kv.ztop('lb:dw:' + d, 40).catch(() => []); top.forEach((x) => wins.set(x.m, (wins.get(x.m) || 0) + x.score)); }
+  const topW = [...wins.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3); const topL = (await kv.ztop('lb:lk:' + k, 3).catch(() => [])).filter((x) => x.score > 0);
+  return { k, g, r: sum('r'), pk: sum('pk'), sw: sum('sw'), ch: sum('ch'), tr: sum('tr'), avgT: tg ? Math.round(tt / tg) : 0, players, fresh, topW, topL, days };
+}
+async function postWeekRecap(force, thisWeek) {
+  if (!DC_RECAP || !ACCT_ON || (!(PERSIST || process.env.NL_TEST_DTOP) && !force)) return false;
+  const k = thisWeek ? weekAt().key : weekAt(Date.now() - 7 * 86400000).key;
+  if (!force) { if (!(await kv.setnx('wr:ann:' + k, '1', 31536000))) return false; }
+  const D = await weekRecapData(k); if (!D.g && !D.players) return false;
+  const nm = async (id, i, v, u) => { const o = await loadAcct(id); return o && !o.ban ? MEDAL[i] + ' **' + dcSafe(o.name) + '** · ' + v + u : null; };
+  const wl = (await Promise.all(D.topW.map((x, i) => nm(x[0], i, x[1], ' 勝 wins')))).filter(Boolean); const ll = (await Promise.all(D.topL.map((x, i) => nm(x.m, i, x.score, ' 👍')))).filter(Boolean);
+  const fields = [
+    { name: '🎮 對局 Games', value: '**' + D.g + '**', inline: true }, { name: '👥 玩家 Players', value: '**' + D.players + '**', inline: true }, { name: '🌱 新玩家 New', value: '**' + D.fresh + '**', inline: true },
+    { name: '🍛 椰漿飯 Packs', value: '**' + D.pk + '**', inline: true }, { name: '🪰 拍蒼蠅 Swats', value: '**' + D.sw + '**', inline: true }, { name: '⏱ 平均回合 Avg turns', value: '**' + (D.avgT || '—') + '**', inline: true }];
+  if (wl.length) fields.push({ name: '🏆 本週最多勝場 Most wins', value: wl.join('\n'), inline: false });
+  if (ll.length) fields.push({ name: '👍 最佳牌品 Best sports', value: ll.join('\n'), inline: false });
+  await dcPost(DC_RECAP, { embeds: [{ color: 0xe0902a, author: { name: 'Nasi Lemak – Webgame', icon_url: SITE_URL + '/c/icon-180.png', url: SITE_URL }, title: '📰  每週回顧  ·  Weekly Recap', description: '-# ' + D.k + ' ~ ' + D.days[6] + (thisWeek ? ' · 本週至今 so far' : '') + ' · 對局數與玩家數從伺服器開始統計起算 / counted from when tracking began', fields, footer: { text: SITE_URL.replace(/^https?:\/\//, '') }, timestamp: new Date().toISOString() }] });
+  return true;
+}
+if (DC_RECAP && (PERSIST || process.env.NL_TEST_DTOP)) { setTimeout(() => postWeekRecap().catch(() => { }), 40000); setInterval(() => postWeekRecap().catch(() => { }), +process.env.NL_DTOP_EVERY || 300000); }
+setTimeout(() => refBackfill(), 15000);
 
 
 /* ================= Discord admin bot: slash commands through the Interactions endpoint (optional, zh/en) ================= */
@@ -779,6 +834,8 @@ const DC_CMDS = [
     { type: 3, name: 'code', name_localizations: zl('代碼'), description: 'The 6-character code from the game', description_localizations: zl('遊戲裡顯示的 6 碼代碼'), required: true, max_length: 12 }] },
   { name: 'dailytop', name_localizations: zl('前三名'), description: 'Post the daily challenge top 3 to its channel now (also a way to test the webhook)', description_localizations: zl('現在就把每日挑戰前三名發到頻道（也可以用來測試設定）'), dm_permission: false, options: [
     { type: 3, name: 'day', name_localizations: zl('哪一天'), description: 'Which day (default: yesterday)', description_localizations: zl('哪一天（預設昨天）'), choices: [{ name: 'Yesterday', name_localizations: zl('昨天'), value: 'yesterday' }, { name: 'Today', name_localizations: zl('今天'), value: 'today' }] }] },
+  { name: 'weekly', name_localizations: zl('週報'), description: 'Post the weekly recap to its channel now (also a way to test the webhook)', description_localizations: zl('現在就把每週回顧發到頻道（也可以用來測試設定）'), dm_permission: false, options: [
+    { type: 3, name: 'week', name_localizations: zl('哪一週'), description: 'Which week (default: last week)', description_localizations: zl('哪一週（預設上週）'), choices: [{ name: 'Last week', name_localizations: zl('上週'), value: 'last' }, { name: 'This week so far', name_localizations: zl('本週至今'), value: 'this' }] }] },
   { name: 'mystats', name_localizations: zl('我的戰績'), description: 'Show your own game stats and update your level / season roles', description_localizations: zl('看自己的遊戲戰績，並更新等級／賽季身分組'), dm_permission: false },
 ];
 async function dcRegister() {
@@ -1319,7 +1376,7 @@ async function dcComponent(it, cid) {
     if (act === 'rc') return { content: Z(lg, '⚠ 要替「' + dcSafe(o.name) + '」重發復原碼嗎？舊的復原碼會立刻失效；新的只有你看得到，請你私訊給玩家。', '⚠ Issue a new recovery code for "' + dcSafe(o.name) + '"? The old code stops working right away. Only you will see the new one: send it to the player privately.'), embeds: [], components: [{ type: 1, components: [btn(4, Z(lg, '⚠ 確定重發', '⚠ Yes, issue it'), 'pl|rcok|' + o.id), btn(2, Z(lg, '取消', 'Cancel'), 'pl|x|' + o.id)] }], allowed_mentions: { parse: [] } };
     if (act === 'rcok') { const nc = rndStr(16, CODE_ALPHA); if (o.ch) await kv.del('c:' + o.ch); o.ch = sha(nc); await liteSave(o); await kv.set('c:' + o.ch, o.id); note = Z(lg, '🔑 新復原碼（只有你看得到，請私訊給玩家；舊的已失效）：\n`' + nc.replace(/(.{4})/g, '$1-').slice(0, 19) + '`', '🔑 New recovery code (only you can see it, send it privately; the old one no longer works):\n`' + nc.replace(/(.{4})/g, '$1-').slice(0, 19) + '`'); return dcPlayer(lg, [o], note); }
     if (act === 'rn') { o.name = Z(lg, '玩家', 'Player') + o.id.slice(0, 4); await kv.set('a:' + o.id, JSON.stringify(o)); note = Z(lg, '🧹 已把名字重設為「' + o.name + '」', '🧹 Name reset to "' + o.name + '"'); }
-    if (act === 'ban') { o.ban = 1; await kv.set('a:' + o.id, JSON.stringify(o)); await Promise.all(['wins', 'streak', 'daily', 'xp', 'dw:' + twDay(), 'dd:' + twDay(), 'se:' + (seasonAt().key || '-'), 'wk:' + weekAt().key].map((k) => kv.zrem('lb:' + k, o.id))); delete lbCache.week; delete lbCache.dscore; pres.delete(o.id); note = Z(lg, '🚫 已停權：已從排行榜移除，且無法再登入帳號', '🚫 Banned: removed from leaderboards and can no longer log in'); }
+    if (act === 'ban') { o.ban = 1; await kv.set('a:' + o.id, JSON.stringify(o)); await Promise.all(['ref', 'wins', 'streak', 'daily', 'xp', 'dw:' + twDay(), 'dd:' + twDay(), 'se:' + (seasonAt().key || '-'), 'wk:' + weekAt().key].map((k) => kv.zrem('lb:' + k, o.id))); delete lbCache.week; delete lbCache.dscore; pres.delete(o.id); note = Z(lg, '🚫 已停權：已從排行榜移除，且無法再登入帳號', '🚫 Banned: removed from leaderboards and can no longer log in'); }
     if (act === 'unban') { o.ban = 0; await saveAcct(o); note = Z(lg, '✅ 已解除停權', '✅ Unbanned'); }
     dcBoardsClear(); return dcPlayer(lg, [o], note);
   }
@@ -1383,6 +1440,11 @@ async function dcCommand(it) {
   if (d.name === 'player') { const q = String(opt('query') || '').trim().slice(0, 60); const gk = guestKey(q); if (gk) { const g = await dcGuest(lg, gk); if (g) return g; } return dcPlayer(lg, await acctSearch(q)); }
   if (d.name === 'leaderboard') { if (!DC_LB_ANY) return { content: Z(lg, '⚠ 還沒設定排行榜的 webhook（DISCORD_LB_WINS_WEBHOOK_URL 等）', '⚠ No leaderboard webhook is set (DISCORD_LB_WINS_WEBHOOK_URL etc.)') }; lbLast = ''; await lbUpdate(true); return { content: Z(lg, '🏆 排行榜已更新', '🏆 Leaderboard refreshed') }; }
   if (d.name === 'backup') return dcBackup(it, lg, (d.options && d.options[0]) || {}, opt);
+  if (d.name === 'weekly') {
+    if (!DC_RECAP) return { content: Z(lg, '⚠ 還沒設定每週回顧頻道的 webhook（DISCORD_RECAP_WEBHOOK_URL，沒設就用公告頻道）', '⚠ No weekly recap webhook is set (DISCORD_RECAP_WEBHOOK_URL, or the announcements one)') };
+    const tw = opt('week', d.options) === 'this'; const ok = await postWeekRecap(true, tw);
+    return { content: ok ? Z(lg, '✅ 已發出' + (tw ? '本週至今' : '上週') + '的每週回顧到頻道', '✅ Posted the weekly recap (' + (tw ? 'this week so far' : 'last week') + ') to the channel') : Z(lg, '⚠ ' + (tw ? '本週' : '上週') + '還沒有任何對局紀錄，所以沒有發', '⚠ There are no recorded games for ' + (tw ? 'this week' : 'last week') + ' yet, so nothing was posted') };
+  }
   if (d.name === 'dailytop') {
     if (!DC_DTOP) return { content: Z(lg, '⚠ 還沒設定前三名頻道的 webhook（DISCORD_DAILYTOP_WEBHOOK_URL，沒設就用「今日勝場」的 webhook）', '⚠ No daily top-3 webhook is set (DISCORD_DAILYTOP_WEBHOOK_URL, or the today-wins one)') };
     const td = opt('day', d.options) === 'today'; const ok = await postDailyTop(true, td);
