@@ -791,13 +791,13 @@ body.spec .pbtn,body.spec [data-act="draw"],body.spec [data-act="endturn"],body.
 .achlist{display:grid;gap:6px;margin:8px 0}.ach{display:flex;gap:10px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:12px;opacity:.55}.ach.on{opacity:1;background:rgba(228,176,42,.18);border-color:var(--gold)}.ach span{font-size:22px}.ach small{display:block;font-size:12px;opacity:.8}body.bigtext .ach small{font-size:14.2px}
 .morelist{display:grid;gap:8px;margin:10px 0}.morelist .btn{text-align:left}
 /* high contrast / colour-blind friendly: shapes and weight, not colour alone */
-body.hc{--ink:#000;--line:#222;--accent:#b03000}
-body.hc .btn,body.hc .pl,body.hc .me,body.hc .card2,body.hc .box{border-width:2.5px}
-body.hc .pl.turn,body.hc .me.turn{outline:4px dashed #000;outline-offset:2px}
-body.hc .pl.turn .pn b::before,body.hc .me.turn .st b::before{content:'▶ '}
-body.hc .dot.on::after{content:'✓';color:#fff;font-size:9px;font-weight:900;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}body.bigtext body.hc .dot.on::after{font-size:10.6px}
-body.hc .dot:not(.on)::after{content:'✕';color:#fff;font-size:9px;font-weight:900;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}body.bigtext body.hc .dot:not(.on)::after{font-size:10.6px}
-body.hc .rchk.on{background:#000;color:#fff}
+body.a11yhc{--ink:#000;--line:#222;--accent:#b03000}
+body.a11yhc .btn,body.a11yhc .pl,body.a11yhc .me,body.a11yhc .card2,body.a11yhc .box{border-width:2.5px}
+body.a11yhc .pl.turn,body.a11yhc .me.turn{outline:4px dashed #000;outline-offset:2px}
+body.a11yhc .pl.turn .pn b::before,body.a11yhc .me.turn .st b::before{content:'▶ '}
+body.a11yhc .dot.on::after{content:'✓';color:#fff;font-size:9px;font-weight:900;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}body.bigtext body.a11yhc .dot.on::after{font-size:10.6px}
+body.a11yhc .dot:not(.on)::after{content:'✕';color:#fff;font-size:9px;font-weight:900;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}body.bigtext body.a11yhc .dot:not(.on)::after{font-size:10.6px}
+body.a11yhc .rchk.on{background:#000;color:#fff}
 body.bigtext{font-size:16.5px}
 /* landscape phones: table on the left, your cards on the right */
 @media (orientation:landscape) and (max-height:520px){
@@ -841,7 +841,7 @@ body.bigtext{font-size:16.5px}
 .seg.wide{display:flex;width:100%}.seg.wide button{flex:1;padding:9px}
 #modal input[type=text],#modal input:not([type]){font:inherit}
 .minirow .btn{font-size:13px;padding:8px 4px;white-space:nowrap}body.bigtext .minirow .btn{font-size:15.3px}
-body.hc .ttag{border-width:2px;color:#000}
+body.a11yhc .ttag{border-width:2px;color:#000}
 
 .gbtn{display:flex;justify-content:center;margin:10px 0 4px;min-height:44px}
 /* v29: level, xp, quests, welcome, login block */
@@ -913,7 +913,7 @@ button.tcell{cursor:pointer}button.tcell:active{transform:scale(.97)}
 .tcell.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .tcell.lock{background:rgba(255,255,255,.5)}.tcell.lock b{opacity:.65}
 .ttip{position:fixed;z-index:99999;background:#2b2418;color:#fff;font-size:12px;font-weight:800;padding:5px 11px;border-radius:99px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3)}body.bigtext .ttip{font-size:14.2px}
-body.hc .tbadge{border-width:3px;border-color:#000}
+body.a11yhc .tbadge{border-width:3px;border-color:#000}
 /* ---- daily play flame ---- */
 .progrow{display:flex;gap:8px;align-items:stretch;margin:6px 0 2px}.progrow .progchip{flex:1;min-width:0;width:auto;margin:0}
 .flamechip{display:flex;align-items:center;gap:3px;padding:0 13px;border-radius:16px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.55);font:inherit;color:inherit;cursor:pointer;flex:none}
@@ -1256,7 +1256,17 @@ input.bad{border-color:#c33!important;outline:2px solid rgba(204,51,51,.3)}
 .refnote{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(240,164,58,.14);font-size:13px;line-height:1.45}body.bigtext .refnote{font-size:15.3px}
 .shist .rw{display:flex;align-items:center;gap:8px}
 .shist .rw small{flex:1}
-body.rm *,body.rm *::before,body.rm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+body.a11yrm *,body.a11yrm *::before,body.a11yrm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+
+/* v42: events page */
+.evrow{position:relative;display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 2px;padding:9px 12px;border-radius:14px;border:1px solid rgba(120,70,200,.28);background:linear-gradient(90deg,rgba(214,190,255,.6),rgba(255,255,255,.55));font:inherit;color:inherit;cursor:pointer;text-align:left}.evrow .sci{font-size:18px}body.bigtext .evrow .sci{font-size:21.2px}.evrow .sct{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.bigtext .evrow .sct{font-size:15.9px}.evrow .scg{opacity:.5;font-size:18px}body.bigtext .evrow .scg{font-size:21.2px}.evrow .rdot{margin:0}.evrow:active{transform:scale(.99)}
+.evsec{margin:12px 0 4px;font-size:14px;opacity:.7}body.bigtext .evsec{font-size:16.5px}
+.evcard{margin:8px 0;padding:12px;border-radius:14px;background:rgba(255,226,160,.5);border:1px solid rgba(200,120,30,.3)}.evcard.up{background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.12)}.evcard.ref{background:rgba(190,235,190,.5);border-color:rgba(60,150,70,.35)}
+.evh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.evh b{flex:1;min-width:0}.evi{font-size:20px}body.bigtext .evi{font-size:23.6px}.evtag{font-weight:700;opacity:.7;white-space:nowrap}
+.evd{margin:6px 0;line-height:1.5;font-size:14px}body.bigtext .evd{font-size:16.5px}.evlinkl{font-size:12px;opacity:.7;margin-top:6px}body.bigtext .evlinkl{font-size:14.2px}
+.evlink{display:flex;gap:8px;align-items:center;margin:4px 0}.evlink input{flex:1;min-width:0;font-size:13px;padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.2);background:#fff;color:inherit}body.bigtext .evlink input{font-size:15.3px}
+.evprog{height:8px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden;margin:8px 0 4px}.evprog i{display:block;height:100%;background:#4aa85a;border-radius:99px}
+.evrule{font-size:12px;opacity:.75}body.bigtext .evrule{font-size:14.2px}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>
@@ -1279,7 +1289,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.01ms!important;
   var sent = 0;
   function report(m) {
     if (sent >= 3 || !/^https?:$/.test(location.protocol) || window.claude) return; sent++;
-    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v41', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v42', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
   }
   window.addEventListener('error', function (e) { note(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; note('promise: ' + (r && r.message ? r.message : String(r)), '', 0, 0, r && r.stack); });
@@ -1306,7 +1316,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.01ms!important;
     }
   }
   setTimeout(check, 3800);
-  window.__nlGuard = { errs: errs, show: show, ver: 'v41' };
+  window.__nlGuard = { errs: errs, show: show, ver: 'v42' };
 })();
 </script>
 <script>(function(){
@@ -1357,7 +1367,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.01ms!important;
 
   let _sr = null; function secureRngShared() { return _sr || (_sr = secureRng()); }
   function defaultSettings() {
-    return { turnSecs: 60, botSpeed: 'slow', botLevel: 'normal', handSize: 7, expansion: true };
+    return { turnSecs: 60, botSpeed: 'normal', botLevel: 'normal', handSize: 7, expansion: true };
   }
 
   /* players: [{id,name,bot}] */
@@ -2032,7 +2042,7 @@ const I18N = {
     stats: '戰績', statsTitle: '我的戰績', stPlayed: '場次', stWins: '勝場', stRate: '勝率', stBest: '最快獲勝', stBestU: '總回合', stPacks: '做出椰漿飯', stSwat: '拍掉蒼蠅', stChase: '趕走烏鴉', stTrade: '成功交易', achTitle: '成就', achNew: '🏅 解鎖成就：{0}',
     ach_first: '首勝', ach_first_d: '贏下第一場', ach_chef: '大廚', ach_chef_d: '一局做出 4 包以上', ach_swat: '拍蒼蠅高手', ach_swat_d: '一局拍掉 2 隻蒼蠅', ach_crow: '趕鴉達人', ach_crow_d: '累計趕烏鴉 10 次', ach_trade: '生意人', ach_trade_d: '累計成功交易 5 次', ach_vet: '老饕', ach_vet_d: '玩滿 10 場', ach_streak: '三連勝', ach_streak_d: '連續贏 3 場', ach_daily: '每日冠軍', ach_daily_d: '贏下一次每日挑戰',
     daily: '每日挑戰', dailySub: '今天全世界同一副牌，對手是困難機器人', dailyDone: '今日已獲勝 ✔', dailyTodo: '今日尚未獲勝', dailyRes: '🗓 每日挑戰：{0}', dailyWin: '勝利！', dailyLose: '再接再厲', dailyStreak: '連勝 {0} 天',
-    report: '回報問題', reportHint: '按「複製」後貼給開發者。內容只有最近的錯誤、遊戲狀態和裝置型號，不含個資。', copyReport: '複製', rateLimit: '建立房間太頻繁了，請幾分鐘後再試', close: '關閉',  botSpeed: '電腦速度', slow: '慢', normal: '普通', fast: '快', handSize: '起始手牌', expansion: '仁當擴充包（炸雞、烏鴉、小黃貓）', secs: '秒', cards: '張',
+    report: '回報問題', reportHint: '按「複製」後貼給開發者。內容只有最近的錯誤、遊戲狀態和裝置型號，不含個資。', copyReport: '複製', rateLimit: '建立房間太頻繁了，請幾分鐘後再試', close: '關閉',  botSpeed: '遊戲速度', slow: '慢', normal: '普通', fast: '快', handSize: '起始手牌', expansion: '仁當擴充包（炸雞、烏鴉、小黃貓）', secs: '秒', cards: '張',
     players: '玩家', decksA: '使用 ', decksB: ' 副牌（每滿 7 人多加 1 副）', addBot: '＋ 加電腦', removeBot: '移除', start: '開始遊戲', needTwo: '至少需要 2 位玩家', host: '房主', you: '你', leave: '離開', rules: '規則', lang: 'EN',
     offlineNote: '目前無法連線多人功能，只能單機練習。', noWrite: '你沒有寫入權限。請房主用「編輯者」邀請你，或讓你加入同一個組織。', roomNotFound: '找不到這個房間', roomStarted: '這個房間已經開始遊戲了', connecting: '連線中…',
     inviteNote: '朋友需要被邀請為「編輯者」才能一起玩。',
@@ -2079,7 +2089,7 @@ const I18N = {
     stats: 'Stats', statsTitle: 'My stats', stPlayed: 'Games', stWins: 'Wins', stRate: 'Win rate', stBest: 'Fastest win', stBestU: 'total turns', stPacks: 'Packs made', stSwat: 'Flies swatted', stChase: 'Crows chased', stTrade: 'Trades done', achTitle: 'Achievements', achNew: '🏅 Unlocked: {0}',
     ach_first: 'First win', ach_first_d: 'Win your first game', ach_chef: 'Head chef', ach_chef_d: 'Make 4+ packs in one game', ach_swat: 'Fly swatter', ach_swat_d: 'Swat 2 flies in one game', ach_crow: 'Crow chaser', ach_crow_d: 'Chase crows 10 times in total', ach_trade: 'Dealmaker', ach_trade_d: 'Complete 5 trades in total', ach_vet: 'Regular', ach_vet_d: 'Play 10 games', ach_streak: 'Hat trick', ach_streak_d: 'Win 3 games in a row', ach_daily: 'Daily champ', ach_daily_d: 'Win a daily challenge',
     daily: 'Daily challenge', dailySub: 'Same deal for everyone today, against hard bots', dailyDone: 'Won today ✔', dailyTodo: 'Not won yet today', dailyRes: '🗓 Daily challenge: {0}', dailyWin: 'Victory!', dailyLose: 'Try again', dailyStreak: '{0}-day streak',
-    report: 'Report a problem', reportHint: 'Tap Copy and paste it to the developer. It only holds recent errors, game state and device model, no personal data.', copyReport: 'Copy', rateLimit: 'Too many rooms created, please try again in a few minutes', close: 'Close',  botSpeed: 'Bot speed', slow: 'Slow', normal: 'Normal', fast: 'Fast', handSize: 'Starting hand', expansion: 'Rendang expansion (chicken, crows, Si Oyen)', secs: 's', cards: 'cards',
+    report: 'Report a problem', reportHint: 'Tap Copy and paste it to the developer. It only holds recent errors, game state and device model, no personal data.', copyReport: 'Copy', rateLimit: 'Too many rooms created, please try again in a few minutes', close: 'Close',  botSpeed: 'Game speed', slow: 'Slow', normal: 'Normal', fast: 'Fast', handSize: 'Starting hand', expansion: 'Rendang expansion (chicken, crows, Si Oyen)', secs: 's', cards: 'cards',
     players: 'Players', decksA: 'Using ', decksB: ' card sets (one more set for every 7 players)', addBot: '+ Add bot', removeBot: 'Remove', start: 'Start game', needTwo: 'Need at least 2 players', host: 'Host', you: 'You', leave: 'Leave', rules: 'Rules', lang: '中文',
     offlineNote: 'Multiplayer is not available here, so only practice mode works.', noWrite: 'You cannot write here. Ask the host to invite you as an Editor, or join the same organization.', roomNotFound: 'Room not found', roomStarted: 'This room has already started', connecting: 'Connecting…',
     inviteNote: 'Friends must be invited as Editors to play together.',
@@ -3084,7 +3094,7 @@ async function probeSite() {
   try {
     if (!/^https?:$/.test(location.protocol) || window.claude) { probeDone = true; return; }
     const r = await fetch('/api/ping'); if (!r.ok) return; siteOn = true; startHit();
-    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || ''; if (j.s1) seasonEnable(j.s1); else if (j.sp) seasonLockSet(j.sp); evSet(j.ev); ok = true;
+    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || ''; if (j.s1) seasonEnable(j.s1); else if (j.sp) seasonLockSet(j.sp); evSet(j.ev); evlSet(j.evl); ok = true;
     if (tok && acctSrv) { const m = await api('/api/acct/me', { token: tok }); if (m.acct) { setAcct(m.acct); adoptAcct(m.acct); startPing(); processPendingAdd(); } else if (m.err === 'auth') { setAcct(null, ''); } flushReports(); }
     else if (qadd && acctSrv) { save('nl_padd', qadd); }
     if (screen === 'start' && !ui.busy && (ui.step === 'mode' || (ui.step === 'name' && !(document.activeElement && document.activeElement.id === 'nm')))) renderStart();
@@ -3156,13 +3166,14 @@ function renderInvBar() {
   bar.innerHTML = '<span>📨 ' + esc(t('invGot', iv.name)) + '</span><button class="btn sm primary" data-act="invjoin" data-code="' + esc(iv.code) + '">' + esc(t('invJoin')) + '</button><button class="btn sm" data-act="invx" data-code="' + esc(iv.code) + '" aria-label="close">✕</button>';
 }
 async function processPendingAdd() {
-  const c = qadd || load('nl_padd'); if (!c || !tok) return; save('nl_padd', '');
-  try { const r = await api('/api/acct/fadd', { token: tok, code: c, inv: 1 }); toast(r.ok === 'sent' ? t('frSent', r.name) : r.ok === 'friends' ? t('frNow', r.name) : t(frErrKey(r.err))); } catch (e) { /* ignore */ }
+  const c = qadd || load('nl_padd'); if (!c || !tok) return; save('nl_padd', ''); const quiet = !!qroom; /* a room link from a friend carries their code too: do not nag when you are already friends */
+  try { const r = await api('/api/acct/fadd', { token: tok, code: c, inv: 1 }); if (quiet && (r.err === 'already' || r.err === 'self')) return; toast(r.ok === 'sent' ? t('frSent', r.name) : r.ok === 'friends' ? t('frNow', r.name) : t(frErrKey(r.err))); } catch (e) { /* ignore */ }
 }
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
-  { v: 'v41', d: '2026-12-06', zh: ['🤖 玩家斷線超過 20 秒時，會由機器人暫代出牌，不用再讓整桌等倒數；他回來就換回自己，對手的名字旁會顯示「代打中」', '🎁 邀請獎勵：朋友用你的好友連結註冊並打完第一場遊戲，你們各得 +100 XP（每人最多邀請 10 位）', '🖼 賽季回顧圖：賽季結算後，在賽季紀錄旁按 📤 可以產生可分享的回顧圖片', '🥚 個人資料的生涯紀錄新增「最愛食材」', '🌀 設定新增「減少動畫」，也會自動跟著手機或電腦的「減少動態效果」設定', '💬 個人資料新增「Discord 連結」：連結後在 Discord 輸入 /我的戰績 看自己的資料，並自動拿到等級與賽季名次身分組'], en: ['🤖 When a player has been disconnected for 20 seconds a bot plays for them, so the table no longer waits for the timer. They get their seat back when they return, and a "bot playing" tag shows next to their name', '🎁 Invite reward: when a new player joins through your friend link and finishes a first game, you both get +100 XP (up to 10 invites)', '🖼 Season recap picture: after a season ends, tap 📤 next to it in your season history to make a shareable picture', '🥚 Career records in your profile now show your favourite ingredient', '🌀 New "Reduce motion" setting, which also follows the OS reduce-motion setting by default', '💬 New "Discord link" in your profile: link it, then use /mystats in Discord to see your stats and get level and season-rank roles automatically'] },
+  { v: 'v42', d: '2026-12-06', zh: ['🎉 首頁新增獨立的「活動」按鈕：列出進行中和即將開始的活動（限時經驗值加成、週末加成、邀請朋友）', '🎁 邀請獎勵變成活動：在活動頁複製自己的專屬連結，朋友註冊並打完第一場，你們各得 +100 XP', '🔗 房間大廳的「複製連結」也會帶上你的專屬連結，邀朋友進房同樣算邀請', '⚡ 房間設定的「電腦速度」改名為「遊戲速度」，整場動畫（出牌、飛牌、橫幅）都會跟著加快或放慢，預設改為「普通」', '🐞 修正「減少動畫」或「高對比」打開時背景畫面會亂動、位移的問題', '🥚 移除個人資料的「最愛食材」'], en: ['🎉 A new standalone "Events" button on the home screen lists running and upcoming events (XP boosts, weekend boost, invite friends)', '🎁 The invite reward is now an event: copy your own link on the Events page; when a friend signs up and finishes a first game you both get +100 XP', '🔗 The "Copy link" button in a room lobby now carries your own link too, so inviting a friend into a room counts', '⚡ The room setting "Bot speed" is now "Game speed": the whole game\'s animations (cards, flights, banners) speed up or slow down, and the default is now Normal', '🐞 Fixed the background jumping around when Reduce motion or High contrast was on', '🥚 Removed "Favourite ingredient" from the profile'] },
+  { v: 'v41', d: '2026-12-06', zh: ['🤖 玩家斷線超過 20 秒時，會由機器人暫代出牌，不用再讓整桌等倒數；他回來就換回自己，對手的名字旁會顯示「代打中」', '🎁 邀請獎勵：朋友用你的好友連結註冊並打完第一場遊戲，你們各得 +100 XP（每人最多邀請 10 位）', '🖼 賽季回顧圖：賽季結算後，在賽季紀錄旁按 📤 可以產生可分享的回顧圖片', '🌀 設定新增「減少動畫」，也會自動跟著手機或電腦的「減少動態效果」設定', '💬 個人資料新增「Discord 連結」：連結後在 Discord 輸入 /我的戰績 看自己的資料，並自動拿到等級與賽季名次身分組'], en: ['🤖 When a player has been disconnected for 20 seconds a bot plays for them, so the table no longer waits for the timer. They get their seat back when they return, and a "bot playing" tag shows next to their name', '🎁 Invite reward: when a new player joins through your friend link and finishes a first game, you both get +100 XP (up to 10 invites)', '🖼 Season recap picture: after a season ends, tap 📤 next to it in your season history to make a shareable picture', '🌀 New "Reduce motion" setting, which also follows the OS reduce-motion setting by default', '💬 New "Discord link" in your profile: link it, then use /mystats in Discord to see your stats and get level and season-rank roles automatically'] },
   { v: 'v40', d: '2026-12-06', zh: ['🏆 新增「每日挑戰榜」：每日挑戰現在是真正的同一副牌（固定牌序、固定對手人數），可以和全服玩家比分，結算畫面會顯示你的名次', '🖼 每日挑戰的戰績圖會加上日期和名次；個人資料新增「生涯紀錄」和生涯分享圖', '🎨 賽季結算的冠軍、前三、前十會解鎖限定外觀（冠軍金冠、銀河星辰、賽季月桂）', '🚩 新增「檢舉／封鎖玩家」：遊戲選單裡可以檢舉對方，或封鎖後不再看到對方的表情和短語'], en: ['🏆 New daily challenge board: the daily challenge is now truly the same deal for everyone (same deck, same number of opponents), with a worldwide score board and your rank on the result screen', '🖼 The daily result picture now shows the date and your rank; the profile has new career records and a career picture', '🎨 Season Champion, Top 3 and Top 10 unlock exclusive looks (Champion crown, Silver galaxy, Season laurel)', '🚩 New report / block player option in the game menu: report a player, or block them so you no longer see their emotes and phrases'] },
   { v: 'v39', d: '2026-12-06', zh: ['🎁 新增「每日登入獎勵」：每天登入領經驗值，連續登入越久獎勵越多；連續 7 / 14 / 30 天還能解鎖限定卡背和桌布（登入帳號才算）', '⚡ 新增限時活動與週末經驗值加成：活動期間打完一場會多拿經驗值，大廳會顯示倒數', '🛡 賽季防刷分：只和機器人對戰的局，賽季分數較少，且每天有上限（和真人對戰仍是原本的分數）', '🔎 搜尋能見度與分享預覽優化'], en: ['🎁 New daily login reward: log in each day for XP, with bigger rewards the longer your streak. Streaks of 7 / 14 / 30 days unlock exclusive card backs and table cloths (signed-in accounts only)', '⚡ New limited-time events and weekend XP boost: finish a game during an event for extra XP, with a countdown in the lobby', '🛡 Season anti-farming: games against bots only give fewer season points with a daily limit (games with real players keep the full score)', '🔎 Better search visibility and share previews'] },
   { v: 'v38', d: '2026-12-04', zh: ['🔒 新增「隱私權政策」和「使用條款」頁面（設定選單、登入頁最下方都找得到）', '🚫 名字過濾：暱稱、房間名稱不能使用不雅字詞、冒充管理員或留下聯絡方式', '🖼 遊戲結束後可以一鍵產生「戰績圖片」，直接分享給朋友', '🔗 房間裡新增「一鍵複製邀請」，一次複製房間代碼和連結', '⚡ 離線快取：第二次開啟更快，網路不穩時也能先看到畫面', '🎨 新增「外觀收集」：升級、拿稱號就能解鎖不同的卡背和桌布（個人資料 → 外觀收集；登入帳號的話選擇會存到雲端，換裝置也跟著你）', '🗓 新增每週挑戰主題（連續交易、人多熱鬧），從下週起輪替', '🍼 新手保護：你前 2 場和機器人對戰時，機器人會手下留情', '🏆 主畫面新增「賽季」入口，目前先鎖住；玩家人數達到 25 位就會自動開啟第 1 賽季', '🛠 版面在各種手機與平板尺寸、直向橫向都重新檢查過', '🔥 每週任務變難了：目標數量大幅提高（例如完成 25 場、贏 10 場），完成的獎勵也跟著變多，全部完成的額外獎勵提高到 +250 XP（從下週一開始套用）'], en: ['🔒 New Privacy Policy and Terms of Use pages (in the settings menu and at the bottom of the sign-in page)', '🚫 Name filter: nicknames and room names can no longer contain offensive words, impersonate staff or include contact details', '🖼 After a game you can make a shareable result picture in one tap', '🔗 One-tap "copy invite" in the room copies the room code and link together', '⚡ Offline cache: faster second launch, and the page still opens on a shaky connection', '🎨 New "Looks": unlock card backs and table cloths with levels and titles (Profile → Looks; if you are signed in your picks are saved to the cloud)', '🗓 New weekly challenge themes (trade combos, crowded table), rotating from next week', '🍼 Beginner protection: in your first 2 games against bots, the bots go easy on you', '🏆 A "Season" button on the home screen, locked for now: Season 1 opens automatically once 25 players have signed up', '🛠 Layouts re-checked on many phone and tablet sizes, portrait and landscape', '🔥 Weekly quests are harder: much higher goals (e.g. finish 25 games, win 10) with bigger XP rewards, and the all-done bonus is now +250 XP (starts next Monday)'] },
@@ -3208,19 +3219,19 @@ function recordGame(sc) {
   if (spec || !G || me() < 0) return null; const m = me(); const P = G.players[m]; if (P.left) return null;
   const mine = (ty) => G.ev.filter((e) => e.t === ty && (e.p === m || (ty === 'trade' && e.to === m))).length;
   const plN = G.players.filter((p) => !p.left).length; const plPts = sc.res[m].pts; const plPl = 1 + G.players.filter((p, i) => !p.left && i !== m && sc.res[i] && sc.res[i].pts > plPts).length;
-  const d = { ing: ingTake(), seat: m, pl: plPl, np: plN, win: sc.winners.indexOf(m) >= 0, packs: P.nl.length, swat: mine('swat'), chase: mine('chase'), trade: mine('trade'), turns: G.turns, daily: G.daily || '', dpts: sc.res[m].pts, human: G.players.filter((p) => !p.bot && !p.left).length >= 2 };
+  const d = { seat: m, pl: plPl, np: plN, win: sc.winners.indexOf(m) >= 0, packs: P.nl.length, swat: mine('swat'), chase: mine('chase'), trade: mine('trade'), turns: G.turns, daily: G.daily || '', dpts: sc.res[m].pts, human: G.players.filter((p) => !p.bot && !p.left).length >= 2 };
   const gx = gameXp(d); const qr = questProgress(d); const em = evActive(); const gxb = em ? Math.round(gx * (em.m - 1)) : 0; d.xp = gx + gxb + qr.xp; d.qd = qr.done.length;
   const st = loadStats(); const cs = (tok && acct) ? curStats() : null; const base = cs || st;
   const before = { a: achSet(base), t: titlesOf(base), lv: lvOf(base.xp).lv };
-  if (cs) applyGame(cs, d); else applyGame(st, d); const fin = cs || st; ingApply(fin, d.ing); /* while signed in, progress goes to the account only, never into the local guest copy */
+  if (cs) applyGame(cs, d); else applyGame(st, d); const fin = cs || st; /* while signed in, progress goes to the account only, never into the local guest copy */
   const day = dayKey(); const fl0 = flView(flGet()); let fL = null; if (!cs) { fL = flStep(flLocal(), day); save('nl_fl', JSON.stringify(fL)); st.fb = Math.max(st.fb || 0, fL.best); }
   let fF = fL; if (cs) { fF = flStep(flGet(), day); acct.fl = fF; cs.fb = Math.max(cs.fb || 0, fF.best); }
   const now = achSet(fin); const freshA = Object.keys(now).filter((k) => !before.a[k]); freshA.forEach((k) => { fin.ach[k] = Date.now(); });
   const freshT = titlesOf(fin).filter((k) => before.t.indexOf(k) < 0);
   if (!cs) save('nl_stats', JSON.stringify(st));
-  if (cs) { STAT_KEYS.forEach((k) => { acct.st[k] = cs[k]; }); if (cs.ing) acct.st.ing = cs.ing; acct.daily = cs.daily; acct.ach = cs.ach; setAcct(acct); }
+  if (cs) { STAT_KEYS.forEach((k) => { acct.st[k] = cs[k]; }); acct.daily = cs.daily; acct.ach = cs.ach; setAcct(acct); }
   if (freshT.length && !myTitle) { const best = TITLES.filter((x) => freshT.includes(x.id) && x.id !== 'rookie').pop(); if (best) { myTitle = best.id; save('nl_title', myTitle); syncProfile(); } }
-  queueReport({ day, gid: G.gid, seat: d.seat, pl: d.pl, np: d.np, win: d.win, packs: d.packs, swat: d.swat, chase: d.chase, trade: d.trade, turns: G.turns, daily: G.daily || '', dp: sc.res[m].pts, dc: sc.res[m].cards, xp: d.xp - gxb, gx: gx, qd: d.qd, hu: d.human ? 1 : 0, ing: d.ing });
+  queueReport({ day, gid: G.gid, seat: d.seat, pl: d.pl, np: d.np, win: d.win, packs: d.packs, swat: d.swat, chase: d.chase, trade: d.trade, turns: G.turns, daily: G.daily || '', dp: sc.res[m].pts, dc: sc.res[m].cards, xp: d.xp - gxb, gx: gx, qd: d.qd, hu: d.human ? 1 : 0 });
   return { fresh: freshA, freshT, dres: G.daily ? { win: d.win, streak: dailyStreak(fin) } : null, xp: { g: gx, q: qr.xp, b: gxb, total: d.xp }, lv0: before.lv, lv1: lvOf(fin.xp).lv, qdone: qr.done, bonus: qr.bonus, prog: lvOf(fin.xp), fl: { first: !fl0.lit, n: flView(fF).n, saved: fl0.saved && !fl0.lit, was: fl0.n } };
 }
 /* ===== add-to-home-screen hint ===== */
@@ -3237,7 +3248,7 @@ function a2hsHTML() {
 }
 /* ===== accessibility ===== */
 let a11y = { big: load('nl_big') === '1', hc: load('nl_hc') === '1', rm: load('nl_rm') === '1' || (load('nl_rm') === null && !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) };
-function applyA11y() { document.body.classList.toggle('bigtext', a11y.big); document.body.classList.toggle('hc', a11y.hc); document.body.classList.toggle('rm', !!a11y.rm); }
+function applyA11y() { document.body.classList.toggle('bigtext', a11y.big); document.body.classList.toggle('a11yhc', a11y.hc); document.body.classList.toggle('a11yrm', !!a11y.rm); }
 applyA11y();
 /* ===== turn alert: blink the tab title (+ a notification when allowed) ===== */
 let blinkT = null, baseTitle = document.title;
@@ -3264,7 +3275,7 @@ function showEmote(pid, n) {
   document.body.appendChild(b); setTimeout(() => b.remove(), 2600); hap('tap');
 }
 /* ===== error log + report ===== */
-const APP_VER = 'v41'; const errLog = [];
+const APP_VER = 'v42'; const errLog = [];
 function logErr(msg) { errLog.push(new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300)); if (errLog.length > 20) errLog.shift(); }
 window.addEventListener('error', (e) => logErr((e.message || 'error') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
 window.addEventListener('unhandledrejection', (e) => logErr('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
@@ -3409,7 +3420,7 @@ function renderModeStep() {
     headBar(annBtn() + dcBtn() + igBtn(), langBtn()) +
     '<div class="creator">' + esc(t('creator')) + '</div>' +
     netNote() + meBar() +
-    progChip() + evChip() + seasonChip() + weekChip() + '<h1 class="h1s">' + esc(t('modeTitle')) + '</h1>' +
+    progChip() + evChip() + seasonChip() + weekChip() + evBtn() + '<h1 class="h1s">' + esc(t('modeTitle')) + '</h1>' +
     (siteOn && acctSrv ? '<button class="fab fr" data-act="friends" aria-label="' + esc(t('frTitle')) + '">👥' + (frReq ? '<i class="rdot"></i>' : '') + '</button>' : '') +
     '<button class="fab" data-act="more" aria-label="' + esc(t('more')) + '">⚙' + (logUnseen() ? '<i class="rdot"></i>' : '') + '</button>' +
     '<div class="modes n4' + (siteOn ? ' n5' : '') + '">' +
@@ -3573,7 +3584,7 @@ function onGameChange() {
   const evs = G.ev.filter((e) => e.n > lastEv);
   if (evs.length) lastEv = evs[evs.length - 1].n;
   evs.forEach((e) => {
-    if (e.t === 'flip') fresh.add(e.c); if (e.t === 'make' && !spec && e.p === me()) ingCount(e); appendLog(e); Chat.onEv(e);
+    if (e.t === 'flip') fresh.add(e.c); appendLog(e); Chat.onEv(e);
   });
   if (!G.staged.length) ui.placed.clear();
   if (G.turn !== me() || G.phase !== 'play') { if (ui.pick) ui.pick = null; if (ui.modal && ui.modal !== 'incoming' && ui.modal !== 'results' && ui.modal !== 'rules' && ui.modal !== 'leave' && ui.modal !== 'more' && ui.modal !== 'report' && ui.modal !== 'stats') closeModal(); }
@@ -4568,7 +4579,7 @@ function banner(text, ms, big) {
   const b = $('#banner'); if (!b) return; b.textContent = text; b.className = (big ? 'big ' : '') + 'show';
   clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), ms);
 }
-const botMul = () => ({ slow: 1.55, normal: 1, fast: .65 }[G.settings.botSpeed] || 1);
+const botMul = () => ({ slow: 1.5, normal: 1, fast: .5 }[G.settings.botSpeed] || 1); /* v42: 整場動畫速度（所有玩家），不只電腦 */
 function nlIdx(p, c) { return G.players[p].nl.findIndex((x) => x.c === c); }
 
 /* riffle shuffle on the draw pile: the stack splits in two, then the halves interleave */
@@ -4598,7 +4609,7 @@ async function shuffleFx(snap, k) {
 
 async function animate(e, snap) {
   if (!G || screen !== 'game') return;
-  const p = e.p; const m = me(); const P = G.players[p]; const k = P && P.bot ? botMul() : 1; const T = (id) => G.cards[id];
+  const p = e.p; const m = me(); const P = G.players[p]; const k = botMul(); const T = (id) => G.cards[id];
   const src = (q, id) => (q === m ? 'cid:' + id : 'hz:' + q);
   const dst = (q, id) => (q === m ? 'cid:' + id : 'hz:' + q);
   const face = (q, id, watchers) => (q === m || (watchers && watchers.indexOf(m) >= 0) ? T(id) : 'back');
@@ -4612,7 +4623,7 @@ async function animate(e, snap) {
   const leg = (el, to, snapRef) => { if (!el) return Promise.resolve(); const target = rectOf(to, snapRef || snap, false) || el._to; return flyAnim(el, el._to, target, 450 * k, 0).then(() => el.remove()); };
   switch (e.t) {
     case 'turn': {
-      if (e.p === m && !spec) { snd('ding'); banner(t('yourTurnBanner'), 1300, true); await sleep(700); } else { banner(text, 1000 * k); await sleep(450 * k); }
+      if (e.p === m && !spec) { snd('ding'); banner(t('yourTurnBanner'), 1300 * k, true); await sleep(700 * k); } else { banner(text, 1000 * k); await sleep(450 * k); }
       break;
     }
     case 'draw': {
@@ -4714,20 +4725,20 @@ async function animate(e, snap) {
       await fl([{ face: 'crow', from: 'crow:' + p, to: 'crow:' + e.to, dur: 700 * k }], snap);
       break;
     }
-    case 'final': banner(t('finalBanner'), 2600, true); snd('boom'); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 600); await sleep(900); break;
-    case 'pass': banner(text, 1800, false); snd('buzz'); await sleep(500); break;
-    case 'end': banner(t('revealGo'), 3000, true); snd('boom'); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 600); await sleep(1200); break;
+    case 'final': banner(t('finalBanner'), 2600 * k, true); snd('boom'); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 600); await sleep(900 * k); break;
+    case 'pass': banner(text, 1800 * k, false); snd('buzz'); await sleep(500 * k); break;
+    case 'end': banner(t('revealGo'), 3000 * k, true); snd('boom'); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 600); await sleep(1200 * k); break;
     case 'flip': flipFx(e); break;
-    case 'voteStart': banner(text, 2200, false); snd(e.to === m ? 'buzz' : 'ding'); await sleep(400); break;
-    case 'voteEnd': banner(e.ok ? t('votePassed', nm(e.to)) : t('voteFailed'), 2400, false); snd(e.ok ? 'boom' : 'ding'); await sleep(500); break;
+    case 'voteStart': banner(text, 2200 * k, false); snd(e.to === m ? 'buzz' : 'ding'); await sleep(400 * k); break;
+    case 'voteEnd': banner(e.ok ? t('votePassed', nm(e.to)) : t('voteFailed'), 2400 * k, false); snd(e.ok ? 'boom' : 'ding'); await sleep(500 * k); break;
     case 'left': {
-      banner(text, 2600, false); snd('buzz');
+      banner(text, 2600 * k, false); snd('buzz');
       const L = [];
-      for (let i = 0; i < Math.min(e.hand || 0, 8); i++) L.push({ face: 'back', from: 'hz:' + p, to: 'pile:draw', delay: i * 90, dur: 620, hide: false });
-      (e.nl || []).forEach((c, i) => L.push({ face: 'nlb', from: 'nl:' + p + ':' + i, to: 'pile:nl', delay: 150 + i * 120, dur: 700, hide: false }));
-      if (e.crow !== null && e.crow !== undefined) L.push({ face: 'crow', from: 'crow:' + p, to: 'pile:crow', delay: 250, dur: 700, hide: false });
+      for (let i = 0; i < Math.min(e.hand || 0, 8); i++) L.push({ face: 'back', from: 'hz:' + p, to: 'pile:draw', delay: i * 90 * k, dur: 620 * k, hide: false });
+      (e.nl || []).forEach((c, i) => L.push({ face: 'nlb', from: 'nl:' + p + ':' + i, to: 'pile:nl', delay: (150 + i * 120) * k, dur: 700 * k, hide: false }));
+      if (e.crow !== null && e.crow !== undefined) L.push({ face: 'crow', from: 'crow:' + p, to: 'pile:crow', delay: 250 * k, dur: 700 * k, hide: false });
       await fl(L, snap); snd('draw');
-      if (e.hand > 0) await shuffleFx(snap, 1);
+      if (e.hand > 0) await shuffleFx(snap, k);
       break;
     }
     default: break;
@@ -6014,7 +6025,7 @@ I18N.ms = {
 "copyReport": "Salin",
 "rateLimit": "Terlalu banyak bilik dibuat, cuba lagi dalam beberapa minit",
 "close": "Tutup",
-"botSpeed": "Kelajuan bot",
+"botSpeed": "Kelajuan permainan",
 "slow": "Perlahan",
 "normal": "Biasa",
 "fast": "Pantas",
@@ -6849,7 +6860,7 @@ function legalRow() { return siteOn ? '<div class="legalrow"><a href="privacy.ht
 Object.assign(I18N.zh, { shareImg: '分享成績圖', shareWin: '我贏了！', shareTie: '平手！', shareLose: '打得精彩！', shareCta: '免費線上多人卡牌遊戲，開房間一起玩', shareMade: '成績圖已儲存', shareFail: '無法製作成績圖，請再試一次', inviteMsg: '🍛 來玩 Nasi Lemak – Webgame！房號 {0}', inviteCopied: '已複製邀請，貼給朋友就能加入', shareText: '我在 Nasi Lemak – Webgame 的成績！' });
 Object.assign(I18N.en, { shareImg: 'Share result', shareWin: 'I won!', shareTie: 'A tie!', shareLose: 'Good game!', shareCta: 'Free online multiplayer card game. Open a room and play!', shareMade: 'Result picture saved', shareFail: 'Could not make the picture, please try again', inviteMsg: '🍛 Come play Nasi Lemak – Webgame! Room code {0}', inviteCopied: 'Invite copied. Paste it to your friends', shareText: 'My result in Nasi Lemak – Webgame!' });
 Object.assign(I18N.ms, { shareImg: 'Kongsi keputusan', shareWin: 'Saya menang!', shareTie: 'Seri!', shareLose: 'Permainan yang hebat!', shareCta: 'Permainan kad dalam talian percuma. Buka bilik dan main!', shareMade: 'Gambar keputusan disimpan', shareFail: 'Tidak dapat membuat gambar, sila cuba lagi', inviteMsg: '🍛 Jom main Nasi Lemak – Webgame! Kod bilik {0}', inviteCopied: 'Jemputan disalin. Tampal kepada kawan kamu', shareText: 'Keputusan saya dalam Nasi Lemak – Webgame!' });
-function inviteText() { return t('inviteMsg', code) + '\n' + (hosted ? location.origin + '/?room=' + code : SHARE_URL + '\n' + t('roomCode') + ': ' + code); }
+function inviteText() { return t('inviteMsg', code) + '\n' + (hosted ? location.origin + '/?room=' + code + (tok && acct && acct.id ? '&add=' + acct.id : '') /* v42: the room link is also your own invite link */ : SHARE_URL + '\n' + t('roomCode') + ': ' + code); }
 acts.copylink = () => { const txt = inviteText(); const done = () => toast(t('inviteCopied')); const fb = () => { try { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); } catch (e) { toast(t('shareFail')); } }; try { navigator.clipboard.writeText(txt).then(done, fb); } catch (e) { fb(); } };
 
 const shImg = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
@@ -7038,7 +7049,7 @@ function evChip() {
   const nm = (lang === 'zh' ? e.zh : e.en) || e.en || e.zh || '';
   return '<div class="seasonchip evchip" role="status"><span class="sci">⚡</span><span class="sct">' + esc(t('evChipT', nm, e.m, evLeft(e.u)).replace(/^⚡\s*/, '')) + '</span></div>';
 }
-async function evRefresh() { try { const j = await (await fetch('/api/acct/info')).json(); evSet(j.ev); if (screen === 'start' && !ui.busy && !ui.modal && ui.step === 'mode') renderStart(); } catch (e) { /* ignore */ } }
+async function evRefresh() { try { const j = await (await fetch('/api/acct/info')).json(); evSet(j.ev); evlSet(j.evl); if (screen === 'start' && !ui.busy && !ui.modal && ui.step === 'mode') renderStart(); } catch (e) { /* ignore */ } }
 setInterval(() => { if (siteOn && !document.hidden) evRefresh(); }, 300000);
 
 /* ---- daily login reward ---- */
@@ -7193,21 +7204,21 @@ Object.assign(I18N.ms, { modeDailySub: 'Dek sama untuk semua, dinilai ikut skor'
 /* ===== v41: bot stand-in for away players, invite reward, favourite ingredient, season recap picture, reduce-motion ===== */
 Object.assign(I18N.zh, {
   awayTag: '代打中', awayTip: '這位玩家斷線了，暫時由機器人代打，他回來就會換回他',
-  rmLabel: '減少動畫', crFav: '最愛食材',
+  rmLabel: '減少動畫',
   refNote: '邀請朋友：朋友用你的連結註冊並打完第一場遊戲，你們各得 +{0} XP（你已邀請 {1} / {2} 位）', refPaid: '🎁 邀請獎勵：+{0} XP', refGot: '🎁 你邀請的朋友打完第一場了！邀請獎勵 +{0} XP',
   seRecap: '賽季回顧', sePts: '積分', seShare: '分享回顧圖', seRank: '最終名次', seNoRank: '未入榜',
   dcTitle: 'Discord 連結', dcInfo: '連結後，Discord 的「/我的戰績」可以查看你的資料，也會依等級與賽季名次自動給你專屬身分組。', dcGet: '取得連結代碼', dcCodeT: '連結代碼', dcHow: '到我們的 Discord 伺服器輸入：', dcValid: '10 分鐘內有效。', dcLinked: '✅ 已連結 Discord', dcUnlink: '解除連結', dcUnlinked: '已解除連結', dcFail: '取得代碼失敗，請稍後再試', dcCopy: '複製指令', dcCopied: '已複製'
 });
 Object.assign(I18N.en, {
   awayTag: 'bot playing', awayTip: 'This player lost connection, so a bot plays for them until they are back',
-  rmLabel: 'Reduce motion', crFav: 'Favourite ingredient',
+  rmLabel: 'Reduce motion',
   refNote: 'Invite a friend: when a new player joins through your link and finishes a first game, you both get +{0} XP (invited {1} / {2})', refPaid: '🎁 Invite reward: +{0} XP', refGot: '🎁 A friend you invited finished their first game! Invite reward +{0} XP',
   seRecap: 'Season recap', sePts: 'Points', seShare: 'Share recap picture', seRank: 'Final rank', seNoRank: 'Unranked',
   dcTitle: 'Discord link', dcInfo: 'Once linked, /mystats in Discord shows your stats and gives you level and season-rank roles automatically.', dcGet: 'Get link code', dcCodeT: 'Link code', dcHow: 'Type this in our Discord server:', dcValid: 'Valid for 10 minutes.', dcLinked: '✅ Discord linked', dcUnlink: 'Unlink', dcUnlinked: 'Unlinked', dcFail: 'Could not get a code, please try again later', dcCopy: 'Copy command', dcCopied: 'Copied'
 });
 Object.assign(I18N.ms, {
   awayTag: 'bot bermain', awayTip: 'Pemain ini terputus sambungan, jadi bot bermain bagi pihaknya sehingga dia kembali',
-  rmLabel: 'Kurangkan animasi', crFav: 'Bahan kegemaran',
+  rmLabel: 'Kurangkan animasi',
   refNote: 'Jemput rakan: apabila pemain baharu menyertai melalui pautan anda dan menamatkan permainan pertama, kamu berdua dapat +{0} XP (dijemput {1} / {2})', refPaid: '🎁 Ganjaran jemputan: +{0} XP', refGot: '🎁 Rakan yang anda jemput telah menamatkan permainan pertama! Ganjaran jemputan +{0} XP',
   seRecap: 'Ringkasan musim', sePts: 'Mata', seShare: 'Kongsi gambar ringkasan', seRank: 'Kedudukan akhir', seNoRank: 'Tiada kedudukan',
   dcTitle: 'Pautan Discord', dcInfo: 'Selepas dipautkan, /mystats di Discord menunjukkan statistik anda dan memberi peranan tahap serta kedudukan musim secara automatik.', dcGet: 'Dapatkan kod pautan', dcCodeT: 'Kod pautan', dcHow: 'Taip ini di pelayan Discord kami:', dcValid: 'Sah selama 10 minit.', dcLinked: '✅ Discord dipautkan', dcUnlink: 'Nyahpaut', dcUnlinked: 'Dinyahpaut', dcFail: 'Gagal mendapatkan kod, sila cuba lagi', dcCopy: 'Salin arahan', dcCopied: 'Disalin'
@@ -7217,14 +7228,6 @@ Object.assign(I18N.ms, {
 { const flyOrig = flyAnim; flyAnim = function (el, from, to, dur, delay, fresh) { return a11y.rm ? flyOrig(el, from, to, Math.min(dur, 160), 0, fresh) : flyOrig(el, from, to, dur, delay, fresh); }; }
 { const confOrig = confetti; confetti = function () { if (!a11y.rm) confOrig(); }; }
 
-/* ---- favourite ingredient: count what the local player used in the nasi lemaks they made ---- */
-let ingGid = '', ingCur = {};
-function ingCount(e) { if (!G || !e || !e.used) return; if (ingGid !== G.gid) { ingGid = G.gid; ingCur = {}; } e.used.forEach((id) => { const k = G.cards[id]; if (k) ingCur[k] = (ingCur[k] || 0) + 1; }); }
-function ingTake() { const o = G && ingGid === G.gid ? ingCur : {}; ingCur = {}; ingGid = ''; return Object.keys(o).length ? o : null; }
-function ingApply(st, ing) { if (!st || !ing) return; const n = Object.assign({}, st.ing || {}); Object.keys(ing).forEach((k) => { n[k] = (n[k] || 0) + ing[k]; }); st.ing = n; }
-const ING_EMO = { rice: '🍚', egg: '🥚', cucumber: '🥒', peanut: '🥜', sambal: '🌶️', chicken: '🍗' };
-function favIng(s) { const o = (s && s.ing) || {}; let best = '', n = 0; Object.keys(ING_EMO).forEach((k) => { if ((o[k] || 0) > n) { n = o[k]; best = k; } }); return best ? ING_EMO[best] + ' ' + cname(best) + ' ×' + n : ''; }
-{ const ccOrig = careerCells; careerCells = function () { const l = ccOrig(); const f = favIng(curStats()); if (f) l.unshift([t('crFav'), f]); return l; }; }
 
 /* ---- invite reward ---- */
 let refBusy = false;
@@ -7233,7 +7236,6 @@ function refNotice(a) {
   if (!a || !(a.rbu > 0) || !tok || refBusy) return; refBusy = true; toast(t('refGot', a.rbu));
   api('/api/acct/rbseen', { token: tok }).then((r) => { if (r && r.acct) { acct = r.acct; save('nl_acct', JSON.stringify(acct)); } }).catch(() => { }).then(() => { refBusy = false; });
 }
-{ const ofOrig = openFriendsModal; openFriendsModal = function () { ofOrig(); try { if (!tok || !acct) return; const f = document.querySelector('.frme2'); if (f) f.insertAdjacentHTML('afterend', '<div class="note refnote">🎁 ' + esc(t('refNote', 100, acct.rbn || 0, 10)) + '</div>'); } catch (e) { /* ignore */ } }; }
 
 /* ---- season recap picture (from the season history the server keeps) ---- */
 async function makeRecapPic(x) {
@@ -7275,6 +7277,75 @@ acts.dclink = async (b) => {
 };
 acts.dccopy = () => copyText(ui.dcCmd || '');
 acts.dcunlink = async (b) => { if (b) b.disabled = true; try { const r = await api('/api/acct/dcunlink', { token: tok }); if (r && r.acct) { setAcct(r.acct); toast(t('dcUnlinked')); } } catch (e) { toast(t('dcFail')); } closeModal(); };
+/* ===== v42: events page (running + coming up, with the invite-reward event and each player's own link) ===== */
+Object.assign(I18N.zh, {
+  evBtn: '活動', evTitle: '活動', evCur: '進行中', evUp: '即將開始', evNone: '目前沒有進行中的活動', evNoUp: '暫時沒有預告的活動',
+  evEnds: '剩 {0}', evStarts: '{0} 後開始', evAt: '開始：{0}', evBoostD: '打完一場遊戲得到的經驗值 ×{0}', evWkD: '每週六、日（UTC+8）自動加成，打完一場遊戲的經驗值 ×{0}',
+  evRefT: '邀請朋友', evRefD: '把你的專屬連結傳給朋友。朋友用這個連結註冊並打完第一場遊戲，你們兩個各得 +{0} XP（每人最多邀請 {1} 位）。',
+  evRefLink: '你的專屬連結', evRefCopy: '複製連結', evRefProg: '已成功邀請 {0} / {1} 位 · 累計 +{2} XP',
+  evRefRule: '只有新帳號（建立不到 7 天）才算邀請。在房間大廳按「複製連結」邀請朋友進房，那個連結也是你的專屬連結。',
+  evSum: '{0} 個進行中 · {1} 個即將開始', evRefLogin: '登入後才有你的專屬連結，才能領邀請獎勵。', evRefGo: '去登入', evPerm: '長期活動'
+});
+Object.assign(I18N.en, {
+  evBtn: 'Events', evTitle: 'Events', evCur: 'Running now', evUp: 'Coming up', evNone: 'No events are running right now', evNoUp: 'Nothing is announced yet',
+  evEnds: '{0} left', evStarts: 'starts in {0}', evAt: 'Starts: {0}', evBoostD: 'XP from each finished game ×{0}', evWkD: 'Automatic every Saturday and Sunday (UTC+8): XP from each finished game ×{0}',
+  evRefT: 'Invite friends', evRefD: 'Send your own link to a friend. When they sign up through it and finish their first game, you both get +{0} XP (up to {1} friends each).',
+  evRefLink: 'Your own link', evRefCopy: 'Copy link', evRefProg: 'Invited {0} / {1} · +{2} XP so far',
+  evRefRule: 'Only new accounts (under 7 days old) count. The "Copy link" button in a room lobby also gives your own link, so inviting a friend into a room counts too.',
+  evSum: '{0} running · {1} coming up', evRefLogin: 'Sign in to get your own link and the invite reward.', evRefGo: 'Sign in', evPerm: 'Ongoing'
+});
+Object.assign(I18N.ms, {
+  evBtn: 'Acara', evTitle: 'Acara', evCur: 'Sedang berjalan', evUp: 'Akan datang', evNone: 'Tiada acara sedang berjalan', evNoUp: 'Belum ada acara diumumkan',
+  evEnds: '{0} lagi', evStarts: 'bermula dalam {0}', evAt: 'Bermula: {0}', evBoostD: 'XP setiap permainan tamat ×{0}', evWkD: 'Automatik setiap Sabtu dan Ahad (UTC+8): XP setiap permainan tamat ×{0}',
+  evRefT: 'Jemput rakan', evRefD: 'Hantar pautan khas anda kepada rakan. Apabila mereka mendaftar melalui pautan itu dan menamatkan permainan pertama, kamu berdua dapat +{0} XP (sehingga {1} rakan).',
+  evRefLink: 'Pautan khas anda', evRefCopy: 'Salin pautan', evRefProg: 'Dijemput {0} / {1} · +{2} XP setakat ini',
+  evRefRule: 'Hanya akaun baharu (kurang 7 hari) dikira. Butang "Salin pautan" di lobi bilik juga memberi pautan khas anda, jadi menjemput rakan ke bilik pun dikira.',
+  evSum: '{0} berjalan · {1} akan datang', evRefLogin: 'Log masuk untuk mendapatkan pautan khas dan ganjaran jemputan.', evRefGo: 'Log masuk', evPerm: 'Berterusan'
+});
+
+let EVL = null;
+function evlSet(l) { EVL = Array.isArray(l) ? l : null; refreshEvBtn(); }
+const evlSig = () => (EVL || []).map((x) => x.k + ':' + (x.f || 0)).join('|');
+function evUnseen() { try { return !!EVL && EVL.length > 0 && load('nl_evseen') !== evlSig(); } catch (e) { return false; } }
+function evBtn() {
+  if (!siteOn) return ''; const L = EVL || [], n1 = L.filter((x) => x.st === 'cur').length, n2 = L.filter((x) => x.st === 'up').length;
+  return '<button class="evrow" id="evbtn" data-act="events" aria-label="' + esc(t('evTitle')) + '"><span class="sci">🎉</span><span class="sct"><b>' + esc(t('evBtn')) + '</b>' + (L.length ? ' · ' + esc(t('evSum', n1, n2)) : '') + '</span>' + (evUnseen() ? '<i class="rdot"></i>' : '') + '<span class="scg">›</span></button>';
+}
+function refreshEvBtn() { const b = document.getElementById('evbtn'); if (!b) return; const d = b.querySelector('.rdot'); if (evUnseen() && !d) b.insertAdjacentHTML('beforeend', '<i class="rdot"></i>'); else if (!evUnseen() && d) d.remove(); }
+const evName = (x) => (lang === 'zh' ? x.zh : x.en) || x.en || x.zh || '';
+const evWhen = (ms) => { const d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+function evRefCard(x) {
+  const n = (acct && acct.rbn) || 0, max = x.max || 10, xp = x.xp || 100;
+  let body;
+  if (!tok || !acct) body = '<div class="note">' + esc(t('evRefLogin')) + '</div><div class="row"><span style="flex:1"></span><button class="btn primary sm" data-act="frlogin">' + esc(t('evRefGo')) + '</button></div>';
+  else {
+    const link = location.origin + '/?add=' + acct.id;
+    body = '<div class="evlinkl">' + esc(t('evRefLink')) + '</div><div class="evlink"><input readonly id="evlinkin" value="' + esc(link) + '" aria-label="' + esc(t('evRefLink')) + '"><button class="pill" data-act="evcopy">📋 ' + esc(t('evRefCopy')) + '</button></div>' +
+      '<div class="evprog"><i style="width:' + Math.min(100, Math.round(n * 100 / max)) + '%"></i></div><div class="note"><b>' + esc(t('evRefProg', n, max, n * xp)) + '</b></div>';
+  }
+  return '<div class="evcard ref"><div class="evh"><span class="evi">🎁</span><b>' + esc(t('evRefT')) + '</b><small class="evtag">' + esc(t('evPerm')) + '</small></div><div class="evd">' + esc(t('evRefD', xp, max)) + '</div>' + body + '<div class="note evrule">' + esc(t('evRefRule')) + '</div></div>';
+}
+function evCard(x) {
+  if (x.k === 'ref') return evRefCard(x);
+  const up = x.st === 'up'; const d = x.k === 'wk' ? t('evWkD', x.m) : t('evBoostD', x.m);
+  return '<div class="evcard' + (up ? ' up' : '') + '"><div class="evh"><span class="evi">⚡</span><b>' + esc(evName(x)) + '</b><small class="evtag">' + esc(up ? t('evStarts', evLeft(x.f)) : t('evEnds', evLeft(x.u))) + '</small></div><div class="evd">' + esc(d) + '</div>' + (up ? '<div class="note">' + esc(t('evAt', evWhen(x.f))) + '</div>' : '') + '</div>';
+}
+function evPageHTML() {
+  const L = (EVL || []).slice(); const cur = L.filter((x) => x.st === 'cur'), up = L.filter((x) => x.st === 'up').sort((a, b) => a.f - b.f);
+  return '<h2>🎉 ' + esc(t('evTitle')) + '</h2><h3 class="evsec">' + esc(t('evCur')) + '</h3>' + (cur.length ? cur.map(evCard).join('') : '<div class="note">' + esc(t('evNone')) + '</div>') +
+    '<h3 class="evsec">' + esc(t('evUp')) + '</h3>' + (up.length ? up.map(evCard).join('') : '<div class="note">' + esc(t('evNoUp')) + '</div>') +
+    '<div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>';
+}
+async function openEventsModal() {
+  openModal('events', evPageHTML());
+  try { save('nl_evseen', evlSig()); } catch (e) { /* ignore */ } refreshEvBtn();
+  try { const j = await (await fetch('/api/acct/info')).json(); evSet(j.ev); evlSet(j.evl); if (ui.modal === 'events') { const m = document.querySelector('#modal .box'); if (m) { const keep = m.scrollTop; m.innerHTML = evPageHTML(); m.scrollTop = keep; } try { save('nl_evseen', evlSig()); } catch (e) { /* ignore */ } refreshEvBtn(); } } catch (e) { /* keep the cached list */ }
+}
+acts.events = () => openEventsModal();
+acts.evcopy = () => { if (acct) copyText(location.origin + '/?add=' + acct.id); };
+
+/* the friends window points to the event instead of repeating the rules */
+{ const ofOrig = openFriendsModal; openFriendsModal = function () { ofOrig(); try { if (!tok || !acct) return; const f = document.querySelector('.frme2'); if (f) f.insertAdjacentHTML('afterend', '<div class="note refnote">🎁 ' + esc(t('refNote', 100, acct.rbn || 0, 10)) + ' <button class="pill" data-act="events">🎉 ' + esc(t('evBtn')) + '</button></div>'); } catch (e) { /* ignore */ } }; }
 /* ===== v37: language picker (繁體中文 / 简体中文 / English / Bahasa Melayu) and the traditional -> simplified converter =====
    Simplified Chinese is made on the fly: every text node, title / aria-label / placeholder is converted when it appears (player names, chat and typed text are left alone). */
 let hans = load('nl_hans') === '1' || (!load('nl_hans') && !load('nl_lang') && /^zh-(cn|sg|hans)/i.test(navigator.language || '')); /* only meaningful while lang === 'zh' */
