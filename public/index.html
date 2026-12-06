@@ -1308,11 +1308,8 @@ body.picking .pickable.fanhov{transform:scale(1.12);box-shadow:0 0 22px 8px rgba
 body.pickfan .picksrc *,body.pickfan .picksrc{-webkit-user-drag:none}
 body.fandragging,body.fandragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
 #fanarrow{position:fixed;inset:0;width:100%;height:100%;z-index:3050;pointer-events:none;overflow:visible}
-#fanarrow .fa-out{stroke:rgba(60,15,0,.85);stroke-width:17;stroke-linecap:round;stroke-linejoin:round}
-#fanarrow .fa-in{stroke:url(#fagr);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(255,150,40,.9))}
-#fanarrow .fa-head{fill:#e5442a;stroke:rgba(60,15,0,.85);stroke-width:5;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(255,150,40,.9))}
-#fanarrow.on .fa-head{fill:#fff}
-#fanarrow.on .fa-in{stroke:#fff}
+#fanarrow g{filter:drop-shadow(0 0 7px rgba(255,160,50,.85))}
+#fanarrow.on g{filter:drop-shadow(0 0 9px rgba(255,255,255,.95))}
 @media (prefers-reduced-motion:reduce){ #pkdim{animation:none} }
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
@@ -2417,6 +2414,11 @@ function snd(kind) {
     else if (kind === 'boom') { tone(80, .5, 'sawtooth', .13); tone(55, .5, 'sine', .16); noise(.4, .18, 200); }
     else if (kind === 'zap') { tone(900, .25, 'square', .05); tone(300, .35, 'sawtooth', .06, .08); noise(.2, .1, 4000); }
     else if (kind === 'ach') { [659, 784, 988, 1319].forEach((f, i) => tone(f, .3, 'triangle', .1, i * .1)); tone(1568, .7, 'sine', .07, .42); noise(.22, .06, 5000); }
+    else if (kind === 'wind') { /* a soft whoosh of air: band-passed noise that rises and falls */
+      const d = 1.0; const n = Math.floor(actx.sampleRate * d); const buf = actx.createBuffer(1, n, actx.sampleRate); const ch = buf.getChannelData(0); for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+      const layer = (f0, f1, f2, q, vol, peak) => { const s = actx.createBufferSource(); s.buffer = buf; const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.setValueAtTime(f0, now); bp.frequency.exponentialRampToValueAtTime(f1, now + d * .42); bp.frequency.exponentialRampToValueAtTime(f2, now + d); const g = actx.createGain(); g.gain.setValueAtTime(.0001, now); g.gain.exponentialRampToValueAtTime(vol, now + d * peak); g.gain.exponentialRampToValueAtTime(.0001, now + d); s.connect(bp); bp.connect(g); g.connect(out); s.start(now); s.stop(now + d + .05); };
+      layer(300, 1700, 520, .9, .8, .3); layer(1200, 3600, 1500, 1.4, .3, .35);
+    }
     else if (kind === 'win') { [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, 'triangle', .09, i * .13)); }
   } catch (e) { /* ignore */ }
 }
@@ -3225,7 +3227,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
-  { v: 'v45', d: '2026-12-08', zh: ['🪭 風扇改成可以「拖曳」：雙擊風扇後畫面變暗，只留下你的蒼蠅和對手沒有蒼蠅的椰漿飯；按住蒼蠅拖向目標，會出現一條彎彎的箭頭跟著手指，放開就吹過去', '👆 原本「點選」的方式也保留：點一下蒼蠅選起來，再點目標（只有一隻蒼蠅時直接點目標就好）', '🌑 其他要選目標的特殊牌（管理員、蒼蠅、蒼蠅拍）也一樣，不能選的東西會變暗，點暗處可以取消', '教學的風扇關卡改成兩種方式都教'], en: ['🪭 The Fan can now be dragged: double-tap it and the table dims, leaving only your flies and rival Nasi Lemak without a fly; press and hold a fly and drag, and a curvy arrow follows your finger. Let go to blow it over', '👆 The tap way still works: tap a fly to pick it, then tap the target (with one fly, just tap the target)', '🌑 Other target-picking special cards (Officer, Fly, Swatter) dim everything you cannot pick too; tap the dark area to cancel', 'The tutorial teaches both ways in the Fan level'] },
+  { v: 'v45', d: '2026-12-08', zh: ['🪭 風扇改成可以「拖曳」：雙擊風扇後畫面變暗，只留下你的蒼蠅和對手沒有蒼蠅的椰漿飯；按住蒼蠅拖向目標，會出現一條「⋯⋯⋯>」的圓點箭頭（微微彎曲）跟著手指，放開就吹過去，還會有一陣風聲', '👆 原本「點選」的方式也保留：點一下蒼蠅選起來，再點目標（只有一隻蒼蠅時直接點目標就好）', '🌑 其他要選目標的特殊牌（管理員、蒼蠅、蒼蠅拍）也一樣，不能選的東西會變暗，點暗處可以取消', '教學的風扇關卡改成兩種方式都教'], en: ['🪭 The Fan can now be dragged: double-tap it and the table dims, leaving only your flies and rival Nasi Lemak without a fly; press and hold a fly and drag, and a dotted arrow (gently curved) follows your finger. Let go and the fly blows over with a whoosh of wind', '👆 The tap way still works: tap a fly to pick it, then tap the target (with one fly, just tap the target)', '🌑 Other target-picking special cards (Officer, Fly, Swatter) dim everything you cannot pick too; tap the dark area to cancel', 'The tutorial teaches both ways in the Fan level'] },
   { v: 'v44', d: '2026-12-07', zh: ['📜 結算畫面新增「本局回顧」：整局共幾回合，以及每個人做了幾份椰漿飯、拍了幾次蒼蠅、交易、追擊、用了幾張特殊牌，誰最多一眼看出來', '👍 結算後可以送其他真人玩家一個「好牌品」（要登入帳號、雙方都打完同一場；每天最多送 20 個）。收到時會跳提示，個人頁面顯示累計數', '🏆 排行榜新增「好友榜」：你和好友的勝場、連勝、等級、賽季分、今日勝場、好牌品放在一起比', '🎁 活動頁的「邀請朋友」下面新增「邀請榜」：成功邀請最多朋友的前 10 名', '📰 Discord 新增每週回顧（每週一發上週的對局、玩家、新玩家、最多勝場、最佳牌品）', '大廳導覽更新排行榜與活動的說明'], en: ['📜 The results screen has a new Game recap: total turns and how many nasi lemak packs, swats, trades, chases and special cards each player made, with the top player of each easy to spot', '👍 After a game you can give other real players a good-sport thumbs-up (sign-in needed, both players must have finished that game; up to 20 a day). You get a toast when you receive one and your profile shows the total', '🏆 New Friends tab in the leaderboards: you and your friends side by side by wins, streak, level, season points, today’s wins and good-sport count', '🎁 The Events page now has an Invite leaderboard under Invite friends: the top 10 inviters', '📰 Discord gets a weekly recap every Monday: last week’s games, players, new players, most wins and best sports', 'The lobby tour explains the updated leaderboards and events'] },
   { v: 'v43', d: '2026-12-07', zh: ['🎯 賽季里程碑：賽季分數累積到 20 / 50 / 100 / 200 / 400 分，各自自動拿經驗值（每個賽季一次），賽季榜裡看得到進度', '🌱 新手 7 日任務：帳號建立後 7 天內完成 7 件小事就能領經驗值，全部完成再拿 +150 XP（大廳新增按鈕）', '🪪 公開名片：個人頁面 → 帳號，可以開啟自己的名片連結，朋友打開就能看到你的等級、戰績並加你好友（預設關閉）', '管理員新增 /dailytop 指令，可以立刻補發今日前三名到 Discord', '大廳導覽加入新手任務這一步'], en: ['🎯 Season milestones: reach 20 / 50 / 100 / 200 / 400 season points to get XP automatically (once per season each); progress shows in the season board', '🌱 New-player 7-day tasks: finish 7 small things in the first 7 days of your account for XP, +150 XP more for finishing all (new button in the lobby)', '🪪 Public card: Profile → Account lets you turn on your own card link; friends can see your level and stats and add you (off by default)', 'New admin command /dailytop re-posts today’s top 3 to Discord on demand', 'The lobby tour now covers the new-player tasks'] },
   { v: 'v42', d: '2026-12-06', zh: ['🎉 首頁新增獨立的「活動」按鈕：列出進行中和即將開始的活動（限時經驗值加成、週末加成、邀請朋友）', '🎁 邀請獎勵變成活動：在活動頁複製自己的專屬連結，朋友註冊並打完第一場，你們各得 +100 XP', '🔗 房間大廳的「複製連結」也會帶上你的專屬連結，邀朋友進房同樣算邀請', '⚡ 房間設定的「電腦速度」改名為「遊戲速度」，整場動畫（出牌、飛牌、橫幅）都會跟著加快或放慢，預設改為「普通」', '🐞 修正「減少動畫」或「高對比」打開時背景畫面會亂動、位移的問題', '🥚 移除個人資料的「最愛食材」', '🧭 大廳導覽重做：新增活動、賽季、限時加成、每日挑戰、好友與專屬連結的說明，更新設定內容（可在「更多設定」重看）', '🐞 修正設定齒輪上的紅點看完更新日誌後還留著的問題'], en: ['🎉 A new standalone "Events" button on the home screen lists running and upcoming events (XP boosts, weekend boost, invite friends)', '🎁 The invite reward is now an event: copy your own link on the Events page; when a friend signs up and finishes a first game you both get +100 XP', '🔗 The "Copy link" button in a room lobby now carries your own link too, so inviting a friend into a room counts', '⚡ The room setting "Bot speed" is now "Game speed": the whole game\'s animations (cards, flights, banners) speed up or slow down, and the default is now Normal', '🐞 Fixed the background jumping around when Reduce motion or High contrast was on', '🥚 Removed "Favourite ingredient" from the profile', '🧭 The lobby tour was redone: it now covers events, the season, XP boosts, the daily challenge, friends and your own link, and the settings list is up to date (replay it from More settings)', '🐞 Fixed the red dot on the settings gear staying after you had read the update log'] },
@@ -4753,7 +4755,7 @@ async function animate(e, snap) {
       break;
     }
     case 'fan': {
-      const el = await prelude(); hitFx(e.to);
+      const el = await prelude(); hitFx(e.to); snd('wind');
       await Promise.all([leg(el, 'pile:discard'), fl([{ face: 'fly', from: 'nlfly:' + p + ':' + e.idx, to: 'nlfly:' + e.to + ':' + e.tidx, dur: 800 * k }], snap)]);
       snd('buzz');
       break;
@@ -7706,12 +7708,10 @@ function flyOrigin(el) {
 }
 function fanStart(e) {
   const svg = document.createElementNS(NS, 'svg'); svg.id = 'fanarrow'; svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%');
-  svg.innerHTML = '<defs><linearGradient id="fagr" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd24d"/><stop offset="1" stop-color="#e5442a"/></linearGradient></defs>' +
-    '<path class="fa-out" fill="none"/><path class="fa-in" fill="none"/><path class="fa-head"/>';
+  svg.innerHTML = '<g></g>';
   document.body.appendChild(svg);
-  fd.svg = svg; fd.pOut = $('.fa-out', svg); fd.pIn = $('.fa-in', svg); fd.pHead = $('.fa-head', svg);
-  fd.px = e.clientX; fd.py = e.clientY; fd.ex = fd.sx; fd.ey = fd.sy; fd.c1 = null; fd.c2 = null; fd.t0 = performance.now();
-  fd.started = true; ui.drag = fd; ui.sel = null;
+  fd.svg = svg; fd.g = svg.firstChild;
+  fd.px = e.clientX; fd.py = e.clientY; fd.started = true; ui.drag = fd; ui.sel = null;
   fd.el.classList.add('fandrag'); document.body.classList.add('fandragging');
   if (ui.pick) ui.pick.src = fd.idx;
   $$('.picksel').forEach((x) => x.classList.remove('picksel')); fd.el.classList.add('picksel');
@@ -7723,36 +7723,44 @@ function fanHover(x, y) {
   if (fd.hov !== n) { if (fd.hov) fd.hov.classList.remove('fanhov'); fd.hov = n; if (n) { n.classList.add('fanhov'); snd('flip'); } }
   return n;
 }
-function fanTick(now) {
-  if (!fd || !fd.started) return;
-  const o = flyOrigin(fd.el); const S = o; let E = { x: fd.px, y: fd.py };
-  if (fd.hov) { const r = fd.hov.getBoundingClientRect(); const T = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; E = { x: E.x + (T.x - E.x) * 0.55, y: E.y + (T.y - E.y) * 0.55 }; }
-  fd.ex += (E.x - fd.ex) * 0.5; fd.ey += (E.y - fd.ey) * 0.5; /* the tip follows the finger with a little rubber-band */
-  const dx = fd.ex - S.x; const dy = fd.ey - S.y; const len = Math.hypot(dx, dy) || 1; const ux = dx / len; const uy = dy / len; const nx = -uy; const ny = ux;
-  const tt = (now - fd.t0) / 1000;
-  /* the bow of the arrow: swings to the side of the pointer's travel, like a hanging rope pulled taut */
-  const bow = Math.min(len * 0.28, 90) * (ux >= 0 ? -1 : 1);
-  const t1 = { x: S.x + dx * 0.3 + nx * bow * 1.4, y: S.y + dy * 0.3 + ny * bow * 1.4 };
-  const t2 = { x: S.x + dx * 0.7 + nx * bow * 0.6, y: S.y + dy * 0.7 + ny * bow * 0.6 };
-  if (!fd.c1) { fd.c1 = t1; fd.c2 = t2; }
-  fd.c1 = { x: fd.c1.x + (t1.x - fd.c1.x) * 0.22, y: fd.c1.y + (t1.y - fd.c1.y) * 0.22 };
-  fd.c2 = { x: fd.c2.x + (t2.x - fd.c2.x) * 0.16, y: fd.c2.y + (t2.y - fd.c2.y) * 0.16 };
-  const N = 28; const pts = []; const amp = Math.min(9, 2 + len * 0.045);
-  for (let k = 0; k <= N; k++) {
-    const u = k / N; const a = (1 - u) * (1 - u) * (1 - u); const b = 3 * (1 - u) * (1 - u) * u; const c = 3 * (1 - u) * u * u; const d = u * u * u;
-    let x = a * S.x + b * fd.c1.x + c * fd.c2.x + d * fd.ex; let y = a * S.y + b * fd.c1.y + c * fd.c2.y + d * fd.ey;
-    const w = Math.sin(Math.PI * u) * amp * Math.sin(u * 9.5 - tt * 7.5); /* travelling ripple along the arrow */
-    x += nx * w; y += ny * w; pts.push([x, y]);
+/* a calm arrow: a trail of dots that grow towards the tip, a very gentle fixed arc, and a swallow-tail head (no wobble) */
+function lerpHex(c0, c1, u) {
+  const h = (c) => [1, 3, 5].map((i) => parseInt(c.substr(i, 2), 16)); const a = h(c0); const b = h(c1);
+  return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * u)).join(',') + ')';
+}
+function arrowSVG(S, E, hot) {
+  const dx = E.x - S.x; const dy = E.y - S.y; const len = Math.hypot(dx, dy);
+  const ux = len ? dx / len : 0; const uy = len ? dy / len : -1; const nx = -uy; const ny = ux; /* always bows to the same side of the travel direction */
+  const bow = Math.min(len * 0.1, 38);
+  const C = { x: (S.x + E.x) / 2 + nx * bow * 2, y: (S.y + E.y) / 2 + ny * bow * 2 };
+  const q = (u) => { const a = (1 - u) * (1 - u); const b = 2 * (1 - u) * u; const c = u * u; return { x: a * S.x + b * C.x + c * E.x, y: a * S.y + b * C.y + c * E.y }; };
+  let tx = E.x - C.x; let ty = E.y - C.y; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+  const k = Math.max(0.62, Math.min(1, len / 120)); const hl = 40 * k; const hw = 23 * k; const notch = 11 * k;
+  /* arc-length table of the curve */
+  const N = 80; const pts = []; const cum = [0];
+  for (let i = 0; i <= N; i++) { pts.push(q(i / N)); if (i) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)); }
+  const total = cum[N]; const at = (s) => { let i = 1; while (i < N && cum[i] < s) i++; const u = (s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); return { x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * u, y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * u }; };
+  const c0 = hot ? '#ffffff' : '#ffe27a'; const c1 = hot ? '#ffffff' : '#ff5a2a'; const edge = 'rgba(55,14,0,.92)';
+  let h = '';
+  const end = total - hl * 0.8; const sp = 23; const s0 = 26;
+  if (len > 40) {
+    for (let s = s0, i = 0; s < end - 5; s += sp, i++) {
+      const u = Math.min(1, (s - s0) / Math.max(1, end - s0)); const r = 3.6 + 6.2 * Math.pow(u, 0.9); const p = at(s);
+      h += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + lerpHex(c0, c1, u) + '" stroke="' + edge + '" stroke-width="2.2"/>';
+    }
   }
-  const dstr = pts.map((q, k) => (k ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
-  /* leave room at the tip for the arrow head */
-  const last = pts[N]; const prev = pts[N - 3]; let hx = last[0] - prev[0]; let hy = last[1] - prev[1]; const hl = Math.hypot(hx, hy) || 1; hx /= hl; hy /= hl;
-  const hs = fd.hov ? 26 : 22; const bx = last[0] - hx * hs; const by = last[1] - hy * hs;
-  const body = dstr.replace(/L[\d.\-]+ [\d.\-]+$/, 'L' + bx.toFixed(1) + ' ' + by.toFixed(1));
-  fd.pOut.setAttribute('d', body); fd.pIn.setAttribute('d', body);
-  fd.pHead.setAttribute('d', 'M' + last[0].toFixed(1) + ' ' + last[1].toFixed(1) + ' L' + (bx - hy * hs * 0.62).toFixed(1) + ' ' + (by + hx * hs * 0.62).toFixed(1) + ' L' + (bx + hy * hs * 0.62).toFixed(1) + ' ' + (by - hx * hs * 0.62).toFixed(1) + ' Z');
-  fd.svg.classList.toggle('on', !!fd.hov);
-  const g = $('#fagr', fd.svg); if (g) { g.setAttribute('x1', S.x); g.setAttribute('y1', S.y); g.setAttribute('x2', fd.ex); g.setAttribute('y2', fd.ey); }
+  h += '<circle cx="' + S.x.toFixed(1) + '" cy="' + S.y.toFixed(1) + '" r="9" fill="none" stroke="' + edge + '" stroke-width="5"/><circle cx="' + S.x.toFixed(1) + '" cy="' + S.y.toFixed(1) + '" r="9" fill="none" stroke="' + (hot ? '#fff' : '#ffe27a') + '" stroke-width="2.4"/>';
+  const bx = E.x - tx * hl; const by = E.y - ty * hl; const px = -ty; const py = tx;
+  const pt = (x, y) => x.toFixed(1) + ' ' + y.toFixed(1);
+  h += '<path d="M' + pt(E.x, E.y) + ' L' + pt(bx + px * hw, by + py * hw) + ' L' + pt(bx + tx * notch, by + ty * notch) + ' L' + pt(bx - px * hw, by - py * hw) + ' Z" fill="' + (hot ? '#ffffff' : '#ff5a2a') + '" stroke="' + edge + '" stroke-width="5" stroke-linejoin="round"/>';
+  return h;
+}
+function fanTick() {
+  if (!fd || !fd.started) return;
+  const S = flyOrigin(fd.el); let E = { x: fd.px, y: fd.py };
+  if (fd.hov) { const r = fd.hov.getBoundingClientRect(); E = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } /* lock on to the target */
+  const key = [S.x, S.y, E.x, E.y, !!fd.hov].map((v) => (typeof v === 'number' ? Math.round(v) : v)).join(',');
+  if (key !== fd.key) { fd.key = key; fd.g.innerHTML = arrowSVG(S, E, !!fd.hov); fd.svg.classList.toggle('on', !!fd.hov); }
   fd.raf = requestAnimationFrame(fanTick);
 }
 function fanClean() {
