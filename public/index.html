@@ -1290,6 +1290,30 @@ body.a11yrm *,body.a11yrm *::before,body.a11yrm *::after{animation-duration:.01m
 .refb{margin:12px 0 4px}.refb .lbl{margin-top:6px}
 
 .lbr.me{flex-direction:row;flex-wrap:nowrap;border-width:1px;box-shadow:none;border-radius:10px;padding:6px 10px;gap:8px}
+
+/* ===== v45: dim the table while picking a target; fan drag arrow ===== */
+#pkdim{position:fixed;inset:0;z-index:20;background:rgba(20,10,2,.7);animation:pkin .18s ease-out;-webkit-tap-highlight-color:transparent}
+@keyframes pkin{from{opacity:0}to{opacity:1}}
+body.picking .me>:not(.handwrap){z-index:auto}
+body.picking .pickable,body.picking .picksrc{position:relative;z-index:25}
+body.picking #hint{z-index:26}
+.hint .btn{color:var(--ink)}
+body.picking .pl.opp.pickable{background:var(--panel)}
+body.picking .picksrc{cursor:grab;outline:3px solid #ffd24d;outline-offset:3px;border-radius:8px;animation:pulse 1s infinite;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.picking .picksrc.picksel{outline-color:#fff;outline-width:4px;box-shadow:0 0 18px 6px rgba(255,210,77,.9)}
+body.picking .picksrc .flyov{animation:buzzfly .35s linear infinite}
+body.picking .picksrc.fandrag{cursor:grabbing;animation:none}
+body.picking .picksrc.fandrag .flyov{opacity:.55}
+body.picking .pickable.fanhov{transform:scale(1.12);box-shadow:0 0 22px 8px rgba(255,255,255,.85);transition:transform .12s}
+body.pickfan .picksrc *,body.pickfan .picksrc{-webkit-user-drag:none}
+body.fandragging,body.fandragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+#fanarrow{position:fixed;inset:0;width:100%;height:100%;z-index:3050;pointer-events:none;overflow:visible}
+#fanarrow .fa-out{stroke:rgba(60,15,0,.85);stroke-width:17;stroke-linecap:round;stroke-linejoin:round}
+#fanarrow .fa-in{stroke:url(#fagr);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(255,150,40,.9))}
+#fanarrow .fa-head{fill:#e5442a;stroke:rgba(60,15,0,.85);stroke-width:5;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(255,150,40,.9))}
+#fanarrow.on .fa-head{fill:#fff}
+#fanarrow.on .fa-in{stroke:#fff}
+@media (prefers-reduced-motion:reduce){ #pkdim{animation:none} }
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>
@@ -1312,7 +1336,7 @@ body.a11yrm *,body.a11yrm *::before,body.a11yrm *::after{animation-duration:.01m
   var sent = 0;
   function report(m) {
     if (sent >= 3 || !/^https?:$/.test(location.protocol) || window.claude) return; sent++;
-    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v44', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v45', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
   }
   window.addEventListener('error', function (e) { note(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; note('promise: ' + (r && r.message ? r.message : String(r)), '', 0, 0, r && r.stack); });
@@ -1339,7 +1363,7 @@ body.a11yrm *,body.a11yrm *::before,body.a11yrm *::after{animation-duration:.01m
     }
   }
   setTimeout(check, 3800);
-  window.__nlGuard = { errs: errs, show: show, ver: 'v44' };
+  window.__nlGuard = { errs: errs, show: show, ver: 'v45' };
 })();
 </script>
 <script>(function(){
@@ -3201,6 +3225,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
+  { v: 'v45', d: '2026-12-08', zh: ['🪭 風扇改成可以「拖曳」：雙擊風扇後畫面變暗，只留下你的蒼蠅和對手沒有蒼蠅的椰漿飯；按住蒼蠅拖向目標，會出現一條彎彎的箭頭跟著手指，放開就吹過去', '👆 原本「點選」的方式也保留：點一下蒼蠅選起來，再點目標（只有一隻蒼蠅時直接點目標就好）', '🌑 其他要選目標的特殊牌（管理員、蒼蠅、蒼蠅拍）也一樣，不能選的東西會變暗，點暗處可以取消', '教學的風扇關卡改成兩種方式都教'], en: ['🪭 The Fan can now be dragged: double-tap it and the table dims, leaving only your flies and rival Nasi Lemak without a fly; press and hold a fly and drag, and a curvy arrow follows your finger. Let go to blow it over', '👆 The tap way still works: tap a fly to pick it, then tap the target (with one fly, just tap the target)', '🌑 Other target-picking special cards (Officer, Fly, Swatter) dim everything you cannot pick too; tap the dark area to cancel', 'The tutorial teaches both ways in the Fan level'] },
   { v: 'v44', d: '2026-12-07', zh: ['📜 結算畫面新增「本局回顧」：整局共幾回合，以及每個人做了幾份椰漿飯、拍了幾次蒼蠅、交易、追擊、用了幾張特殊牌，誰最多一眼看出來', '👍 結算後可以送其他真人玩家一個「好牌品」（要登入帳號、雙方都打完同一場；每天最多送 20 個）。收到時會跳提示，個人頁面顯示累計數', '🏆 排行榜新增「好友榜」：你和好友的勝場、連勝、等級、賽季分、今日勝場、好牌品放在一起比', '🎁 活動頁的「邀請朋友」下面新增「邀請榜」：成功邀請最多朋友的前 10 名', '📰 Discord 新增每週回顧（每週一發上週的對局、玩家、新玩家、最多勝場、最佳牌品）', '大廳導覽更新排行榜與活動的說明'], en: ['📜 The results screen has a new Game recap: total turns and how many nasi lemak packs, swats, trades, chases and special cards each player made, with the top player of each easy to spot', '👍 After a game you can give other real players a good-sport thumbs-up (sign-in needed, both players must have finished that game; up to 20 a day). You get a toast when you receive one and your profile shows the total', '🏆 New Friends tab in the leaderboards: you and your friends side by side by wins, streak, level, season points, today’s wins and good-sport count', '🎁 The Events page now has an Invite leaderboard under Invite friends: the top 10 inviters', '📰 Discord gets a weekly recap every Monday: last week’s games, players, new players, most wins and best sports', 'The lobby tour explains the updated leaderboards and events'] },
   { v: 'v43', d: '2026-12-07', zh: ['🎯 賽季里程碑：賽季分數累積到 20 / 50 / 100 / 200 / 400 分，各自自動拿經驗值（每個賽季一次），賽季榜裡看得到進度', '🌱 新手 7 日任務：帳號建立後 7 天內完成 7 件小事就能領經驗值，全部完成再拿 +150 XP（大廳新增按鈕）', '🪪 公開名片：個人頁面 → 帳號，可以開啟自己的名片連結，朋友打開就能看到你的等級、戰績並加你好友（預設關閉）', '管理員新增 /dailytop 指令，可以立刻補發今日前三名到 Discord', '大廳導覽加入新手任務這一步'], en: ['🎯 Season milestones: reach 20 / 50 / 100 / 200 / 400 season points to get XP automatically (once per season each); progress shows in the season board', '🌱 New-player 7-day tasks: finish 7 small things in the first 7 days of your account for XP, +150 XP more for finishing all (new button in the lobby)', '🪪 Public card: Profile → Account lets you turn on your own card link; friends can see your level and stats and add you (off by default)', 'New admin command /dailytop re-posts today’s top 3 to Discord on demand', 'The lobby tour now covers the new-player tasks'] },
   { v: 'v42', d: '2026-12-06', zh: ['🎉 首頁新增獨立的「活動」按鈕：列出進行中和即將開始的活動（限時經驗值加成、週末加成、邀請朋友）', '🎁 邀請獎勵變成活動：在活動頁複製自己的專屬連結，朋友註冊並打完第一場，你們各得 +100 XP', '🔗 房間大廳的「複製連結」也會帶上你的專屬連結，邀朋友進房同樣算邀請', '⚡ 房間設定的「電腦速度」改名為「遊戲速度」，整場動畫（出牌、飛牌、橫幅）都會跟著加快或放慢，預設改為「普通」', '🐞 修正「減少動畫」或「高對比」打開時背景畫面會亂動、位移的問題', '🥚 移除個人資料的「最愛食材」', '🧭 大廳導覽重做：新增活動、賽季、限時加成、每日挑戰、好友與專屬連結的說明，更新設定內容（可在「更多設定」重看）', '🐞 修正設定齒輪上的紅點看完更新日誌後還留著的問題'], en: ['🎉 A new standalone "Events" button on the home screen lists running and upcoming events (XP boosts, weekend boost, invite friends)', '🎁 The invite reward is now an event: copy your own link on the Events page; when a friend signs up and finishes a first game you both get +100 XP', '🔗 The "Copy link" button in a room lobby now carries your own link too, so inviting a friend into a room counts', '⚡ The room setting "Bot speed" is now "Game speed": the whole game\'s animations (cards, flights, banners) speed up or slow down, and the default is now Normal', '🐞 Fixed the background jumping around when Reduce motion or High contrast was on', '🥚 Removed "Favourite ingredient" from the profile', '🧭 The lobby tour was redone: it now covers events, the season, XP boosts, the daily challenge, friends and your own link, and the settings list is up to date (replay it from More settings)', '🐞 Fixed the red dot on the settings gear staying after you had read the update log'] },
@@ -3306,7 +3331,7 @@ function showEmote(pid, n) {
   document.body.appendChild(b); setTimeout(() => b.remove(), 2600); hap('tap');
 }
 /* ===== error log + report ===== */
-const APP_VER = 'v44'; const errLog = [];
+const APP_VER = 'v45'; const errLog = [];
 function logErr(msg) { errLog.push(new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300)); if (errLog.length > 20) errLog.shift(); }
 window.addEventListener('error', (e) => logErr((e.message || 'error') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
 window.addEventListener('unhandledrejection', (e) => logErr('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
@@ -3979,9 +4004,7 @@ function tryPlay(cid) {
     const fl = []; P.nl.forEach((x, i) => { if (x.fly !== null) fl.push(i); });
     if (!fl.length) return bad('errNoFly', el);
     if (!others().filter(freeNL).length) return bad('errNoTarget', el);
-    const step2 = (idx) => startPick({ kind: 'nl', hint: t('pickFanTarget'), filter: (p, i) => p !== m && G.players[p].nl[i] && G.players[p].nl[i].fly === null, done: (p, i) => act({ idx, target: p, tidx: i }) });
-    if (fl.length === 1) step2(fl[0]);
-    else startPick({ kind: 'nl', hint: t('pickOwnFly'), filter: (p, i) => p === m && P.nl[i].fly !== null, done: (p, i) => step2(i) });
+    startFanPick(fl, (x) => act(x)); /* v45: drag the fly (or tap fly then target) with a dimmed table */
   } else if (k === 'oyen') {
     if (!P.crow) {
       if (E.anyCrow(G)) return bad('errNoCrow', el);
@@ -5188,7 +5211,7 @@ var Tut = {
       hl: () => (Tut.modalOpen() ? ['#modal .opt[data-ty="peanut"]'] : Tut.cardHl('supplier')), ex: (a) => a.type === 'act' && G.cards[a.card] === 'supplier' ? (a.ing === 'peanut' ? true : { zh: '這關請選花生，他們花生最多！', en: 'Pick peanuts this time, they hold the most!' }) : false, done: () => Tut.card('supplier') === null,
       cz: '一次收走 3 張花生！時機：你缺的食材很多對手都有的時候；遊戲最後一圈就沒什麼用了。', ce: 'You grabbed 3 peanuts at once! Use it when many rivals hold what you lack. Weak in the final round.' },
     { ty: 'officer', face: 'officer', spec: { me: ['officer', 'egg'], b1: ['rice', 'sambal', 'peanut', 'cucumber', 'egg'], b2: ['egg', 'egg'] },
-      zh: (n) => '👮【管理員】看一位對手的手牌，並拿走 2 張！看了就一定要拿喔。\n' + n[1] + ' 手上牌最多、還有你缺的食材。雙擊管理員 → 選他 → 拿走 2 張！', en: (n) => '👮 [Officer] Look at a rival\'s hand and take 2 cards! Once you look you must take.\n' + n[1] + ' holds the most cards, including what you lack. Double-tap Officer, pick them and take 2!',
+      zh: (n) => '👮【管理員】看一位對手的手牌，並拿走 2 張！看了就一定要拿喔。\n' + n[1] + ' 手上牌最多、還有你缺的食材。雙擊管理員 → 畫面變暗，只留下能選的人 → 選他 → 拿走 2 張！', en: (n) => '👮 [Officer] Look at a rival\'s hand and take 2 cards! Once you look you must take.\n' + n[1] + ' holds the most cards, including what you lack. Double-tap Officer (the table dims so only valid targets stay bright), pick them and take 2!',
       hl: () => (Tut.modalOpen() ? ['#modal .box'] : ui.pick ? ['.pl.opp[data-p="1"]'] : Tut.cardHl('officer')), ex: (a) => a.type === 'act' && G.cards[a.card] === 'officer' ? (a.target === 1 ? true : { zh: '這關請選第一位對手，他牌最多', en: 'Pick the first rival, he has the most cards' }) : false, done: () => Tut.card('officer') === null,
       cz: '搶到好牌！時機：缺關鍵食材、對手牌又多的時候。（每回合只能出 1 張人物牌）', ce: 'Great haul! Use it when you lack a key ingredient and a rival holds many cards. (Only 1 character card per turn.)' },
     { ty: 'thief', face: 'thief', spec: { me: ['thief', 'egg'], b1: ['rice', 'peanut', 'egg'], b2: ['sambal', 'cucumber', 'egg'] },
@@ -5204,8 +5227,8 @@ var Tut = {
       hl: () => (ui.pick ? ['#me .nlrow'] : Tut.cardHl('swatter')), ex: (a) => a.type === 'act' && G.cards[a.card] === 'swatter', done: () => { const x = G.players[me()].nl[0]; return !!x && x.fly === null; },
       cz: '啪！蒼蠅消失了。有人放蒼蠅在你身上就盡快拍，不要拖到最後一圈。', ce: 'Splat! Swat flies as soon as they land. Do not wait until the final round.' },
     { ty: 'fan', face: 'fan', spec: { me: ['fan', 'egg'], b1: ['egg', 'egg'], b2: ['sambal', 'egg'], nl: [[0, 'nl2', 'fly'], [1, 'nl1', null]] },
-      zh: (n) => '🪭【風扇】把你椰漿飯上的蒼蠅，吹到別人的椰漿飯上！\n一邊救自己，一邊整對手，比拍子更爽。雙擊風扇，把蒼蠅吹給 ' + n[1] + '！', en: (n) => '🪭 [Fan] Blows the fly off YOUR Nasi Lemak onto a rival\'s!\nSave yourself AND hurt a rival: better than a swatter. Double-tap the Fan and blow it onto ' + n[1] + '!',
-      hl: () => (ui.pick ? ['.pl.opp'] : Tut.cardHl('fan')), ex: (a) => a.type === 'act' && G.cards[a.card] === 'fan' ? (a.target === 1 ? true : { zh: '請選第一位對手', en: 'Pick the first rival' }) : false, done: () => Tut.card('fan') === null,
+      zh: (n) => '🪭【風扇】把你椰漿飯上的蒼蠅，吹到別人的椰漿飯上！一邊救自己，一邊整對手。\n雙擊風扇，畫面會變暗，只留下能選的東西。接著有兩種方法吹給 ' + n[1] + '：\n① 拖曳：按住你的蒼蠅，拖到他的椰漿飯再放開（箭頭會跟著手指）\n② 點選：點一下蒼蠅，再點他的椰漿飯（只有一隻蒼蠅時直接點目標就行）', en: (n) => '🪭 [Fan] Blows the fly off YOUR Nasi Lemak onto a rival\'s! Save yourself AND hurt a rival.\nDouble-tap the Fan: the table dims and only what you can pick stays bright. Then blow it onto ' + n[1] + ' either way:\n① Drag: press and hold your fly, drag it onto their Nasi Lemak and let go (an arrow follows your finger)\n② Tap: tap the fly, then tap their Nasi Lemak (with one fly, just tap the target)',
+      hl: () => (ui.pick ? ['#me .nlc.picksrc', '.pl.opp .nlc.pickable'] : Tut.cardHl('fan')), ex: (a) => a.type === 'act' && G.cards[a.card] === 'fan' ? (a.target === 1 ? true : { zh: '請選第一位對手', en: 'Pick the first rival' }) : false, done: () => Tut.card('fan') === null,
       cz: '呼～蒼蠅飛走了！風扇一石二鳥，有蒼蠅在身上時優先考慮它。', ce: 'Whoosh! Two birds with one stone. Prefer it over the swatter when a fly sits on you.' },
     { ty: 'oyen', face: 'oyen', spec: { me: ['oyen', 'egg'], b1: ['egg', 'egg'], b2: ['sambal', 'egg'], nl: [[0, 'nl2', null]], crow: 0 },
       zh: () => '🐱【小黃貓】直接吃掉你面前的烏鴉，不用丟食材！\n烏鴉又來搗亂了。雙擊小黃貓，讓牠大吃一頓！（場上沒有烏鴉時，牠可以讓你免費重抽 1 張）', en: () => '🐱 [Si Oyen] Eats the crow in front of you, no ingredient needed!\nThe crow is back. Double-tap Si Oyen! (With no crow on the table it gives a free redraw.)',
@@ -6870,11 +6893,11 @@ const TUT_MS = {
  L1: '👵 [Mak Cik] Buat 1 Nasi Lemak daripada 3 bahan BERBEZA sahaja (mesti ada nasi atau ayam)!\nKamu ada 4 jenis sahaja. Tekan dua kali Mak Cik, selepas itu pilih nasi, telur dan kacang!',
  L2: '📦 [Pemborong] Dedah 3 kad teratas timbunan kad. Bahan kamu simpan semua; yang lain dipulangkan dan dikocok ke dalam timbunan kad!\nTekan dua kali Pemborong dan lihat apa kamu dapat!',
  L3: '🚚 [Pembekal] Umumkan satu bahan: setiap lawan mesti serah SEMUANYA pada kamu!\nIntai dahulu: lawan ada kacang paling banyak. Main kad ini dan pilih kacang!',
- L4: (n) => '👮 [Pegawai] Lihat tangan lawan dan ambil 2 kad! Selepas lihat, kamu mesti ambil.\n' + n[1] + ' ada kad paling banyak, termasuk yang kamu tiada. Tekan dua kali Pegawai, pilih dia dan ambil 2!',
+ L4: (n) => '👮 [Pegawai] Lihat tangan lawan dan ambil 2 kad! Selepas lihat, kamu mesti ambil.\n' + n[1] + ' ada kad paling banyak, termasuk yang kamu tiada. Tekan dua kali Pegawai (meja jadi gelap, hanya sasaran yang sah kekal terang), pilih dia dan ambil 2!',
  L5: '🦹 [Pencuri] Pilih sehingga 3 pemain dan curi 1 kad buta daripada setiap orang!\nTekan dua kali Pencuri, pilih kedua-dua lawan (atau tekan "🎲 Rawak") dan sahkan!',
  L6: (n) => '🪰 [Lalat] Hinggapkan pada Nasi Lemak lawan dan yang itu tidak dapat markah!\n' + n[1] + ' dan ' + n[2] + ' kedua-duanya ada satu. Tekan dua kali Lalat dan pilih mahu hinggap di mana!',
  L7: '🥄 [Pemukul Lalat] Buang lalat daripada Nasi Lemak KAMU!\nLihat, lalat tutup Nasi Lemak kamu sehingga tidak boleh dapat markah. Tekan dua kali Pemukul dan pukul dia!',
- L8: (n) => '🪭 [Kipas] Tiup lalat daripada Nasi Lemak Kamu ke Nasi Lemak lawan!\nSelamatkan diri DAN susahkan lawan: lebih hebat daripada pemukul. Tekan dua kali Kipas dan tiup ke ' + n[1] + '!',
+ L8: (n) => '🪭 [Kipas] Tiup lalat daripada Nasi Lemak Kamu ke Nasi Lemak lawan! Selamatkan diri DAN susahkan lawan.\nTekan dua kali Kipas: meja jadi gelap dan hanya yang boleh dipilih kekal terang. Kemudian tiup ke ' + n[1] + ' dengan salah satu cara:\n① Seret: tekan dan tahan lalat kamu, seret ke Nasi Lemak dia dan lepaskan (anak panah mengikut jari)\n② Tekan: tekan lalat, kemudian tekan Nasi Lemak dia (kalau ada satu lalat sahaja, tekan sasaran terus)',
  L9: '🐱 [Si Oyen] Makan gagak di depan kamu, tidak perlu beri bahan!\nGagak datang semula. Tekan dua kali Si Oyen! (Kalau tiada gagak di meja, kamu boleh tukarkan kepada 1 kad percuma daripada timbunan kad.)'
 };
 const TUT_MS_CZ = [
@@ -7601,6 +7624,173 @@ async function loadRefBoard() {
   try { const j = await (await fetch('/api/leaderboard?kind=ref')).json(); REFB = j.rows || []; if (ui.modal === 'events') { const m = document.querySelector('#modal .box'); if (m) { const keep = m.scrollTop; m.innerHTML = evPageHTML(); m.scrollTop = keep; } } } catch (e) { /* ignore */ }
 }
 { const oem = openEventsModal; openEventsModal = function () { const r = oem(); loadRefBoard(); return r; }; }
+
+/* ===== v45: target-picking with a dimmed table; the Fan can be dragged (curvy Hearthstone-style arrow) or clicked ===== */
+Object.assign(I18N.zh, {
+  pickFanDrag: '🪭 拖動你的蒼蠅到對手的椰漿飯（或點蒼蠅再點目標）',
+  pickFanDrag2: '🪭 拖到目標放開，或點一下目標',
+  pickFanFirst: '先點一下你要吹走的蒼蠅（或直接按住牠拖過去）',
+  pickFanMiss: '要放在對手「沒有蒼蠅」的椰漿飯上喔'
+});
+Object.assign(I18N.en, {
+  pickFanDrag: '🪭 Drag your fly onto a rival Nasi Lemak (or tap fly, then target)',
+  pickFanDrag2: '🪭 Drop it on a target, or tap the target',
+  pickFanFirst: 'Tap the fly you want to blow away first (or press and drag it straight onto a target)',
+  pickFanMiss: 'Drop it on a rival Nasi Lemak that has no fly'
+});
+Object.assign(I18N.ms, {
+  pickFanDrag: '🪭 Seret lalat kamu ke Nasi Lemak lawan (atau tekan lalat, kemudian sasaran)',
+  pickFanDrag2: '🪭 Lepaskan di sasaran, atau tekan sasaran',
+  pickFanFirst: 'Tekan lalat yang mahu ditiup dahulu (atau tekan dan seret terus ke sasaran)',
+  pickFanMiss: 'Lepaskan di atas Nasi Lemak lawan yang tiada lalat'
+});
+
+/* ---- 1. the Fan starts a "fan" pick: own flies are the sources, rival fly-free Nasi Lemak are the targets ---- */
+function startFanPick(fl, act) {
+  const m = me(); const P = G.players[m];
+  const okT = (p, i) => p !== m && G.players[p] && !G.players[p].left && G.players[p].nl[i] && G.players[p].nl[i].fly === null;
+  startPick({ kind: 'fan', hint: t('pickFanDrag'), flies: fl.slice(), src: fl.length === 1 ? fl[0] : null,
+    filter: okT, own: (i) => !!(P.nl[i] && P.nl[i].fly !== null),
+    done: (idx, p, i) => act({ idx, target: p, tidx: i }) });
+}
+
+/* ---- 2. dim everything that cannot be picked, for every special card ---- */
+const applyPick0 = applyPick;
+applyPick = function () {
+  applyPick0();
+  const pk = ui.pick; const b = document.body;
+  $$('.picksrc,.picksel').forEach((e) => e.classList.remove('picksrc', 'picksel'));
+  if (pk && pk.kind === 'fan') {
+    const m = me();
+    if (pk.src !== null && pk.src !== undefined && !pk.own(pk.src)) pk.src = null;
+    $$('.nlc').forEach((el) => {
+      const p = +el.dataset.p; const i = +el.dataset.i;
+      if (p === m && pk.own(i)) { el.classList.add('picksrc'); if (pk.src === i) el.classList.add('picksel'); }
+      else if (pk.filter(p, i)) el.classList.add('pickable');
+    });
+    pk.hint = t(pk.src !== null && pk.src !== undefined ? 'pickFanDrag2' : 'pickFanDrag');
+    updateHint();
+  }
+  b.classList.toggle('picking', !!pk);
+  b.classList.toggle('pickfan', !!pk && pk.kind === 'fan');
+  let d = $('#pkdim');
+  if (pk && !(typeof Tut !== 'undefined' && Tut.on)) { /* the tutorial draws its own dim with holes */
+    if (!d) { d = document.createElement('div'); d.id = 'pkdim'; d.setAttribute('data-act', 'pickcancel'); document.body.appendChild(d); }
+  } else if (d) d.remove();
+};
+
+/* ---- 3. click flow (kept): tap your fly to choose it, then tap the target ---- */
+let fanEnd = 0;
+function fanFinish(idx, p, i) {
+  const pk = ui.pick; if (!pk) return;
+  ui.pick = null; ui.drag = null; ui.dirty = false; renderGame(); pk.done(idx, p, i);
+}
+document.addEventListener('click', (e) => {
+  const pk = ui.pick; if (!pk || pk.kind !== 'fan' || !G || screen !== 'game') return;
+  if (Date.now() - fanEnd < 120) { e.stopPropagation(); e.preventDefault(); return; }
+  const n = e.target.closest('.nlc'); if (!n) return;
+  if (n.classList.contains('picksrc')) { e.stopPropagation(); pk.src = +n.dataset.i; snd('flip'); applyPick(); return; }
+  if (n.classList.contains('pickable')) {
+    e.stopPropagation();
+    if (pk.src === null || pk.src === undefined) { bad('pickFanFirst', $('#me .nlc.picksrc')); return; }
+    fanFinish(pk.src, +n.dataset.p, +n.dataset.i);
+  }
+}, true);
+
+/* ---- 4. drag flow: a curvy, living arrow from the fly to the pointer ---- */
+let fd = null;
+const NS = 'http://www.w3.org/2000/svg';
+function flyOrigin(el) {
+  const f = $('.flyov', el) || el; const r = f.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+function fanStart(e) {
+  const svg = document.createElementNS(NS, 'svg'); svg.id = 'fanarrow'; svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%');
+  svg.innerHTML = '<defs><linearGradient id="fagr" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd24d"/><stop offset="1" stop-color="#e5442a"/></linearGradient></defs>' +
+    '<path class="fa-out" fill="none"/><path class="fa-in" fill="none"/><path class="fa-head"/>';
+  document.body.appendChild(svg);
+  fd.svg = svg; fd.pOut = $('.fa-out', svg); fd.pIn = $('.fa-in', svg); fd.pHead = $('.fa-head', svg);
+  fd.px = e.clientX; fd.py = e.clientY; fd.ex = fd.sx; fd.ey = fd.sy; fd.c1 = null; fd.c2 = null; fd.t0 = performance.now();
+  fd.started = true; ui.drag = fd; ui.sel = null;
+  fd.el.classList.add('fandrag'); document.body.classList.add('fandragging');
+  if (ui.pick) ui.pick.src = fd.idx;
+  $$('.picksel').forEach((x) => x.classList.remove('picksel')); fd.el.classList.add('picksel');
+  snd('flip'); if (navigator.vibrate) { try { navigator.vibrate(12); } catch (x) { /* ignore */ } }
+  fd.raf = requestAnimationFrame(fanTick);
+}
+function fanHover(x, y) {
+  const el = document.elementFromPoint(x, y); const n = el && el.closest ? el.closest('.nlc.pickable') : null;
+  if (fd.hov !== n) { if (fd.hov) fd.hov.classList.remove('fanhov'); fd.hov = n; if (n) { n.classList.add('fanhov'); snd('flip'); } }
+  return n;
+}
+function fanTick(now) {
+  if (!fd || !fd.started) return;
+  const o = flyOrigin(fd.el); const S = o; let E = { x: fd.px, y: fd.py };
+  if (fd.hov) { const r = fd.hov.getBoundingClientRect(); const T = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; E = { x: E.x + (T.x - E.x) * 0.55, y: E.y + (T.y - E.y) * 0.55 }; }
+  fd.ex += (E.x - fd.ex) * 0.5; fd.ey += (E.y - fd.ey) * 0.5; /* the tip follows the finger with a little rubber-band */
+  const dx = fd.ex - S.x; const dy = fd.ey - S.y; const len = Math.hypot(dx, dy) || 1; const ux = dx / len; const uy = dy / len; const nx = -uy; const ny = ux;
+  const tt = (now - fd.t0) / 1000;
+  /* the bow of the arrow: swings to the side of the pointer's travel, like a hanging rope pulled taut */
+  const bow = Math.min(len * 0.28, 90) * (ux >= 0 ? -1 : 1);
+  const t1 = { x: S.x + dx * 0.3 + nx * bow * 1.4, y: S.y + dy * 0.3 + ny * bow * 1.4 };
+  const t2 = { x: S.x + dx * 0.7 + nx * bow * 0.6, y: S.y + dy * 0.7 + ny * bow * 0.6 };
+  if (!fd.c1) { fd.c1 = t1; fd.c2 = t2; }
+  fd.c1 = { x: fd.c1.x + (t1.x - fd.c1.x) * 0.22, y: fd.c1.y + (t1.y - fd.c1.y) * 0.22 };
+  fd.c2 = { x: fd.c2.x + (t2.x - fd.c2.x) * 0.16, y: fd.c2.y + (t2.y - fd.c2.y) * 0.16 };
+  const N = 28; const pts = []; const amp = Math.min(9, 2 + len * 0.045);
+  for (let k = 0; k <= N; k++) {
+    const u = k / N; const a = (1 - u) * (1 - u) * (1 - u); const b = 3 * (1 - u) * (1 - u) * u; const c = 3 * (1 - u) * u * u; const d = u * u * u;
+    let x = a * S.x + b * fd.c1.x + c * fd.c2.x + d * fd.ex; let y = a * S.y + b * fd.c1.y + c * fd.c2.y + d * fd.ey;
+    const w = Math.sin(Math.PI * u) * amp * Math.sin(u * 9.5 - tt * 7.5); /* travelling ripple along the arrow */
+    x += nx * w; y += ny * w; pts.push([x, y]);
+  }
+  const dstr = pts.map((q, k) => (k ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+  /* leave room at the tip for the arrow head */
+  const last = pts[N]; const prev = pts[N - 3]; let hx = last[0] - prev[0]; let hy = last[1] - prev[1]; const hl = Math.hypot(hx, hy) || 1; hx /= hl; hy /= hl;
+  const hs = fd.hov ? 26 : 22; const bx = last[0] - hx * hs; const by = last[1] - hy * hs;
+  const body = dstr.replace(/L[\d.\-]+ [\d.\-]+$/, 'L' + bx.toFixed(1) + ' ' + by.toFixed(1));
+  fd.pOut.setAttribute('d', body); fd.pIn.setAttribute('d', body);
+  fd.pHead.setAttribute('d', 'M' + last[0].toFixed(1) + ' ' + last[1].toFixed(1) + ' L' + (bx - hy * hs * 0.62).toFixed(1) + ' ' + (by + hx * hs * 0.62).toFixed(1) + ' L' + (bx + hy * hs * 0.62).toFixed(1) + ' ' + (by - hx * hs * 0.62).toFixed(1) + ' Z');
+  fd.svg.classList.toggle('on', !!fd.hov);
+  const g = $('#fagr', fd.svg); if (g) { g.setAttribute('x1', S.x); g.setAttribute('y1', S.y); g.setAttribute('x2', fd.ex); g.setAttribute('y2', fd.ey); }
+  fd.raf = requestAnimationFrame(fanTick);
+}
+function fanClean() {
+  if (!fd) return; cancelAnimationFrame(fd.raf); if (fd.svg) fd.svg.remove(); if (fd.hov) fd.hov.classList.remove('fanhov');
+  if (fd.el) fd.el.classList.remove('fandrag'); document.body.classList.remove('fandragging'); fd = null;
+}
+document.addEventListener('pointerdown', (e) => {
+  const pk = ui.pick; if (!pk || pk.kind !== 'fan' || !G || screen !== 'game' || (e.button && e.button > 0) || fd) return;
+  const n = e.target.closest('.nlc.picksrc'); if (!n) return;
+  fd = { idx: +n.dataset.i, el: n, sx: e.clientX, sy: e.clientY, started: false, hov: null };
+});
+document.addEventListener('pointermove', (e) => {
+  if (!fd) return;
+  if (!fd.started) { if (Math.hypot(e.clientX - fd.sx, e.clientY - fd.sy) < 7) return; fanStart(e); }
+  fd.px = e.clientX; fd.py = e.clientY; fanHover(e.clientX, e.clientY);
+});
+function fanEndDrag(e, cancel) {
+  if (!fd) return; const d = fd; if (!d.started) { fd = null; return; }
+  const n = cancel ? null : fanHover(e.clientX, e.clientY); const pk = ui.pick; const idx = d.idx;
+  let miss = false;
+  if (!cancel && !n) { const el = document.elementFromPoint(e.clientX, e.clientY); miss = !!(el && el.closest && el.closest('.nlc') && !el.closest('.nlc.picksrc')); }
+  const p = n ? +n.dataset.p : 0; const i = n ? +n.dataset.i : 0;
+  fanClean(); fanEnd = Date.now(); ui.drag = null;
+  if (n && pk && pk === ui.pick) { fanFinish(idx, p, i); return; }
+  if (miss) toast(t('pickFanMiss'));
+  ui.dirty = false; renderGame();
+}
+document.addEventListener('pointerup', (e) => fanEndDrag(e, false));
+document.addEventListener('pointercancel', (e) => fanEndDrag(e, true));
+document.addEventListener('dragstart', (e) => { if (ui.pick && ui.pick.kind === 'fan') e.preventDefault(); });
+document.addEventListener('contextmenu', (e) => { if (fd && fd.started) e.preventDefault(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && fd && fd.started) { fanEndDrag(e, true); } });
+/* safety net: never leave the dim layer behind when the pick is gone or the game screen was left */
+setInterval(() => {
+  if ((!ui.pick || screen !== 'game') && !(fd && fd.started)) {
+    const d = $('#pkdim'); if (d) d.remove(); document.body.classList.remove('picking', 'pickfan');
+  }
+}, 1000);
 /* ===== v37: language picker (繁體中文 / 简体中文 / English / Bahasa Melayu) and the traditional -> simplified converter =====
    Simplified Chinese is made on the fly: every text node, title / aria-label / placeholder is converted when it appears (player names, chat and typed text are left alone). */
 let hans = load('nl_hans') === '1' || (!load('nl_hans') && !load('nl_lang') && /^zh-(cn|sg|hans)/i.test(navigator.language || '')); /* only meaningful while lang === 'zh' */
