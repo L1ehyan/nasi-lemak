@@ -117,6 +117,7 @@ function pubAcct(a) { return { id: a.id, g: a.gs ? 1 : 0, name: a.name, av: a.av
 async function loadAcct(id) { const r = await kv.get('a:' + id); const a = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; if (a && a.name && nameBad(a.name)) a.name = 'Player' + String(a.id).slice(0, 4); return a; }
 async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); const L = a.lbs; await Promise.all([kv.zadd('lb:wins', L ? L.w : a.st.wins, a.id), kv.zadd('lb:streak', L ? L.ms : a.st.maxStreak, a.id), kv.zadd('lb:daily', L ? L.dw : a.st.dailyWins, a.id), kv.zadd('lb:xp', a.st.xp || 0, a.id), kv.zadd('idx:acct', a.created || 1, a.id)]); lbDirty = true; }
 /* Board score = only games this account reported itself. Stats imported when the account was created show on the profile but never count for the boards. Old accounts are grandfathered at their current numbers the first time they report after this update. */
+const MIS_XP = { sambal: 30, swat: 30, chase: 60, trade: 60, chef: 60, flyer: 60, lowkey: 60, clean: 120, single: 120, crow: 120 }; const MIS_DAYCAP = 600; /* v50 secret recipe missions */
 const REP_GAP = +process.env.NL_REP_GAP || 8000, LB_BURST = 10, LB_BURST_MS = 600000, LB_DAYCAP = 60;
 async function authed(b) { if (!b || typeof b.token !== 'string' || b.token.length < 20 || b.token.length > 80) return null; const id = await kv.get('t:' + sha(b.token)); const a = id ? await loadAcct(id) : null; return a && a.ban ? null : a; }
 function sanitizeImport(im) {
@@ -354,6 +355,8 @@ async function handleAcct(req, res, p, ip) {
       if (WK_ON && counted) await weekAdd(a, win, packs, swat, num(b.chase, 30), num(b.trade, 30), num(b.np, 99));
       { const pl = num(b.pl, 99), np = num(b.np, 99); if (pl >= 1 && np >= 2 && (a.fr || []).length) await friendVs(a, gid, pl).catch(() => { }); }
       const dd = dn(b.day), td = Math.floor(Date.now() / 86400000); if (dd !== null && Math.abs(dd - td) <= 1) { a.fl = flameStep(a.fl, b.day); st.fb = Math.max(st.fb || 0, a.fl.best); } { const em = evNow(); const gxp = num(b.gx, 160); const ex = em ? Math.round(gxp * (em.mult - 1)) : 0; st.xp = Math.min(60000, (st.xp || 0) + num(b.xp, 400) + ex); } st.qd = Math.min(800, (st.qd || 0) + num(b.qd, 10));
+      /* v50: secret recipe mission: the client says which mission it took and whether it was done, the server owns the XP table, halves it for games with no other human, and caps the day */
+      let mx = 0; { const mid = String(b.mi || ''); if (b.mo === 1 && counted && !b.daily && Object.prototype.hasOwnProperty.call(MIS_XP, mid)) { if (!a.mxd || a.mxd.d !== twp) a.mxd = { d: twp, n: 0 }; mx = Math.max(0, Math.min(Math.round(MIS_XP[mid] * (b.hu === 0 ? 0.5 : 1)), MIS_DAYCAP - a.mxd.n)); if (mx > 0) { a.mxd.n += mx; st.xp = Math.min(60000, (st.xp || 0) + mx); st.mc = Math.min(9999, (st.mc || 0) + 1); } } }
       if (win) { st.wins = Math.min(st.wins + 1, st.played); st.streak++; st.maxStreak = Math.max(st.maxStreak, st.streak); if (turns && (!st.best || turns < st.best)) st.best = turns; } else st.streak = 0;
       if (counted) { if (win) { L.w++; L.cs++; L.ms = Math.max(L.ms, L.cs); } else L.cs = 0; }
       st.packs += packs; st.swat += swat; st.chase += num(b.chase, 30); st.trade += num(b.trade, 30); st.maxPacks = Math.max(st.maxPacks, packs); st.maxSwat = Math.max(st.maxSwat, swat);
@@ -371,11 +374,11 @@ async function handleAcct(req, res, p, ip) {
       let ms = null; { const sn2 = seasonAt(); if (sn2.n && a.se && a.se.k === sn2.key) { const sm = a.sm && a.sm.k === sn2.key ? a.sm : (a.sm = { k: sn2.key, n: 0 }); const got = []; while (sm.n < SE_MS.length && a.se.pts >= SE_MS[sm.n].p) { got.push(SE_MS[sm.n]); st.xp = Math.min(60000, (st.xp || 0) + SE_MS[sm.n].xp); sm.n++; } if (got.length) ms = got; } }
       if (a.dc && DC_BOT && Date.now() - (a.dcs || 0) > 3600000) { a.dcs = Date.now(); dcSyncRoles(a).catch(() => { }); }
       /* v46: recent games (newest last, 60 kept): shown in the profile and handy when a player says "my win did not count" */
-      { const gh = a.gh || (a.gh = []); gh.push({ t: Date.now(), w: win ? 1 : 0, k: packs, s: swat, n: Math.min(turns, 999), pl: num(b.pl, 99), np: num(b.np, 99), hu: b.hu === 0 ? 0 : 1, d: dayD ? 1 : 0, c: counted ? 1 : 0, x: num(b.xp, 400), ds: dayD || '' }); while (gh.length > 60) gh.shift(); }
+      { const gh = a.gh || (a.gh = []); gh.push({ t: Date.now(), w: win ? 1 : 0, k: packs, s: swat, n: Math.min(turns, 999), pl: num(b.pl, 99), np: num(b.np, 99), hu: b.hu === 0 ? 0 : 1, d: dayD ? 1 : 0, c: counted ? 1 : 0, x: num(b.xp, 400) + mx, ds: dayD || '' }); while (gh.length > 60) gh.shift(); }
       await saveAcct(a); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.season; delete lbCache.week;
       if (dayD && a.dd && a.dd.d === dayD) { const rk = await kv.zrank('lb:dd:' + dayD, a.id).catch(() => null); if (rk !== null && rk !== undefined) dr = { r: rk + 1, n: await kv.zcard('lb:dd:' + dayD).catch(() => 0) }; }
       await kv.set('g:' + a.id + ':' + gid, '1', 604800);
-      return jsonRes(res, 200, { acct: pubAcct(a), dr, rw, ms, fe: feNew });
+      return jsonRes(res, 200, { acct: pubAcct(a), dr, rw, ms, fe: feNew, mx });
     }
     return jsonRes(res, 404, { err: 'nf' });
   };
