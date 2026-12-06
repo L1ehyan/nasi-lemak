@@ -1489,12 +1489,6 @@ body.fandragging,body.fandragging *{cursor:grabbing!important;-webkit-user-selec
 }
 /* v49: long labels in the settings list wrap instead of running out of the box */
 .morelist .btn{white-space:normal;box-sizing:border-box;max-width:100%;line-height:1.35}
-/* v49a: timed arena */
-.artab{display:grid;gap:5px;margin:8px 0}.arwrow{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:10px;background:#fff8}.arwrow.arme{border-color:var(--accent);background:#fff3e6}.arwrow.artop{font-weight:800}
-.arrk{width:24px;text-align:center;font-weight:800}.arnm{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arnm small{font-weight:400;opacity:.65}.arpt{font-weight:800;white-space:nowrap}.arpt i{color:#2a8f4f;font-style:normal;margin-left:6px;font-size:.85em}
-.arleft{font-size:1.05em;margin:4px 0}.arleft b,.arrt b{font-variant-numeric:tabular-nums}.arfin{font-weight:700;margin:6px 0}.arstarts{margin-top:8px}.arrt{font-weight:700;margin:10px 0 2px}.arres{margin-top:6px}
-#archip{position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top,0px));padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:#fffdf6e6;font:700 12px/1.4 inherit;color:inherit;box-shadow:0 1px 4px #0002;cursor:pointer}#archip.end{opacity:.6}
-.rbadge.ar{background:#ffe9b8;color:#7a4a00}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>
@@ -3553,7 +3547,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
-  { v: 'v49', d: '2026-12-08', zh: ['📲 推播通知：登入後到「更多設定 → 推播通知」開啟，關掉網頁、鎖住手機也能收到。可以分開開關四種：好友邀請你進房間、輪到你出牌、好友請求／好牌品、每日提醒（晚上 7 點，今天還沒打每日挑戰才提醒），還有測試按鈕。iPhone 要先「加入主畫面」再從圖示開啟才能用', '🏟 限時擂台：房主在房間大廳可以開 30／60／120 分鐘的擂台，期間內在這個房間打的每一局依名次計分（第 1 名 5 分、第 2 名 3 分、第 3 名 2 分、其他 1 分），有倒數和排行，時間到公布冠軍。時間到時正在打的那一局會打完並計入，之後不能再開新局；公開房間列表會顯示擂台標籤', '大廳導覽加入推播與擂台的說明'], en: ['📲 Push notifications: after signing in, turn them on under More settings → Push notifications and you get alerts even with the page closed or the phone locked. Four kinds can be switched on or off separately: a friend invites you to a room, it is your turn, friend requests / good-sport thumbs-ups, and a daily reminder (7 pm, only if you have not played the daily challenge). There is a test button. On iPhone, add the game to the Home Screen first and open it from the icon', '🏟 Timed arena: the host of a room can open a 30 / 60 / 120-minute arena in the room lobby. Every game played in the room meanwhile scores by place (1st 5, 2nd 3, 3rd 2, everyone else 1), with a countdown and a board, and the champion is announced when time is up. A game already running at that moment is finished and counted; no new game can start after it. Public room lists show an arena tag', 'The lobby tour covers push alerts and the arena'] },
+  { v: 'v49', d: '2026-12-08', zh: ['📲 推播通知：登入後到「更多設定 → 推播通知」開啟，關掉網頁、鎖住手機也能收到。可以分開開關四種：好友邀請你進房間、輪到你出牌、好友請求／好牌品、每日提醒（晚上 7 點，今天還沒打每日挑戰才提醒），還有測試按鈕。iPhone 要先「加入主畫面」再從圖示開啟才能用', '大廳導覽加入推播的說明'], en: ['📲 Push notifications: after signing in, turn them on under More settings → Push notifications and you get alerts even with the page closed or the phone locked. Four kinds can be switched on or off separately: a friend invites you to a room, it is your turn, friend requests / good-sport thumbs-ups, and a daily reminder (7 pm, only if you have not played the daily challenge). There is a test button. On iPhone, add the game to the Home Screen first and open it from the icon', 'The lobby tour covers push alerts'] },
   { v: 'v48', d: '2026-12-08', zh: ['🏠 大廳改版：整個版面重新整理，一個畫面就能看到所有東西。最大的橘色按鈕是「跟 AI 對戰」，創建房間和遊戲大廳在下面；你的資料、等級、火花、任務併成一張卡；每日挑戰、每日殘局、新手任務收進「今日」；限時加成、賽季、每週挑戰、活動變成一排小標籤', '📱 手機底部多了分頁列（玩／排行／好友／我），⚙ 設定移到上方；電腦版改成兩欄，左邊玩法、右邊資料與今日', '🎓 玩過 3 場以上的人，新手教學會縮成一行小按鈕；原本的功能與按鈕位置以外的行為都沒有改變'], en: ['🏠 New lobby layout: everything fits on one screen now. The big orange button is "Play vs AI", with Create room and the game lobby right below. Your profile, level, flame and quests share one card; the daily challenge, daily puzzle and newcomer quests sit in a "Today" list; bonus XP, season, weekly challenge and events became one row of small chips', '📱 Phones get a bottom tab bar (Play / Ranks / Friends / Me) and the ⚙ settings button moved to the top; on desktop the lobby is two columns, with play on the left and your info and Today on the right', '🎓 After 3 games the tutorial shrinks to a one-line button. Nothing else about how the buttons work has changed'] },
   { v: 'v47', d: '2026-12-08', zh: ['🎊 新增「節慶限定外觀」：農曆新年、開齋節、中秋節、聖誕節期間，登入並玩完 1 場，就永久拿到該節慶的牌背和桌布（外觀收集裡選用，活動頁看倒數）', '🧩 新增「每日殘局」：每天一題燒腦謎題，兩位對手的牌攤開並定格，在限定回合內做出 1 份椰漿飯；每題都經電腦驗證一定解得開，有簡單／普通／困難，可按提示、上一步、重來，連續解題累積天數'], en: ['🎊 New festival-only looks: during Lunar New Year, Hari Raya, Mid-Autumn and Christmas, log in and finish 1 game to keep that festival\'s card back and table cloth for good (pick them in Looks; the Events page has the countdown)', '🧩 New daily puzzle: one brain-teaser a day. Both opponents\' hands are face up and frozen, and you make 1 Nasi Lemak within the turns given. Every puzzle is checked to be solvable; Easy / Medium / Hard, with Hint, Undo and Restart, and a day streak'] },
   { v: 'v46', d: '2026-12-08', zh: ['📜 個人資料新增「歷史對局」：看得到最近 60 場的勝負、名次、對手是電腦還是真人、做了幾份椰漿飯、打了幾隻蒼蠅，登入帳號的紀錄換裝置也看得到', '🐛 修好「每日挑戰贏了卻顯示失敗」：挑戰在午夜（台灣時間）前開始、午夜後才打完，現在會算在開始的那一天', '🛠 修好「同時有好幾個請求時，偶爾漏算一場勝場」，排行榜的「今日勝場」不會再少算', '🔊 用蒼蠅拍打蒼蠅時，會有「啪！」的拍擊音效', '👮 被管理員翻牌時，畫面會出現一個小動畫：管理員的頭像和警官牌，放大鏡掃過你的牌，被拿走的牌飛走，一眼就看得出是誰在查你的牌'], en: ['📜 New \"History\" tab in your profile: your last 60 games with result, placement, bots or real players, packs made and flies swatted. Signed-in players see it on any device', '🐛 Fixed \"won the daily challenge but it says failed\": a challenge started before midnight (Taiwan time) and finished after it now counts for the day it started', '🛠 Fixed an occasional missed win when several requests arrived together; \"Wins today\" no longer under-counts', '🔊 Swatting a fly with the Swatter now makes a proper SMACK', '👮 When the Officer goes through your hand a short scene plays: the officer\'s avatar and the Officer card, a magnifier sweeping over your cards and the taken ones flying away, so you see who is checking your hand at a glance'] },
@@ -5844,7 +5838,7 @@ function tourSteps() {
   S.push({ s: '.seasonchip:not(.wkchip):not(.evchip)', t: P('🏆 賽季', '🏆 Musim', '🏆 Season'), x: (function () { const lock = !!document.querySelector('.seasonchip.lock'); return lock ? P('賽季是每個月一季的排行榜，目前還鎖著，玩家人數達到門檻就會自動開跑。點進去看解鎖進度，邀請朋友來玩可以讓它更快開始。', 'Musim ialah papan pendahulu bulanan. Ia masih terkunci dan akan dibuka sendiri bila bilangan pemain cukup. Tekan untuk lihat kemajuan; jemput rakan supaya lebih cepat.', 'A season is a monthly leaderboard. It is locked for now and opens by itself once enough players have signed up. Tap to see the progress; inviting friends gets it going sooner.') : P('每個月一季的積分排行榜。登入帳號、和真人玩贏越多分越高，賽季結算時名次靠前可以拿到永久稱號和專屬外觀。', 'Papan pendahulu bulanan. Log masuk dan menang lawan pemain sebenar untuk dapat mata. Pendahulu di hujung musim dapat gelaran kekal dan rupa istimewa.', 'A monthly points leaderboard. Sign in and beat real players to earn points. Top players at the end of a season keep a special title and looks forever.'); })() });
   st('.wkchip', ['🗓 每週挑戰', '每週一換新主題，例如贏下對戰、做出椰漿飯、拍蒼蠅。點進去看週榜和獎勵，結算時前幾名和完成的人會拿到永久稱號。登入帳號才能參加。'], ['🗓 Cabaran mingguan', 'Tema baharu setiap Isnin, contohnya menang perlawanan, buat nasi lemak atau tampar lalat. Tekan untuk lihat papan mingguan dan ganjaran. Pendahulu dan yang siap dapat gelaran kekal. Perlu log masuk.'], ['🗓 Weekly challenge', 'A new theme every Monday, like winning games, making packs or swatting flies. Tap to see the weekly board and rewards. Top players and finishers get a permanent title. Sign in to take part.']);
   st('[data-act=solo]', ['🤖 跟 AI 對戰', '一個人也能玩，電腦會陪你練習。'], ['🤖 Lawan AI', 'Boleh main seorang diri, pemain komputer temankan kamu berlatih.'], ['🤖 Play vs AI', 'No friends online? Practice against computer players.']);
-  st('[data-act=create]', ['👥 創建房間', '開一個房間，把 4 碼房間代碼或「複製連結」傳給朋友，大家一起玩。房間裡可以調整遊戲速度、電腦難度、手牌數等規則，房主還能開「限時擂台」：30／60／120 分鐘內連打幾局，依名次累積分數，時間到公布冠軍。'], ['👥 Cipta bilik', 'Buka bilik, hantar kod 4 huruf atau pautan "Salin pautan" kepada rakan. Dalam bilik kamu boleh ubah kelajuan permainan, tahap komputer, bilangan kad dan lain-lain. Hos juga boleh buka "Arena bermasa": 30/60/120 minit, mata terkumpul mengikut kedudukan dan juara diumumkan bila masa tamat.'], ['👥 Create a room', 'Open a room and send the 4-letter code or the "Copy link" link to your friends. In the room you can set the game speed, computer level, hand size and more. The host can also open a "Timed arena": 30 / 60 / 120 minutes of games with points by place, and a champion when time is up.']);
+  st('[data-act=create]', ['👥 創建房間', '開一個房間，把 4 碼房間代碼或「複製連結」傳給朋友，大家一起玩。房間裡可以調整遊戲速度、電腦難度、手牌數等規則。'], ['👥 Cipta bilik', 'Buka bilik, hantar kod 4 huruf atau pautan "Salin pautan" kepada rakan. Dalam bilik kamu boleh ubah kelajuan permainan, tahap komputer, bilangan kad dan lain-lain.'], ['👥 Create a room', 'Open a room and send the 4-letter code or the "Copy link" link to your friends. In the room you can set the game speed, computer level, hand size and more.']);
   st('[data-act=rooms]', ['🌐 遊戲大廳', '看別人公開的房間，點一下就能加入。朋友給你 4 碼房間代碼的話，也是進到這裡輸入。'], ['🌐 Lobi permainan', 'Lihat bilik awam orang lain dan sertai dengan satu tekan. Kalau rakan beri kod 4 huruf, taip di sini juga.'], ['🌐 Game lobby', 'Browse public rooms and join with one tap. If a friend gave you a 4-letter room code, you type it in here too.']);
   st('[data-act=daily]', ['📅 每日挑戰', '全世界同一副牌、同樣的對手，比誰的椰漿飯分數高。每天 1 次，登入帳號的成績會上今日挑戰榜。'], ['📅 Cabaran harian', 'Dek dan lawan yang sama untuk seluruh dunia. Siapa skor tertinggi? Sekali sehari, papan hari ini untuk pemain log masuk.'], ['📅 Daily challenge', 'The same deck and the same opponents for the whole world: whose Nasi Lemak scores highest? Once a day, and signed-in players land on today\'s board.']);
   st('#pzbtn', ['🧩 每日殘局', '每天一題的燒腦小謎題：兩位對手的牌全部攤開、而且定格不動，你要在限定回合內做出 1 份椰漿飯。每題都經過電腦驗證一定解得開，卡關可以按「提示」，連續解題會累積天數。'], ['🧩 Teka-teki harian', 'Satu teka-teki sehari: kad kedua-dua lawan dibuka dan beku, kamu perlu buat 1 Nasi Lemak dalam pusingan yang diberi. Setiap teka-teki disahkan boleh diselesaikan; tersekat? Tekan "Petunjuk". Selesaikan berturut-turut untuk kumpul hari.'], ['🧩 Daily puzzle', 'One brain-teaser a day: both opponents\' hands are face up and frozen, and you must make 1 Nasi Lemak within the turns given. Every puzzle is checked to be solvable; stuck? Tap Hint. Solve on consecutive days to build a streak.']);
@@ -8543,7 +8537,7 @@ checkRejoin = async function () {
   await checkRejoin48();
   try { const r = document.getElementById('rejb'), m = document.querySelector('.lbgrid > .modes'); if (r && m && r.nextElementSibling !== m) m.parentNode.insertBefore(r, m); } catch (e) { /* ignore */ }
 };
-/* ===== v49: push notifications (this file) and the timed arena (v49a.js) =====
+/* ===== v49: push notifications =====
    Push: the server holds a VAPID key and sends Web Push messages; the service worker (sw.js) shows them.
    Here: the switch in "More settings", the four kinds you can turn on or off, a test button, and the housekeeping
    that keeps the right account attached to this device (login, logout, language). */
@@ -8685,131 +8679,6 @@ try {
     if (d.k === 'inv' && d.room && screen === 'start' && tok) { if (!(typeof code !== 'undefined' && code === d.room)) { ui.step = 'mode'; joinRoom(d.room); } }
   });
 } catch (e) { /* ignore */ }
-/* ===== v49a: timed arena (限時擂台) =====
-   The host of a room opens an arena for 30 / 60 / 120 minutes. Every game played in the room while it runs scores points by finishing place
-   (1st 5, 2nd 3, 3rd 2, everyone else 1); a game that is already running when time runs out is finished and counted, no new game can start.
-   Everything lives in the room document (room.ar), so it needs no server code: the host writes it after each game, everybody reads it. */
-Object.assign(I18N.zh, {
-  arT: '限時擂台', arHint: '房主開一段時間，大家在這個房間連打幾局，依名次累積分數，時間到公布冠軍。', arStart: '開始擂台', arMin: '{0} 分鐘', arAgain: '再開一場',
-  arLeft: '剩', arEnd: '提前結束擂台', arEnded: '擂台結束', arChamp: '冠軍', arNone: '還沒有人打完一局，開始玩吧！', arWait: '房主還沒有開啟擂台。',
-  arRule: '每局依名次給分：第 1 名 5 分、第 2 名 3 分、第 3 名 2 分，其他 1 分。時間到之前已經開始的那一局會打完並計入，之後不能再開新局。',
-  arSub: '{0} 勝／{1} 局', arClosed: '擂台時間到了，不能再開新局。', arResT: '擂台積分', arStarted: '擂台開始了！', arChip: '擂台', arRankN: '第 {0} 名', arBoard: '擂台排行', arOver: '擂台已經結束，房主可以再開一場。', arFinalT: '🏆 擂台結束', arBy: '共 {0} 局', arTag: '擂台', arLeftMin: '剩 {0} 分'
-});
-Object.assign(I18N.en, {
-  arT: 'Timed arena', arHint: 'The host opens an arena for a set time. Everyone plays several games in this room, points add up by finishing place, and the champion is announced when time is up.', arStart: 'Start arena', arMin: '{0} min', arAgain: 'Start another',
-  arLeft: 'Left', arEnd: 'End arena now', arEnded: 'Arena over', arChamp: 'Champion', arNone: 'Nobody has finished a game yet. Go play!', arWait: 'The host has not opened an arena.',
-  arRule: 'Points by finishing place each game: 1st 5, 2nd 3, 3rd 2, everyone else 1. A game already running when time is up is finished and counted; no new game can start after that.',
-  arSub: '{0} wins / {1} games', arClosed: 'The arena time is up, no new game can start.', arResT: 'Arena points', arStarted: 'The arena has started!', arChip: 'Arena', arRankN: 'No. {0}', arBoard: 'Arena board', arOver: 'The arena is over. The host can start another.', arFinalT: '🏆 Arena over', arBy: '{0} games', arTag: 'Arena', arLeftMin: '{0} min left'
-});
-Object.assign(I18N.ms, {
-  arT: 'Arena bermasa', arHint: 'Hos membuka arena untuk tempoh tertentu. Semua bermain beberapa pusingan dalam bilik ini, mata terkumpul mengikut kedudukan, dan juara diumumkan bila masa tamat.', arStart: 'Mula arena', arMin: '{0} min', arAgain: 'Mula lagi',
-  arLeft: 'Baki', arEnd: 'Tamatkan arena', arEnded: 'Arena tamat', arChamp: 'Juara', arNone: 'Belum ada yang habis satu pusingan. Jom main!', arWait: 'Hos belum membuka arena.',
-  arRule: 'Mata mengikut kedudukan setiap pusingan: ke-1 5, ke-2 3, ke-3 2, selebihnya 1. Pusingan yang sedang berjalan bila masa tamat akan dihabiskan dan dikira; tiada pusingan baharu selepas itu.',
-  arSub: '{0} menang / {1} pusingan', arClosed: 'Masa arena tamat, tiada pusingan baharu.', arResT: 'Mata arena', arStarted: 'Arena bermula!', arChip: 'Arena', arRankN: 'No. {0}', arBoard: 'Papan arena', arOver: 'Arena sudah tamat. Hos boleh mula lagi.', arFinalT: '🏆 Arena tamat', arBy: '{0} pusingan', arTag: 'Arena', arLeftMin: 'Baki {0} min'
-});
-
-const AR_PTS = [5, 3, 2], AR_MINS = [30, 60, 120];
-const arA = () => (room && room.ar && room.ar.on ? room.ar : null);
-const arLive = () => { const a = arA(); return !!(a && !a.done); };
-function arFmt(ms) { const s0 = Math.max(0, Math.ceil(ms / 1000)); const h = Math.floor(s0 / 3600), m = Math.floor((s0 % 3600) / 60), s = s0 % 60; return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(s).padStart(2, '0'); }
-function arSorted(a) {
-  const b = (a && a.b) || {}; return Object.keys(b).map((id) => Object.assign({ id }, b[id])).sort((x, y) => (y.p - x.p) || (y.w - x.w) || (y.k - x.k) || (x.g - y.g));
-}
-function arRowsHTML(a, max) {
-  const L = arSorted(a); if (!L.length) return '<div class="note">' + esc(t('arNone')) + '</div>';
-  const lp = a.lp || {}; let rk = 0, prev = null;
-  return '<div class="artab">' + L.slice(0, max || 8).map((r, i) => {
-    if (!prev || r.p !== prev.p || r.w !== prev.w) rk = i + 1; prev = r;
-    const medal = rk === 1 ? '🥇' : rk === 2 ? '🥈' : rk === 3 ? '🥉' : String(rk);
-    return '<div class="arwrow' + (r.id === uid ? ' arme' : '') + (rk === 1 ? ' artop' : '') + '"><span class="arrk">' + medal + '</span>' + avatarHTML(r.av || avDefault(r.id), 28) + '<span class="arnm">' + esc(r.n || 'Player') + (r.id === uid ? ' <small>(' + esc(lang === 'zh' ? '你' : lang === 'ms' ? 'anda' : 'you') + ')</small>' : '') + '<small class="arsub">' + esc(t('arSub', r.w, r.g)) + '</small></span><span class="arpt">' + r.p + ' ' + esc(t('pts')) + (lp[r.id] ? '<i>+' + lp[r.id] + '</i>' : '') + '</span></div>';
-  }).join('') + '</div>';
-}
-const arMyRank = (a) => { const L = arSorted(a); let rk = 0, prev = null; for (let i = 0; i < L.length; i++) { if (!prev || L[i].p !== prev.p || L[i].w !== prev.w) rk = i + 1; prev = L[i]; if (L[i].id === uid) return rk; } return 0; };
-function arCardHTML() {
-  const a = arA(); let h = '<h3>🏟 ' + esc(t('arT')) + '</h3>';
-  const starts = isHost ? '<div class="row grow arstarts">' + AR_MINS.map((m) => '<button class="btn' + (a ? '' : ' primary') + '" data-act="arstart" data-v="' + m + '">' + esc((a && a.done ? t('arAgain') + ' · ' : '') + t('arMin', m)) + '</button>').join('') + '</div>' : '';
-  if (!a) return h + '<div class="note">' + esc(t('arHint')) + '</div>' + (isHost ? starts : '<div class="note">' + esc(t('arWait')) + '</div>');
-  if (a.done) {
-    const L = arSorted(a); return h + '<div class="arfin">' + esc(t('arEnded')) + (L[0] ? ' · ' + esc(t('arChamp')) + ' <b>' + esc(L[0].n || 'Player') + '</b>' : '') + ' <small>' + esc(t('arBy', a.g || 0)) + '</small></div>' + arRowsHTML(a, 8) + (isHost ? starts : '<div class="note">' + esc(t('arOver')) + '</div>');
-  }
-  return h + '<div class="arleft">⏳ ' + esc(t('arLeft')) + ' <b class="arclock">--:--</b> <small>' + esc(t('arBy', a.g || 0)) + '</small></div>' + arRowsHTML(a, 8) + '<div class="note">' + esc(t('arRule')) + '</div>' +
-    (isHost ? '<div class="row"><button class="btn sm" data-act="arend">' + esc(t('arEnd')) + '</button></div>' : '');
-}
-acts.arstart = (b) => {
-  if (!isHost || !room || soloMode) return; const m = +b.dataset.v; if (AR_MINS.indexOf(m) < 0) return; const now = Date.now();
-  db.doc(roomPath()).update({ ar: { on: 1, t0: now, until: now + m * 60000, ms: m * 60000, last: '', done: 0, g: 0, b: {}, lp: {} } }).then(() => { toast(t('arStarted')); snd('ding'); }).catch(() => { });
-};
-acts.arend = () => { if (!isHost || !arLive()) return; db.doc(roomPath()).update({ ar: Object.assign({}, room.ar, { done: 1, endAt: Date.now() }) }).catch(() => { }); };
-acts.arboard = () => { const a = arA(); if (!a) return; openModal('arboard', '<h2>🏟 ' + esc(t('arBoard')) + '</h2><div id="arbox">' + arRowsHTML(a, 10) + '</div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>'); };
-
-/* the host scores a finished game once (guarded by game id) */
-let arBusy = '';
-function arCount() {
-  const a = arA(); if (!isHost || !a || a.done || soloMode || !G || G.phase !== 'over' || !db) return; if (a.last === G.gid || arBusy === G.gid) return;
-  if (Date.now() > a.until + 30 * 60000) return; arBusy = G.gid;
-  const sc = E.score(G); const live = sc.res.filter((r) => !r.left).sort((x, y) => (y.pts - x.pts) || (y.cards - x.cards)); if (live.length < 2) return;
-  let rk = 0, prev = null; live.forEach((r, i) => { if (!prev || r.pts !== prev.pts || r.cards !== prev.cards) rk = i + 1; prev = r; r.rk = rk; });
-  const b = JSON.parse(JSON.stringify(a.b || {})); const lp = {};
-  live.forEach((r) => { const P = G.players[r.p]; if (P.bot) return; const e = b[P.id] || { n: P.name, av: P.av || '', p: 0, w: 0, g: 0, k: 0 }; const add = AR_PTS[r.rk - 1] || 1; e.n = P.name; e.av = P.av || ''; e.g++; e.k += P.nl.length; e.p += add; if (r.rk === 1) e.w++; b[P.id] = e; lp[P.id] = add; });
-  db.doc(roomPath()).update({ ar: Object.assign({}, a, { b, lp, last: G.gid, g: (a.g || 0) + 1, done: Date.now() >= a.until ? 1 : 0, endAt: Date.now() >= a.until ? Date.now() : 0 }) }).catch(() => { arBusy = ''; });
-}
-const onGameChange49 = onGameChange;
-onGameChange = function () { onGameChange49(); try { arCount(); } catch (e) { /* ignore */ } };
-const startGame49 = startGame;
-startGame = async function () {
-  const a = arA(); if (isHost && a && !a.done && Date.now() >= a.until) { toast(t('arClosed')); db.doc(roomPath()).update({ ar: Object.assign({}, a, { done: 1, endAt: Date.now() }) }).catch(() => { }); return; }
-  if (isHost && a && a.done && false) return;
-  return startGame49();
-};
-
-/* lobby card, results block, in-game chip */
-const renderLobby49 = renderLobby;
-renderLobby = function () {
-  renderLobby49();
-  try {
-    if (soloMode || !room || screen !== 'lobby') return; const bar = document.querySelector('#app .actbar'); if (!bar || document.getElementById('arcard')) return;
-    const d = document.createElement('div'); d.className = 'card2'; d.id = 'arcard'; bar.parentNode.insertBefore(d, bar); arPaint();
-  } catch (e) { /* ignore */ }
-};
-const showResults49 = showResults;
-showResults = function () {
-  showResults49();
-  try { const tb = document.querySelector('#modal table.res'); if (tb && arA() && !soloMode) { const d = document.createElement('div'); d.id = 'arres'; d.className = 'arres'; tb.insertAdjacentElement('afterend', d); arPaint(); } } catch (e) { /* ignore */ }
-};
-function arPaint() {
-  try {
-    const a = arA(); const now = Date.now();
-    /* host: close the arena when time is up and no game is running */
-    if (isHost && a && !a.done && now >= a.until + 1200 && !(room.phase === 'playing' && G && G.phase !== 'over') && db) { acts.arend(); }
-    const card = document.getElementById('arcard');
-    if (card) { const h = arCardHTML(); if (card.dataset.h !== h) { card.dataset.h = h; card.innerHTML = h; } const c = card.querySelector('.arclock'); if (c && a) c.textContent = arFmt(a.until - now); }
-    const rs = document.getElementById('arres');
-    if (rs) { if (!a) rs.remove(); else { const h = '<div class="arrt">🏟 ' + esc(t('arResT')) + (a.done ? ' · ' + esc(t('arEnded')) : ' · ' + esc(t('arLeft')) + ' <b class="arclock">' + arFmt(a.until - now) + '</b>') + '</div>' + arRowsHTML(a, 6); if (rs.dataset.h !== h) { rs.dataset.h = h; rs.innerHTML = h; } const c = rs.querySelector('.arclock'); if (c) c.textContent = arFmt(a.until - now); } }
-    const ab = document.getElementById('arbox'); if (ab && a) { const h = arRowsHTML(a, 10); if (ab.dataset.h !== h) { ab.dataset.h = h; ab.innerHTML = h; } }
-    /* little chip while playing */
-    let chip = document.getElementById('archip');
-    if (a && !a.done && screen === 'game' && !soloMode && !spec) {
-      if (!chip) { chip = document.createElement('button'); chip.id = 'archip'; chip.dataset.act = 'arboard'; document.body.appendChild(chip); }
-      const rk = arMyRank(a); const tx = '🏟 ' + arFmt(a.until - now) + (rk ? ' · ' + t('arRankN', rk) : ''); if (chip.textContent !== tx) chip.textContent = tx; chip.classList.toggle('end', a.until - now < 0);
-    } else if (chip) chip.remove();
-    /* one-time celebration for people on the board once the arena is over, shown from the lobby */
-    if (a && a.done && screen === 'lobby' && !ui.modal && ui.arShown !== a.t0 && a.b && a.b[uid]) {
-      ui.arShown = a.t0; const L = arSorted(a);
-      openModal('arfinal', '<h2>' + esc(t('arFinalT')) + '</h2><div class="arfin">' + esc(t('arChamp')) + ' <b>' + esc(L[0] ? L[0].n : '') + '</b></div>' + arRowsHTML(a, 8) + '<div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
-      try { snd('win'); confetti(); } catch (e) { /* ignore */ }
-    }
-  } catch (e) { /* ignore */ }
-}
-setInterval(arPaint, 1000);
-
-/* public room list: a small arena tag on rooms that have one running */
-const paintRooms49 = paintRooms;
-paintRooms = function () {
-  paintRooms49();
-  try {
-    (ui.rooms || []).forEach((r) => { if (!r.ar || r.ar < Date.now()) return; const el = document.querySelector('#roomlist .rcard[data-code="' + r.code + '"] .rn'); if (el && !el.querySelector('.rbadge.ar')) el.insertAdjacentHTML('beforeend', '<span class="rbadge ar">🏟 ' + esc(t('arLeftMin', Math.max(1, Math.ceil((r.ar - Date.now()) / 60000)))) + '</span>'); });
-  } catch (e) { /* ignore */ }
-};
 /* ===== v37: language picker (繁體中文 / 简体中文 / English / Bahasa Melayu) and the traditional -> simplified converter =====
    Simplified Chinese is made on the fly: every text node, title / aria-label / placeholder is converted when it appears (player names, chat and typed text are left alone). */
 let hans = load('nl_hans') === '1' || (!load('nl_hans') && !load('nl_lang') && /^zh-(cn|sg|hans)/i.test(navigator.language || '')); /* only meaningful while lang === 'zh' */
