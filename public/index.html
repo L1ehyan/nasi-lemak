@@ -1311,6 +1311,37 @@ body.fandragging,body.fandragging *{cursor:grabbing!important;-webkit-user-selec
 #fanarrow g{filter:drop-shadow(0 0 7px rgba(255,160,50,.85))}
 #fanarrow.on g{filter:drop-shadow(0 0 9px rgba(255,255,255,.95))}
 @media (prefers-reduced-motion:reduce){ #pkdim{animation:none} }
+
+/* v46: match history */
+.histsum{font-weight:700;margin:2px 0 8px;font-size:14px}body.bigtext /* v46: match history */
+.histsum{font-size:16.5px}
+.histlist{display:flex;flex-direction:column;gap:7px;max-height:50vh;overflow-y:auto;padding-right:2px}
+.histrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.histrow.w{border-left:4px solid #4caf50}.histrow.l{border-left:4px solid #b9b2a4}
+.histrow .hres{font-size:24px;flex:none}
+.histrow .hmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.histrow .hmain b{font-size:14px}body.bigtext .histrow .hmain b{font-size:16.5px}.histrow .hmain small{opacity:.7}
+.htags{display:flex;gap:4px;flex-wrap:wrap}.ht{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);opacity:.85}body.bigtext .ht{font-size:13.0px}.ht.d{background:#fff3d6;border-color:#e6c36b}.ht.off{background:#fde8e6;border-color:#e3a39c}
+.histrow .hnum{display:flex;flex-direction:column;gap:1px;font-size:12px;text-align:right;white-space:nowrap}body.bigtext .histrow .hnum{font-size:14.2px}.histrow .hxp{color:#2e8b3d;font-weight:700}
+
+/* v46: "somebody is going through your hand": avatar of the officer + Officer card, a magnifier sweeping over your cards, taken cards slide up (no text) */
+#eyefx{position:fixed;left:50%;top:38%;width:208px;margin-left:-104px;margin-top:-110px;z-index:1600;pointer-events:none;background:#fff6d8;border-radius:26px;padding:12px 12px 14px;box-shadow:0 10px 30px rgba(40,30,15,.34),0 0 0 4px rgba(255,255,255,.75);animation:eyein .4s cubic-bezier(.2,1.5,.4,1) both}
+#eyefx.out{animation:eyeout .36s ease-in both}
+@keyframes eyein{from{opacity:0;transform:translateY(14px) scale(.6)}to{opacity:1;transform:none}}
+@keyframes eyeout{to{opacity:0;transform:translateY(-12px) scale(.8)}}
+#eyefx .etop{display:flex;align-items:center;justify-content:center;gap:12px}
+#eyefx .eav{display:block;border-radius:50%;box-shadow:0 0 0 3px #c0392b;animation:eavpop .9s ease-in-out infinite}
+#eyefx .ecard{display:block;transform-origin:50% 90%;animation:ecwig .8s ease-in-out infinite}
+@keyframes ecwig{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes eavpop{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+#eyefx .efan{position:relative;height:84px;margin-top:10px}
+#eyefx .eb{position:absolute;left:50%;top:22px;margin-left:-19px;transform-origin:50% 120%;transform:translateX(calc((var(--i) - 1.5) * 34px)) rotate(calc((var(--i) - 1.5) * 7deg))}
+#eyefx .eb .card,#eyefx .eb>*{pointer-events:none}
+#eyefx .eb.tk{animation:etake .8s ease-in 1.45s both}
+#eyefx .eb.tk:nth-child(2){animation-delay:1.6s}#eyefx .eb.tk:nth-child(3){animation-delay:1.75s}
+@keyframes etake{0%{opacity:1}100%{opacity:0;transform:translateX(calc((var(--i) - 1.5) * 34px)) translateY(-78px) rotate(10deg) scale(.4)}}
+#eyefx .mag{position:absolute;left:50%;top:-6px;width:58px;height:58px;margin-left:-29px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));animation:emag 1.5s ease-in-out .2s both}
+@keyframes emag{0%{transform:translateX(-62px) rotate(-12deg)}35%{transform:translateX(0) rotate(0)}65%{transform:translateX(56px) rotate(10deg)}100%{transform:translateX(0) rotate(0)}}
+@media (prefers-reduced-motion:reduce){#eyefx *{animation-duration:0s!important}}
 </style>
 <div id="app"></div><div id="modal" class="hide"></div><div id="fx"></div><div id="banner"></div><div id="splash"><div class="spin"><img src="c/logo.webp" alt=""><h1></h1><p></p></div></div>
 <script>
@@ -1333,7 +1364,7 @@ body.fandragging,body.fandragging *{cursor:grabbing!important;-webkit-user-selec
   var sent = 0;
   function report(m) {
     if (sent >= 3 || !/^https?:$/.test(location.protocol) || window.claude) return; sent++;
-    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v45', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v46', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
   }
   window.addEventListener('error', function (e) { note(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; note('promise: ' + (r && r.message ? r.message : String(r)), '', 0, 0, r && r.stack); });
@@ -1360,7 +1391,7 @@ body.fandragging,body.fandragging *{cursor:grabbing!important;-webkit-user-selec
     }
   }
   setTimeout(check, 3800);
-  window.__nlGuard = { errs: errs, show: show, ver: 'v45' };
+  window.__nlGuard = { errs: errs, show: show, ver: 'v46' };
 })();
 </script>
 <script>(function(){
@@ -2365,7 +2396,7 @@ function hapTick() {
     hapEl.click();
   } catch (e) { /* ignore */ }
 }
-const HAP = { tap: [8], draw: [10], flip: [8], play: [18], ding: [14, 40, 14], buzz: [55], heart: [26, 70, 26], boom: [45, 40, 90], zap: [20, 30, 20, 30, 40], win: [14, 50, 14, 50, 14, 50, 40] };
+const HAP = { swat: [30, 25, 55], tap: [8], draw: [10], flip: [8], play: [18], ding: [14, 40, 14], buzz: [55], heart: [26, 70, 26], boom: [45, 40, 90], zap: [20, 30, 20, 30, 40], win: [14, 50, 14, 50, 14, 50, 40] };
 function hap(kind) {
   if (!haptic || !CAN_HAP) return;
   const pat = HAP[kind]; if (!pat) return;
@@ -2418,6 +2449,12 @@ function snd(kind) {
       const d = 1.0; const n = Math.floor(actx.sampleRate * d); const buf = actx.createBuffer(1, n, actx.sampleRate); const ch = buf.getChannelData(0); for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
       const layer = (f0, f1, f2, q, vol, peak) => { const s = actx.createBufferSource(); s.buffer = buf; const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.setValueAtTime(f0, now); bp.frequency.exponentialRampToValueAtTime(f1, now + d * .42); bp.frequency.exponentialRampToValueAtTime(f2, now + d); const g = actx.createGain(); g.gain.setValueAtTime(.0001, now); g.gain.exponentialRampToValueAtTime(vol, now + d * peak); g.gain.exponentialRampToValueAtTime(.0001, now + d); s.connect(bp); bp.connect(g); g.connect(out); s.start(now); s.stop(now + d + .05); };
       layer(300, 1700, 520, .9, .8, .3); layer(1200, 3600, 1500, 1.4, .3, .35);
+    }
+    else if (kind === 'swat') { /* a swatter: quick swish, a sharp SMACK on the table, a little squish and a dying "bzz" */
+      sweep(1400, 420, .09, 'sawtooth', .035); noise(.1, .1, 2500);
+      noise(.07, .55, 1400); sweep(240, 55, .14, 'sine', .42, .085); tone(95, .1, 'square', .08, .085);
+      sweep(520, 130, .1, 'triangle', .1, .12); noise(.06, .12, 600);
+      sweep(330, 80, .3, 'sawtooth', .045, .14);
     }
     else if (kind === 'win') { [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, 'triangle', .09, i * .13)); }
   } catch (e) { /* ignore */ }
@@ -3149,7 +3186,7 @@ async function probeSite() {
   try {
     if (!/^https?:$/.test(location.protocol) || window.claude) { probeDone = true; return; }
     const r = await fetch('/api/ping'); if (!r.ok) return; siteOn = true; startHit();
-    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || ''; if (j.s1) seasonEnable(j.s1); else if (j.sp) seasonLockSet(j.sp); evSet(j.ev); evlSet(j.evl); ok = true;
+    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || ''; if (j.s1) seasonEnable(j.s1); else if (j.sp) seasonLockSet(j.sp); evSet(j.ev); evlSet(j.evl); ok = true; try { drSeen(j.dr); } catch (e0) { /* ignore */ }
     if (tok && acctSrv) { const m = await api('/api/acct/me', { token: tok }); if (m.acct) { setAcct(m.acct); adoptAcct(m.acct); startPing(); processPendingAdd(); } else if (m.err === 'auth') { setAcct(null, ''); } flushReports(); }
     else if (qadd && acctSrv) { save('nl_padd', qadd); }
     if (screen === 'start' && !ui.busy && (ui.step === 'mode' || (ui.step === 'name' && !(document.activeElement && document.activeElement.id === 'nm')))) renderStart();
@@ -3227,6 +3264,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
+  { v: 'v46', d: '2026-12-08', zh: ['📜 個人資料新增「歷史對局」：看得到最近 60 場的勝負、名次、對手是電腦還是真人、做了幾份椰漿飯、打了幾隻蒼蠅，登入帳號的紀錄換裝置也看得到', '🐛 修好「每日挑戰贏了卻顯示失敗」：挑戰在午夜（台灣時間）前開始、午夜後才打完，現在會算在開始的那一天', '🛠 修好「同時有好幾個請求時，偶爾漏算一場勝場」，排行榜的「今日勝場」不會再少算', '🔊 用蒼蠅拍打蒼蠅時，會有「啪！」的拍擊音效', '👮 被管理員翻牌時，畫面會跳出活潑的提示（每次不同句），告訴你誰翻了你的牌、拿走幾張'], en: ['📜 New \"History\" tab in your profile: your last 60 games with result, placement, bots or real players, packs made and flies swatted. Signed-in players see it on any device', '🐛 Fixed \"won the daily challenge but it says failed\": a challenge started before midnight (Taiwan time) and finished after it now counts for the day it started', '🛠 Fixed an occasional missed win when several requests arrived together; \"Wins today\" no longer under-counts', '🔊 Swatting a fly with the Swatter now makes a proper SMACK', '👮 When the Officer goes through your hand you get a playful pop-up (a different line each time) saying who did it and how many cards were taken'] },
   { v: 'v45', d: '2026-12-08', zh: ['🪭 風扇改成可以「拖曳」：雙擊風扇後畫面變暗，只留下你的蒼蠅和對手沒有蒼蠅的椰漿飯；按住蒼蠅拖向目標，會出現一條「⋯⋯⋯>」的圓點箭頭（微微彎曲）跟著手指，放開就吹過去，還會有一陣風聲', '👆 原本「點選」的方式也保留：點一下蒼蠅選起來，再點目標（只有一隻蒼蠅時直接點目標就好）', '🌑 其他要選目標的特殊牌（管理員、蒼蠅、蒼蠅拍）也一樣，不能選的東西會變暗，點暗處可以取消', '教學的風扇關卡改成兩種方式都教'], en: ['🪭 The Fan can now be dragged: double-tap it and the table dims, leaving only your flies and rival Nasi Lemak without a fly; press and hold a fly and drag, and a dotted arrow (gently curved) follows your finger. Let go and the fly blows over with a whoosh of wind', '👆 The tap way still works: tap a fly to pick it, then tap the target (with one fly, just tap the target)', '🌑 Other target-picking special cards (Officer, Fly, Swatter) dim everything you cannot pick too; tap the dark area to cancel', 'The tutorial teaches both ways in the Fan level'] },
   { v: 'v44', d: '2026-12-07', zh: ['📜 結算畫面新增「本局回顧」：整局共幾回合，以及每個人做了幾份椰漿飯、拍了幾次蒼蠅、交易、追擊、用了幾張特殊牌，誰最多一眼看出來', '👍 結算後可以送其他真人玩家一個「好牌品」（要登入帳號、雙方都打完同一場；每天最多送 20 個）。收到時會跳提示，個人頁面顯示累計數', '🏆 排行榜新增「好友榜」：你和好友的勝場、連勝、等級、賽季分、今日勝場、好牌品放在一起比', '🎁 活動頁的「邀請朋友」下面新增「邀請榜」：成功邀請最多朋友的前 10 名', '📰 Discord 新增每週回顧（每週一發上週的對局、玩家、新玩家、最多勝場、最佳牌品）', '大廳導覽更新排行榜與活動的說明'], en: ['📜 The results screen has a new Game recap: total turns and how many nasi lemak packs, swats, trades, chases and special cards each player made, with the top player of each easy to spot', '👍 After a game you can give other real players a good-sport thumbs-up (sign-in needed, both players must have finished that game; up to 20 a day). You get a toast when you receive one and your profile shows the total', '🏆 New Friends tab in the leaderboards: you and your friends side by side by wins, streak, level, season points, today’s wins and good-sport count', '🎁 The Events page now has an Invite leaderboard under Invite friends: the top 10 inviters', '📰 Discord gets a weekly recap every Monday: last week’s games, players, new players, most wins and best sports', 'The lobby tour explains the updated leaderboards and events'] },
   { v: 'v43', d: '2026-12-07', zh: ['🎯 賽季里程碑：賽季分數累積到 20 / 50 / 100 / 200 / 400 分，各自自動拿經驗值（每個賽季一次），賽季榜裡看得到進度', '🌱 新手 7 日任務：帳號建立後 7 天內完成 7 件小事就能領經驗值，全部完成再拿 +150 XP（大廳新增按鈕）', '🪪 公開名片：個人頁面 → 帳號，可以開啟自己的名片連結，朋友打開就能看到你的等級、戰績並加你好友（預設關閉）', '管理員新增 /dailytop 指令，可以立刻補發今日前三名到 Discord', '大廳導覽加入新手任務這一步'], en: ['🎯 Season milestones: reach 20 / 50 / 100 / 200 / 400 season points to get XP automatically (once per season each); progress shows in the season board', '🌱 New-player 7-day tasks: finish 7 small things in the first 7 days of your account for XP, +150 XP more for finishing all (new button in the lobby)', '🪪 Public card: Profile → Account lets you turn on your own card link; friends can see your level and stats and add you (off by default)', 'New admin command /dailytop re-posts today’s top 3 to Discord on demand', 'The lobby tour now covers the new-player tasks'] },
@@ -3258,6 +3296,7 @@ async function flushReports() {
       const r = await api('/api/acct/report', Object.assign({ token: tok }, q[0]));
       if (r.err === 'fast') { setTimeout(flushReports, 9000); break; }
       if (r.err === 'auth') { setAcct(null, ''); break; }
+      if (r.err === 'server') { setTimeout(flushReports, 15000); break; } /* v46: a server hiccup must not throw the game away */
       if (r.err === 'rate' || !r) break;
       q.shift(); save('nl_pend', JSON.stringify(q)); if (r.acct) setAcct(r.acct); if (r.dr) { dRank = r.dr; try { paintDRank(); } catch (e) { /* ignore */ } } if (r.rw) { try { refPaid(r.rw); } catch (e) { /* ignore */ } } if (r.ms) { try { msPaid(r.ms); } catch (e) { /* ignore */ } } try { refreshNbBtn(); } catch (e) { /* ignore */ }
     }
@@ -3289,6 +3328,7 @@ function recordGame(sc) {
   if (!cs) save('nl_stats', JSON.stringify(st));
   if (cs) { STAT_KEYS.forEach((k) => { acct.st[k] = cs[k]; }); acct.daily = cs.daily; acct.ach = cs.ach; setAcct(acct); }
   if (freshT.length && !myTitle) { const best = TITLES.filter((x) => freshT.includes(x.id) && x.id !== 'rookie').pop(); if (best) { myTitle = best.id; save('nl_title', myTitle); syncProfile(); } }
+  pushHist({ t: Date.now(), w: d.win ? 1 : 0, k: d.packs, s: d.swat, n: Math.min(G.turns, 999), pl: d.pl, np: d.np, hu: d.human ? 1 : 0, d: d.daily ? 1 : 0, x: d.xp, ds: d.daily || '' });
   queueReport({ day, gid: G.gid, ru: uid, seat: d.seat, pl: d.pl, np: d.np, win: d.win, packs: d.packs, swat: d.swat, chase: d.chase, trade: d.trade, turns: G.turns, daily: G.daily || '', dp: sc.res[m].pts, dc: sc.res[m].cards, xp: d.xp - gxb, gx: gx, qd: d.qd, hu: d.human ? 1 : 0 });
   return { fresh: freshA, freshT, dres: G.daily ? { win: d.win, streak: dailyStreak(fin) } : null, xp: { g: gx, q: qr.xp, b: gxb, total: d.xp }, lv0: before.lv, lv1: lvOf(fin.xp).lv, qdone: qr.done, bonus: qr.bonus, prog: lvOf(fin.xp), fl: { first: !fl0.lit, n: flView(fF).n, saved: fl0.saved && !fl0.lit, was: fl0.n } };
 }
@@ -3333,7 +3373,7 @@ function showEmote(pid, n) {
   document.body.appendChild(b); setTimeout(() => b.remove(), 2600); hap('tap');
 }
 /* ===== error log + report ===== */
-const APP_VER = 'v45'; const errLog = [];
+const APP_VER = 'v46'; const errLog = [];
 function logErr(msg) { errLog.push(new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300)); if (errLog.length > 20) errLog.shift(); }
 window.addEventListener('error', (e) => logErr((e.message || 'error') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
 window.addEventListener('unhandledrejection', (e) => logErr('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
@@ -4264,7 +4304,7 @@ function hitFx(p, good) {
 }
 /* signing out (or deleting) takes this device back to the very first screen as a brand-new visitor, so another account can be used and nothing of the old one is carried over */
 function afterLogout() {
-  setAcct(null, ''); ['nl_pend'].forEach((k) => save(k, '[]')); ['nl_q', 'nl_qlive', 'nl_title', 'nl_name', 'nl_dtry'].forEach((k) => save(k, '')); /* nl_dtry = "already tried today's daily challenge" */
+  setAcct(null, ''); ['nl_pend'].forEach((k) => save(k, '[]')); ['nl_q', 'nl_qlive', 'nl_title', 'nl_name', 'nl_dtry', 'nl_hist'].forEach((k) => save(k, '')); /* nl_dtry = "already tried today's daily challenge" */
   myTitle = ''; myName = ''; Object.assign(ui, { editProf: false, skipLogin: false, newCode: null, newAcctNote: false, delArm: false, step: 'name', msg: '' });
   try { window.google.accounts.id.disableAutoSelect(); } catch (e) { /* ignore */ }
   closeModal(); if (screen === 'start') renderStart();
@@ -4374,9 +4414,9 @@ function openStatsModal(tab) {
   tab = tab || ui.stTab || 'me'; ui.stTab = tab; const cloud = siteOn && acctSrv;
   if (tab === 'lb') return openBoardModal();
   if (tab === 'ac' && !cloud) tab = 'me';
-  const tabs = [['me', t('tabProf')], ['ti', t('tabTitles')], ['lk', t('cosT')]].concat(cloud ? [['ac', t('tabAcct')]] : []);
+  const tabs = [['me', t('tabProf')], ['hi', t('tabHist')], ['ti', t('tabTitles')], ['lk', t('cosT')]].concat(cloud ? [['ac', t('tabAcct')]] : []);
   const head = '<h2>👤 ' + esc(t('profTitle')) + '</h2><div class="sttabs">' + tabs.map((x) => '<button class="' + (x[0] === tab ? 'on' : '') + '" data-act="sttab" data-t="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>';
-  const body = tab === 'me' ? profHero() + statsBody() : tab === 'ti' ? titlesBody() : tab === 'lk' ? cosBody() : acctBody();
+  const body = tab === 'me' ? profHero() + statsBody() : tab === 'hi' ? histBody() : tab === 'ti' ? titlesBody() : tab === 'lk' ? cosBody() : acctBody();
   openModal('stats', head + '<div id="stbody">' + body + '</div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
 }
 async function loadBoard() {
@@ -4671,8 +4711,9 @@ async function animate(e, snap) {
   const dst = (q, id) => (q === m ? 'cid:' + id : 'hz:' + q);
   const face = (q, id, watchers) => (q === m || (watchers && watchers.indexOf(m) >= 0) ? T(id) : 'back');
   const text = evText(e);
+  const victim = e.t === 'officer' && e.to === m && !spec && p !== m; /* v46: somebody is going through MY hand */
   const prelude = async () => {
-    banner(text, 2300 * k);
+    if (victim) { const bb = $('#banner'); if (bb) bb.classList.remove('show'); officerEye(e.took.length, e.p); snd('ding'); } else banner(text, 2300 * k);
     snd('play');
     const el = await flight({ face: T(e.card), from: src(p, e.card), to: 'stage', dur: 520 * k, keepSize: true, hide: false }, snap);
     await sleep(650 * k); return el;
@@ -4750,7 +4791,7 @@ async function animate(e, snap) {
       break;
     }
     case 'swat': {
-      const el = await prelude(); hitFx(p, true);
+      const el = await prelude(); snd('swat'); hitFx(p, true);
       await Promise.all([leg(el, 'pile:discard'), fl([{ face: 'fly', from: 'nlfly:' + p + ':' + e.idx, to: 'pile:discard', dur: 500 * k, hide: false }], snap)]);
       break;
     }
@@ -5501,7 +5542,7 @@ function tourSteps() {
   S.push({ c: 1, t: P('👋 歡迎來到 Nasi Lemak！', '👋 Selamat datang ke Nasi Lemak!', '👋 Welcome to Nasi Lemak!'), x: P(played ? '大廳有幾個地方很多人還沒發現：活動、每日挑戰、好友、個人資料。我帶你快速逛一圈，不用 1 分鐘。' : '第一次來嗎？我帶你逛一圈大廳，不用 1 分鐘。', played ? 'Ada beberapa tempat di lobi yang ramai tidak perasan: acara, cabaran harian, rakan dan profil. Jom lawat sekejap, kurang seminit.' : 'Kali pertama di sini? Jom kita lawat lobi, kurang seminit.', played ? 'A few spots in the lobby are easy to miss: events, the daily challenge, friends and your profile. A quick tour, under a minute.' : 'First time here? Let me show you around the lobby. It takes under a minute.'), go: P('開始導覽', 'Mulakan', 'Show me') });
   st('.starthead .hl', ['📢 公告與社群', '左邊是最新公告、Discord 和 Instagram。有新公告時 📢 會亮紅點，加入 Discord 可以跟其他玩家聊天、回報問題。'], ['📢 Berita & komuniti', 'Di kiri: pengumuman terbaru, Discord dan Instagram. Titik merah pada 📢 bermakna ada berita baharu. Sertai Discord untuk berbual dan lapor masalah.'], ['📢 News & community', 'On the left: the latest announcements, our Discord and Instagram. A red dot on 📢 means something new. Join Discord to chat and report problems.']);
   st('.starthead .hr', ['🎵 音樂與語言', '右邊可以開關背景音樂，也能選擇語言（繁體中文、简体中文、English、Bahasa Melayu）。'], ['🎵 Muzik & bahasa', 'Di kanan: buka atau tutup muzik latar, dan pilih bahasa (繁體中文, 简体中文, English, Bahasa Melayu).'], ['🎵 Music & language', 'On the right: switch the background music on or off, and choose your language (繁體中文, 简体中文, English or Bahasa Melayu).']);
-  S.push({ s: '.mechip', t: P('👤 這一條就是你的個人資料', '👤 Bar ini ialah profil kamu', '👤 This bar is your profile'), x: P('整條都可以點。裡面有：個人資料（' + (inAcc ? '創建日期、' : '') + '戰績、生涯紀錄與成就）、稱號、外觀收集、' + (inAcc ? '帳號設定' : '登入帳號') + '，想換名字或頭像也在裡面。' + (inAcc ? '' : '登入後戰績會雲端保存，換手機也不會消失，可以用 Google 一鍵登入。'), 'Tekan di mana-mana pada bar ini. Di dalam: profil (' + (inAcc ? 'tarikh dibuat, ' : '') + 'statistik, rekod kerjaya dan pencapaian), gelaran, koleksi rupa, ' + (inAcc ? 'tetapan akaun' : 'log masuk') + ', serta tempat menukar nama atau avatar.' + (inAcc ? '' : ' Log masuk dan statistik kamu mengikut ke mana-mana peranti. Google berfungsi dengan satu tekanan.'), 'Tap anywhere on it. Inside: your profile (' + (inAcc ? 'creation date, ' : '') + 'stats, career records and achievements), titles, looks collection, ' + (inAcc ? 'account settings' : 'sign-in') + ', and where to change your name or avatar.' + (inAcc ? '' : ' Sign in and your stats follow you to any phone. Google works in one tap.')) });
+  S.push({ s: '.mechip', t: P('👤 這一條就是你的個人資料', '👤 Bar ini ialah profil kamu', '👤 This bar is your profile'), x: P('整條都可以點。裡面有：個人資料（' + (inAcc ? '創建日期、' : '') + '戰績、生涯紀錄與成就）、歷史對局（最近 60 場）、稱號、外觀收集、' + (inAcc ? '帳號設定' : '登入帳號') + '，想換名字或頭像也在裡面。' + (inAcc ? '' : '登入後戰績會雲端保存，換手機也不會消失，可以用 Google 一鍵登入。'), 'Tekan di mana-mana pada bar ini. Di dalam: profil (' + (inAcc ? 'tarikh dibuat, ' : '') + 'statistik, rekod kerjaya dan pencapaian), sejarah permainan (60 terakhir), gelaran, koleksi rupa, ' + (inAcc ? 'tetapan akaun' : 'log masuk') + ', serta tempat menukar nama atau avatar.' + (inAcc ? '' : ' Log masuk dan statistik kamu mengikut ke mana-mana peranti. Google berfungsi dengan satu tekanan.'), 'Tap anywhere on it. Inside: your profile (' + (inAcc ? 'creation date, ' : '') + 'stats, career records and achievements), match history (last 60 games), titles, looks collection, ' + (inAcc ? 'account settings' : 'sign-in') + ', and where to change your name or avatar.' + (inAcc ? '' : ' Sign in and your stats follow you to any phone. Google works in one tap.')) });
   st('.progrow', ['🔥 火花、等級與任務', '每天玩 1 場就會點亮火花。Lv 是你的等級，旁邊是每日和每週任務，完成可以拿經驗值。登入帳號的話，每天第一次打開還能領「登入獎勵」，連續登入越久獎勵越多。'], ['🔥 Api, tahap & misi', 'Main 1 permainan sehari untuk menyalakan api. Lv ialah tahap kamu, di sebelah ada misi harian dan mingguan yang beri XP. Jika log masuk, buka sekali sehari untuk "ganjaran log masuk" yang makin besar bila berturut-turut.'], ['🔥 Flame, level & quests', 'Play 1 game a day to light your flame. Lv is your level, next to it are the daily and weekly quests that give XP. Signed in, the first visit each day also gives a login reward that grows with your streak.']);
   st('.rankchip', ['🏆 排行榜', '全服總勝場、每日勝場、最高連勝、每日挑戰榜都在這裡，登入後還有「好友榜」，只跟你的好友比。要登入帳號才會上榜。'], ['🏆 Papan pendahulu', 'Jumlah menang, menang harian, rentetan terbaik dan papan cabaran harian ada di sini. Selepas log masuk ada juga tab Rakan untuk bersaing dengan kawan sahaja. Perlu log masuk untuk disenaraikan.'], ['🏆 Leaderboard', 'Total wins, daily wins, best streak and the daily-challenge board for everyone. Once signed in there is also a Friends tab that ranks you against your friends only. You need to be signed in to be ranked.']);
   st('.evchip', ['⚡ 限時經驗值加成', '現在有加成活動！打完一場遊戲得到的經驗值會乘上倍率，倒數結束就沒了，趁現在多玩幾場。'], ['⚡ Bonus XP terhad', 'Ada acara bonus sekarang! XP setiap permainan yang tamat didarab. Habis bila kira detik tamat, jadi main banyak sekarang.'], ['⚡ Limited-time XP boost', 'A boost is running! The XP from every finished game is multiplied until the countdown ends, so play a few now.']);
@@ -7799,6 +7840,107 @@ setInterval(() => {
     const d = $('#pkdim'); if (d) d.remove(); document.body.classList.remove('picking', 'pickfan');
   }
 }, 1000);
+
+/* ===== v46: match history, lively "Officer is going through your hand" notice, daily-challenge reset handling ===== */
+Object.assign(I18N.zh, {
+  tabHist: '歷史對局',
+  histTitle: '📜 最近的對局',
+  histSum: '最近 {0} 場：{1} 勝 {2} 敗（勝率 {3}%）',
+  histEmpty: '還沒有對局紀錄，打完一場就會出現在這裡。',
+  histNote: '只保留最近 60 場。登入帳號的紀錄存在你的帳號裡，換裝置也看得到；訪客只存在這台裝置。',
+  histLoading: '載入中…',
+  histFail: '載入失敗，請稍後再試',
+  histWin: '勝利', histLoss: '落敗',
+  histRank: '第 {0} 名 / {1} 人',
+  histDaily: '每日挑戰', histBots: '電腦對戰', histHum: '真人對戰', histOff: '未計入排行榜',
+  histToday: '今天', histYest: '昨天'
+});
+Object.assign(I18N.en, {
+  tabHist: 'History',
+  histTitle: '📜 Recent games',
+  histSum: 'Last {0} games: {1} won, {2} lost ({3}% win rate)',
+  histEmpty: 'No games yet. Finish one and it shows up here.',
+  histNote: 'Only the last 60 games are kept. Signed-in players keep them in their account (any device); guests only on this device.',
+  histLoading: 'Loading…',
+  histFail: 'Could not load, please try again later',
+  histWin: 'Win', histLoss: 'Loss',
+  histRank: '#{0} of {1}',
+  histDaily: 'Daily challenge', histBots: 'vs computer', histHum: 'vs players', histOff: 'not on boards',
+  histToday: 'Today', histYest: 'Yesterday'
+});
+Object.assign(I18N.ms, {
+  tabHist: 'Sejarah',
+  histTitle: '📜 Permainan terkini',
+  histSum: '{0} permainan terakhir: {1} menang, {2} kalah ({3}% kadar menang)',
+  histEmpty: 'Belum ada permainan. Habiskan satu dan ia muncul di sini.',
+  histNote: 'Hanya 60 permainan terakhir disimpan. Pemain yang log masuk menyimpannya dalam akaun (semua peranti); tetamu hanya pada peranti ini.',
+  histLoading: 'Memuat…',
+  histFail: 'Gagal memuat, cuba lagi nanti',
+  histWin: 'Menang', histLoss: 'Kalah',
+  histRank: 'No. {0} daripada {1}',
+  histDaily: 'Cabaran harian', histBots: 'lawan komputer', histHum: 'lawan pemain', histOff: 'tidak dikira papan pendahulu',
+  histToday: 'Hari ini', histYest: 'Semalam'
+});
+
+/* the player whose hand is searched sees a clear little scene, no text: the officer who is doing it (avatar) + the Officer card, a magnifier sweeping over your cards, and the taken cards sliding up to him */
+const MAG_SVG = '<svg class="mag" viewBox="0 0 64 64" aria-hidden="true"><circle cx="26" cy="26" r="17" fill="rgba(190,230,255,.55)" stroke="#33291d" stroke-width="5"/><path d="M15 20 Q19 12 28 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M39 39 L57 57" stroke="#33291d" stroke-width="8" stroke-linecap="round"/><path d="M39 39 L50 50" stroke="#c0883a" stroke-width="3.5" stroke-linecap="round"/></svg>';
+function officerEye(n, p) {
+  try {
+    const old = $('#eyefx'); if (old) old.remove(); n = Math.max(1, Math.min(n || 1, 3));
+    const P = G && G.players[p]; const av = P ? avatarHTML(P.av || avDefault(P.id), 38) : '';
+    let backs = ''; for (let i = 0; i < 4; i++) backs += '<span class="eb' + (i < n ? ' tk' : '') + '" style="--i:' + i + '">' + cardHTML('back', '', 'style="--w:38px"') + '</span>';
+    const d = document.createElement('div'); d.id = 'eyefx';
+    d.innerHTML = '<div class="etop"><span class="eav">' + av + '</span><span class="ecard">' + cardHTML('officer', '', 'style="--w:62px"') + '</span></div><div class="efan">' + backs + MAG_SVG + '</div>';
+    document.body.appendChild(d); setTimeout(() => d.classList.add('out'), 2700); setTimeout(() => { if (d.parentNode) d.remove(); }, 3100);
+  } catch (e) { /* ignore */ }
+}
+
+/* ---- match history ---- */
+const HIST_MAX = 60;
+function histLocal() { try { const a = JSON.parse(load('nl_hist') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function pushHist(h) { try { const a = histLocal(); a.push(h); while (a.length > HIST_MAX) a.shift(); save('nl_hist', JSON.stringify(a)); } catch (e) { /* ignore */ } }
+function histWhen(ts) {
+  const d = new Date(ts); const hm = d.toLocaleTimeString(lang === 'zh' ? 'zh-TW' : lang === 'ms' ? 'ms-MY' : 'en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+  const day0 = (x) => { const q = new Date(x); q.setHours(0, 0, 0, 0); return q.getTime(); }; const diff = Math.round((day0(Date.now()) - day0(ts)) / 86400000);
+  return (diff === 0 ? t('histToday') : diff === 1 ? t('histYest') : (d.getMonth() + 1) + '/' + d.getDate()) + ' ' + hm;
+}
+function histRows(list) {
+  if (!list.length) return '<div class="note">' + esc(t('histEmpty')) + '</div>';
+  const n = list.length; const w = list.filter((x) => x.w).length;
+  const sum = '<div class="histsum">' + esc(t('histSum', n, w, n - w, Math.round(w / n * 100))) + '</div>';
+  return sum + '<div class="histlist">' + list.map((x) => {
+    const tags = [x.d ? '<span class="ht d">📅 ' + esc(t('histDaily')) + '</span>' : '', '<span class="ht">' + esc(t(x.hu ? 'histHum' : 'histBots')) + '</span>', x.c === 0 ? '<span class="ht off">' + esc(t('histOff')) + '</span>' : ''].join('');
+    return '<div class="histrow ' + (x.w ? 'w' : 'l') + '"><span class="hres">' + (x.w ? '🏆' : '🥲') + '</span><div class="hmain"><b>' + esc(t(x.w ? 'histWin' : 'histLoss')) + ' · ' + esc(t('histRank', x.pl || 1, x.np || 1)) + '</b><small>' + esc(histWhen(x.t)) + '</small><div class="htags">' + tags + '</div></div><div class="hnum"><span>🍚 ' + (x.k | 0) + '</span><span>🪰 ' + (x.s | 0) + '</span><span>⏱ ' + (x.n | 0) + '</span>' + (x.x ? '<span class="hxp">+' + (x.x | 0) + ' XP</span>' : '') + '</div></div>';
+  }).join('') + '</div>';
+}
+function histBody() {
+  setTimeout(loadHist, 30);
+  return '<h3 style="margin:4px 0 6px">' + esc(t('histTitle')) + '</h3><div id="histbox"><div class="note">' + esc(t('histLoading')) + '</div></div><div class="note rulenote">ℹ️ ' + esc(t('histNote')) + '</div>';
+}
+async function loadHist() {
+  const box = $('#histbox'); if (!box || ui.modal !== 'stats') return;
+  let list = null;
+  if (tok && acct && siteOn && acctSrv) { try { const r = await api('/api/acct/hist', { token: tok }); if (r && Array.isArray(r.h)) list = r.h; } catch (e) { list = null; } }
+  if (!list || !list.length) { const loc = histLocal().slice().reverse(); if (loc.length || !list) list = loc; }
+  list = (list || []).slice().sort((a, b) => (b.t || 0) - (a.t || 0));
+  const b2 = $('#histbox'); if (!b2 || ui.modal !== 'stats' || ui.stTab !== 'hi') return;
+  b2.innerHTML = histRows(list || []);
+}
+
+/* ---- daily challenge reset by the owner (/dailyreset): forget today's local record once per reset ---- */
+let drSeenKey = '';
+async function drSeen(dr) {
+  try {
+    if (!dr || !dr.d || dr.d !== dayKey()) return; const key = dr.d + ':' + dr.e; if (drSeenKey === key || load('nl_dre') === key) return; drSeenKey = key; save('nl_dre', key);
+    if (load('nl_dtry') === dr.d) save('nl_dtry', '');
+    if (tok && acct && acctSrv) { const m = await api('/api/acct/me', { token: tok }); if (m && m.acct) setAcct(m.acct); }
+    else { const s = loadStats(); const o = s.daily[dr.d]; if (o) { if (o.win) s.dailyWins = Math.max(0, (s.dailyWins || 0) - 1); delete s.daily[dr.d]; save('nl_stats', JSON.stringify(s)); } }
+    if (screen === 'start' && !ui.busy && !ui.modal && ui.step === 'mode') renderStart();
+  } catch (e) { /* ignore */ }
+}
+async function drPoll() { try { if (!siteOn || !acctSrv) return; const j = await (await fetch('/api/acct/info')).json(); drSeen(j.dr); } catch (e) { /* ignore */ } }
+setInterval(drPoll, 240000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) drPoll(); });
 /* ===== v37: language picker (繁體中文 / 简体中文 / English / Bahasa Melayu) and the traditional -> simplified converter =====
    Simplified Chinese is made on the fly: every text node, title / aria-label / placeholder is converted when it appears (player names, chat and typed text are left alone). */
 let hans = load('nl_hans') === '1' || (!load('nl_hans') && !load('nl_lang') && /^zh-(cn|sg|hans)/i.test(navigator.language || '')); /* only meaningful while lang === 'zh' */
