@@ -113,7 +113,7 @@ const cleanName = (x) => { const n = String(x || '').replace(/[<>\u0000-\u001f]/
 const badIn = (x) => typeof x === 'string' && x.trim() !== '' && nameBad(String(x).replace(/[<>\u0000-\u001f]/g, '').slice(0, 20));
 const ST0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0, xp: 0, qd: 0, fb: 0 };
 const num = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0)));
-function pubAcct(a) { return { id: a.id, g: a.gs ? 1 : 0, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created, se: a.se || null, sh: a.sh || [], sa: a.sa || [], wk: a.wk || null, wa: a.wa || [], wh: a.wh || [], cos: a.cos || null, lg: a.lg || null, rbn: a.rbn || 0, rbu: a.rbu || 0, dcl: a.dc ? 1 : 0, sm: a.sm || null, nb: a.nb || null, nf: (a.fr || []).length, pp: a.pp ? 1 : 0, lk: a.lk || 0, lku: a.lku || 0 }; }
+function pubAcct(a) { return { id: a.id, g: a.gs ? 1 : 0, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created, se: a.se || null, sh: a.sh || [], sa: a.sa || [], wk: a.wk || null, wa: a.wa || [], wh: a.wh || [], cos: a.cos || null, lg: a.lg || null, rbn: a.rbn || 0, rbu: a.rbu || 0, dcl: a.dc ? 1 : 0, sm: a.sm || null, nb: a.nb || null, nf: (a.fr || []).length, pp: a.pp ? 1 : 0, lk: a.lk || 0, lku: a.lku || 0, fe: a.fe || [] }; }
 async function loadAcct(id) { const r = await kv.get('a:' + id); const a = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; if (a && a.name && nameBad(a.name)) a.name = 'Player' + String(a.id).slice(0, 4); return a; }
 async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); const L = a.lbs; await Promise.all([kv.zadd('lb:wins', L ? L.w : a.st.wins, a.id), kv.zadd('lb:streak', L ? L.ms : a.st.maxStreak, a.id), kv.zadd('lb:daily', L ? L.dw : a.st.dailyWins, a.id), kv.zadd('lb:xp', a.st.xp || 0, a.id), kv.zadd('idx:acct', a.created || 1, a.id)]); lbDirty = true; }
 /* Board score = only games this account reported itself. Stats imported when the account was created show on the profile but never count for the boards. Old accounts are grandfathered at their current numbers the first time they report after this update. */
@@ -330,6 +330,8 @@ async function handleAcct(req, res, p, ip) {
       if (await kv.get('g:' + a.id + ':' + gid)) return jsonRes(res, 200, { acct: pubAcct(a), dup: true }); /* v46: the mark is written after the save, so a crash in between can't swallow a game */
       const st = a.st, win = !!b.win; const L = a.lbs || (a.lbs = { w: st.wins, ms: st.maxStreak, cs: st.streak, dw: st.dailyWins }); const packs = num(b.packs, 12), swat = num(b.swat, 10), turns = num(b.turns, 999);
       st.played++; a.lastRep = Date.now();
+      /* v47: festival looks are granted by the first game reported while the festival is on */
+      let feNew = []; { const fl = festCur(festNowMs()); if (fl.length) { const own = a.fe || (a.fe = []); fl.forEach((w) => { if (!own.includes(w.id)) { own.push(w.id); feNew.push(w.id); } }); } }
       /* plausibility: no more than LB_BURST reports in 10 minutes and LB_DAYCAP per day count for the boards (the game still counts for the profile) */
       const nowT = Date.now(); a.rr = (a.rr || []).filter((x) => nowT - x < LB_BURST_MS); a.rr.push(nowT); const twp = twDay(); if (!a.pc || a.pc.d !== twp) a.pc = { d: twp, n: 0 }; a.pc.n++;
       const counted = a.rr.length <= LB_BURST && a.pc.n <= LB_DAYCAP;
@@ -360,7 +362,7 @@ async function handleAcct(req, res, p, ip) {
       await saveAcct(a); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.season; delete lbCache.week;
       if (dayD && a.dd && a.dd.d === dayD) { const rk = await kv.zrank('lb:dd:' + dayD, a.id).catch(() => null); if (rk !== null && rk !== undefined) dr = { r: rk + 1, n: await kv.zcard('lb:dd:' + dayD).catch(() => 0) }; }
       await kv.set('g:' + a.id + ':' + gid, '1', 604800);
-      return jsonRes(res, 200, { acct: pubAcct(a), dr, rw, ms });
+      return jsonRes(res, 200, { acct: pubAcct(a), dr, rw, ms, fe: feNew });
     }
     return jsonRes(res, 404, { err: 'nf' });
   };
@@ -418,6 +420,21 @@ function evNow() {
 }
 const evRefOn = () => !(EV && EV.ref === false);
 /* v42: the events page: running + coming up (boost, weekend boost, invite reward) */
+/* v47: festival looks. Play one game while a festival is on and the festival card back + table cloth are yours for good. Dates cover 2026-2030 (the Hari Raya days are the expected ones; the moon sighting can move them by a day), so refresh this table before 2031. */
+const FEST = [
+  { id: 'cny', zh: '農曆新年', en: 'Lunar New Year', ms: 'Tahun Baru Cina', pre: 3, post: 10, d: ['2026-02-17', '2027-02-06', '2028-01-26', '2029-02-13', '2030-02-03'] },
+  { id: 'raya', zh: '開齋節 Hari Raya', en: 'Hari Raya Aidilfitri', ms: 'Hari Raya Aidilfitri', pre: 2, post: 9, d: ['2026-03-20', '2027-03-10', '2028-02-27', '2029-02-14', '2030-02-04'] },
+  { id: 'mid', zh: '中秋節', en: 'Mid-Autumn Festival', ms: 'Pesta Kuih Bulan', pre: 5, post: 4, d: ['2026-09-25', '2027-09-15', '2028-10-03', '2029-09-22', '2030-09-12'] },
+  { id: 'xmas', zh: '聖誕節', en: 'Christmas', ms: 'Krismas', pre: 10, post: 6, d: ['2026-12-25', '2027-12-25', '2028-12-25', '2029-12-25', '2030-12-25'] }
+];
+const festNowMs = () => (process.env.NL_FEST_NOW ? +process.env.NL_FEST_NOW : Date.now());
+/* every festival window as {id, f, u} in ms (Taiwan midnight to midnight), sorted by start */
+function festWins() {
+  const L = []; FEST.forEach((F) => F.d.forEach((ds) => { const [y, m, d] = ds.split('-').map(Number); L.push({ id: F.id, f: msTW(y, m, d - F.pre), u: msTW(y, m, d + F.post + 1) }); }));
+  return L.sort((a, b) => a.f - b.f);
+}
+const festName = (id) => FEST.find((x) => x.id === id) || { zh: id, en: id, ms: id };
+const festCur = (n) => festWins().filter((w) => w.f <= n && n < w.u);
 function evList() {
   const c = EV || {}, n = Date.now(), L = [];
   if (c.e && c.e.until > n && c.e.mult > 1) L.push({ k: 'boost', st: (c.e.from || 0) <= n ? 'cur' : 'up', m: c.e.mult, f: c.e.from || n, u: c.e.until, zh: c.e.zh, en: c.e.en });
@@ -427,6 +444,7 @@ function evList() {
     else { const f = Date.UTC(Y, M, D + (6 - dow)) - 8 * 3600000; L.push({ k: 'wk', st: 'up', m: c.wk.mult, f, u: f + 2 * 86400000, zh: '週末經驗值加成', en: 'Weekend XP boost' }); }
   }
   if (evRefOn()) L.push({ k: 'ref', st: 'cur', xp: REF_XP, max: REF_MAX, zh: '邀請朋友', en: 'Invite friends' });
+  { const fn = festNowMs(); festWins().forEach((w) => { const F = festName(w.id); if (w.f <= fn && fn < w.u) L.push({ k: 'fest', id: w.id, st: 'cur', f: w.f, u: w.u, zh: F.zh, en: F.en, ms: F.ms }); else if (w.f > fn && w.f - fn <= 45 * 86400000) L.push({ k: 'fest', id: w.id, st: 'up', f: w.f, u: w.u, zh: F.zh, en: F.en, ms: F.ms }); }); }
   return L;
 }
 const evPub = () => { const e = evNow(); return e ? { m: e.mult, u: e.until, zh: e.zh, en: e.en } : null; };
