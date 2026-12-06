@@ -457,6 +457,22 @@ function handleErr(req, res, ip) {
   });
 }
 const lfSeen = new Map();
+/* Google sign-in, redirect mode (for in-app browsers such as Instagram / LINE where the popup can not hand the result back).
+   Google POSTs a form {credential, g_csrf_token} here; we check the double-submit cookie and bounce the player back to the site with the
+   credential in the URL #fragment (never sent to any server, removed by the page right away). The page then logs in through the normal /api/acct/google. */
+function handleGcb(req, res, ip) {
+  const back = (frag) => { res.writeHead(303, { location: '/#' + frag, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }); res.end(); };
+  if (!allow(ip, 'gcb', 30, 600000)) return back('gerr=rate');
+  readBody(req, (raw) => {
+    try {
+      const f = new URLSearchParams(raw); const cred = String(f.get('credential') || ''); const csrf = String(f.get('g_csrf_token') || '');
+      const ck = String(req.headers.cookie || '').split(';').map((x) => x.trim()).find((x) => x.startsWith('g_csrf_token=')); const cv = ck ? ck.slice(13) : '';
+      if (!csrf || !cv || csrf !== cv) return back('gerr=csrf');
+      if (cred.length < 100 || cred.length > 4000 || !/^[A-Za-z0-9._-]+$/.test(cred)) return back('gerr=bad');
+      back('gcred=' + cred);
+    } catch (e) { back('gerr=bad'); }
+  });
+}
 function handleLoginFail(req, res, ip) {
   if (req.method !== 'POST') return jsonRes(res, 405, {});
   if (!allow(ip, 'lf', 8, 600000)) return jsonRes(res, 429, {});
@@ -1485,6 +1501,7 @@ function lobbyList() {
 
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x'); const p = u.pathname;
+  if (p === '/api/acct/gcb' && req.method === 'POST') { handleGcb(req, res, ipOf(req)); return; }
   if (p.startsWith('/api/acct/')) { handleAcct(req, res, p, ipOf(req)); return; }
   if (p === '/api/discord') { handleDiscord(req, res); return; }
   if (p === '/api/join') { handleJoin(req, res, ipOf(req)).catch(() => jsonRes(res, 500, {})); return; }
