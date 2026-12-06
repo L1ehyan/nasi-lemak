@@ -1272,7 +1272,7 @@ input.bad{border-color:#c33!important;outline:2px solid rgba(204,51,51,.3)}
   var sent = 0;
   function report(m) {
     if (sent >= 3 || !/^https?:$/.test(location.protocol) || window.claude) return; sent++;
-    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v39', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v40', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
   }
   window.addEventListener('error', function (e) { note(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; note('promise: ' + (r && r.message ? r.message : String(r)), '', 0, 0, r && r.stack); });
@@ -1299,7 +1299,7 @@ input.bad{border-color:#c33!important;outline:2px solid rgba(204,51,51,.3)}
     }
   }
   setTimeout(check, 3800);
-  window.__nlGuard = { errs: errs, show: show, ver: 'v39' };
+  window.__nlGuard = { errs: errs, show: show, ver: 'v40' };
 })();
 </script>
 <script>(function(){
@@ -2664,7 +2664,7 @@ const seedOf = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) {
 async function startDaily() {
   const dk = dayKey(); const sd = seedOf(dk);
   const ord = [0, 1, 2, 3, 4]; for (let i = ord.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = ord[i]; ord[i] = ord[j]; ord[j] = x; }
-  await startSolo(ord.slice(0, 2 + Math.floor(Math.random() * 4))); await sleep(80);
+  await startSolo(ord.slice(0, 2 + (sd % 4))); await sleep(80); /* v40: same number of bots for everybody, so the daily board compares like with like */
   await db.doc(roomPath()).update({ settings: Object.assign({}, room.settings, { botLevel: 'hard', botSpeed: 'fast', handSize: 5 + (sd % 3) }) }); await sleep(80);
   dailyRun = dk; save('nl_dtry', dk); await startGame();
 }
@@ -2805,8 +2805,8 @@ async function startGame() {
   if (!isHost) return;
   const players = plist.filter(activeP).map((p) => ({ id: p.id, name: p.name || 'Player', av: p.av || avDefault(p.id), tt: p.tt || '', lv: p.lv || 1, bot: !!p.bot }));
   if (players.length < 2) return;
-  const rng = E.secureRng();
-  E.shuffle(players, rng, 3);
+  const dly = dailyRun; const rng = dly ? E.rngFrom(seedOf(dly)) : E.secureRng(); /* daily challenge: the deck, hands and first player come from the date, so everybody gets the same game */
+  if (dly) players.sort((x, y) => (x.bot ? 1 : 0) - (y.bot ? 1 : 0)); else E.shuffle(players, rng, 3);
   const S = E.create(players, Object.assign({}, room.settings, { expansion: true, hostId: uid, gentle: gentleNow(players) }), rng); S.now = Date.now(); S.dealUntil = S.now + DEAL_MS; S.t0 = S.dealUntil;
   if (dailyRun) { S.daily = dailyRun; dailyRun = null; S.settings.gentle = false; }
   if (S.settings.gentle) toast(t('gentleOn'));
@@ -3149,6 +3149,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
+  { v: 'v40', d: '2026-12-06', zh: ['🏆 新增「每日挑戰榜」：每日挑戰現在是真正的同一副牌（固定牌序、固定對手人數），可以和全服玩家比分，結算畫面會顯示你的名次', '🖼 每日挑戰的戰績圖會加上日期和名次；個人資料新增「生涯紀錄」和生涯分享圖', '🎨 賽季結算的冠軍、前三、前十會解鎖限定外觀（冠軍金冠、銀河星辰、賽季月桂）', '🚩 新增「檢舉／封鎖玩家」：遊戲選單裡可以檢舉對方，或封鎖後不再看到對方的表情和短語'], en: ['🏆 New daily challenge board: the daily challenge is now truly the same deal for everyone (same deck, same number of opponents), with a worldwide score board and your rank on the result screen', '🖼 The daily result picture now shows the date and your rank; the profile has new career records and a career picture', '🎨 Season Champion, Top 3 and Top 10 unlock exclusive looks (Champion crown, Silver galaxy, Season laurel)', '🚩 New report / block player option in the game menu: report a player, or block them so you no longer see their emotes and phrases'] },
   { v: 'v39', d: '2026-12-06', zh: ['🎁 新增「每日登入獎勵」：每天登入領經驗值，連續登入越久獎勵越多；連續 7 / 14 / 30 天還能解鎖限定卡背和桌布（登入帳號才算）', '⚡ 新增限時活動與週末經驗值加成：活動期間打完一場會多拿經驗值，大廳會顯示倒數', '🛡 賽季防刷分：只和機器人對戰的局，賽季分數較少，且每天有上限（和真人對戰仍是原本的分數）', '🔎 搜尋能見度與分享預覽優化'], en: ['🎁 New daily login reward: log in each day for XP, with bigger rewards the longer your streak. Streaks of 7 / 14 / 30 days unlock exclusive card backs and table cloths (signed-in accounts only)', '⚡ New limited-time events and weekend XP boost: finish a game during an event for extra XP, with a countdown in the lobby', '🛡 Season anti-farming: games against bots only give fewer season points with a daily limit (games with real players keep the full score)', '🔎 Better search visibility and share previews'] },
   { v: 'v38', d: '2026-12-04', zh: ['🔒 新增「隱私權政策」和「使用條款」頁面（設定選單、登入頁最下方都找得到）', '🚫 名字過濾：暱稱、房間名稱不能使用不雅字詞、冒充管理員或留下聯絡方式', '🖼 遊戲結束後可以一鍵產生「戰績圖片」，直接分享給朋友', '🔗 房間裡新增「一鍵複製邀請」，一次複製房間代碼和連結', '⚡ 離線快取：第二次開啟更快，網路不穩時也能先看到畫面', '🎨 新增「外觀收集」：升級、拿稱號就能解鎖不同的卡背和桌布（個人資料 → 外觀收集；登入帳號的話選擇會存到雲端，換裝置也跟著你）', '🗓 新增每週挑戰主題（連續交易、人多熱鬧），從下週起輪替', '🍼 新手保護：你前 2 場和機器人對戰時，機器人會手下留情', '🏆 主畫面新增「賽季」入口，目前先鎖住；玩家人數達到 25 位就會自動開啟第 1 賽季', '🛠 版面在各種手機與平板尺寸、直向橫向都重新檢查過', '🔥 每週任務變難了：目標數量大幅提高（例如完成 25 場、贏 10 場），完成的獎勵也跟著變多，全部完成的額外獎勵提高到 +250 XP（從下週一開始套用）'], en: ['🔒 New Privacy Policy and Terms of Use pages (in the settings menu and at the bottom of the sign-in page)', '🚫 Name filter: nicknames and room names can no longer contain offensive words, impersonate staff or include contact details', '🖼 After a game you can make a shareable result picture in one tap', '🔗 One-tap "copy invite" in the room copies the room code and link together', '⚡ Offline cache: faster second launch, and the page still opens on a shaky connection', '🎨 New "Looks": unlock card backs and table cloths with levels and titles (Profile → Looks; if you are signed in your picks are saved to the cloud)', '🗓 New weekly challenge themes (trade combos, crowded table), rotating from next week', '🍼 Beginner protection: in your first 2 games against bots, the bots go easy on you', '🏆 A "Season" button on the home screen, locked for now: Season 1 opens automatically once 25 players have signed up', '🛠 Layouts re-checked on many phone and tablet sizes, portrait and landscape', '🔥 Weekly quests are harder: much higher goals (e.g. finish 25 games, win 10) with bigger XP rewards, and the all-done bonus is now +250 XP (starts next Monday)'] },
   { v: 'v37', d: '2026-12-03', zh: ['🗓 新增每週挑戰：每週一換新主題（贏下對戰、做出椰漿飯、拍蒼蠅、趕烏鴉、成功交易），有自己的週榜；每週結算後，第 1 名、前 3 名、完成 5 場以上的玩家可以獲得永久稱號（登入帳號才能參加）', '新增語言：簡體中文和 Bahasa Melayu（馬來文），點右上角 🌐 選擇；馬來文的更新日誌暫時維持英文', '大廳導覽加入每週挑戰', '每位玩家（訪客也有）都有「玩家代碼」，在個人頁面可以複製；回報問題時會自動附上，方便開發者幫你查問題', '馬來文介面現在有專屬的馬來文卡片圖', '公告可以寫到 1500 字，也可以換行', '公告改成進入大廳時跳出視窗（可按 ❌ 關閉），不再佔住頁面最上方；點 📢 還是可以看過去的公告', '用復原碼登入的帳號，可以在個人頁面「帳號」分頁綁定 Google，之後兩種方式都能進同一個帳號'], en: ['🗓 New weekly challenge: a new theme every Monday (win games, make packs, swat flies, chase crows, complete trades) with its own weekly board. When the week ends, 1st place, the top 3 and everyone who plays 5+ games get permanent titles (sign in to take part)', 'New languages: Simplified Chinese and Bahasa Melayu. Tap 🌐 at the top right to choose; the changelog stays in English for Malay for now', 'The lobby tour now covers the weekly challenge', 'Every player (guests too) has a player code, shown in your profile with a copy button; it is attached to your reports so the developer can look into your problem', 'Bahasa Melayu now has its own Malay card faces', 'Announcements can be up to 1500 characters, with line breaks', 'Announcements now pop up when you reach the lobby (close them with ❌) instead of sitting at the top of the page; 📢 still shows past announcements', 'Accounts made with a recovery code can now link Google in the Account tab, so either way opens the same account'] },
@@ -3175,7 +3176,7 @@ async function flushReports() {
       if (r.err === 'fast') { setTimeout(flushReports, 9000); break; }
       if (r.err === 'auth') { setAcct(null, ''); break; }
       if (r.err === 'rate' || !r) break;
-      q.shift(); save('nl_pend', JSON.stringify(q)); if (r.acct) setAcct(r.acct);
+      q.shift(); save('nl_pend', JSON.stringify(q)); if (r.acct) setAcct(r.acct); if (r.dr) { dRank = r.dr; try { paintDRank(); } catch (e) { /* ignore */ } }
     }
   } catch (e) { /* retry next time */ }
   flushing = false;
@@ -3205,7 +3206,7 @@ function recordGame(sc) {
   if (!cs) save('nl_stats', JSON.stringify(st));
   if (cs) { STAT_KEYS.forEach((k) => { acct.st[k] = cs[k]; }); acct.daily = cs.daily; acct.ach = cs.ach; setAcct(acct); }
   if (freshT.length && !myTitle) { const best = TITLES.filter((x) => freshT.includes(x.id) && x.id !== 'rookie').pop(); if (best) { myTitle = best.id; save('nl_title', myTitle); syncProfile(); } }
-  queueReport({ day, gid: G.gid, seat: d.seat, pl: d.pl, np: d.np, win: d.win, packs: d.packs, swat: d.swat, chase: d.chase, trade: d.trade, turns: G.turns, daily: G.daily || '', xp: d.xp - gxb, gx: gx, qd: d.qd, hu: d.human ? 1 : 0 });
+  queueReport({ day, gid: G.gid, seat: d.seat, pl: d.pl, np: d.np, win: d.win, packs: d.packs, swat: d.swat, chase: d.chase, trade: d.trade, turns: G.turns, daily: G.daily || '', dp: sc.res[m].pts, dc: sc.res[m].cards, xp: d.xp - gxb, gx: gx, qd: d.qd, hu: d.human ? 1 : 0 });
   return { fresh: freshA, freshT, dres: G.daily ? { win: d.win, streak: dailyStreak(fin) } : null, xp: { g: gx, q: qr.xp, b: gxb, total: d.xp }, lv0: before.lv, lv1: lvOf(fin.xp).lv, qdone: qr.done, bonus: qr.bonus, prog: lvOf(fin.xp), fl: { first: !fl0.lit, n: flView(fF).n, saved: fl0.saved && !fl0.lit, was: fl0.n } };
 }
 /* ===== add-to-home-screen hint ===== */
@@ -3242,14 +3243,14 @@ function sendEmote(n) {
   const c0 = code; setTimeout(() => { if (db && code === c0) db.doc('rooms/' + c0 + '/emotes/' + id).delete().catch(() => { }); }, 9000);
 }
 function showEmote(pid, n) {
-  const em = EMOTES[n]; if (!em || !G || screen !== 'game') return; const p = G.players.findIndex((x) => x.id === pid); if (p < 0) return;
+  const em = EMOTES[n]; if (!em || !G || screen !== 'game' || isBlocked(pid)) return; const p = G.players.findIndex((x) => x.id === pid); if (p < 0) return;
   const anchor = p === me() ? document.querySelector('#me .st') : document.querySelector('.pl.opp[data-p="' + p + '"]'); if (!anchor) return;
   const r = anchor.getBoundingClientRect(); const b = document.createElement('div'); b.className = 'ebub' + (em.i ? '' : ' tx'); b.textContent = em.i || t(em.k);
   b.style.left = Math.max(8, Math.min(innerWidth - 8, r.left + r.width / 2)) + 'px'; b.style.top = Math.max(40, r.top + r.height / 2) + 'px';
   document.body.appendChild(b); setTimeout(() => b.remove(), 2600); hap('tap');
 }
 /* ===== error log + report ===== */
-const APP_VER = 'v39'; const errLog = [];
+const APP_VER = 'v40'; const errLog = [];
 function logErr(msg) { errLog.push(new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300)); if (errLog.length > 20) errLog.shift(); }
 window.addEventListener('error', (e) => logErr((e.message || 'error') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
 window.addEventListener('unhandledrejection', (e) => logErr('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
@@ -3786,7 +3787,7 @@ function showResults() {
     return '<tr class="' + (win ? 'win' : '') + '"><td><span class="rn">' + (win ? '🏆' : '') + avatarHTML(P.av || avDefault(P.id), 30) + '<span>' + esc(P.name) + '</span></span></td><td>' + r.pts + ' ' + esc(t('pts')) + '</td><td>' + P.nl.length + ' ' + esc(t('packs')) + (flies ? ' <span class="note">(' + flies + ' ' + esc(t('flyInvalid')) + ')</span>' : '') + '</td></tr>';
   }).join('');
   const names = sc.winners.map((p) => G.players[p].name).join(' & ');
-  let extra = ''; if (G.gid !== ui.statGid) { ui.statGid = G.gid; try { const rg = recordGame(sc); lastRg = rg; if (rg) { if (rg.dres) extra += '<div class="note"><b>' + esc(t('dailyRes', (rg.dres.win ? t('dailyWin') : t('dailyLose')) + (rg.dres.streak ? ' · ' + t('dailyStreak', rg.dres.streak) : ''))) + '</b></div>'; if (rg.fl && rg.fl.first) extra += '<div class="note"><b>' + esc(t('flameGot', rg.fl.n)) + '</b>' + (rg.fl.saved ? ' ' + esc(t('flameShUsedNow')) : '') + '</div>'; extra += resXpHTML(rg); rg.fresh.forEach((k) => { extra += '<div class="note"><b>' + esc(t('achNew', achN(k))) + '</b></div>'; }); rg.freshT.forEach((k) => { const x = TITLES.find((y) => y.id === k); if (x && k !== 'rookie') extra += '<div class="note"><b>' + esc(t('titleNew', tName(x))) + '</b></div>'; }); } } catch (e) { logErr(e.message); } }
+  let extra = ''; if (G.gid !== ui.statGid) { ui.statGid = G.gid; dRank = null; try { const rg = recordGame(sc); lastRg = rg; if (rg) { if (rg.dres) extra += '<div class="note"><b>' + esc(t('dailyRes', (rg.dres.win ? t('dailyWin') : t('dailyLose')) + (rg.dres.streak ? ' · ' + t('dailyStreak', rg.dres.streak) : ''))) + '</b></div>' + (tok ? '<div class="note"><b id="drank"></b> <button class="btn sm" data-act="dsboard">🏆 ' + esc(t('dsBtn')) + '</button></div>' : ''); if (rg.fl && rg.fl.first) extra += '<div class="note"><b>' + esc(t('flameGot', rg.fl.n)) + '</b>' + (rg.fl.saved ? ' ' + esc(t('flameShUsedNow')) : '') + '</div>'; extra += resXpHTML(rg); rg.fresh.forEach((k) => { extra += '<div class="note"><b>' + esc(t('achNew', achN(k))) + '</b></div>'; }); rg.freshT.forEach((k) => { const x = TITLES.find((y) => y.id === k); if (x && k !== 'rookie') extra += '<div class="note"><b>' + esc(t('titleNew', tName(x))) + '</b></div>'; }); } } catch (e) { logErr(e.message); } }
   openModal('results', '<h2>' + esc(t('results')) + '</h2><div style="font-size:20px;font-weight:800">' + esc(sc.winners.length > 1 ? t('tie') + ': ' : t('winner') + ': ') + esc(names) + '</div>' + extra + '<table class="res">' + rows + '</table>' + rateHTML() +
     (G.daily ? '<div class="dstat used">🗓 ' + esc(t('dailyOnce')) + '</div>' : '<div class="rematch"><div class="rmtitle">' + esc(t('rematchTitle')) + '</div><div class="rmlist" id="rmlist"></div><div class="rhint" id="rmhint"></div></div>') +
     (spec ? '' : '<div class="row" style="justify-content:center"><button class="btn sm" data-act="shareimg">📤 ' + esc(t('shareImg')) + '</button></div>') +
@@ -4065,7 +4066,7 @@ const acts = {
     const mp = $('#mpop'); if (mp) mp.remove();
     const pop = document.createElement('div'); pop.id = 'gmenu';
     const row = (act, ic, label, cls) => '<button class="mi ' + (cls || '') + '" data-act="' + act + '"><span class="ic">' + ic + '</span><span class="lb">' + esc(label) + '</span></button>';
-    pop.innerHTML = row('rules', '📖', t('rules')) + row('snd', sound ? '🔊' : '🔇', t('sound')) + (CAN_HAP ? row('hap', haptic ? '📳' : '📴', t('haptic')) : '') + row('music', '🎵', t('music')) + row('more', '⚙', t('more')) + row('lang', '🌐', t('lang')) + (canKick() ? row('kickmenu', '🗳', t('kickBtn')) : '') + row('leave', '🚪', t('leave'), 'danger');
+    pop.innerHTML = row('rules', '📖', t('rules')) + row('snd', sound ? '🔊' : '🔇', t('sound')) + (CAN_HAP ? row('hap', haptic ? '📳' : '📴', t('haptic')) : '') + row('music', '🎵', t('music')) + row('more', '⚙', t('more')) + row('lang', '🌐', t('lang')) + (canKick() ? row('kickmenu', '🗳', t('kickBtn')) : '') + (rpOthers().length ? row('rpmenu', '🚩', t('rpMenu')) : '') + row('leave', '🚪', t('leave'), 'danger');
     document.body.appendChild(pop);
     const r = b.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.right = Math.max(8, innerWidth - r.right - 2) + 'px';
   },
@@ -4214,7 +4215,7 @@ function statsBody() {
   const s = curStats(); const rate = s.played ? Math.round(s.wins / s.played * 100) + '%' : '—'; const aset = achSet(s);
   const cells = [[t('stPlayed'), s.played], [t('stWins'), s.wins], [t('stRate'), rate], [t('stBest'), s.best ? s.best + ' ' + t('stBestU') : '—'], [t('stPacks'), s.packs], [t('stSwat'), s.swat], [t('stChase'), s.chase], [t('stTrade'), s.trade]];
   const dd = s.daily[dayKey()]; const ds = dailyStreak(s);
-  const lp = lvOf(s.xp); return '<div class="lvrow"><span class="lvb big">Lv.' + lp.lv + '</span>' + xpBarHTML(lp) + '</div><div class="statgrid">' + cells.map((c) => '<div><b>' + esc(String(c[1])) + '</b><small>' + esc(c[0]) + '</small></div>').join('') + '</div>' +
+  const lp = lvOf(s.xp); return '<div class="lvrow"><span class="lvb big">Lv.' + lp.lv + '</span>' + xpBarHTML(lp) + '</div><div class="statgrid">' + cells.map((c) => '<div><b>' + esc(String(c[1])) + '</b><small>' + esc(c[0]) + '</small></div>').join('') + '</div>' + careerHTML() +
     '<div class="note">🔥 ' + esc(t('flameT')) + ': ' + esc(flView(flGet()).n + ' ' + t('flameDays') + ' · ' + t('flameBest') + ' ' + Math.max(flGet().best, s.fb || 0)) + '</div><div class="note">🗓 ' + esc(t('daily')) + ': ' + esc(dd && dd.win ? t('dailyDone') : t('dailyTodo')) + (ds ? ' · ' + esc(t('dailyStreak', ds)) : '') + '</div>' +
     '<h3>' + esc(t('achTitle')) + '</h3><div class="achlist">' + ACH.map((k) => '<div class="ach' + (aset[k] ? ' on' : '') + '"><span class="achb">' + achBadge(k, !aset[k]) + '</span><div><b>' + esc(achN(k)) + '</b><small>' + esc(achD(k)) + '</small></div></div>').join('') + '</div>';
 }
@@ -4297,7 +4298,7 @@ function openStatsModal(tab) {
   openModal('stats', head + '<div id="stbody">' + body + '</div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
 }
 async function loadBoard() {
-  const kind = ui.lbKind || 'wins'; if (kind === 'season') return loadSeasonBoard(); if (kind === 'week') return loadWeekBoard();
+  const kind = ui.lbKind || 'wins'; if (kind === 'season') return loadSeasonBoard(); if (kind === 'week') return loadWeekBoard(); if (kind === 'dscore') return loadDScoreBoard();
   try {
     const j = await (await fetch('/api/leaderboard?kind=' + kind)).json(); const box = $('#lbbox'); if (!box || ui.modal !== 'board') return;
     box.innerHTML = j.rows.length ? '<div class="lbl">' + j.rows.map((r, i) => '<div class="lbr' + (acct && r.name === acct.name ? ' me' : '') + '"><span class="rk">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</span><span class="nm">' + esc(r.name) + ' ' + titleTag(r.eq) + '</span><b>' + r.score + ' ' + esc(t('ptsU')) + '</b></div>').join('') + '</div>' : '<div class="note">' + esc(t('boardEmpty')) + '</div>';
@@ -5189,7 +5190,7 @@ var Tut = {
     document.body.classList.add('tutmode'); this.on = true; this.step = 0; this.mark = 0; this.lastKey = ''; this.steps = this.def();
     let c = $('#coach'); if (c) c.remove(); c = document.createElement('div'); c.id = 'coach'; document.body.appendChild(c);
     let h = $('#tuthl'); if (h) h.remove(); h = document.createElement('div'); h.id = 'tuthl'; document.body.appendChild(h);
-    this.box = c; this.hl = h; this.render();
+    this.box = c; this.hl = h; try { tutBeat(0, false); } catch (e) { /* ignore */ } this.render();
     const loop = () => { if (!Tut.on) return; Tut.place(); Tut.raf = requestAnimationFrame(loop); }; loop();
   },
   stop() {
@@ -5215,7 +5216,7 @@ var Tut = {
     this.go(this.step + 1);
   },
   go(i) {
-    const prev = this.cur(); this.step = i; const s = this.cur();
+    const prev = this.cur(); this.step = i; const s = this.cur(); try { tutBeat(i, !!(s && s.fin)); } catch (e) { /* ignore */ }
     if (s && s.k === 'trade') this.mark = G.evn;
     this.render();
     if (prev && !prev.info && !prev.wait) this.pop(!!(s && s.cheer && s.k === 'L9c'));
@@ -5585,7 +5586,7 @@ function profHero() {
 }
 function openBoardModal() {
   if (!hasCloud()) return openStatsModal('me');
-  const kinds = [['wins', t('boardWins')], ['streak', t('boardStreak')], ['today', t('boardDaily')], ['week', t('boardWeek')]].concat(SEASON1 ? [['season', t('boardSeason')]] : []);
+  const kinds = [['wins', t('boardWins')], ['streak', t('boardStreak')], ['today', t('boardDaily')], ['dscore', t('boardDScore')], ['week', t('boardWeek')]].concat(SEASON1 ? [['season', t('boardSeason')]] : []);
   if (!kinds.some((k) => k[0] === ui.lbKind)) ui.lbKind = 'wins';
   openModal('board', '<h2>🏆 ' + esc(t('boardTitle')) + '</h2><div class="sttabs sub">' + kinds.map((x) => '<button class="' + (x[0] === ui.lbKind ? 'on' : '') + '" data-act="lbkind" data-k="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div><div id="lbbox"><div class="note">…</div></div><div class="note" style="font-size:11px">' + esc(t('boardNote')) + '</div><div class="row"><span style="flex:1"></span><button class="btn primary" data-act="closemodal">' + esc(t('close')) + '</button></div>');
   loadBoard();
@@ -6847,13 +6848,14 @@ async function makeResultPic() {
   const logo = await shImg('c/logo.webp'); if (logo) { const lw = 220, lh = lw * (logo.height / logo.width); c.drawImage(logo, W / 2 - lw / 2, 50, lw, lh); }
   c.textAlign = 'center'; c.fillStyle = '#4a2a10'; c.font = '800 54px ' + FONT; c.fillText('Nasi Lemak – Webgame', W / 2, 330);
   c.fillStyle = win ? '#c2570f' : '#6a4a2a'; c.font = '900 96px ' + FONT; c.fillText((win ? '🏆 ' : '') + t(tie ? 'shareTie' : win ? 'shareWin' : 'shareLose'), W / 2, 450);
-  const rowH = 128, top = 520; const imgs = await Promise.all(order.map((r) => { const P = G.players[r.p]; const a = avById(P.av || avDefault(P.id)) || avById(avDefault(P.id)); return shImg('c/av/' + a.id + '.webp'); }));
+  if (G.daily) { c.fillStyle = '#8a4a14'; c.font = '700 38px ' + FONT; c.fillText('🗓 ' + t('dsShare', String(G.daily).slice(5).replace('-', '/')) + (dRank ? ' · ' + t('dsShareRank', dRank.r, dRank.n) : ''), W / 2, 505); }
+  const nR = order.length, rowH = nR <= 4 ? 128 : nR === 5 ? 104 : 88, gap = nR <= 4 ? 14 : 10, top = G.daily ? 545 : 520, ss = rowH / 128, fs = Math.max(0.82, ss); /* 5-6 players: smaller rows so they never run into the footer text */ const imgs = await Promise.all(order.map((r) => { const P = G.players[r.p]; const a = avById(P.av || avDefault(P.id)) || avById(avDefault(P.id)); return shImg('c/av/' + a.id + '.webp'); }));
   order.forEach((r, i) => {
-    const P = G.players[r.p]; const y = top + i * (rowH + 14); const w = sc.winners.indexOf(r.p) >= 0; const mine = r.p === my;
+    const P = G.players[r.p]; const y = top + i * (rowH + gap); const w = sc.winners.indexOf(r.p) >= 0; const mine = r.p === my;
     c.fillStyle = w ? 'rgba(255,214,120,.75)' : 'rgba(255,255,255,.62)'; shClip(c, 70, y, W - 140, rowH, 28); c.fill(); if (mine) { c.lineWidth = 6; c.strokeStyle = '#c2570f'; c.stroke(); }
-    c.save(); c.beginPath(); c.arc(140, y + rowH / 2, 46, 0, 7); c.clip(); if (imgs[i]) c.drawImage(imgs[i], 94, y + rowH / 2 - 46, 92, 92); c.restore();
-    c.textAlign = 'left'; c.fillStyle = '#3a2410'; c.font = '800 44px ' + FONT; let nm = String(P.name || '').replace(/^🤖\s*/, ''); while (c.measureText(nm).width > 440 && nm.length > 2) nm = nm.slice(0, -2); c.fillText((w ? '🏆 ' : '') + nm, 215, y + rowH / 2 + 15);
-    c.textAlign = 'right'; c.font = '800 46px ' + FONT; c.fillText(r.pts + ' ' + t('pts'), W - 110, y + 58); c.font = '500 30px ' + FONT; c.fillStyle = '#6a5436'; c.fillText(P.nl.length + ' ' + t('packs'), W - 110, y + 100);
+    c.save(); c.beginPath(); c.arc(140, y + rowH / 2, 46 * ss, 0, 7); c.clip(); if (imgs[i]) c.drawImage(imgs[i], 140 - 46 * ss, y + rowH / 2 - 46 * ss, 92 * ss, 92 * ss); c.restore();
+    c.textAlign = 'left'; c.fillStyle = '#3a2410'; c.font = '800 ' + Math.round(44 * fs) + 'px ' + FONT; let nm = String(P.name || '').replace(/^🤖\s*/, ''); while (c.measureText(nm).width > 440 && nm.length > 2) nm = nm.slice(0, -2); c.fillText((w ? '🏆 ' : '') + nm, 215, y + rowH / 2 + 15 * fs);
+    c.textAlign = 'right'; c.font = '800 ' + Math.round(46 * fs) + 'px ' + FONT; c.fillText(r.pts + ' ' + t('pts'), W - 110, y + 58 * ss + (ss < 1 ? 2 : 0)); c.font = '500 ' + Math.round(30 * fs) + 'px ' + FONT; c.fillStyle = '#6a5436'; c.fillText(P.nl.length + ' ' + t('packs'), W - 110, y + 100 * ss);
   });
   c.textAlign = 'center'; c.fillStyle = '#4a2a10'; let cz = 38; c.font = '600 ' + cz + 'px ' + FONT; while (c.measureText(t('shareCta')).width > 940 && cz > 20) { cz -= 2; c.font = '600 ' + cz + 'px ' + FONT; } c.fillText(t('shareCta'), W / 2, H - 150);
   c.fillStyle = '#c2570f'; c.font = '900 50px ' + FONT; c.fillText('nasilemak-webgame.online', W / 2, H - 80);
@@ -6893,7 +6895,9 @@ const COS = {
     { id: 'gold', zh: '金箔', en: 'Gold foil', ms: 'Kerajang emas', tt: 'wins25', bg: 'repeating-linear-gradient(135deg,rgba(255,255,255,.25) 0 2px,transparent 2px 9px),linear-gradient(135deg,#f6d36b,#c58d1a 45%,#f9e49b 55%,#b57a10)', ring: '#fff3c8' },
     { id: 'songket', zh: '宋吉紫金', en: 'Songket purple-gold', ms: 'Songket ungu-emas', lv: 30, bg: 'repeating-linear-gradient(45deg,rgba(255,215,120,.38) 0 2px,transparent 2px 10px),repeating-linear-gradient(-45deg,rgba(255,215,120,.2) 0 2px,transparent 2px 10px),linear-gradient(160deg,#6a31a0,#2c0f4f)', ring: '#ffe3a0' },
     { id: 'kopi', zh: '咖啡烘豆', en: 'Kopi roast', ms: 'Kopi panggang', lg: 7, bg: 'radial-gradient(ellipse 5px 8px,rgba(255,226,170,.28) 0 60%,transparent 62%) 0 0/16px 20px,repeating-linear-gradient(60deg,rgba(255,255,255,.07) 0 4px,transparent 4px 11px),linear-gradient(160deg,#8a5a36,#3c2212)', ring: '#f1d3a8' },
-    { id: 'tarik', zh: '拉茶金漩', en: 'Teh tarik swirl', ms: 'Pusar teh tarik', lg: 30, bg: 'repeating-radial-gradient(circle at 30% 70%,rgba(255,255,255,.2) 0 3px,transparent 3px 11px),linear-gradient(150deg,#f3c887,#b9772c 55%,#e9b36a)', ring: '#fff0d2' }],
+    { id: 'tarik', zh: '拉茶金漩', en: 'Teh tarik swirl', ms: 'Pusar teh tarik', lg: 30, bg: 'repeating-radial-gradient(circle at 30% 70%,rgba(255,255,255,.2) 0 3px,transparent 3px 11px),linear-gradient(150deg,#f3c887,#b9772c 55%,#e9b36a)', ring: '#fff0d2' },
+    { id: 'crown', zh: '冠軍金冠', en: 'Champion crown', ms: 'Mahkota juara', sr: 'champ', bg: 'radial-gradient(circle at 50% 38%,rgba(255,255,255,.55) 0 4px,transparent 5px),repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 2px,transparent 2px 8px),linear-gradient(160deg,#ffd75e,#b9770e 55%,#ffe69a)', ring: '#fff6d6' },
+    { id: 'silverstar', zh: '銀河星辰', en: 'Silver galaxy', ms: 'Galaksi perak', sr: 'top3', bg: 'radial-gradient(circle,#fff 0 1px,transparent 1.6px) 0 0/17px 21px,linear-gradient(160deg,#cfd6e6,#6c7a99 55%,#dfe5f2)', ring: '#ffffff' }],
   tb: [
     { id: 'wood', zh: '木頭桌', en: 'Wooden table', ms: 'Meja kayu', bg: 'url(c/wood.webp) center/cover #a87442', oval: 'repeating-linear-gradient(100deg,rgba(255,255,255,.1) 0 2px,transparent 2px 22px),radial-gradient(ellipse at 40% 35%,#8fc06a,#5f9a45 70%,#4e8a3a)', bd: '#7a5230', def: 1 },
     { id: 'gingham', zh: '紅白格紋桌布', en: 'Red gingham cloth', ms: 'Alas meja petak merah', lv: 3, bg: 'linear-gradient(90deg,rgba(214,64,64,.5) 50%,transparent 50%) 0 0/38px 38px,linear-gradient(rgba(214,64,64,.5) 50%,transparent 50%) 0 0/38px 38px,#fff3e6', oval: 'radial-gradient(ellipse at 40% 35%,#fffaf0,#f6e1c6 75%,#ecd0ad)', bd: '#b94a3a' },
@@ -6901,7 +6905,8 @@ const COS = {
     { id: 'batik', zh: '蠟染桌布', en: 'Batik tablecloth', ms: 'Alas meja batik', lv: 20, bg: 'radial-gradient(circle,rgba(255,255,255,.2) 0 3px,transparent 4px) 0 0/22px 22px,repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 3px,transparent 3px 11px),#1f3d82', oval: 'radial-gradient(ellipse at 40% 35%,#4a74cf,#2d57b0 70%,#234893)', bd: '#14275e' },
     { id: 'night', zh: '夜市攤位', en: 'Night market stall', ms: 'Gerai pasar malam', tt: 'streak5', bg: 'radial-gradient(circle,#fff 0 1px,transparent 1.6px) 0 0/27px 29px,radial-gradient(circle,#ffe9a0 0 1px,transparent 1.6px) 11px 13px/37px 41px,#14162f', oval: 'radial-gradient(ellipse at 40% 35%,#3b4090,#262a5c 70%,#1d2050)', bd: '#0a0c26' },
     { id: 'marble', zh: '咖啡店大理石', en: 'Kopitiam marble', ms: 'Marmar kopitiam', lv: 25, bg: 'linear-gradient(115deg,transparent 40%,rgba(120,130,140,.25) 41% 42%,transparent 43%),linear-gradient(60deg,transparent 60%,rgba(120,130,140,.2) 61% 62%,transparent 63%),#ebe8e2', oval: 'radial-gradient(ellipse at 40% 35%,#dfe7e2,#c3cfc8 75%,#b3c1b9)', bd: '#a6a49d' },
-    { id: 'rattan', zh: '藤編餐墊', en: 'Rattan mat', ms: 'Alas rotan', lg: 14, bg: 'repeating-linear-gradient(45deg,rgba(90,52,20,.28) 0 3px,transparent 3px 9px),repeating-linear-gradient(-45deg,rgba(90,52,20,.22) 0 3px,transparent 3px 9px),#d9b077', oval: 'radial-gradient(ellipse at 40% 35%,#f1d6a3,#d9b077 72%,#c79a5c)', bd: '#8a5a2c' }]
+    { id: 'rattan', zh: '藤編餐墊', en: 'Rattan mat', ms: 'Alas rotan', lg: 14, bg: 'repeating-linear-gradient(45deg,rgba(90,52,20,.28) 0 3px,transparent 3px 9px),repeating-linear-gradient(-45deg,rgba(90,52,20,.22) 0 3px,transparent 3px 9px),#d9b077', oval: 'radial-gradient(ellipse at 40% 35%,#f1d6a3,#d9b077 72%,#c79a5c)', bd: '#8a5a2c' },
+    { id: 'laurel', zh: '賽季月桂', en: 'Season laurel', ms: 'Laurel musim', sr: 'top10', bg: 'repeating-linear-gradient(60deg,rgba(255,255,255,.1) 0 3px,transparent 3px 14px),linear-gradient(160deg,#1f5a3d,#0d3524)', oval: 'radial-gradient(ellipse at 40% 35%,#3f8f68,#2a6a4b 72%,#1c5038)', bd: '#d9b04a' }]
 };
 (function () {
   let css = '.cosw{position:relative;overflow:hidden;display:block}.cosw.cbp{width:46px;height:64px;border-radius:7px}.cosw.tbp{width:100%;height:56px;border-radius:12px;border:3px solid #7a5230}.cosw.tbp::before{content:"";position:absolute;inset:14% 12%;border-radius:46% 54% 50% 50%/60% 55% 45% 40%;opacity:.9}';
@@ -6911,8 +6916,9 @@ const COS = {
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 })();
 const cosName = (o) => o[lang === 'zh' ? 'zh' : lang === 'ms' ? 'ms' : 'en'];
-function cosOk(o) { if (!o.lv && !o.tt && !o.lg) return true; if (o.lg && acct && acct.lg && (acct.lg.b || 0) >= o.lg) return true; const s = curStats(); if (o.lv && lvOf(s.xp).lv >= o.lv) return true; return !!(o.tt && titlesOf(s).includes(o.tt)); }
-function cosNeed(o) { if (o.tt) { const x = TITLES.find((y) => y.id === o.tt); return t('cosNeedTt', x ? (lang === 'zh' ? x.zh : x.en) : o.tt); } if (o.lg) return t('cosNeedLg', o.lg); return t('cosNeedLv', o.lv); }
+const SR_RANK = { champ: 3, top3: 2, top10: 1 };
+function cosOk(o) { if (!o.lv && !o.tt && !o.lg && !o.sr) return true; if (o.sr && acct && (acct.sa || []).some((x) => (SR_RANK[x.tier] || 0) >= SR_RANK[o.sr])) return true; if (o.lg && acct && acct.lg && (acct.lg.b || 0) >= o.lg) return true; const s = curStats(); if (o.lv && lvOf(s.xp).lv >= o.lv) return true; return !!(o.tt && titlesOf(s).includes(o.tt)); }
+function cosNeed(o) { if (o.tt) { const x = TITLES.find((y) => y.id === o.tt); return t('cosNeedTt', x ? (lang === 'zh' ? x.zh : x.en) : o.tt); } if (o.lg) return t('cosNeedLg', o.lg); if (o.sr) return t('cosNeedSr_' + o.sr); return t('cosNeedLv', o.lv); }
 function cosCur(k) { const id = (acct && acct.cos && acct.cos[k]) || load('nl_' + k) || ''; const o = COS[k].find((x) => x.id === id); return o && !o.def && cosOk(o) ? o.id : COS[k].find((x) => x.def).id; }
 function cosApply() { const el = document.documentElement; ['cb', 'tb'].forEach((k) => { COS[k].forEach((o) => el.classList.remove(k + '-' + o.id)); const id = cosCur(k); if (!COS[k].find((x) => x.id === id).def) el.classList.add(k + '-' + id); }); }
 function cosBody() {
@@ -6985,9 +6991,9 @@ Object.assign(I18N.ms, { questAllWeek: 'Semua misi mingguan selesai, bonus +250 
 Object.assign(I18N.zh, { seasonRuleB: '只和機器人玩的場次：贏一場 +{0} 分、玩一場 +{1} 分，每天最多計 {2} 場；和真人一起玩才拿全額積分。' });
 Object.assign(I18N.en, { seasonRuleB: 'Games against bots only: +{0} for a win, +{1} for playing, up to {2} a day. Play with real people for full points.' });
 Object.assign(I18N.ms, { seasonRuleB: 'Game lawan bot sahaja: +{0} jika menang, +{1} kerana main, maksimum {2} sehari. Main dengan orang sebenar untuk mata penuh.' });
-Object.assign(I18N.zh, { cosNeedLg: '連續登入 {0} 天解鎖（登入帳號才算）' });
-Object.assign(I18N.en, { cosNeedLg: 'Log in {0} days in a row to unlock (signed-in accounts only)' });
-Object.assign(I18N.ms, { cosNeedLg: 'Log masuk {0} hari berturut-turut untuk membuka (akaun log masuk sahaja)' });
+Object.assign(I18N.zh, { cosNeedLg: '連續登入 {0} 天解鎖（登入帳號才算）', cosNeedSr_champ: '賽季結算拿到冠軍解鎖', cosNeedSr_top3: '賽季結算進入前 3 名解鎖', cosNeedSr_top10: '賽季結算進入前 10 名解鎖' });
+Object.assign(I18N.en, { cosNeedLg: 'Log in {0} days in a row to unlock (signed-in accounts only)', cosNeedSr_champ: 'Unlocked by finishing a season as Champion', cosNeedSr_top3: 'Unlocked by finishing a season in the Top 3', cosNeedSr_top10: 'Unlocked by finishing a season in the Top 10' });
+Object.assign(I18N.ms, { cosNeedLg: 'Log masuk {0} hari berturut-turut untuk membuka (akaun log masuk sahaja)', cosNeedSr_champ: 'Dibuka dengan menjadi Juara musim', cosNeedSr_top3: 'Dibuka dengan menamatkan musim dalam 3 teratas', cosNeedSr_top10: 'Dibuka dengan menamatkan musim dalam 10 teratas' });
 /* ===== v39: daily login reward, limited-time event / weekend XP boost ===== */
 const LOGIN_XP_C = [20, 25, 30, 35, 40, 50, 100]; /* same table as the server */
 Object.assign(I18N.zh, {
@@ -7046,6 +7052,128 @@ acts.loginclaim = async (b) => {
 function lgCheck() { try { if (lgShown !== dayKey() && lgPending() && !ui.modal && screen === 'start' && !ui.busy && ui.step === 'mode') openLoginModal(); } catch (e) { /* ignore */ } }
 setInterval(lgCheck, 2000);
 acts.lgclose = () => { closeModal(); if (screen === 'start' && !ui.busy) renderStart(); };
+/* ===== v40: daily challenge score board, season-rank looks, report / block, share buttons ===== */
+Object.assign(I18N.zh, {
+  boardDScore: '每日挑戰榜', dsNote: '每天同一副牌、同樣的對手數量，比誰的椰漿飯分數高（同分比張數，再比回合數）。每天只記你最好的一場。', dsPts: '分', dsTurns: '{0} 回合',
+  dsRank: '🏆 今日挑戰榜：第 {0} 名（共 {1} 人）', dsBtn: '今日挑戰榜', dsEmpty: '今天還沒有人完成每日挑戰', dsShare: '每日挑戰 {0}', dsShareRank: '第 {0} 名／{1} 人', shMore: '更多'
+});
+Object.assign(I18N.en, {
+  boardDScore: 'Daily challenge board', dsNote: 'Same deck and same number of opponents for everyone. Higher nasi lemak score wins (ties: more cards, then fewer turns). Only your best game of the day counts.', dsPts: 'pts', dsTurns: '{0} turns',
+  dsRank: '🏆 Daily board: rank {0} of {1}', dsBtn: 'Daily board', dsEmpty: 'Nobody has finished today\'s daily challenge yet', dsShare: 'Daily challenge {0}', dsShareRank: 'rank {0} of {1}', shMore: 'More'
+});
+Object.assign(I18N.ms, {
+  boardDScore: 'Papan cabaran harian', dsNote: 'Dek yang sama dan bilangan lawan yang sama untuk semua. Skor nasi lemak lebih tinggi menang (seri: lebih banyak kad, kemudian lebih sedikit giliran). Hanya permainan terbaik hari ini dikira.', dsPts: 'mata', dsTurns: '{0} giliran',
+  dsRank: '🏆 Papan harian: kedudukan {0} daripada {1}', dsBtn: 'Papan harian', dsEmpty: 'Belum ada yang menamatkan cabaran harian hari ini', dsShare: 'Cabaran harian {0}', dsShareRank: 'kedudukan {0} daripada {1}', shMore: 'Lagi'
+});
+let dRank = null;
+function paintDRank() { const e = $('#drank'); if (e && dRank) e.textContent = t('dsRank', dRank.r, dRank.n); }
+async function loadDScoreBoard() {
+  const box0 = $('#lbbox');
+  try {
+    const j = await (await fetch('/api/leaderboard?kind=dscore')).json(); const box = $('#lbbox'); if (!box || ui.modal !== 'board') return;
+    box.innerHTML = '<div class="note" style="font-size:12px">' + esc(t('dsNote')) + '</div>' + (j.rows && j.rows.length ? '<div class="lbl">' + j.rows.map((r, i) => '<div class="lbr' + (acct && r.name === acct.name ? ' me' : '') + '"><span class="rk">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</span><span class="nm">' + esc(r.name) + ' ' + titleTag(r.eq) + '</span><b>' + r.pts + ' ' + esc(t('dsPts')) + '</b><small style="opacity:.6;margin-left:6px">' + esc(t('dsTurns', r.turns)) + '</small></div>').join('') + '</div>' : '<div class="note">' + esc(t('dsEmpty')) + '</div>');
+  } catch (e) { if (box0) box0.innerHTML = '<div class="note">' + esc(t('lobbyFail')) + '</div>'; }
+}
+/* opened from the result screen: closing the board brings the result screen back (the modal is shared) */
+acts.dsboard = () => { const m = $('#modal'); if (m && ui.modal && ui.modal !== 'board' && G && G.phase === 'over') ui.dsSave = { kind: ui.modal, html: m.innerHTML, closable: m.dataset.closable, gid: G.gid }; ui.lbKind = 'dscore'; openBoardModal(); };
+const closeModal0 = closeModal;
+closeModal = function () {
+  const sv = ui.dsSave; ui.dsSave = null; closeModal0();
+  if (sv && G && G.gid === sv.gid && G.phase === 'over' && screen === 'game') { const m = $('#modal'); ui.modal = sv.kind; m.innerHTML = sv.html; m.classList.remove('hide'); m.dataset.closable = sv.closable; }
+};
+
+/* ---- report / block other players (reports go to the developer through the existing feedback channel) ---- */
+Object.assign(I18N.zh, {
+  rpMenu: '檢舉／封鎖玩家', rpTitle: '🚩 檢舉／封鎖玩家', rpHint: '封鎖：不會再看到對方的表情和短語（只在你這台裝置）。檢舉：會送給開發者查看，我們會依情況處理。', rpNone: '房間裡沒有其他真人玩家',
+  rpReport: '檢舉', rpBlock: '封鎖', rpUnblock: '解除封鎖', rpWho: '檢舉對象：{0}', rpWhy: '原因',
+  rpR_insult: '辱罵或騷擾', rpR_name: '不當的名字或頭像', rpR_cheat: '作弊或惡意卡局', rpR_other: '其他', rpNote: '補充說明（選填）', rpSend: '送出檢舉', rpSent: '已收到你的檢舉，謝謝！', rpFail: '送出失敗，請稍後再試', rpRate: '檢舉太頻繁，請稍後再試', rpBlocked: '已封鎖，不會再看到對方的表情和短語', rpUnblocked: '已解除封鎖'
+});
+Object.assign(I18N.en, {
+  rpMenu: 'Report / block a player', rpTitle: '🚩 Report / block a player', rpHint: 'Block: you will no longer see their emotes and phrases (on this device only). Report: sent to the developer to review.', rpNone: 'There are no other human players in this room',
+  rpReport: 'Report', rpBlock: 'Block', rpUnblock: 'Unblock', rpWho: 'Reporting: {0}', rpWhy: 'Reason',
+  rpR_insult: 'Insults or harassment', rpR_name: 'Inappropriate name or avatar', rpR_cheat: 'Cheating or stalling on purpose', rpR_other: 'Other', rpNote: 'Details (optional)', rpSend: 'Send report', rpSent: 'Report received, thank you!', rpFail: 'Could not send. Please try again later.', rpRate: 'Too many reports. Please try again later.', rpBlocked: 'Blocked. You will not see their emotes and phrases.', rpUnblocked: 'Unblocked'
+});
+Object.assign(I18N.ms, {
+  rpMenu: 'Laporkan / sekat pemain', rpTitle: '🚩 Laporkan / sekat pemain', rpHint: 'Sekat: anda tidak lagi melihat emoji dan frasa mereka (pada peranti ini sahaja). Lapor: dihantar kepada pembangun untuk disemak.', rpNone: 'Tiada pemain manusia lain di bilik ini',
+  rpReport: 'Lapor', rpBlock: 'Sekat', rpUnblock: 'Nyahsekat', rpWho: 'Melaporkan: {0}', rpWhy: 'Sebab',
+  rpR_insult: 'Menghina atau gangguan', rpR_name: 'Nama atau avatar tidak sesuai', rpR_cheat: 'Menipu atau sengaja melengahkan', rpR_other: 'Lain-lain', rpNote: 'Butiran (pilihan)', rpSend: 'Hantar laporan', rpSent: 'Laporan diterima, terima kasih!', rpFail: 'Gagal dihantar. Sila cuba lagi nanti.', rpRate: 'Terlalu banyak laporan. Sila cuba lagi nanti.', rpBlocked: 'Disekat. Anda tidak akan melihat emoji dan frasa mereka.', rpUnblocked: 'Dinyahsekat'
+});
+let blkList = []; try { blkList = JSON.parse(load('nl_blk') || '[]'); if (!Array.isArray(blkList)) blkList = []; } catch (e) { blkList = []; }
+const isBlocked = (pid) => blkList.some((x) => x.id === pid);
+function rpOthers() { return (G && G.players ? G.players : []).filter((P) => !P.bot && !P.left && P.id !== uid); }
+function rpListHTML() {
+  const l = rpOthers(); if (!l.length) return '<div class="note">' + esc(t('rpNone')) + '</div>';
+  return '<div class="kplist">' + l.map((P) => '<div class="kprow" style="display:flex;align-items:center;gap:6px;margin:6px 0"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>' + esc(P.name) + '</b></span><button class="btn sm" data-act="rppick" data-id="' + esc(P.id) + '">🚩 ' + esc(t('rpReport')) + '</button><button class="btn sm" data-act="rpblock" data-id="' + esc(P.id) + '">' + esc(isBlocked(P.id) ? '🔊 ' + t('rpUnblock') : '🔇 ' + t('rpBlock')) + '</button></div>').join('') + '</div>';
+}
+acts.rpmenu = () => { const m = $('#gmenu'); if (m) m.remove(); openModal('report', '<h2>' + esc(t('rpTitle')) + '</h2><div class="note">' + esc(t('rpHint')) + '</div><div id="rplist">' + rpListHTML() + '</div><div class="row"><span style="flex:1"></span><button class="btn" data-act="closemodal">' + esc(t('close')) + '</button></div>'); };
+acts.rpblock = (b) => {
+  const id = b.dataset.id, P = rpOthers().find((x) => x.id === id); if (!P) return;
+  if (isBlocked(id)) { blkList = blkList.filter((x) => x.id !== id); toast(t('rpUnblocked')); } else { blkList.push({ id, name: P.name }); blkList = blkList.slice(-50); toast(t('rpBlocked')); }
+  save('nl_blk', JSON.stringify(blkList)); const bx = $('#rplist'); if (bx) bx.innerHTML = rpListHTML();
+};
+acts.rppick = (b) => {
+  const id = b.dataset.id, P = rpOthers().find((x) => x.id === id); if (!P) return; ui.rpTarget = { id, name: P.name }; ui.rpWhy = ui.rpWhy || 'insult';
+  openModal('report', '<h2>🚩 ' + esc(t('rpWho', P.name)) + '</h2><div class="note"><b>' + esc(t('rpWhy')) + '</b></div><div class="fbseg" id="rpseg">' + ['insult', 'name', 'cheat', 'other'].map((k) => '<button class="' + (ui.rpWhy === k ? 'on' : '') + '" data-act="rpwhy" data-v="' + k + '">' + esc(t('rpR_' + k)) + '</button>').join('') + '</div><textarea id="rpnote" maxlength="300" rows="3" placeholder="' + esc(t('rpNote')) + '" style="width:100%;margin:8px 0"></textarea><div class="row"><button class="btn" data-act="rpmenu">' + esc(t('cancel')) + '</button><span style="flex:1"></span><button class="btn primary" data-act="rpsend">' + esc(t('rpSend')) + '</button></div>');
+};
+acts.rpwhy = (b) => { ui.rpWhy = b.dataset.v; $$('#rpseg button').forEach((x) => x.classList.toggle('on', x === b)); };
+acts.rpsend = async (b) => {
+  const tg = ui.rpTarget; if (!tg) return; if (b) b.disabled = true;
+  const note = (($('#rpnote') || {}).value || '').trim().slice(0, 300);
+  const text = '[檢舉 Report] ' + tg.name + ' (id ' + String(tg.id).slice(0, 10) + ') · ' + t('rpR_' + (ui.rpWhy || 'other')) + ' · room ' + (code || '-') + (note ? ' · ' + note : '');
+  try { const r = await api('/api/feedback', { type: 'report', text, name: myName, ver: APP_VER, token: tok || '', pc: playerCode() }); if (r && r.ok) { toast(t('rpSent')); acts.rpmenu(); return; } toast(t(r && r.err === 'rate' ? 'rpRate' : 'rpFail')); } catch (e) { toast(t('rpFail')); }
+  if (b) b.disabled = false;
+};
+
+/* ---- tutorial funnel beacon: which step did visitors reach (anonymous visitor id only) ---- */
+let tutMax = -1;
+function tutBeat(i, fin) {
+  if (!siteOn || (i <= tutMax && !fin)) return; if (i > tutMax) tutMax = i;
+  const cid = load('nl_cid') || ''; if (!/^[a-z0-9]{8,24}$/.test(cid)) return;
+  fetch('/api/tut', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cid, s: i, done: fin ? 1 : 0 }), keepalive: true }).catch(() => { });
+}
+
+/* ---- invite buttons ---- */
+const shGo = (u) => { try { const w = window.open(u, '_blank'); if (w) { try { w.opener = null; } catch (e) { /* ignore */ } } else location.href = u; /* popup blocked: open in this tab */ } catch (e) { location.href = u; } };
+acts.shsys = async () => { try { await navigator.share({ text: inviteText() }); } catch (e) { if (e && e.name !== 'AbortError') toast(t('shareFail')); } };
+
+/* ---- career records (profile page) + career picture ---- */
+Object.assign(I18N.zh, { crTitle: '生涯紀錄', crMaxStreak: '最高連勝', crMaxPacks: '單局最多椰漿飯', crMaxSwat: '單局最多拍蠅', crDailyWins: '每日挑戰勝場', crLogin: '最佳連續登入', crAvgPacks: '平均每場椰漿飯', crSince: '加入日期', crDays: '天', crShare: '分享生涯圖' });
+Object.assign(I18N.en, { crTitle: 'Career records', crMaxStreak: 'Best win streak', crMaxPacks: 'Most packs in a game', crMaxSwat: 'Most flies in a game', crDailyWins: 'Daily challenge wins', crLogin: 'Best login streak', crAvgPacks: 'Packs per game', crSince: 'Joined', crDays: 'days', crShare: 'Share career picture' });
+Object.assign(I18N.ms, { crTitle: 'Rekod kerjaya', crMaxStreak: 'Kemenangan berturut terbaik', crMaxPacks: 'Paling banyak bungkus dalam satu permainan', crMaxSwat: 'Paling banyak lalat dalam satu permainan', crDailyWins: 'Kemenangan cabaran harian', crLogin: 'Log masuk berturut terbaik', crAvgPacks: 'Bungkus setiap permainan', crSince: 'Menyertai', crDays: 'hari', crShare: 'Kongsi gambar kerjaya' });
+function careerCells() {
+  const s = curStats(); const lgb = (acct && acct.lg && acct.lg.b) || 0; const since = acct && acct.created ? new Date(acct.created + 8 * 3600000).toISOString().slice(0, 10) : '';
+  const l = [[t('crMaxStreak'), s.maxStreak || 0], [t('crMaxPacks'), s.maxPacks || 0], [t('crMaxSwat'), s.maxSwat || 0], [t('crDailyWins'), s.dailyWins || 0], [t('crAvgPacks'), s.played ? (s.packs / s.played).toFixed(1) : '—']];
+  if (lgb) l.push([t('crLogin'), lgb + ' ' + t('crDays')]); if (since) l.push([t('crSince'), since]); return l;
+}
+function careerHTML() { return '<h3>' + esc(t('crTitle')) + '</h3><div class="statgrid">' + careerCells().map((c) => '<div><b>' + esc(String(c[1])) + '</b><small>' + esc(c[0]) + '</small></div>').join('') + '</div><div class="row" style="justify-content:center;margin:8px 0"><button class="btn sm" data-act="careerimg">📤 ' + esc(t('crShare')) + '</button></div>'; }
+async function makeCareerPic() {
+  const s = curStats(), W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans SC","Segoe UI",system-ui,sans-serif';
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f6eed9'); g.addColorStop(1, '#e8d8b2'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const logo = await shImg('c/logo.webp'); if (logo) { const lw = 220, lh = lw * (logo.height / logo.width); c.drawImage(logo, W / 2 - lw / 2, 50, lw, lh); }
+  c.textAlign = 'center'; c.fillStyle = '#4a2a10'; c.font = '800 54px ' + FONT; c.fillText('Nasi Lemak – Webgame', W / 2, 330);
+  let nm = String(myName || 'Player'); c.font = '900 84px ' + FONT; while (c.measureText(nm).width > 900 && nm.length > 2) nm = nm.slice(0, -1); c.fillStyle = '#c2570f'; c.fillText(nm, W / 2, 450);
+  c.fillStyle = '#6a4a2a'; c.font = '700 48px ' + FONT; c.fillText('Lv.' + lvOf(s.xp).lv + ' · ' + t('crTitle'), W / 2, 520);
+  const cells = [[t('stPlayed'), s.played], [t('stWins'), s.wins], [t('stRate'), s.played ? Math.round(s.wins / s.played * 100) + '%' : '—']].concat(careerCells().slice(0, 5)).slice(0, 8);
+  cells.forEach((cl, i) => { const x = 70 + (i % 2) * 480, y = 570 + Math.floor(i / 2) * 150; c.fillStyle = 'rgba(255,255,255,.65)'; shClip(c, x, y, 460, 130, 26); c.fill(); c.fillStyle = '#3a2410'; c.font = '900 56px ' + FONT; c.textAlign = 'center'; c.fillText(String(cl[1]), x + 230, y + 66); c.fillStyle = '#6a5436'; let fz = 28; c.font = '500 ' + fz + 'px ' + FONT; while (c.measureText(cl[0]).width > 420 && fz > 16) { fz -= 2; c.font = '500 ' + fz + 'px ' + FONT; } c.fillText(cl[0], x + 230, y + 108); });
+  c.fillStyle = '#4a2a10'; let cz = 38; c.font = '600 ' + cz + 'px ' + FONT; while (c.measureText(t('shareCta')).width > 940 && cz > 20) { cz -= 2; c.font = '600 ' + cz + 'px ' + FONT; } c.fillText(t('shareCta'), W / 2, H - 150);
+  c.fillStyle = '#c2570f'; c.font = '900 50px ' + FONT; c.fillText('nasilemak-webgame.online', W / 2, H - 80);
+  return new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png'));
+}
+acts.careerimg = async (b) => {
+  if (b) b.disabled = true;
+  try {
+    const blob = await makeCareerPic(); if (!blob) throw new Error('blob'); const file = new File([blob], 'nasi-lemak-career.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: t('shareText'), url: location.origin }); } catch (e) { if (e && e.name !== 'AbortError') throw e; } }
+    else { const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = 'nasi-lemak-career.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast(t('shareMade')); }
+  } catch (e) { toast(t('shareFail')); logErr('career ' + (e && e.message)); }
+  if (b) b.disabled = false;
+};
+
+/* ---- daily challenge texts now match the real rules (same deal for everyone + score board) ---- */
+Object.assign(I18N.zh, { modeDailySub: '全世界同一副牌，比分上榜', dIntro: '每天 00:00（台灣時間）換新牌。今天全世界玩家拿到同一副牌、同樣的起手牌，對手是困難機器人，比誰的椰漿飯分數高。', dLi1: '每個人的牌序、起手牌、對手人數（2 到 5 個機器人）都一樣，只有你的打法不同。分數會列在「每日挑戰榜」。' });
+Object.assign(I18N.en, { modeDailySub: 'Same deal for everyone, ranked by score', dIntro: 'A new deck every day at 00:00 (UTC+8). Everyone gets the same deck and the same starting hand against hard bots. Who can make the best nasi lemak score?', dLi1: 'Deck order, starting hand and number of opponents (2 to 5 bots) are identical for everyone; only your play differs. Scores go on the daily challenge board.' });
+Object.assign(I18N.ms, { modeDailySub: 'Dek sama untuk semua, dinilai ikut skor', dIntro: 'Dek baharu setiap hari pada 00:00 (UTC+8). Semua orang mendapat dek dan tangan permulaan yang sama melawan bot sukar. Siapa boleh dapat skor nasi lemak terbaik?', dLi1: 'Susunan dek, tangan permulaan dan bilangan lawan (2 hingga 5 bot) adalah sama untuk semua; hanya cara bermain anda yang berbeza. Skor dipaparkan di papan cabaran harian.' });
 /* ===== v37: language picker (繁體中文 / 简体中文 / English / Bahasa Melayu) and the traditional -> simplified converter =====
    Simplified Chinese is made on the fly: every text node, title / aria-label / placeholder is converted when it appears (player names, chat and typed text are left alone). */
 let hans = load('nl_hans') === '1' || (!load('nl_hans') && !load('nl_lang') && /^zh-(cn|sg|hans)/i.test(navigator.language || '')); /* only meaningful while lang === 'zh' */
