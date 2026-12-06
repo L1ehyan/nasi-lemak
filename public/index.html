@@ -1220,7 +1220,7 @@ body.hc .tbadge{border-width:3px;border-color:#000}
 /* v37b: login rescue notes */
 .gwarn{display:none;text-align:center;font-size:12px;line-height:1.5;background:#fff3d6;border:1px solid #e4b02a;border-radius:12px;padding:8px 10px;margin:6px 0}body.bigtext /* v37b: login rescue notes */
 .gwarn{font-size:14.2px}
-.gwarn.on{display:block}.gwarn .btn{margin-top:6px}
+.gwarn.on{display:block}.gwarn .btn{margin-top:6px}.gwarn b{display:block;margin-bottom:4px}.gwarn .gwb{margin-top:2px}
 .netnote{text-align:center;background:#ffe9e0;border:1px solid #e0794f;border-radius:12px;padding:8px 10px;margin:6px 0}.netnote .btn{margin-left:6px}
 /* v37c: player code row in the profile */
 .pcode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.06)}
@@ -1260,7 +1260,7 @@ input.bad{border-color:#c33!important;outline:2px solid rgba(204,51,51,.3)}
   var sent = 0;
   function report(m) {
     if (sent >= 3 || !/^https?:$/.test(location.protocol) || window.claude) return; sent++;
-    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v38', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v38b', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
   }
   window.addEventListener('error', function (e) { note(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; note('promise: ' + (r && r.message ? r.message : String(r)), '', 0, 0, r && r.stack); });
@@ -1287,7 +1287,7 @@ input.bad{border-color:#c33!important;outline:2px solid rgba(204,51,51,.3)}
     }
   }
   setTimeout(check, 3800);
-  window.__nlGuard = { errs: errs, show: show, ver: 'v38' };
+  window.__nlGuard = { errs: errs, show: show, ver: 'v38b' };
 })();
 </script>
 <script>(function(){
@@ -3236,7 +3236,7 @@ function showEmote(pid, n) {
   document.body.appendChild(b); setTimeout(() => b.remove(), 2600); hap('tap');
 }
 /* ===== error log + report ===== */
-const APP_VER = 'v38'; const errLog = [];
+const APP_VER = 'v38b'; const errLog = [];
 function logErr(msg) { errLog.push(new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300)); if (errLog.length > 20) errLog.shift(); }
 window.addEventListener('error', (e) => logErr((e.message || 'error') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
 window.addEventListener('unhandledrejection', (e) => logErr('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
@@ -4237,7 +4237,7 @@ function initGoogle() {
   const box = $('#gbtn'); if (!box || !gid) return; gWarn(false);
   const draw = () => {
     try {
-      window.google.accounts.id.initialize({ client_id: gid, callback: onGoogle, ux_mode: 'popup', auto_select: false });
+      window.google.accounts.id.initialize(Object.assign({ client_id: gid, callback: onGoogle, auto_select: false }, inAppBrowser() ? { ux_mode: 'redirect', login_uri: location.origin + '/api/acct/gcb' } : { ux_mode: 'popup' })); /* in-app browsers: the popup can not return the result, so go by full-page redirect */
       box.innerHTML = ''; window.google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: lang === 'zh' ? (hans ? 'zh-CN' : 'zh-TW') : lang === 'ms' ? 'ms' : 'en', width: Math.min(300, Math.max(200, box.clientWidth || 260)) });
     } catch (e) { box.textContent = ''; gWarn(true); loginFail('gsi:render'); }
   };
@@ -5607,12 +5607,18 @@ Object.assign(I18N.en, {
   gateCode: 'Already have a recovery code? Log in with it', gglBlocked: 'Google sign-in often fails inside the built-in browser of apps like LINE, Instagram, Facebook and Discord, or when a blocker stops it. Open the game in Chrome or Safari instead, or log in with your recovery code.', gglCopySite: 'Copy link', siteCopied: 'Link copied. Paste it into Chrome or Safari',
   netFail: '⚠ Cannot reach the server right now, so login, leaderboards and cloud save are unavailable (you can still play).', netRetry: 'Retry', netBack: 'Reconnected to the server'
 });
+Object.assign(I18N.zh, { gglIab: '你正在 App 內建瀏覽器裡，Google 登入很可能失敗（選完帳號又跳回登入畫面）。最穩的做法是改用 Chrome／Safari 開啟。', gglStepA: '按下面的「用瀏覽器開啟」；沒反應的話，點右上角 ⋯ → 用瀏覽器開啟。', gglStepI: '點畫面右下角的指南針圖示（或右上角 ⋯／分享）→ 用 Safari 開啟，也可以複製網址貼到 Safari。', gglStepO: '點右上角 ⋯ 選單 → 用瀏覽器開啟，或複製網址貼到瀏覽器。', gglOpen: '用瀏覽器開啟', gglBack: '正在登入…', gglFail: 'Google 登入沒有成功，請再試一次，或改用瀏覽器開啟' });
+Object.assign(I18N.en, { gglIab: 'You are inside an app’s built-in browser, where Google sign-in often fails (you pick an account and land back on the login screen). The most reliable fix is to open the game in Chrome or Safari.', gglStepA: 'Tap “Open in browser” below. If nothing happens, tap ⋯ at the top right → Open in browser.', gglStepI: 'Tap the compass icon at the bottom right (or ⋯ / Share at the top) → Open in Safari. You can also copy the link and paste it into Safari.', gglStepO: 'Tap the ⋯ menu at the top right → Open in browser, or copy the link and paste it into your browser.', gglOpen: 'Open in browser', gglBack: 'Signing in…', gglFail: 'Google sign-in did not work. Please try again or open the game in your browser' });
+Object.assign(I18N.ms, { gglIab: 'Kamu berada dalam browser terbina dalam app, di mana login Google selalunya gagal (pilih akaun lalu kembali ke skrin login). Cara paling selamat ialah buka game ini dalam Chrome atau Safari.', gglStepA: 'Tekan “Buka dalam browser” di bawah. Kalau tiada tindak balas, tekan ⋯ di kanan atas → Buka dalam browser.', gglStepI: 'Tekan ikon kompas di kanan bawah (atau ⋯ / Kongsi di atas) → Buka dalam Safari. Boleh juga salin pautan dan tampal dalam Safari.', gglStepO: 'Tekan menu ⋯ di kanan atas → Buka dalam browser, atau salin pautan dan tampal dalam browser.', gglOpen: 'Buka dalam browser', gglBack: 'Sedang log masuk…', gglFail: 'Login Google tidak berjaya. Sila cuba lagi atau buka game ini dalam browser' });
 const inAppBrowser = () => /Line\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|TikTok|BytedanceWebview|Discord|KAKAOTALK|Snapchat|Twitter|; wv\)/i.test(navigator.userAgent || '');
 function gWarn(force) {
   const el = $('#gwarn'); if (!el) return;
-  if (!force && !inAppBrowser()) return;
-  el.innerHTML = esc(t('gglBlocked')) + ' <button class="btn sm" data-act="cpsite">' + esc(t('gglCopySite')) + '</button>'; el.classList.add('on');
+  const iab = inAppBrowser(); if (!force && !iab) return;
+  const andr = /Android/i.test(navigator.userAgent || '');
+  el.innerHTML = '<b>' + esc(t(iab ? 'gglIab' : 'gglBlocked')) + '</b>' + (iab ? '<div>' + esc(t(andr ? 'gglStepA' : IOS ? 'gglStepI' : 'gglStepO')) + '</div>' : '') +
+    '<div class="gwb">' + (iab && andr ? '<button class="btn sm primary" data-act="openext">' + esc(t('gglOpen')) + '</button> ' : '') + '<button class="btn sm" data-act="cpsite">' + esc(t('gglCopySite')) + '</button></div>'; el.classList.add('on');
 }
+acts.openext = () => { const u = location.origin + location.pathname; copyText(u); location.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end'; };
 acts.cpsite = () => { copyText(location.origin + location.pathname); toast(t('siteCopied')); };
 function netNote() {
   if (siteOn || !probeDone || !/^https?:$/.test(location.protocol) || window.claude) return '';
@@ -6945,6 +6951,19 @@ try { if (myName && nameBad(myName)) { myName = ''; save('nl_name', ''); } } cat
 Object.assign(I18N.zh, { questAllWeek: '本週任務全數完成，額外 +250 XP！', questAllWeekHint: '全部完成可再得 +250 XP', questAllWeekGot: '本週任務全數完成 ✔（已領 +250 XP）' });
 Object.assign(I18N.en, { questAllWeek: 'All weekly quests done, bonus +250 XP!', questAllWeekHint: 'Finish all for +250 XP', questAllWeekGot: 'All weekly quests done ✔ (+250 XP claimed)' });
 Object.assign(I18N.ms, { questAllWeek: 'Semua misi mingguan selesai, bonus +250 XP!', questAllWeekHint: 'Siapkan semua untuk +250 XP', questAllWeekGot: 'Semua misi mingguan selesai ✔ (+250 XP dituntut)' });
+
+/* ===== v38c: finish a Google sign-in that came back by full-page redirect (in-app browsers). The credential rides in the URL #fragment; remove it at once, then log in normally ===== */
+(function () {
+  const m = /^#(gcred|gerr)=([^&]*)/.exec(location.hash || ''); if (!m) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+  if (m[1] === 'gerr') { loginFail('gcb:' + m[2].slice(0, 8)); setTimeout(() => toast(t('gglFail')), 900); return; }
+  const cred = decodeURIComponent(m[2]);
+  (async () => {
+    for (let i = 0; i < 40 && !(siteOn && probeDone); i++) await new Promise((r) => setTimeout(r, 250));
+    if (!siteOn) { toast(t('gglFail')); loginFail('gcb:nosite'); return; }
+    toast(t('gglBack')); onGoogle({ credential: cred });
+  })();
+})();
 /* ===== v37: language picker (繁體中文 / 简体中文 / English / Bahasa Melayu) and the traditional -> simplified converter =====
    Simplified Chinese is made on the fly: every text node, title / aria-label / placeholder is converted when it appears (player names, chat and typed text are left alone). */
 let hans = load('nl_hans') === '1' || (!load('nl_hans') && !load('nl_lang') && /^zh-(cn|sg|hans)/i.test(navigator.language || '')); /* only meaningful while lang === 'zh' */
