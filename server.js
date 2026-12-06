@@ -158,7 +158,7 @@ function friendView(o) { const p = pres.get(o.id); const on = !!(p && Date.now()
 function linkFriends(a, o) { a.fr = a.fr || []; o.fr = o.fr || []; if (!a.fr.includes(o.id)) a.fr.push(o.id); if (!o.fr.includes(a.id)) o.fr.push(a.id); a.rq = (a.rq || []).filter((x) => x !== o.id); o.rq = (o.rq || []).filter((x) => x !== a.id); rqN.set(a.id, a.rq.length); rqN.set(o.id, o.rq.length); }
 const normCode = (x) => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 async function handleAcct(req, res, p, ip) {
-  if (p === '/api/acct/info') return jsonRes(res, 200, { on: ACCT_ON, persist: PERSIST, gid: GOOGLE_CID, s1: SEASON1, ev: evPub(), sp: (!SEASON1 && ACCT_ON && SEASON_AUTO_MIN && !process.env.NL_SEASON1) ? { n: Math.min(seCount, SEASON_AUTO_MIN), need: SEASON_AUTO_MIN } : null });
+  if (p === '/api/acct/info') return jsonRes(res, 200, { on: ACCT_ON, persist: PERSIST, gid: GOOGLE_CID, s1: SEASON1, ev: evPub(), evl: evList(), sp: (!SEASON1 && ACCT_ON && SEASON_AUTO_MIN && !process.env.NL_SEASON1) ? { n: Math.min(seCount, SEASON_AUTO_MIN), need: SEASON_AUTO_MIN } : null });
   if (!ACCT_ON) return jsonRes(res, 503, { err: 'off' });
   if (req.method !== 'POST') return jsonRes(res, 405, { err: 'method' });
   if (!allow(ip, p === '/api/acct/ping' ? 'ping' : 'acct', p === '/api/acct/ping' ? 600 : 120, 600000)) return jsonRes(res, 429, { err: 'rate' });
@@ -299,10 +299,9 @@ async function handleAcct(req, res, p, ip) {
       /* v40: daily challenge score board (same starting deck for everybody): points, then cards, then fewer turns */
       let dr = null;
       if (b.daily === today && counted) { const tn = Math.min(99, turns), dc2 = Math.min(num(b.dc, 12), packs), dp2 = Math.min(num(b.dp, 12), packs * 2), sc2 = dp2 * 10000 + dc2 * 100 + (99 - tn); /* plausibility: points never exceed twice the packs, cards never exceed the packs */ if (!a.dd || a.dd.d !== today || sc2 > a.dd.s) { a.dd = { d: today, s: sc2 }; await kv.zadd('lb:dd:' + today, sc2, a.id); delete lbCache.dscore; } }
-      /* v41: favourite-ingredient tally and invite reward (the invited player's first reported game pays both sides) */
+      /* v41: invite reward (the invited player's first reported game pays both sides) */
       let rw = null;
-      { const ing = cleanIng(b.ing); if (ing) { const si = st.ing && typeof st.ing === 'object' ? st.ing : (st.ing = {}); for (const k of ING_K) if (ing[k]) si[k] = Math.min(99999, (si[k] || 0) + ing[k]); } }
-      if (a.rb && !a.rbd) { a.rbd = 1; const o = a.rb !== a.id ? await loadAcct(a.rb) : null; st.xp = Math.min(60000, (st.xp || 0) + REF_XP); rw = { xp: REF_XP }; if (o && o.st && (o.rbn || 0) < REF_MAX) { o.rbn = (o.rbn || 0) + 1; o.rbu = (o.rbu || 0) + REF_XP; o.st.xp = Math.min(60000, (o.st.xp || 0) + REF_XP); await liteSave(o); } }
+      if (a.rb && !a.rbd && evRefOn()) { a.rbd = 1; const o = a.rb !== a.id ? await loadAcct(a.rb) : null; st.xp = Math.min(60000, (st.xp || 0) + REF_XP); rw = { xp: REF_XP }; if (o && o.st && (o.rbn || 0) < REF_MAX) { o.rbn = (o.rbn || 0) + 1; o.rbu = (o.rbu || 0) + REF_XP; o.st.xp = Math.min(60000, (o.st.xp || 0) + REF_XP); await liteSave(o); } }
       if (a.dc && DC_BOT && Date.now() - (a.dcs || 0) > 3600000) { a.dcs = Date.now(); dcSyncRoles(a).catch(() => { }); }
       await saveAcct(a); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.season; delete lbCache.week;
       if (b.daily === today && a.dd && a.dd.d === today) { const rk = await kv.zrank('lb:dd:' + today, a.id).catch(() => null); if (rk !== null && rk !== undefined) dr = { r: rk + 1, n: await kv.zcard('lb:dd:' + today).catch(() => 0) }; }
@@ -318,8 +317,6 @@ const SEASON_WIN = 10, SEASON_PLAY = 2, SEASON_DAYCAP = 30, SEASON_FIN = 100;
 const SEASON_BWIN = 4, SEASON_BPLAY = 1, SEASON_BOTCAP = 8; /* games against bots only: fewer points and a small daily limit (games with other people keep the full score) */
 
 const REF_XP = 100, REF_MAX = 10, REF_DAYS = 7; /* v41: invite reward: a new player who came through a friend link and finishes a first game gives both sides REF_XP; one inviter earns it up to REF_MAX times */
-const ING_K = ['rice', 'egg', 'cucumber', 'peanut', 'sambal', 'chicken'];
-function cleanIng(x) { if (!x || typeof x !== 'object') return null; const o = {}; let sum = 0; for (const k of ING_K) { const n = num(x[k], 12); if (n > 0) { o[k] = n; sum += n; } } return sum && sum <= 36 ? o : null; }
 const LOGIN_XP = [20, 25, 30, 35, 40, 50, 100]; /* XP for login day 1..7 of the streak, then it starts over */
 /* ===== limited-time events (extra XP). Controlled from Discord with /活動 (/event); the boost applies to the XP a finished game gives ===== */
 let EV0 = null; try { EV0 = process.env.NL_EV_TEST ? JSON.parse(process.env.NL_EV_TEST) : null; } catch (e) { EV0 = null; } /* test hook: starting event config */
@@ -331,6 +328,19 @@ function evNow() {
   if (c.e && c.e.until > n && (c.e.from || 0) <= n && c.e.mult > 1) best = { mult: c.e.mult, until: c.e.until, zh: c.e.zh, en: c.e.en };
   if (c.wk && c.wk.on && c.wk.mult > 1) { const d = new Date(n + 8 * 3600000), dow = d.getUTCDay(); if (dow === 0 || dow === 6) { const end = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + (dow === 6 ? 2 : 1)) - 8 * 3600000; if (!best || c.wk.mult > best.mult) best = { mult: c.wk.mult, until: end, zh: '週末經驗值加成', en: 'Weekend XP boost' }; } }
   return best;
+}
+const evRefOn = () => !(EV && EV.ref === false);
+/* v42: the events page: running + coming up (boost, weekend boost, invite reward) */
+function evList() {
+  const c = EV || {}, n = Date.now(), L = [];
+  if (c.e && c.e.until > n && c.e.mult > 1) L.push({ k: 'boost', st: (c.e.from || 0) <= n ? 'cur' : 'up', m: c.e.mult, f: c.e.from || n, u: c.e.until, zh: c.e.zh, en: c.e.en });
+  if (c.wk && c.wk.on && c.wk.mult > 1) {
+    const d = new Date(n + 8 * 3600000), dow = d.getUTCDay(), Y = d.getUTCFullYear(), M = d.getUTCMonth(), D = d.getUTCDate();
+    if (dow === 0 || dow === 6) { const f = Date.UTC(Y, M, D - (dow === 0 ? 1 : 0)) - 8 * 3600000; L.push({ k: 'wk', st: 'cur', m: c.wk.mult, f, u: f + 2 * 86400000, zh: '週末經驗值加成', en: 'Weekend XP boost' }); }
+    else { const f = Date.UTC(Y, M, D + (6 - dow)) - 8 * 3600000; L.push({ k: 'wk', st: 'up', m: c.wk.mult, f, u: f + 2 * 86400000, zh: '週末經驗值加成', en: 'Weekend XP boost' }); }
+  }
+  if (evRefOn()) L.push({ k: 'ref', st: 'cur', xp: REF_XP, max: REF_MAX, zh: '邀請朋友', en: 'Invite friends' });
+  return L;
 }
 const evPub = () => { const e = evNow(); return e ? { m: e.mult, u: e.until, zh: e.zh, en: e.en } : null; };
 const msTW = (y, m, d) => Date.UTC(y, m - 1, d) - 8 * 3600000;
@@ -688,7 +698,10 @@ const DC_CMDS = [
       { type: 3, name: 'multiplier', name_localizations: zl('倍率'), description: 'How much XP', description_localizations: zl('經驗值倍率'), required: true, choices: [{ name: 'x1.5', value: '1.5' }, { name: 'x2', value: '2' }, { name: 'x3', value: '3' }] },
       { type: 4, name: 'hours', name_localizations: zl('小時'), description: 'How many hours it lasts (1-168)', description_localizations: zl('持續幾小時（1-168）'), required: true, min_value: 1, max_value: 168 },
       { type: 3, name: 'name_zh', name_localizations: zl('中文名稱'), description: 'Chinese name shown to players (optional)', description_localizations: zl('玩家看到的中文活動名稱（選填）'), max_length: 30 },
+      { type: 4, name: 'in_hours', name_localizations: zl('幾小時後開始'), description: 'Start later: how many hours from now (0 = right now)', description_localizations: zl('延後開始：幾小時後（0 = 現在）'), min_value: 0, max_value: 720 },
       { type: 3, name: 'name_en', name_localizations: zl('英文名稱'), description: 'English name shown to players (optional)', description_localizations: zl('玩家看到的英文活動名稱（選填）'), max_length: 40 }] },
+    { type: 1, name: 'referral', name_localizations: zl('邀請獎勵'), description: 'Turn the invite-reward event on or off', description_localizations: zl('開關邀請獎勵活動'), options: [
+      { type: 3, name: 'state', name_localizations: zl('狀態'), description: 'On or off', description_localizations: zl('開或關'), required: true, choices: [{ name: 'On', name_localizations: zl('開'), value: 'on' }, { name: 'Off', name_localizations: zl('關'), value: 'off' }] }] },
     { type: 1, name: 'stop', name_localizations: zl('結束'), description: 'Stop the current boost', description_localizations: zl('結束目前的活動') },
     { type: 1, name: 'weekend', name_localizations: zl('週末'), description: 'Turn the automatic weekend boost on or off (Sat and Sun, UTC+8)', description_localizations: zl('開關每週六日（UTC+8）的自動加成'), options: [
       { type: 3, name: 'state', name_localizations: zl('狀態'), description: 'On or off', description_localizations: zl('開或關'), required: true, choices: [{ name: 'On', name_localizations: zl('開'), value: 'on' }, { name: 'Off', name_localizations: zl('關'), value: 'off' }] },
@@ -1316,11 +1329,8 @@ async function dcMyStats(it, lg) {
   if (!a || a.dc !== uid || a.ban) return { content: Z(lg, '你還沒有連結遊戲帳號。到遊戲「個人資料 → Discord」取得代碼，再輸入 `/連結 代碼`。', 'Your game account is not linked yet. Get a code in the game under Profile → Discord, then use `/link code`.') };
   const sy = await dcSyncRoles(a, it.guild_id).catch(() => ({ ok: false })); a.dcs = Date.now(); await liteSave(a).catch(() => { });
   const st = a.st || {}, sn = seasonAt(), se = sn.n && a.se && a.se.k === sn.key ? a.se : null; const rate = st.played ? Math.round((st.wins || 0) * 100 / st.played) + '%' : '—';
-  const ing = st.ing || {}; let fav = '', n = 0; for (const k of ING_K) if ((ing[k] || 0) > n) { n = ing[k]; fav = k; }
-  const EM = { rice: '🍚', egg: '🥚', cucumber: '🥒', peanut: '🥜', sambal: '🌶️', chicken: '🍗' };
   const F = [{ name: Z(lg, '等級', 'Level'), value: 'Lv.' + lvOfXp(st.xp) + ' · ' + (st.xp || 0) + ' XP', inline: true }, { name: Z(lg, '場次 / 勝場 / 勝率', 'Played / Wins / Rate'), value: (st.played || 0) + ' / ' + (st.wins || 0) + ' / ' + rate, inline: true },
     { name: Z(lg, '最高連勝', 'Best streak'), value: String(st.maxStreak || 0), inline: true }, { name: Z(lg, '累計椰漿飯', 'Total packs'), value: String(st.packs || 0), inline: true }];
-  if (fav) F.push({ name: Z(lg, '最愛食材', 'Favourite ingredient'), value: EM[fav] + ' ×' + n, inline: true });
   if (a.lg && a.lg.b) F.push({ name: Z(lg, '最佳連續登入', 'Best login streak'), value: a.lg.b + Z(lg, ' 天', ' days'), inline: true });
   if (se) F.push({ name: Z(lg, '本季積分', 'Season points'), value: String(se.pts || 0), inline: true });
   const roles = sy.ok ? (sy.added.length ? Z(lg, '🎖 新增身分組：', '🎖 Roles added: ') + sy.added.join('、') : '') : '';
@@ -1423,14 +1433,17 @@ async function dcEvent(lg, sub, opt) {
   const show = () => { const e = evNow(), c = EV || {}; return [
     e ? Z(lg, '🎉 **目前進行中**：' + dcSafe(e.zh) + ' · 經驗值 ×' + e.mult + ' · 剩 ' + left(e.until), '🎉 **Running now**: ' + dcSafe(e.en) + ' · XP ×' + e.mult + ' · ' + left(e.until) + ' left') : Z(lg, '目前沒有進行中的活動', 'Nothing is running right now'),
     c.wk && c.wk.on ? Z(lg, '📅 週末自動加成：開（×' + c.wk.mult + '，週六日 UTC+8）', '📅 Weekend boost: on (×' + c.wk.mult + ', Sat-Sun UTC+8)') : Z(lg, '📅 週末自動加成：關', '📅 Weekend boost: off'),
+    evRefOn() ? Z(lg, '🎁 邀請獎勵活動：開', '🎁 Invite-reward event: on') : Z(lg, '🎁 邀請獎勵活動：關', '🎁 Invite-reward event: off'),
     Z(lg, '玩家最多 30 秒內會看到變化；加成只加在「打完一場的經驗值」上（不含任務獎勵）。', 'Players see changes within about 30 seconds. The boost applies to the XP a finished game gives (not quest rewards).')].join('\n'); };
   if (sub.name === 'start') {
     const mult = Math.min(3, Math.max(1.5, +opt('multiplier', sub.options) || 2)), hrs = Math.min(168, Math.max(1, Math.floor(+opt('hours', sub.options) || 24)));
     const zh = String(opt('name_zh', sub.options) || '').trim().slice(0, 30) || '限時經驗值加成', en = String(opt('name_en', sub.options) || '').trim().slice(0, 40) || 'XP boost';
     if (nameBad(zh) || nameBad(en)) return { content: Z(lg, '⚠ 名稱含不適當內容，請換一個', '⚠ That name is not allowed, please try another') };
-    EV = Object.assign(EV || {}, { e: { mult, from: Date.now(), until: Date.now() + hrs * 3600000, zh, en } }); await evSave();
-    return { content: Z(lg, '✅ 已開始：' + dcSafe(zh) + ' · 經驗值 ×' + mult + ' · 持續 ' + hrs + ' 小時', '✅ Started: ' + dcSafe(en) + ' · XP ×' + mult + ' · for ' + hrs + ' hours') + '\n' + show() };
+    const delay = Math.min(720, Math.max(0, Math.floor(+opt('in_hours', sub.options) || 0))), t0 = Date.now() + delay * 3600000;
+    EV = Object.assign(EV || {}, { e: { mult, from: t0, until: t0 + hrs * 3600000, zh, en } }); await evSave();
+    return { content: (delay ? Z(lg, '✅ 已排程（' + delay + ' 小時後開始）：' + dcSafe(zh) + ' · 經驗值 ×' + mult + ' · 持續 ' + hrs + ' 小時', '✅ Scheduled (starts in ' + delay + ' h): ' + dcSafe(en) + ' · XP ×' + mult + ' · for ' + hrs + ' hours') : Z(lg, '✅ 已開始：' + dcSafe(zh) + ' · 經驗值 ×' + mult + ' · 持續 ' + hrs + ' 小時', '✅ Started: ' + dcSafe(en) + ' · XP ×' + mult + ' · for ' + hrs + ' hours')) + '\n' + show() };
   }
+  if (sub.name === 'referral') { const on = opt('state', sub.options) === 'on'; EV = Object.assign(EV || {}, { ref: on }); await evSave(); return { content: (on ? Z(lg, '✅ 邀請獎勵活動已開啟', '✅ The invite-reward event is on') : Z(lg, '🛑 邀請獎勵活動已關閉（不再發放獎勵，活動頁也不顯示）', '🛑 The invite-reward event is off (no more rewards, hidden from the events page)')) + '\n' + show() }; }
   if (sub.name === 'stop') { EV = Object.assign(EV || {}, { e: null }); await evSave(); return { content: Z(lg, '🛑 已結束目前的活動', '🛑 The event was stopped') + '\n' + show() }; }
   if (sub.name === 'weekend') { const on = opt('state', sub.options) === 'on', mult = +opt('multiplier', sub.options) || (EV && EV.wk && EV.wk.mult) || 1.5; EV = Object.assign(EV || {}, { wk: { on, mult } }); await evSave(); return { content: (on ? Z(lg, '✅ 週末自動加成已開啟', '✅ Weekend boost is on') : Z(lg, '🛑 週末自動加成已關閉', '🛑 Weekend boost is off')) + '\n' + show() }; }
   return { content: show() };
