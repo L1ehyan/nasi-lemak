@@ -113,7 +113,7 @@ const cleanName = (x) => { const n = String(x || '').replace(/[<>\u0000-\u001f]/
 const badIn = (x) => typeof x === 'string' && x.trim() !== '' && nameBad(String(x).replace(/[<>\u0000-\u001f]/g, '').slice(0, 20));
 const ST0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0, xp: 0, qd: 0, fb: 0 };
 const num = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0)));
-function pubAcct(a) { return { id: a.id, g: a.gs ? 1 : 0, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created, se: a.se || null, sh: a.sh || [], sa: a.sa || [], wk: a.wk || null, wa: a.wa || [], wh: a.wh || [], cos: a.cos || null, lg: a.lg || null, rbn: a.rbn || 0, rbu: a.rbu || 0, dcl: a.dc ? 1 : 0 }; }
+function pubAcct(a) { return { id: a.id, g: a.gs ? 1 : 0, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created, se: a.se || null, sh: a.sh || [], sa: a.sa || [], wk: a.wk || null, wa: a.wa || [], wh: a.wh || [], cos: a.cos || null, lg: a.lg || null, rbn: a.rbn || 0, rbu: a.rbu || 0, dcl: a.dc ? 1 : 0, sm: a.sm || null, nb: a.nb || null, nf: (a.fr || []).length, pp: a.pp ? 1 : 0 }; }
 async function loadAcct(id) { const r = await kv.get('a:' + id); const a = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; if (a && a.name && nameBad(a.name)) a.name = 'Player' + String(a.id).slice(0, 4); return a; }
 async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); const L = a.lbs; await Promise.all([kv.zadd('lb:wins', L ? L.w : a.st.wins, a.id), kv.zadd('lb:streak', L ? L.ms : a.st.maxStreak, a.id), kv.zadd('lb:daily', L ? L.dw : a.st.dailyWins, a.id), kv.zadd('lb:xp', a.st.xp || 0, a.id), kv.zadd('idx:acct', a.created || 1, a.id)]); lbDirty = true; }
 /* Board score = only games this account reported itself. Stats imported when the account was created show on the profile but never count for the boards. Old accounts are grandfathered at their current numbers the first time they report after this update. */
@@ -274,6 +274,16 @@ async function handleAcct(req, res, p, ip) {
     if (p === '/api/acct/dcunlink') { if (a.dc) { await kv.del('dcu:' + a.dc); delete a.dc; await liteSave(a); } return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/rbseen') { if (a.rbu) { a.rbu = 0; await liteSave(a); } return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/cos') { const ok = (v) => (typeof v === 'string' && /^[a-z0-9]{1,12}$/.test(v)) ? v : ''; a.cos = { cb: ok(b.cb), tb: ok(b.tb) }; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
+    if (p === '/api/acct/nbclaim') {
+      const id = String(b.id || ''), t = NB_TASKS.find((x) => x.id === id); const inWin = Date.now() - (a.created || 0) < NB_DAYS * 86400000;
+      if (!t || !inWin) return jsonRes(res, 200, { err: 'nb', acct: pubAcct(a) });
+      if (a.nb && a.nb[id]) return jsonRes(res, 200, { err: 'done', acct: pubAcct(a) });
+      if (!t.ok(a)) return jsonRes(res, 200, { err: 'notyet', acct: pubAcct(a) });
+      if (!(await kv.setnx('nb:' + a.id + ':' + id, '1', 864000))) return jsonRes(res, 200, { err: 'done', acct: pubAcct(a) });
+      a.nb = a.nb || {}; a.nb[id] = 1; let xp = t.xp; if (NB_TASKS.every((x) => a.nb[x.id])) { a.nb.all = 1; xp += NB_ALL_XP; }
+      a.st.xp = Math.min(60000, (a.st.xp || 0) + xp); await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a), xp, all: !!a.nb.all });
+    }
+    if (p === '/api/acct/pp') { a.pp = b.on ? 1 : 0; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/equip') { a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/delete') { tokCache.delete(sha(b.token)); pres.delete(a.id); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.today; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id), kv.zrem('lb:xp', a.id), kv.zrem('idx:acct', a.id), kv.zrem('lb:se:' + (seasonAt().key || '-'), a.id), kv.zrem('lb:wk:' + weekAt().key, a.id), kv.zrem('lb:dd:' + twDay(), a.id)]); delete lbCache.week; delete lbCache.dscore; return jsonRes(res, 200, {}); }
     if (p === '/api/acct/report') {
@@ -302,10 +312,11 @@ async function handleAcct(req, res, p, ip) {
       /* v41: invite reward (the invited player's first reported game pays both sides) */
       let rw = null;
       if (a.rb && !a.rbd && evRefOn()) { a.rbd = 1; const o = a.rb !== a.id ? await loadAcct(a.rb) : null; st.xp = Math.min(60000, (st.xp || 0) + REF_XP); rw = { xp: REF_XP }; if (o && o.st && (o.rbn || 0) < REF_MAX) { o.rbn = (o.rbn || 0) + 1; o.rbu = (o.rbu || 0) + REF_XP; o.st.xp = Math.min(60000, (o.st.xp || 0) + REF_XP); await liteSave(o); } }
+      let ms = null; { const sn2 = seasonAt(); if (sn2.n && a.se && a.se.k === sn2.key) { const sm = a.sm && a.sm.k === sn2.key ? a.sm : (a.sm = { k: sn2.key, n: 0 }); const got = []; while (sm.n < SE_MS.length && a.se.pts >= SE_MS[sm.n].p) { got.push(SE_MS[sm.n]); st.xp = Math.min(60000, (st.xp || 0) + SE_MS[sm.n].xp); sm.n++; } if (got.length) ms = got; } }
       if (a.dc && DC_BOT && Date.now() - (a.dcs || 0) > 3600000) { a.dcs = Date.now(); dcSyncRoles(a).catch(() => { }); }
       await saveAcct(a); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.season; delete lbCache.week;
       if (b.daily === today && a.dd && a.dd.d === today) { const rk = await kv.zrank('lb:dd:' + today, a.id).catch(() => null); if (rk !== null && rk !== undefined) dr = { r: rk + 1, n: await kv.zcard('lb:dd:' + today).catch(() => 0) }; }
-      return jsonRes(res, 200, { acct: pubAcct(a), dr, rw });
+      return jsonRes(res, 200, { acct: pubAcct(a), dr, rw, ms });
     }
     return jsonRes(res, 404, { err: 'nf' });
   });
@@ -316,6 +327,31 @@ let SEASON1 = /^\d{4}-\d{2}-\d{2}$/.test(process.env.NL_SEASON1 || '') ? process
 const SEASON_WIN = 10, SEASON_PLAY = 2, SEASON_DAYCAP = 30, SEASON_FIN = 100;
 const SEASON_BWIN = 4, SEASON_BPLAY = 1, SEASON_BOTCAP = 8; /* games against bots only: fewer points and a small daily limit (games with other people keep the full score) */
 
+/* v43: public player card (opt-in): /p/<friend code> */
+const escH = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function handleProfilePage(req, res, id, ip) {
+  if (!allow(ip, 'ppage', 60, 60000)) { res.writeHead(429); res.end(); return; }
+  const a = await loadAcct(id.toUpperCase()); const ok = a && !a.ban && a.pp;
+  const H = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer' };
+  const css = ':root{color-scheme:light dark;--bg:#f6ecd8;--fg:#3a2a1a;--card:#fffaf0;--ac:#d9531e;--ln:rgba(0,0,0,.14)}@media(prefers-color-scheme:dark){:root{--bg:#241a10;--fg:#f3e6cf;--card:#33261a;--ln:rgba(255,255,255,.16)}}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Noto Sans TC",sans-serif}.c{width:100%;max-width:380px;background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.15)}.av{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--ac);background:#fff}h1{margin:10px 0 2px;font-size:24px;word-break:break-word}.lv{display:inline-block;padding:2px 12px;border-radius:99px;background:var(--ac);color:#fff;font-weight:800}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}.g div{border:1px solid var(--ln);border-radius:14px;padding:8px 4px}.g b{display:block;font-size:20px}.g small{opacity:.7}.t{margin:6px 0;font-weight:700}.b{display:block;margin:8px 0;padding:11px 14px;border-radius:14px;border:2px solid var(--ac);color:var(--fg);text-decoration:none;font-weight:800}.b.p{background:var(--ac);color:#fff}.f{opacity:.6;font-size:12px;margin-top:12px}';
+  if (!ok) { res.writeHead(404, H); res.end('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nasi Lemak</title><meta name="robots" content="noindex"><style>' + css + '</style></head><body><main class="c"><h1>🍛</h1><p class="t">找不到這張名片，或玩家沒有公開<br>This card was not found, or the player keeps it private.</p><a class="b p" href="' + SITE_URL + '/">Nasi Lemak – Webgame</a></main></body></html>'); return; }
+  const st = a.st || {}, lv = lvOfXp(st.xp), played = st.played || 0, rate = played ? Math.round((st.wins || 0) * 100 / played) + '%' : '—';
+  const av = /^[a-z0-9_]{1,12}$/.test(a.av || '') ? a.av : 'av01'; const tier = (a.sh || []).reduce((m, x) => { const r = { champ: 4, top3: 3, top10: 2, fin: 1 }[x.tier] || 0; return r > m ? r : m; }, 0);
+  const tierTxt = ['', '🏅 賽季完賽 Season finisher', '🥉 賽季前十 Season Top 10', '🥈 賽季前三 Season Top 3', '🏆 賽季冠軍 Season Champion'][tier];
+  const joined = new Date((a.created || Date.now()) + 8 * 3600000).toISOString().slice(0, 10); const name = escH(a.name || 'Player');
+  const desc = 'Lv.' + lv + ' · ' + played + ' 場 games · ' + (st.wins || 0) + ' 勝 wins · ' + rate;
+  res.writeHead(200, H);
+  res.end('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + name + ' · Nasi Lemak</title><meta name="robots" content="noindex,nofollow"><meta property="og:title" content="' + name + ' · Nasi Lemak – Webgame"><meta property="og:description" content="' + escH(desc) + '"><meta property="og:image" content="' + SITE_URL + '/c/og.jpg"><meta property="og:type" content="profile"><meta name="twitter:card" content="summary"><style>' + css + '</style></head><body><main class="c"><img class="av" src="' + SITE_URL + '/c/av/' + av + '.webp" alt=""><h1>' + name + '</h1><span class="lv">Lv.' + lv + '</span>' + (tierTxt ? '<p class="t">' + tierTxt + '</p>' : '') +
+    '<div class="g"><div><b>' + played + '</b><small>場次 Played</small></div><div><b>' + (st.wins || 0) + '</b><small>勝場 Wins</small></div><div><b>' + rate + '</b><small>勝率 Win rate</small></div><div><b>' + (st.maxStreak || 0) + '</b><small>最高連勝 Best streak</small></div><div><b>' + (st.packs || 0) + '</b><small>椰漿飯 Packs</small></div><div><b>' + joined + '</b><small>加入 Joined</small></div></div>' +
+    '<a class="b p" href="' + SITE_URL + '/?add=' + escH(a.id) + '">👥 加他為好友 Add as friend</a><a class="b" href="' + SITE_URL + '/">🍛 開始玩 Play Nasi Lemak</a><div class="f">Nasi Lemak – Webgame</div></main></body></html>');
+}
+/* v43: season milestones (once per season each), new-player 7-day tasks, public card */
+const SE_MS = [{ p: 20, xp: 60 }, { p: 50, xp: 100 }, { p: 100, xp: 150 }, { p: 200, xp: 250 }, { p: 400, xp: 400 }];
+const NB_DAYS = 7, NB_ALL_XP = 150;
+const NB_TASKS = [
+  { id: 'play', xp: 40, ok: (a) => a.st.played >= 1 }, { id: 'win', xp: 60, ok: (a) => a.st.wins >= 1 }, { id: 'pack', xp: 50, ok: (a) => a.st.packs >= 1 },
+  { id: 'friend', xp: 60, ok: (a) => (a.fr || []).length >= 1 }, { id: 'win3', xp: 80, ok: (a) => a.st.wins >= 3 },
+  { id: 'login3', xp: 70, ok: (a) => !!(a.lg && (a.lg.b || 0) >= 3) }, { id: 'lv5', xp: 80, ok: (a) => lvOfXp(a.st.xp) >= 5 }];
 const REF_XP = 100, REF_MAX = 10, REF_DAYS = 7; /* v41: invite reward: a new player who came through a friend link and finishes a first game gives both sides REF_XP; one inviter earns it up to REF_MAX times */
 const LOGIN_XP = [20, 25, 30, 35, 40, 50, 100]; /* XP for login day 1..7 of the streak, then it starts over */
 /* ===== limited-time events (extra XP). Controlled from Discord with /活動 (/event); the boost applies to the XP a finished game gives ===== */
@@ -656,9 +692,9 @@ setTimeout(() => postChangelog().catch(() => { }), 12000);
 
 /* ---- v41: after midnight (Taiwan time) post yesterday's daily challenge top 3 once (DISCORD_DAILYTOP_WEBHOOK_URL, else the daily / leaderboard / announcement channel) ---- */
 const DC_DTOP = hookOk(process.env.DISCORD_DAILYTOP_WEBHOOK_URL) || DC_LBS.daily || DC_LB || DC_ANN;
-async function postDailyTop(force) {
+async function postDailyTop(force, today) {
   if (!DC_DTOP || !ACCT_ON || (!(PERSIST || process.env.NL_TEST_DTOP) && !force)) return false;
-  const y = twDay(Date.now() - 86400000); if (!force) { const last = await kv.get('dc:dtop'); if (last && String(last) >= y) return false; if (!(await kv.setnx('dc:dtop:' + y, '1', 259200))) return false; }
+  const y = today ? twDay() : twDay(Date.now() - 86400000); if (!force) { const last = await kv.get('dc:dtop'); if (last && String(last) >= y) return false; if (!(await kv.setnx('dc:dtop:' + y, '1', 259200))) return false; }
   const top = await kv.ztop('lb:dd:' + y, 3); const lines = []; let av = '';
   for (let i = 0; i < top.length; i++) { const a = await loadAcct(top[i].m); if (!a || a.ban) continue; if (!av) av = a.av || ''; const sc = top[i].score, pts = Math.floor(sc / 10000), cards = Math.floor((sc % 10000) / 100), turns = 99 - (sc % 100); lines.push(MEDAL[i] + ' **' + dcSafe(a.name) + '**\n┗ **' + pts + '** 分 · ' + cards + ' 張 · ' + turns + ' 回合  ·  Lv.' + lvOfXp(a.st && a.st.xp)); }
   if (!force) await kv.set('dc:dtop', y);
@@ -741,6 +777,8 @@ const DC_CMDS = [
       { type: 3, name: 'target', description: 'What to turn off (default: everything)', description_localizations: zl('要關閉什麼（預設全部）'), choices: [{ name: 'Everything', name_localizations: zl('全部'), value: 'all' }, { name: 'Welcome channel', name_localizations: zl('歡迎頻道'), value: 'channel' }, { name: 'Auto role', name_localizations: zl('自動身分組'), value: 'role' }, { name: 'Custom text', name_localizations: zl('自訂文字'), value: 'message' }] }] }] },
   { name: 'link', name_localizations: zl('連結'), description: 'Link your game account (get the code in the game: Profile > Discord)', description_localizations: zl('連結遊戲帳號（在遊戲「個人資料 > Discord」取得代碼）'), dm_permission: false, options: [
     { type: 3, name: 'code', name_localizations: zl('代碼'), description: 'The 6-character code from the game', description_localizations: zl('遊戲裡顯示的 6 碼代碼'), required: true, max_length: 12 }] },
+  { name: 'dailytop', name_localizations: zl('前三名'), description: 'Post the daily challenge top 3 to its channel now (also a way to test the webhook)', description_localizations: zl('現在就把每日挑戰前三名發到頻道（也可以用來測試設定）'), dm_permission: false, options: [
+    { type: 3, name: 'day', name_localizations: zl('哪一天'), description: 'Which day (default: yesterday)', description_localizations: zl('哪一天（預設昨天）'), choices: [{ name: 'Yesterday', name_localizations: zl('昨天'), value: 'yesterday' }, { name: 'Today', name_localizations: zl('今天'), value: 'today' }] }] },
   { name: 'mystats', name_localizations: zl('我的戰績'), description: 'Show your own game stats and update your level / season roles', description_localizations: zl('看自己的遊戲戰績，並更新等級／賽季身分組'), dm_permission: false },
 ];
 async function dcRegister() {
@@ -1345,6 +1383,11 @@ async function dcCommand(it) {
   if (d.name === 'player') { const q = String(opt('query') || '').trim().slice(0, 60); const gk = guestKey(q); if (gk) { const g = await dcGuest(lg, gk); if (g) return g; } return dcPlayer(lg, await acctSearch(q)); }
   if (d.name === 'leaderboard') { if (!DC_LB_ANY) return { content: Z(lg, '⚠ 還沒設定排行榜的 webhook（DISCORD_LB_WINS_WEBHOOK_URL 等）', '⚠ No leaderboard webhook is set (DISCORD_LB_WINS_WEBHOOK_URL etc.)') }; lbLast = ''; await lbUpdate(true); return { content: Z(lg, '🏆 排行榜已更新', '🏆 Leaderboard refreshed') }; }
   if (d.name === 'backup') return dcBackup(it, lg, (d.options && d.options[0]) || {}, opt);
+  if (d.name === 'dailytop') {
+    if (!DC_DTOP) return { content: Z(lg, '⚠ 還沒設定前三名頻道的 webhook（DISCORD_DAILYTOP_WEBHOOK_URL，沒設就用「今日勝場」的 webhook）', '⚠ No daily top-3 webhook is set (DISCORD_DAILYTOP_WEBHOOK_URL, or the today-wins one)') };
+    const td = opt('day', d.options) === 'today'; const ok = await postDailyTop(true, td);
+    return { content: ok ? Z(lg, '✅ 已發出' + (td ? '今天' : '昨天') + '的每日挑戰前三名到頻道', '✅ Posted ' + (td ? "today's" : "yesterday's") + ' daily challenge top 3 to the channel') : Z(lg, '⚠ ' + (td ? '今天' : '昨天') + '還沒有人有每日挑戰成績，所以沒有發', '⚠ Nobody has a daily challenge score for ' + (td ? 'today' : 'yesterday') + ', so nothing was posted') };
+  }
   if (d.name === 'event') return dcEvent(lg, (d.options && d.options[0]) || {}, opt);
   if (d.name === 'welcome') return dcWelcome(it, lg);
   if (d.name === 'ticket') return dcTicketCmd(it, lg);
@@ -1732,6 +1775,7 @@ http.createServer((req, res) => {
     });
     return;
   }
+  if (/^\/p\/[A-Za-z0-9]{6,24}$/.test(p)) { handleProfilePage(req, res, p.slice(3), ipOf(req)).catch(() => { try { res.writeHead(500); res.end(); } catch (e) { /* ignore */ } }); return; }
   serveStatic(req, res, p);
 }).listen(PORT, () => console.log('Nasi Lemak server on :' + PORT));
 
