@@ -113,7 +113,8 @@ const cleanName = (x) => { const n = String(x || '').replace(/[<>\u0000-\u001f]/
 const badIn = (x) => typeof x === 'string' && x.trim() !== '' && nameBad(String(x).replace(/[<>\u0000-\u001f]/g, '').slice(0, 20));
 const ST0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0, xp: 0, qd: 0, fb: 0 };
 const num = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0)));
-function pubAcct(a) { return { id: a.id, g: a.gs ? 1 : 0, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created, se: a.se || null, sh: a.sh || [], sa: a.sa || [], wk: a.wk || null, wa: a.wa || [], wh: a.wh || [], cos: a.cos || null, lg: a.lg || null, rbn: a.rbn || 0, rbu: a.rbu || 0, dcl: a.dc ? 1 : 0, sm: a.sm || null, nb: a.nb || null, nf: (a.fr || []).length, pp: a.pp ? 1 : 0, lk: a.lk || 0, lku: a.lku || 0, fe: a.fe || [] }; }
+const CLOUD_KEYS = new Set(['pz', 'pzhelp', 'dtry', 'blk', 'lang', 'hans', 'big', 'hc', 'rm', 'sort', 'tour', 'tipseen', 'tips', 'evseen', 'annseen', 'seenlog', 'seen1', 'hitd', 'dre']);
+function pubAcct(a) { return { id: a.id, g: a.gs ? 1 : 0, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created, se: a.se || null, sh: a.sh || [], sa: a.sa || [], wk: a.wk || null, wa: a.wa || [], wh: a.wh || [], cos: a.cos || null, lg: a.lg || null, rbn: a.rbn || 0, rbu: a.rbu || 0, dcl: a.dc ? 1 : 0, sm: a.sm || null, nb: a.nb || null, nf: (a.fr || []).length, pp: a.pp ? 1 : 0, lk: a.lk || 0, lku: a.lku || 0, fe: a.fe || [], cl: a.cl || null }; }
 async function loadAcct(id) { const r = await kv.get('a:' + id); const a = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; if (a && a.name && nameBad(a.name)) a.name = 'Player' + String(a.id).slice(0, 4); return a; }
 async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); const L = a.lbs; await Promise.all([kv.zadd('lb:wins', L ? L.w : a.st.wins, a.id), kv.zadd('lb:streak', L ? L.ms : a.st.maxStreak, a.id), kv.zadd('lb:daily', L ? L.dw : a.st.dailyWins, a.id), kv.zadd('lb:xp', a.st.xp || 0, a.id), kv.zadd('idx:acct', a.created || 1, a.id)]); lbDirty = true; }
 /* Board score = only games this account reported itself. Stats imported when the account was created show on the profile but never count for the boards. Old accounts are grandfathered at their current numbers the first time they report after this update. */
@@ -335,6 +336,15 @@ async function handleAcct(req, res, p, ip) {
       return jsonRes(res, 200, { rows, wk, season: sn.n ? 1 : 0 });
     }
     if (p === '/api/acct/hist') return jsonRes(res, 200, { h: (a.gh || []).slice(-60).reverse() });
+    if (p === '/api/acct/cloud') { /* v51: things that follow the account, not the device (daily puzzle record, blocked list, "seen" flags, language / accessibility / hand-sort settings) */
+      if (!allow(ip, 'cloud', 300, 600000)) return jsonRes(res, 429, { err: 'rate' });
+      const set = b && b.set && typeof b.set === 'object' && !Array.isArray(b.set) ? b.set : null; if (!set) return jsonRes(res, 200, { cl: a.cl || null });
+      const cl = Object.assign({}, a.cl || {}); let n = 0;
+      for (const k of Object.keys(set)) { if (!CLOUD_KEYS.has(k)) continue; const v = set[k]; if (v === null || v === '') { delete cl[k]; n++; continue; } if (typeof v !== 'string' || v.length > 24000) continue; cl[k] = v; n++; }
+      if (Object.keys(cl).length > 40) return jsonRes(res, 200, { err: 'toomany' });
+      if (n) { a.cl = Object.keys(cl).length ? cl : null; await saveAcct(a); }
+      return jsonRes(res, 200, { cl: a.cl || null });
+    }
     if (p === '/api/acct/pp') { a.pp = b.on ? 1 : 0; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/equip') { a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/delete') { tokCache.delete(sha(b.token)); pres.delete(a.id); delete lbCache.wins; delete lbCache.streak; delete lbCache.daily; delete lbCache.today; delete lbCache.today; await Promise.all([kv.del('a:' + a.id), a.ch ? kv.del('c:' + a.ch) : null, a.gs ? kv.del('gs:' + a.gs) : null, kv.del('t:' + sha(b.token)), kv.zrem('lb:wins', a.id), kv.zrem('lb:streak', a.id), kv.zrem('lb:daily', a.id), kv.zrem('lb:xp', a.id), kv.zrem('lb:ref', a.id), kv.zrem('idx:acct', a.id), kv.zrem('lb:se:' + (seasonAt().key || '-'), a.id), kv.zrem('lb:wk:' + weekAt().key, a.id), kv.zrem('lb:dd:' + twDay(), a.id)]); delete lbCache.week; delete lbCache.dscore; return jsonRes(res, 200, {}); }
