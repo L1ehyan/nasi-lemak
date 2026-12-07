@@ -1,3 +1,5 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ece3cf"><meta name="description" content="免費線上多人卡牌遊戲，免下載，開房間和朋友或機器人一起玩！ Free online multiplayer Nasi Lemak card game."><meta property="og:type" content="website"><meta property="og:site_name" content="Nasi Lemak – Webgame"><meta property="og:title" content="Nasi Lemak – Webgame｜線上多人卡牌遊戲"><meta property="og:description" content="免費、免下載，開房間和朋友一起玩！ Free online multiplayer card game: play with friends or bots."><meta property="og:url" content="https://nasilemak-webgame.online/"><meta property="og:image" content="https://nasilemak-webgame.online/c/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Nasi Lemak – Webgame"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Nasi Lemak – Webgame｜線上多人卡牌遊戲"><meta name="twitter:image" content="https://nasilemak-webgame.online/c/og.jpg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nasi Lemak"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" type="image/png" href="c/icon-180.png"><link rel="apple-touch-icon" href="c/icon-180.png"><link rel="apple-touch-icon" sizes="180x180" href="c/icon-180.png"><link rel="canonical" href="https://nasilemak-webgame.online/"><meta name="robots" content="index,follow,max-image-preview:large"><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Nasi Lemak – Webgame","url":"https://nasilemak-webgame.online/","description":"Free online multiplayer Nasi Lemak card game. 免費線上多人卡牌遊戲，免下載，開房間和朋友或機器人一起玩。","image":"https://nasilemak-webgame.online/c/og.jpg","applicationCategory":"Game","genre":["Card game","Party game"],"operatingSystem":"Any (web browser)","playMode":"MultiPlayer","inLanguage":["zh-Hant","en","ms"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script></head><body style="margin:0">
+<noscript><div style="max-width:560px;margin:40px auto;padding:0 16px;font-family:sans-serif;line-height:1.6"><h1>Nasi Lemak – Webgame</h1><p>免費線上多人卡牌遊戲：不用下載，開房間和朋友或機器人一起玩。需要開啟 JavaScript 才能遊玩。</p><p>Free online multiplayer Nasi Lemak card game: no download, play with friends or bots. Please enable JavaScript to play.</p><p>Permainan kad Nasi Lemak berbilang pemain dalam talian secara percuma.</p><p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p></div></noscript>
 <title>Nasi Lemak – Webgame</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -1529,7 +1531,7 @@ body.fandragging,body.fandragging *{cursor:grabbing!important;-webkit-user-selec
   var sent = 0;
   function report(m) {
     if (sent >= 3 || !/^https?:$/.test(location.protocol) || window.claude) return; sent++;
-    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v50', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v51', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
   }
   window.addEventListener('error', function (e) { note(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; note('promise: ' + (r && r.message ? r.message : String(r)), '', 0, 0, r && r.stack); });
@@ -1556,7 +1558,7 @@ body.fandragging,body.fandragging *{cursor:grabbing!important;-webkit-user-selec
     }
   }
   setTimeout(check, 3800);
-  window.__nlGuard = { errs: errs, show: show, ver: 'v50' };
+  window.__nlGuard = { errs: errs, show: show, ver: 'v51' };
 })();
 </script>
 <script>(function(){
@@ -2651,8 +2653,23 @@ const SHARE_URL = 'https://claude.ai/artifact/79PFR31SnR1KNy5PFbSTt3';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const load = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } };
+/* v51: storage rule = signed in -> the ACCOUNT (server), guest -> this device. Keys listed here follow the account:
+   1 = account only (a guest's local copy is moved into the account at sign-in, then removed from the device)
+   2 = also mirrored on the device (settings / "seen" flags: cloud wins, the device keeps the last value for when you are signed out).
+   Volume, sound, music, vibration, the install prompt and the visit beacon stay per device on purpose. */
+const CK_ALL = { pz: 1, dtry: 1, blk: 1, pzhelp: 2, lang: 2, hans: 2, big: 2, hc: 2, rm: 2, sort: 2, tour: 2, tipseen: 2, tips: 2, evseen: 2, annseen: 2, seenlog: 2, dre: 2 };
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } };
+const lsDel = (k) => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } };
+let CL = null, CLD = {}, CLQ = false, CLR = {}; /* CLR = what this device wrote in the last few seconds: an older server reply arriving late must not undo it */ /* CL = account copy while signed in (null = guest); CLD = changes not yet confirmed by the server; CLQ = quiet (do not mark dirty) */
+(function () { try { const tk = lsGet('nl_tok'), ac = JSON.parse(lsGet('nl_acct') || 'null'); if (tk && ac && ac.id) { CL = Object.assign({}, ac.cl || {}); CLD = JSON.parse(lsGet('nl_cld') || '{}') || {}; Object.keys(CLD).forEach((k) => { if (CLD[k] === '') delete CL[k]; else CL[k] = CLD[k]; }); } } catch (e) { CL = CL || null; } })();
+const ckOf = (k) => (k.indexOf('nl_') === 0 ? (CK_ALL[k.slice(3)] || 0) : 0);
+const load = (k) => { const m = CL && ckOf(k); if (m) { const c = k.slice(3); if (c in CL) return CL[c]; return m === 2 ? lsGet(k) : null; } return lsGet(k); };
+const save = (k, v) => {
+  const m = CL && ckOf(k); if (!m) { lsSet(k, v); return; }
+  const c = k.slice(3); v = String(v); if (v === '') delete CL[c]; else CL[c] = v; if (m === 2) lsSet(k, v); CLR[c] = [v, Date.now()];
+  if (!CLQ) { CLD[c] = v; lsSet('nl_cld', JSON.stringify(CLD)); if (typeof clPush === 'function') clPush(); }
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let lang = load('nl_lang') || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : (navigator.language || '').toLowerCase().indexOf('ms') === 0 ? 'ms' : 'en');
 const t = (k, ...a) => { let s = (I18N[lang][k] !== undefined ? I18N[lang][k] : (I18N.en[k] !== undefined ? I18N.en[k] : k)); a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; };
@@ -3481,7 +3498,7 @@ function wipeIfMirrored(a) {
 function curStats() { if (tok && acct) return Object.assign({}, STAT0, acct.st, { ach: acct.ach || {}, daily: acct.daily || {}, sa: acct.sa || [], wa: acct.wa || [] }); return loadStats(); }
 async function api(path, body) { const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }); if (r.status === 429) return { err: 'rate' }; return r.json(); }
 function vipGuard() { if ((/^vip_/.test(myAv) && !(acct && acct.vip === myAv)) || /^bot_/.test(myAv)) { myAv = AV_IDS[Math.floor(Math.random() * AV_IDS.length)]; save('nl_av', myAv); } }
-function setAcct(a, t2) { acct = a; if (t2 !== undefined) { tok = t2; save('nl_tok', tok); if (!tok) stopPing(); else startPing(); } if (a) save('nl_acct', JSON.stringify(a)); else { save('nl_acct', 'null'); } vipGuard(); try { refNotice(a); } catch (e) { /* ignore */ } }
+function setAcct(a, t2) { const oldTok = tok; acct = a; if (t2 !== undefined) { tok = t2; save('nl_tok', tok); if (!tok) stopPing(); else startPing(); } if (a) save('nl_acct', JSON.stringify(a)); else { save('nl_acct', 'null'); } try { if (a && tok) clHydrate(a.cl); else if (!a || !tok) clLeave(oldTok); } catch (e) { /* ignore */ } vipGuard(); try { refNotice(a); } catch (e) { /* ignore */ } }
 vipGuard();
 let probeTry = 0;
 async function probeSite() {
@@ -3489,8 +3506,8 @@ async function probeSite() {
   try {
     if (!/^https?:$/.test(location.protocol) || window.claude) { probeDone = true; return; }
     const r = await fetch('/api/ping'); if (!r.ok) return; siteOn = true; startHit();
-    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || ''; if (j.s1) seasonEnable(j.s1); else if (j.sp) seasonLockSet(j.sp); evSet(j.ev); evlSet(j.evl); ok = true; try { drSeen(j.dr); } catch (e0) { /* ignore */ }
-    if (tok && acctSrv) { const m = await api('/api/acct/me', { token: tok }); if (m.acct) { setAcct(m.acct); adoptAcct(m.acct); startPing(); processPendingAdd(); } else if (m.err === 'auth') { setAcct(null, ''); } flushReports(); }
+    const j = await (await fetch('/api/acct/info')).json(); acctSrv = !!j.on; gid = j.gid || ''; if (j.s1) seasonEnable(j.s1); else if (j.sp) seasonLockSet(j.sp); evSet(j.ev); evlSet(j.evl); ok = true; if (!(tok && acctSrv)) { try { drSeen(j.dr); } catch (e0) { /* ignore */ } }
+    if (tok && acctSrv) { const m = await api('/api/acct/me', { token: tok }); if (m.acct) { setAcct(m.acct); adoptAcct(m.acct); startPing(); processPendingAdd(); try { drSeen(j.dr); } catch (e0) { /* ignore */ } } else if (m.err === 'auth') { setAcct(null, ''); } flushReports(); }
     else if (qadd && acctSrv) { save('nl_padd', qadd); }
     if (screen === 'start' && !ui.busy && (ui.step === 'mode' || (ui.step === 'name' && !(document.activeElement && document.activeElement.id === 'nm')))) renderStart();
   } catch (e) { /* offline: keep local data */ }
@@ -3567,6 +3584,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
+  { v: 'v51', d: '2026-12-08', zh: ['☁️ 登入後，這些東西改成跟著「帳號」走，換手機、換電腦、清瀏覽器都不會不見：每日殘局的紀錄（連續天數、解開題數、嘗試次數）、今天的每日挑戰有沒有挑戰過（換裝置也不能再重打）、封鎖名單、語言、無障礙設定（放大字、高對比、減少動畫）、手牌排序，以及新手導覽、小提示、更新日誌和公告的「已看過」紅點。還沒登入時照舊記在這台裝置上；第一次登入時，這台裝置上的紀錄會自動合併進帳號。音量、音效、音樂、震動是跟著裝置的，維持各裝置各自設定。'], en: ['☁️ When you are signed in, these now follow your ACCOUNT instead of the device, so a new phone, a new computer or cleared browser data keeps them: your Daily Puzzle record (streak, puzzles solved, attempts), whether you already tried today\'s daily challenge (no replaying it on another device), your blocked list, language, accessibility settings (large text, high contrast, reduced motion), hand sort, and the "seen" dots for the tour, tips, update log and announcements. Guests are stored on the device as before, and the first time you sign in, this device\'s records are merged into your account. Volume, sound, music and vibration stay per device.'] },
   { v: 'v50', d: '2026-12-08', zh: ['🎯 新增「祕密食譜任務」：每局開始時，從 3 張任務卡（簡單、普通、困難各一張）選 1 張當你的祕密目標，例如拍掉 2 隻蒼蠅、做出 3 份椰漿飯、贏下一局且一隻蒼蠅都沒有。做到就拿額外經驗值（30 / 60 / 120），不影響牌局分數；只和電腦玩的局獎勵減半。任務只有你自己知道，結算畫面才會公開每個人的任務和有沒有達成。每日挑戰與教學不會出任務。'], en: ['🎯 New secret recipe missions: at the start of every game, pick 1 of 3 mission cards (one easy, one normal, one hard) as your secret goal, like swatting 2 flies, making 3 Nasi Lemak, or winning without a single fly. Reach it for bonus XP (30 / 60 / 120); game points are not affected, and games against bots only give half. Only you know your mission until the results screen reveals everyone\'s and who made it. No missions in the daily challenge or the tutorial.'] },
   { v: 'v49', d: '2026-12-08', zh: ['📲 推播通知：登入後到「更多設定 → 推播通知」開啟，關掉網頁、鎖住手機也能收到。可以分開開關四種：好友邀請你進房間、輪到你出牌、好友請求／好牌品、每日提醒（晚上 7 點，今天還沒打每日挑戰才提醒），還有測試按鈕。iPhone 要先「加入主畫面」再從圖示開啟才能用', '大廳導覽加入推播的說明'], en: ['📲 Push notifications: after signing in, turn them on under More settings → Push notifications and you get alerts even with the page closed or the phone locked. Four kinds can be switched on or off separately: a friend invites you to a room, it is your turn, friend requests / good-sport thumbs-ups, and a daily reminder (7 pm, only if you have not played the daily challenge). There is a test button. On iPhone, add the game to the Home Screen first and open it from the icon', 'The lobby tour covers push alerts'] },
   { v: 'v48', d: '2026-12-08', zh: ['🏠 大廳改版：整個版面重新整理，一個畫面就能看到所有東西。最大的橘色按鈕是「跟 AI 對戰」，創建房間和遊戲大廳在下面；你的資料、等級、火花、任務併成一張卡；每日挑戰、每日殘局、新手任務收進「今日」；限時加成、賽季、每週挑戰、活動變成一排小標籤', '📱 手機底部多了分頁列（玩／排行／好友／我），⚙ 設定移到上方；電腦版改成兩欄，左邊玩法、右邊資料與今日', '🎓 玩過 3 場以上的人，新手教學會縮成一行小按鈕；原本的功能與按鈕位置以外的行為都沒有改變'], en: ['🏠 New lobby layout: everything fits on one screen now. The big orange button is "Play vs AI", with Create room and the game lobby right below. Your profile, level, flame and quests share one card; the daily challenge, daily puzzle and newcomer quests sit in a "Today" list; bonus XP, season, weekly challenge and events became one row of small chips', '📱 Phones get a bottom tab bar (Play / Ranks / Friends / Me) and the ⚙ settings button moved to the top; on desktop the lobby is two columns, with play on the left and your info and Today on the right', '🎓 After 3 games the tutorial shrinks to a one-line button. Nothing else about how the buttons work has changed'] },
@@ -3680,7 +3698,7 @@ function showEmote(pid, n) {
   document.body.appendChild(b); setTimeout(() => b.remove(), 2600); hap('tap');
 }
 /* ===== error log + report ===== */
-const APP_VER = 'v50'; const errLog = [];
+const APP_VER = 'v51'; const errLog = [];
 function logErr(msg) { errLog.push(new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300)); if (errLog.length > 20) errLog.shift(); }
 window.addEventListener('error', (e) => logErr((e.message || 'error') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
 window.addEventListener('unhandledrejection', (e) => logErr('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
@@ -4558,7 +4576,7 @@ const acts = {
     const m = $('#acmsg'); const code = ($('#accode') || {}).value || '';
     try { const r = await api('/api/acct/login', { code }); if (r.err) { if (m) m.textContent = t(r.err === 'rate' ? 'acctRate' : r.err === 'ban' ? 'acctBan' : 'acctBad'); return; } setAcct(r.acct, r.token); adoptAcct(r.acct); toast(t('acctHi', r.acct.name)); flushReports(); afterAuth(); } catch (e) { if (m) m.textContent = t('acctNet'); }
   },
-  aclogout: async () => { try { await api('/api/acct/logout', { token: tok }); } catch (e) { /* ignore */ } afterLogout(); toast(t('logoutDone')); },
+  aclogout: async () => { try { await clFlush(); } catch (e) { /* ignore */ } try { await api('/api/acct/logout', { token: tok }); } catch (e) { /* ignore */ } afterLogout(); toast(t('logoutDone')); },
   acdel: async () => { if (!ui.delArm) { ui.delArm = true; openStatsModal('ac'); return; } ui.delArm = false; try { await api('/api/acct/delete', { token: tok }); } catch (e) { /* ignore */ } afterLogout(); },
   acrenamego: async () => { const v = ($('#acname') || {}).value || ''; if (nameBad(v)) { toast(t('nameBad')); return; } try { const r = await api('/api/acct/rename', { token: tok, name: v }); if (r.acct) { setAcct(r.acct); myName = r.acct.name; save('nl_name', myName); toast(t('acctHi', r.acct.name)); } } catch (e) { /* ignore */ } openStatsModal('ac'); },
   acdone: () => { ui.newCode = null; if (screen === 'start' && ui.step === 'name') { closeModal(); renderStart(); } else openStatsModal('ac'); },
@@ -8855,6 +8873,97 @@ function misPublish() {
   const sr1 = showResults;
   showResults = function () { sr1(); try { misPublish(); misPaintBlock(); } catch (e) { /* ignore */ } };
 }
+/* ===== v51: things follow the ACCOUNT, not the device =====
+   Rule: signed in -> stored on the account (server); guest -> stored on this device.
+   The routing itself lives in load()/save() (app_a.js, CK_ALL). This file does the rest:
+   - sign-in: a guest's local copy (daily puzzle record, "tried today's daily", blocked list...) is merged into the account, then removed from the device
+   - changes are sent to the server a moment later (and retried if offline); other devices pick them up on open / when the tab comes back
+   - after a refresh from the server, the screen picks up the new language / accessibility / hand-sort / blocked list */
+function clj(s, d) { try { const o = JSON.parse(s); return o && typeof o === 'object' ? o : d; } catch (e) { return d; } }
+const CL_MERGE = {
+  pz: (a, b) => { /* per day: a solved day beats an unsolved one, otherwise the one with more attempts; attempts = max, hint used = either */
+    const A = clj(a, {}), B = clj(b, {}), o = Object.assign({}, A);
+    Object.keys(B).forEach((d) => {
+      const x = A[d], y = B[d]; if (!x || typeof x !== 'object') { o[d] = y; return; } if (!y || typeof y !== 'object') return;
+      const w = (x.ok && !y.ok) ? x : (y.ok && !x.ok) ? y : ((x.att || 0) >= (y.att || 0) ? x : y), l = w === x ? y : x;
+      const m = Object.assign({}, l, w); const at = Math.max(x.att || 0, y.att || 0); if (at) m.att = at; m.hint = (x.hint || y.hint) ? 1 : 0; o[d] = m;
+    });
+    const ks = Object.keys(o).sort(); while (ks.length > 120) delete o[ks.shift()]; return JSON.stringify(o);
+  },
+  blk: (a, b) => { const A = clj(a, []), B = clj(b, []), seen = {}, o = []; (Array.isArray(A) ? A : []).concat(Array.isArray(B) ? B : []).forEach((x) => { if (x && x.id && !seen[x.id]) { seen[x.id] = 1; o.push(x); } }); return JSON.stringify(o.slice(-50)); },
+  dtry: (a, b) => (String(a) >= String(b) ? a : b)
+};
+/* called whenever the account data arrives from the server (setAcct): sv = the account's stored copy */
+function clHydrate(sv) {
+  if (sv === undefined) return;
+  const base = Object.assign({}, sv || {}), out = Object.assign({}, base), up = {};
+  Object.keys(CK_ALL).forEach((c) => {
+    const k = 'nl_' + c, loc = lsGet(k), mode = CK_ALL[c];
+    if (loc !== null && loc !== '') {
+      const cv = base[c]; let nv = cv;
+      if (cv === undefined) nv = loc; else if (mode === 1 && CL_MERGE[c]) nv = CL_MERGE[c](cv, loc);
+      if (nv !== cv) { out[c] = nv; up[c] = nv; }
+      if (mode === 1) lsDel(k); /* moved into the account: nothing of it stays on the device */
+    }
+  });
+  { const now = Date.now(); Object.keys(CLR).forEach((c) => { if (now - CLR[c][1] > 15000) delete CLR[c]; else if (CL) { if (CLR[c][0] === '') delete out[c]; else out[c] = CLR[c][0]; } }); } /* what this device just wrote beats a reply that was already on its way */
+  Object.keys(CLD).forEach((c) => { if (CLD[c] === '') delete out[c]; else out[c] = CLD[c]; }); /* changes not yet confirmed by the server win */
+  Object.keys(up).forEach((c) => { if (!(c in CLD)) CLD[c] = up[c]; });
+  const prev = CL || {}, ch = []; Object.keys(CK_ALL).forEach((c) => { if (prev[c] !== out[c]) ch.push(c); });
+  CL = out; Object.keys(CK_ALL).forEach((c) => { if (CK_ALL[c] === 2 && out[c] !== undefined && lsGet('nl_' + c) !== out[c]) lsSet('nl_' + c, out[c]); });
+  lsSet('nl_cld', JSON.stringify(CLD)); if (Object.keys(CLD).length) clPush();
+  if (ch.length) clApply(ch);
+}
+/* signed out: forget the account copy; last try to send unsent changes with the old token */
+function clLeave(oldTok) {
+  if (CL && oldTok && Object.keys(CLD).length) { try { fetch('/api/acct/cloud', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: oldTok, set: CLD }), keepalive: true }).catch(() => { }); } catch (e) { /* ignore */ } }
+  CL = null; CLD = {}; lsDel('nl_cld'); clearTimeout(clT); clearTimeout(clRetry);
+}
+let clT = null, clBusy = false, clRetry = null;
+function clPush() { clearTimeout(clT); clT = setTimeout(clFlush, 700); }
+async function clFlush() {
+  clearTimeout(clT); if (clBusy) { clPush(); return; }
+  if (!CL || !tok || !acctSrv) return; const sent = Object.assign({}, CLD); if (!Object.keys(sent).length) return;
+  clBusy = true; let okk = false;
+  try {
+    const r = await api('/api/acct/cloud', { token: tok, set: sent });
+    if (r && !r.err && r.cl !== undefined) {
+      okk = true; Object.keys(sent).forEach((c) => { if (CLD[c] === sent[c]) delete CLD[c]; }); lsSet('nl_cld', JSON.stringify(CLD));
+      if (acct) { acct.cl = r.cl; lsSet('nl_acct', JSON.stringify(acct)); }
+    } else if (r && r.err === 'auth') okk = true; /* the sign-in is gone: nothing to retry */
+  } catch (e) { okk = false; }
+  clBusy = false;
+  if (!okk) { clearTimeout(clRetry); clRetry = setTimeout(clFlush, 20000); } else if (Object.keys(CLD).length && tok) clPush();
+}
+/* the account copy changed (another device, or first sign-in here): make the running app match it */
+function clApply(ch) {
+  const was = CLQ; CLQ = true;
+  try {
+    const inGame = screen === 'game';
+    const nl = load('nl_lang'); const nh = load('nl_hans') === '1';
+    if (nl && I18N[nl] && !inGame && (nl !== lang || (nl === 'zh' && typeof hans !== 'undefined' && hans !== nh))) { if (typeof hans !== 'undefined') hans = nh; setLang(nl); }
+    a11y.big = load('nl_big') === '1'; a11y.hc = load('nl_hc') === '1';
+    a11y.rm = load('nl_rm') === '1' || (load('nl_rm') === null && !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)); applyA11y();
+    if (!inGame) ui.sort = load('nl_sort') || 'auto';
+    tipSeen = clj(load('nl_tipseen') || '{}', {});
+    { const b = clj(load('nl_blk') || '[]', []); blkList = Array.isArray(b) ? b : []; }
+    if (screen === 'start' && !ui.busy && !ui.modal && ui.step === 'mode' && !(typeof PZUI !== 'undefined' && PZUI.on)) renderStart();
+  } catch (e) { /* ignore */ } finally { CLQ = was; }
+}
+/* other devices: look again when the tab comes back, and when the network does */
+let clVis = 0;
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !CL || !tok || !acctSrv) return; const now = Date.now(); if (now - clVis < 25000) return; clVis = now;
+  try { if (Object.keys(CLD).length) await clFlush(); const m = await api('/api/acct/me', { token: tok }); if (m && m.acct && tok) setAcct(m.acct); } catch (e) { /* ignore */ }
+});
+window.addEventListener('online', () => { if (CL && Object.keys(CLD).length) clPush(); });
+/* starting the daily challenge: ask the account first, so a try made on another device counts here too */
+acts.dailygo = async () => {
+  closeModal();
+  if (CL && tok && acctSrv) { try { await clFlush(); const m = await api('/api/acct/me', { token: tok }); if (m && m.acct && tok) setAcct(m.acct); } catch (e) { /* use what we have */ } }
+  if (dailyTried() || (curStats().daily || {})[dayKey()]) { if (screen === 'start' && !ui.busy) renderStart(); return; }
+  startDaily();
+};
 /* ===== v37: language picker (繁體中文 / 简体中文 / English / Bahasa Melayu) and the traditional -> simplified converter =====
    Simplified Chinese is made on the fly: every text node, title / aria-label / placeholder is converted when it appears (player names, chat and typed text are left alone). */
 let hans = load('nl_hans') === '1' || (!load('nl_hans') && !load('nl_lang') && /^zh-(cn|sg|hans)/i.test(navigator.language || '')); /* only meaningful while lang === 'zh' */
@@ -8899,3 +9008,4 @@ renderStart();
 connect().then(() => { if (hosted) { $$('.sheet .note').forEach((n) => { if (n.textContent === t('inviteNote')) n.remove(); }); } if (!online) { const n = document.createElement('div'); n.className = 'note'; n.id = 'offnote'; n.textContent = t('offlineNote'); const s = $('.sheet'); if (s && screen === 'start') s.insertBefore(n, s.children[4]); } });
 probeSite();
 })();</script>
+</body></html>
