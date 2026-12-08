@@ -113,7 +113,7 @@ const cleanName = (x) => { const n = String(x || '').replace(/[<>\u0000-\u001f]/
 const badIn = (x) => typeof x === 'string' && x.trim() !== '' && nameBad(String(x).replace(/[<>\u0000-\u001f]/g, '').slice(0, 20));
 const ST0 = { played: 0, wins: 0, best: 0, packs: 0, swat: 0, chase: 0, trade: 0, streak: 0, maxStreak: 0, maxPacks: 0, maxSwat: 0, dailyWins: 0, xp: 0, qd: 0, fb: 0 };
 const num = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0)));
-const CLOUD_KEYS = new Set(['pz', 'pzhelp', 'dtry', 'blk', 'lang', 'hans', 'big', 'hc', 'rm', 'sort', 'tour', 'tipseen', 'tips', 'evseen', 'annseen', 'seenlog', 'seen1', 'hitd', 'dre']);
+const CLOUD_KEYS = new Set(['pz', 'pzhelp', 'dtry', 'blk', 'lang', 'hans', 'big', 'hc', 'rm', 'sort', 'tour', 'tipseen', 'tips', 'evseen', 'annseen', 'seenlog', 'seen1', 'hitd', 'dre', 'titx']);
 function pubAcct(a) { return { id: a.id, g: a.gs ? 1 : 0, name: a.name, av: a.av || '', vip: a.vip || '', q: a.q || null, fl: a.fl || null, eq: a.eq || null, st: a.st, daily: a.daily, ach: a.ach, created: a.created, se: a.se || null, sh: a.sh || [], sa: a.sa || [], wk: a.wk || null, wa: a.wa || [], wh: a.wh || [], cos: a.cos || null, lg: a.lg || null, rbn: a.rbn || 0, rbu: a.rbu || 0, dcl: a.dc ? 1 : 0, sm: a.sm || null, nb: a.nb || null, nf: (a.fr || []).length, pp: a.pp ? 1 : 0, lk: a.lk || 0, lku: a.lku || 0, fe: a.fe || [], cl: a.cl || null }; }
 async function loadAcct(id) { const r = await kv.get('a:' + id); const a = r ? JSON.parse(typeof r === 'string' ? r : JSON.stringify(r)) : null; if (a && a.name && nameBad(a.name)) a.name = 'Player' + String(a.id).slice(0, 4); return a; }
 async function saveAcct(a) { await kv.set('a:' + a.id, JSON.stringify(a)); const L = a.lbs; await Promise.all([kv.zadd('lb:wins', L ? L.w : a.st.wins, a.id), kv.zadd('lb:streak', L ? L.ms : a.st.maxStreak, a.id), kv.zadd('lb:daily', L ? L.dw : a.st.dailyWins, a.id), kv.zadd('lb:xp', a.st.xp || 0, a.id), kv.zadd('idx:acct', a.created || 1, a.id)]); lbDirty = true; }
@@ -344,6 +344,14 @@ async function handleAcct(req, res, p, ip) {
       if (Object.keys(cl).length > 40) return jsonRes(res, 200, { err: 'toomany' });
       if (n) { a.cl = Object.keys(cl).length ? cl : null; await saveAcct(a); }
       return jsonRes(res, 200, { cl: a.cl || null });
+    }
+    /* v54: earned achievements are kept on the account (before, only the ones imported at sign-up were) */
+    if (p === '/api/acct/ach') {
+      if (!allow(ip, 'ach', 120, 600000)) return jsonRes(res, 429, { err: 'rate' });
+      const ids = Array.isArray(b.ids) ? b.ids.slice(0, 60) : []; const own = a.ach && typeof a.ach === 'object' ? a.ach : (a.ach = {}); let ch = 0;
+      ids.forEach((k) => { if (typeof k === 'string' && /^[a-z0-9_]{1,20}$/.test(k) && !own[k] && Object.keys(own).length < 80) { own[k] = Date.now(); ch++; } });
+      if (ch) await saveAcct(a);
+      return jsonRes(res, 200, { ach: own });
     }
     if (p === '/api/acct/pp') { a.pp = b.on ? 1 : 0; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
     if (p === '/api/acct/equip') { a.eq = typeof b.eq === 'string' && /^[a-z0-9_]{1,20}$/.test(b.eq) ? b.eq : null; await saveAcct(a); return jsonRes(res, 200, { acct: pubAcct(a) }); }
