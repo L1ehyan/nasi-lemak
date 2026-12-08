@@ -1,5 +1,5 @@
-/* Nasi Lemak – Webgame service worker (v53): the game opens fast and still opens offline (solo vs bots works without a connection). Pages are network-first, pictures are cache-first, the API is never cached. */
-const V = 'nl-v53';
+/* Nasi Lemak – Webgame service worker (v54): the game opens fast and still opens offline (solo vs bots works without a connection). Pages are network-first, pictures are cache-first, the API is never cached. */
+const V = 'nl-v54';
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(V).then((c) => c.addAll(['c/logo.webp', 'c/icon-180.png']).catch(() => { }))); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('nl-') && k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 const IMG = /\.(webp|png|jpg|jpeg|svg|ico)$/i;

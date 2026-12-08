@@ -1541,7 +1541,7 @@ img.ic-logo{width:1.35em;height:1.35em;vertical-align:-.3em;margin:0}
   var sent = 0;
   function report(m) {
     if (sent >= 3 || !/^https?:$/.test(location.protocol) || window.claude) return; sent++;
-    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v53', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+    try { fetch('/api/err', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m).slice(0, 400), v: 'v54', ua: (navigator.userAgent || '').slice(0, 160) }), keepalive: true }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
   }
   window.addEventListener('error', function (e) { note(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; note('promise: ' + (r && r.message ? r.message : String(r)), '', 0, 0, r && r.stack); });
@@ -1568,7 +1568,7 @@ img.ic-logo{width:1.35em;height:1.35em;vertical-align:-.3em;margin:0}
     }
   }
   setTimeout(check, 3800);
-  window.__nlGuard = { errs: errs, show: show, ver: 'v53' };
+  window.__nlGuard = { errs: errs, show: show, ver: 'v54' };
 })();
 </script>
 <script>(function(){
@@ -2667,7 +2667,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
    1 = account only (a guest's local copy is moved into the account at sign-in, then removed from the device)
    2 = also mirrored on the device (settings / "seen" flags: cloud wins, the device keeps the last value for when you are signed out).
    Volume, sound, music, vibration, the install prompt and the visit beacon stay per device on purpose. */
-const CK_ALL = { pz: 1, dtry: 1, blk: 1, pzhelp: 2, lang: 2, hans: 2, big: 2, hc: 2, rm: 2, sort: 2, tour: 2, tipseen: 2, tips: 2, evseen: 2, annseen: 2, seenlog: 2, dre: 2 };
+const CK_ALL = { pz: 1, dtry: 1, blk: 1, titx: 1, pzhelp: 2, lang: 2, hans: 2, big: 2, hc: 2, rm: 2, sort: 2, tour: 2, tipseen: 2, tips: 2, evseen: 2, annseen: 2, seenlog: 2, dre: 2 };
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } };
 const lsDel = (k) => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } };
@@ -3508,8 +3508,19 @@ function wipeIfMirrored(a) {
 function curStats() { if (tok && acct) return Object.assign({}, STAT0, acct.st, { ach: acct.ach || {}, daily: acct.daily || {}, sa: acct.sa || [], wa: acct.wa || [] }); return loadStats(); }
 async function api(path, body) { const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }); if (r.status === 429) return { err: 'rate' }; return r.json(); }
 function vipGuard() { if ((/^vip_/.test(myAv) && !(acct && acct.vip === myAv)) || /^bot_/.test(myAv)) { myAv = AV_IDS[Math.floor(Math.random() * AV_IDS.length)]; save('nl_av', myAv); } }
-function setAcct(a, t2) { const oldTok = tok; acct = a; if (t2 !== undefined) { tok = t2; save('nl_tok', tok); if (!tok) stopPing(); else startPing(); } if (a) save('nl_acct', JSON.stringify(a)); else { save('nl_acct', 'null'); } try { if (a && tok) clHydrate(a.cl); else if (!a || !tok) clLeave(oldTok); } catch (e) { /* ignore */ } vipGuard(); try { refNotice(a); } catch (e) { /* ignore */ } }
+function setAcct(a, t2) { const oldTok = tok; try { if (a && acct && a !== acct && a.id === acct.id && acct.ach) { const miss = Object.keys(acct.ach).filter((k) => !(a.ach && a.ach[k])); if (miss.length) { a.ach = Object.assign({}, a.ach || {}, acct.ach); achPushSoon(); } } } catch (e0) { /* ignore */ } acct = a; if (t2 !== undefined) { tok = t2; save('nl_tok', tok); if (!tok) stopPing(); else startPing(); } if (a) save('nl_acct', JSON.stringify(a)); else { save('nl_acct', 'null'); } try { if (a && tok) clHydrate(a.cl); else if (!a || !tok) clLeave(oldTok); } catch (e) { /* ignore */ } vipGuard(); try { refNotice(a); } catch (e) { /* ignore */ } }
 vipGuard();
+/* v54: earned achievements are sent to the account (the server used to keep only the ones imported at sign-up) */
+let achT = null;
+function achPushSoon() { clearTimeout(achT); achT = setTimeout(achPush, 1200); }
+async function achPush() {
+  try {
+    if (!tok || !acct || !acctSrv || !acct.ach) return; const ids = Object.keys(acct.ach).slice(0, 60); if (!ids.length) return;
+    const r = await api('/api/acct/ach', { token: tok, ids });
+    if (r && r.ach && acct) { const keep = Object.assign({}, acct.ach, r.ach); acct.ach = keep; lsSet('nl_acct', JSON.stringify(acct)); }
+    else if (r && r.err && r.err !== 'auth') { achT = setTimeout(achPush, 30000); }
+  } catch (e) { achT = setTimeout(achPush, 30000); }
+}
 let probeTry = 0;
 async function probeSite() {
   probeTry++; let ok = false;
@@ -3594,6 +3605,7 @@ async function processPendingAdd() {
 const frErrKey = (e) => (e === 'self' ? 'frSelf' : e === 'already' ? 'frAlready' : e === 'full' ? 'frFull' : e === 'maxfr' ? 'frMax' : e === 'rate' ? 'acctRate' : 'frNotFound');
 /* ===== changelog ===== */
 const CHANGELOG = [
+  { v: 'v54', d: '2026-12-09', zh: ['🐞 修正成就與稱號「遊戲中跳出達成、出去卻沒有」：以前「趕烏鴉、交易、拍蒼蠅」的次數只數遊戲最近的 70 個事件，遊戲拉長後舊的被擠掉，結算少算，成就就不成立（下一場還會重複跳出）。現在改用整局的計數。', '☁️ 已達成的成就和稱號會存到帳號，不會再被伺服器的資料蓋掉，換裝置也看得到。'], en: ['🐞 Fixed achievements and titles that popped up during a game but were missing afterwards: chases, trades and swats were counted from only the last 70 game events, so in long games the final count came out too low and the achievement did not stick (and popped up again next game). They are now counted over the whole game.', '☁️ Earned achievements and titles are now saved on your account, so a server refresh cannot wipe them and they follow you to other devices.'] },
   { v: 'v53', d: '2026-12-08', zh: ['🎨 全遊戲換上手繪塗鴉風圖示，不再用手機內建的表情符號：獎牌、火花、獎盃、地球、公告、拼圖、好友、音樂、機器人、畢業帽、派對拉炮、設定、星星、時鐘、表情泡泡、喇叭，以及禮物、鎖頭、日曆、靶心、蒼蠅、風扇、烏鴉、打勾、打叉、箭頭等。Discord 與 Instagram 也換成官方風格的圖示。'], en: ['🎨 The whole game now uses hand-drawn doodle icons instead of the phone\'s own emoji: medals, flame, trophy, globe, announcements, puzzle, friends, music, robot, graduation cap, party popper, settings, star, clock, speech bubble, speaker, plus gift, lock, calendar, target, fly, fan, crow, check, cross, arrows and more. Discord and Instagram got their logos too.'] },
   { v: 'v52', d: '2026-12-08', zh: ['🎵 右上角的「音效」和「音樂」合併成一顆按鈕：點開有兩列，音效和音樂各自可以開關、各自調音量；兩個都關掉時按鈕會變暗。手機的選單也只剩一列「音效與音樂」。'], en: ['🎵 The top-right sound and music buttons are now one: tap it for two rows, sound effects and music, each with its own switch and volume. The button dims when both are off. The phone menu has a single "Sound & music" row too.'] },
   { v: 'v51', d: '2026-12-08', zh: ['☁️ 登入後，這些東西改成跟著「帳號」走，換手機、換電腦、清瀏覽器都不會不見：每日殘局的紀錄（連續天數、解開題數、嘗試次數）、今天的每日挑戰有沒有挑戰過（換裝置也不能再重打）、封鎖名單、語言、無障礙設定（放大字、高對比、減少動畫）、手牌排序，以及新手導覽、小提示、更新日誌和公告的「已看過」紅點。還沒登入時照舊記在這台裝置上；第一次登入時，這台裝置上的紀錄會自動合併進帳號。音量、音效、音樂、震動是跟著裝置的，維持各裝置各自設定。'], en: ['☁️ When you are signed in, these now follow your ACCOUNT instead of the device, so a new phone, a new computer or cleared browser data keeps them: your Daily Puzzle record (streak, puzzles solved, attempts), whether you already tried today\'s daily challenge (no replaying it on another device), your blocked list, language, accessibility settings (large text, high contrast, reduced motion), hand sort, and the "seen" dots for the tour, tips, update log and announcements. Guests are stored on the device as before, and the first time you sign in, this device\'s records are merged into your account. Volume, sound, music and vibration stay per device.'] },
@@ -3649,9 +3661,15 @@ function applyGame(st, d) {
   if (d.daily) { const old = st.daily[d.daily]; const had = !!(old && old.win); st.daily[d.daily] = { win: d.win || had, pts: Math.max(d.dpts, old ? old.pts || 0 : 0) }; if (d.win && !had) st.dailyWins++; }
   st.xp = (st.xp || 0) + d.xp; st.qd = (st.qd || 0) + d.qd;
 }
+/* v54: swat / chase / trade counted over the WHOLE game (engine counters G.rc); the event list G.ev only keeps the last 70, which made long games count too few */
+function gameCnt(m, ty) {
+  const w = G.ev.filter((e) => e.t === ty && (e.p === m || (ty === 'trade' && e.to === m))).length;
+  const R = (G.rc && G.rc[m]) || {}; const k = { swat: 'sw', chase: 'ch', trade: 'tr' }[ty];
+  return Math.max(w, k ? (R[k] || 0) : 0);
+}
 function recordGame(sc) {
   if (spec || !G || me() < 0) return null; const m = me(); const P = G.players[m]; if (P.left) return null;
-  const mine = (ty) => G.ev.filter((e) => e.t === ty && (e.p === m || (ty === 'trade' && e.to === m))).length;
+  const mine = (ty) => gameCnt(m, ty);
   const plN = G.players.filter((p) => !p.left).length; const plPts = sc.res[m].pts; const plPl = 1 + G.players.filter((p, i) => !p.left && i !== m && sc.res[i] && sc.res[i].pts > plPts).length;
   const d = { seat: m, pl: plPl, np: plN, win: sc.winners.indexOf(m) >= 0, packs: P.nl.length, swat: mine('swat'), chase: mine('chase'), trade: mine('trade'), turns: G.turns, daily: G.daily || '', dpts: sc.res[m].pts, human: G.players.filter((p) => !p.bot && !p.left).length >= 2 };
   const gx = gameXp(d); const qr = questProgress(d); const em = evActive(); const gxb = em ? Math.round(gx * (em.m - 1)) : 0; d.xp = gx + gxb + qr.xp; d.qd = qr.done.length; const mz = (typeof misFinish === 'function') ? misFinish(d) : null; if (mz) { d.xp += mz.xp; d.mis = mz; } /* v50: secret recipe mission (XP only) */
@@ -3710,7 +3728,7 @@ function showEmote(pid, n) {
   document.body.appendChild(b); setTimeout(() => b.remove(), 2600); hap('tap');
 }
 /* ===== error log + report ===== */
-const APP_VER = 'v53'; const errLog = [];
+const APP_VER = 'v54'; const errLog = [];
 function logErr(msg) { errLog.push(new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300)); if (errLog.length > 20) errLog.shift(); }
 window.addEventListener('error', (e) => logErr((e.message || 'error') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
 window.addEventListener('unhandledrejection', (e) => logErr('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
@@ -5850,7 +5868,7 @@ function celNext() {
 /* ---- live: compare the numbers so far in this game with what is already earned ---- */
 function liveStats() {
   const base = curStats(); if (!G || spec || me() < 0) return base; const P = G.players[me()]; if (!P || P.left) return base; const m = me();
-  const mine = (ty) => G.ev.filter((e) => e.t === ty && (e.p === m || (ty === 'trade' && e.to === m))).length;
+  const mine = (ty) => gameCnt(m, ty);
   const c = { packs: P.nl.length, swat: mine('swat'), chase: mine('chase'), trade: mine('trade') };
   const o = Object.assign({}, base); o.packs = (base.packs || 0) + c.packs; o.swat = (base.swat || 0) + c.swat; o.chase = (base.chase || 0) + c.chase; o.trade = (base.trade || 0) + c.trade;
   o.maxPacks = Math.max(base.maxPacks || 0, c.packs); o.maxSwat = Math.max(base.maxSwat || 0, c.swat); return o;
@@ -8904,7 +8922,8 @@ const CL_MERGE = {
     const ks = Object.keys(o).sort(); while (ks.length > 120) delete o[ks.shift()]; return JSON.stringify(o);
   },
   blk: (a, b) => { const A = clj(a, []), B = clj(b, []), seen = {}, o = []; (Array.isArray(A) ? A : []).concat(Array.isArray(B) ? B : []).forEach((x) => { if (x && x.id && !seen[x.id]) { seen[x.id] = 1; o.push(x); } }); return JSON.stringify(o.slice(-50)); },
-  dtry: (a, b) => (String(a) >= String(b) ? a : b)
+  dtry: (a, b) => (String(a) >= String(b) ? a : b),
+  titx: (a, b) => JSON.stringify(Object.assign({}, clj(b, {}), clj(a, {}))) /* titles earned: union */
 };
 /* called whenever the account data arrives from the server (setAcct): sv = the account's stored copy */
 function clHydrate(sv) {
@@ -8958,7 +8977,7 @@ function clApply(ch) {
     a11y.big = load('nl_big') === '1'; a11y.hc = load('nl_hc') === '1';
     a11y.rm = load('nl_rm') === '1' || (load('nl_rm') === null && !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)); applyA11y();
     if (!inGame) ui.sort = load('nl_sort') || 'auto';
-    tipSeen = clj(load('nl_tipseen') || '{}', {});
+    tipSeen = clj(load('nl_tipseen') || '{}', {}); try { titX = clj(load('nl_titx') || '{}', {}); } catch (e1) { /* ignore */ }
     { const b = clj(load('nl_blk') || '[]', []); blkList = Array.isArray(b) ? b : []; }
     if (screen === 'start' && !ui.busy && !ui.modal && ui.step === 'mode' && !(typeof PZUI !== 'undefined' && PZUI.on)) renderStart();
   } catch (e) { /* ignore */ } finally { CLQ = was; }
